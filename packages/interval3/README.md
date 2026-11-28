@@ -42,6 +42,7 @@ yarn add @bemedev/interval3
 | Concern    | `@bemedev/interval2`                   | `@bemedev/interval3`                          |
 | ---------- | -------------------------------------- | --------------------------------------------- |
 | `interval` | A `number` of milliseconds             | A `() => number` function                     |
+| `timeout`  | A `number` of milliseconds             | A `() => number` function                     |
 | Scheduling | `setInterval` handle                   | Chained `setTimeout`, one pass at a time      |
 | Delay      | Fixed once at creation                 | Recomputed on every pass                      |
 | Pause      | Clears the handle, keeps the remainder | Clears the pending timeout, no remainder kept |
@@ -55,8 +56,10 @@ a changing environment (backoff, adaptive polling, a signal, metrics, …).
 
 `Timeout3` shares the `Timer3` lifecycle but fires its callback at most once per
 start. A single timeout is armed on every start, pausing cancels it and keeps the
-duration left, and resume arms a timeout for that remainder. Once the callback has
-run, the state returns to `'idle'` so the timeout can be started again.
+duration left, and resume arms a timeout for that remainder. The duration is computed
+by a `() => number` function invoked on every fresh start. Once the callback has run,
+the state returns to `'idle'` so the timeout can be started again. An optional
+`pauser` predicate can prevent a timeout from being armed.
 
 <br/>
 
@@ -92,8 +95,8 @@ import { createTimeout3 } from '@bemedev/interval3';
 
 const timeout = createTimeout3({
   id: 'my-timeout',
-  // Duration in milliseconds, defaults to 1_000.
-  timeout: 2_000,
+  // Called when a fresh timeout is armed, defaults to () => 1_000.
+  timeout: () => 2_000,
   callback: () => {
     console.log('Timeout executed');
   },
@@ -103,7 +106,7 @@ timeout.start();
 timeout.pause(); // Cancels the pending timeout and keeps the remaining duration.
 timeout.resume(); // Arms a timeout for the remaining duration.
 
-const renewed = timeout.renew({ timeout: 500 });
+const renewed = timeout.renew({ timeout: () => 500 });
 
 timeout.dispose();
 ```
@@ -120,7 +123,7 @@ All three names reference the same factory.
 
 - **`id`** (`string`, mandatory): unique identifier of the instance.
 - **`callback`** (`Cb`, mandatory): action performed after each delay.
-- **`interval`** (`IntervalFn`, mandatory): function returning the delay in
+- **`interval`** (`TimerFn`, mandatory): function returning the delay in
   milliseconds, invoked on every pass.
 - **`maxTicks`** (`number`, optional): maximum tick count before an automatic pause,
   defaults to `10_000` and is clamped to at least `1`.
@@ -156,8 +159,12 @@ Both names reference the same factory.
 
 - **`id`** (`string`, mandatory): unique identifier of the instance.
 - **`callback`** (`Cb`, mandatory): action performed when the timeout fires.
-- **`timeout`** (`number`, optional): duration in milliseconds, defaults to `1_000`
-  and is clamped to at least `0`.
+- **`timeout`** (`TimerFn`, optional): function returning the duration in
+  milliseconds, invoked on every fresh start; defaults to `() => 1_000` and is
+  clamped to at least `0`.
+- **`pauser`** (`TimeoutPauserListener`, optional): predicate
+  `({ state, timeout }) => boolean`, returning `true` keeps the timeout paused
+  instead of arming it.
 
 #### Instance members
 
@@ -174,7 +181,8 @@ Both names reference the same factory.
   the instance as `'disposed'`, clears the pending timeout and clears subscribers.
 - **`state`**: `'idle' | 'active' | 'paused' | 'disposed'`. It returns to `'idle'`
   after the callback has run.
-- **`timeout`**: the configured duration in milliseconds.
+- **`timeout`**: the configured duration computer.
+- **`pauser`**: the configured pauser, if any.
 - **`subscribed`**: `true` when at least one listener is registered.
 
 <br/>

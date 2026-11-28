@@ -16,7 +16,7 @@ import { createSubscriber } from '../../common/subscriber';
 import type { SyncAddOptions_F } from '../machine';
 import type { SyncMachine } from '../machine/machine';
 
-import { DEFAULT_MAX_SELF_TRANSITIONS, DEFAULT_MAX_TIME_PROMISE } from '#constants';
+import { DEFAULT_MAX_SELF_TRANSITIONS } from '#constants';
 
 import type {
   AlwaysConfig,
@@ -369,20 +369,10 @@ export class SyncInterpreter<
         const delayF = this.toDelayFn(_delay);
         const check0 = !isDefined(delayF);
         if (check0) return;
-        const delay = this.__executeDelay(delayF);
-
-        const check1 = delay > DEFAULT_MAX_TIME_PROMISE;
-        /* v8 ignore else -- @preserve */
-        if (check1) {
-          this._addWarning(`Delay ${_delay} is too long`);
-          return;
-        }
 
         const transitions = toArray.typed(transition);
 
         const callback = () => {
-          if (this.__cannotPerform(from)) return;
-
           this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
           const target = this.__performTransitions(...(transitions as any));
 
@@ -397,7 +387,13 @@ export class SyncInterpreter<
           this._next();
         };
 
-        const timeout = this.__executeTimeout(from, _delay, delay, callback);
+        const timeout = this.__executeTimeout(
+          from,
+          _delay,
+          () => this.__executeDelay(delayF),
+          callback,
+        );
+
         timeout.start();
       });
     };
@@ -436,10 +432,9 @@ export class SyncInterpreter<
    *
    * @see -- type {@linkcode ExecuteActivity_F}
    */
-  __executeActivity: ExecuteActivity_F = (from, activities) => {
+  __executeActivity: ExecuteActivity_F = (_, activities) => {
     const callback = () => {
       for (const activity of activities) {
-        if (this.__cannotPerform(from)) break;
         if (typeof activity === 'string') {
           this.__performActions(activity);
           continue;

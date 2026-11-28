@@ -58,6 +58,7 @@ import {
   type Interval3,
   type Timeout3,
 } from '@bemedev/interval3';
+import type { TimerFn } from '@bemedev/interval3/types';
 import { getEntries, getExits, type CommonMachine } from '../machine';
 import { createSubscriber, type Subscriber } from '../subscriber';
 import type {
@@ -1857,7 +1858,8 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @param from - The origin state path string.
    * @param delay - The delay name of the `after` transition.
-   * @param timeout - The computed delay in milliseconds.
+   * @param timeout - The duration computer of type {@linkcode TimerFn}, in
+   * milliseconds.
    * @param callback - The callback executed when the timeout fires.
    *
    * @returns The cached or newly created timeout instance of type
@@ -1866,15 +1868,33 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   protected __executeTimeout = (
     from: string,
     delay: string,
-    timeout: number,
+    timeout: TimerFn,
     callback: Fn,
   ) => {
     const id = `${from}::${delay}`;
     const _timeout = this.__cachedTimeouts.find(v => v.id === id);
     if (_timeout) return _timeout;
 
-    const out = this.createTimeout({ callback, id, timeout });
+    const out = this.createTimeout({
+      callback,
+      id,
+      timeout,
+      pauser: ({ timeout }) => {
+        const check1 = timeout > DEFAULT_MAX_TIME_PROMISE;
+        /* v8 ignore else -- @preserve */
+        if (check1) this._addWarning(`Delay ${delay} is too long`);
+
+        return check1;
+      },
+    });
     this.__cachedTimeouts.push(out);
+
+    this.__subscribe(
+      () => {
+        if (this.__cannotPerform(from)) out.stop();
+      },
+      { equals: (one, two) => deepEqual(one.value, two.value) },
+    );
     return out;
   };
 
