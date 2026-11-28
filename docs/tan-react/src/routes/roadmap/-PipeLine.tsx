@@ -120,7 +120,7 @@ export const Pipeline: FC = () => {
               isReady && (
                 <svg
                   key={String(stage)}
-                  className='absolute inset-0 z-[1] h-full w-full'
+                  className='absolute inset-0 z-1 h-full w-full'
                   viewBox='0 0 100 100'
                   style={{ transform: `rotate(${startAngle}deg)` }}
                   aria-hidden='true'
@@ -305,7 +305,7 @@ export const Pipeline: FC = () => {
                       type='button'
                       disabled={!isReady}
                       onClick={() => service.send('NEXT')}
-                      className='from-mono-orange to-mono-orange-light text-mono-bg inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-gradient-to-r px-3 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
+                      className='from-mono-orange to-mono-orange-light text-mono-bg inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-linear-to-r px-3 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
                     >
                       NEXT
                       <ChevronRight className='h-4 w-4' />
