@@ -1,0 +1,66 @@
+# @bemedev/app-docs — the official documentation site
+
+The official documentation of the `@bemedev/app*` family, built with **TanStack
+Start + React** using the same toolchain and configuration as the
+[`apps/reactjs`](../../apps/reactjs) demo (Vite+, Tailwind v4, Nitro, TanStack
+Devtools).
+
+The site is styled as a **Monokai** editor — dark `#272822` base, syntax accents, and
+a **light orange** highlight color — because the subject matter is code: machines as
+pure data, read the way an editor reads a source file.
+
+## Pages
+
+| Route      | What it does                                                                                                                                                                                    |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`        | Classic home: philosophy, quick start, the ten published libraries, and a **live playground** driven by a real machine.                                                                         |
+| `/roadmap` | The dynamic page: an interactive **contract → app** pipeline. The stepper itself is a real `@bemedev/app` machine — auto-advancing through `after` transitions, navigable with `NEXT` / `PREV`. |
+
+Every interactive widget on the site runs on `@bemedev/app` + `@bemedev/app-reactjs`,
+not on ad-hoc React state — the documentation dogfoods the library it documents.
+
+## The written documentation set
+
+The site is the interactive face of [`../markdown`](../markdown): glossary,
+statechart concept, how-it-works and FAQ.
+
+## Development
+
+```bash
+vp install               # from the repository root
+pnpm run prebuild        # build the @bemedev/* workspace libraries
+pnpm run dev             # start the dev server on port 3012
+```
+
+Other scripts (identical to `apps/reactjs`):
+
+| Script                     | Purpose                           |
+| -------------------------- | --------------------------------- |
+| `pnpm run build`           | Production build                  |
+| `pnpm run preview`         | Preview the build                 |
+| `pnpm run test`            | Run the Vitest suites             |
+| `pnpm run test:watch`      | Watch mode                        |
+| `pnpm run generate-routes` | Regenerate `src/routeTree.gen.ts` |
+
+## Structure
+
+```text
+src/
+├── machines/     # docsMachine (playground) and roadmapMachine (stepper)
+├── routes/      # file-based routes: __root, index, roadmap
+├── services.ts # interpreter factories + router context type
+├── styles.css  # Monokai theme tokens (Tailwind v4 @theme)
+└── ui/          # cn, badge, button, card, CodeBlock, Header, Footer
+```
+
+## Theme
+
+`src/styles.css` defines the Monokai palette as Tailwind v4 theme tokens:
+`bg-mono-bg` / `bg-mono-panel`, `text-mono-fg` / `text-mono-dim`, the syntax accents
+(`text-mono-red`, `-orange`, `-orange-light`, `-yellow`, `-green`, `-cyan`,
+`-purple`) and `border-mono-line`. The light orange (`#ffb86c`) is the accent of the
+whole site: links, active states, and the primary buttons.
+
+## Deployment
+
+`vercel.json` mirrors the demo app configuration.

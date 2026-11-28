@@ -427,9 +427,10 @@ export class SyncInterpreter<
    *
    * @see -- type {@linkcode ExecuteActivity_F}
    */
-  __executeActivity: ExecuteActivity_F = (_, activities) => {
+  __executeActivity: ExecuteActivity_F = (from, activities) => {
     const callback = () => {
       for (const activity of activities) {
+        if (this.__cannotPerform(from)) break;
         if (typeof activity === 'string') {
           this.__performActions(activity);
           continue;

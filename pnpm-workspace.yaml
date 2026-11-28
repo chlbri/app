@@ -13,6 +13,7 @@ packages:
   - 'packages/plugins/core'
   - 'packages/plugins/bemedev'
   - 'apps/*'
+  - 'docs/tan-react'
 
 allowBuilds:
   '@parcel/watcher': true
