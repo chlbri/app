@@ -14,8 +14,8 @@ import {
   transformEventArg,
 } from '@bemedev/app-plugins/internal';
 import { recompose } from '@bemedev/decompose';
+import type { Timeout3 } from '@bemedev/interval3';
 import { createScheduler } from '@bemedev/scheduler';
-import { sleep } from '@bemedev/sleep';
 import equal from 'fast-deep-equal';
 import { type EmptyObject } from '~types';
 import type { AsyncAddOptions_F } from '../asyncMachine';
@@ -361,6 +361,7 @@ export class AsyncInterpreter<
   __executeActivity: ExecuteActivity_F = (from, activities) => {
     const callback = async () => {
       for (const activity of activities) {
+        if (this.__cannotPerform(from)) return;
         if (typeof activity === 'string') {
           await this.__performActions(from, activity);
           continue;
@@ -369,6 +370,8 @@ export class AsyncInterpreter<
         const check5 = await this.#performPredicates(
           ...toArray.typed(activity.guards),
         );
+
+        if (this.__cannotPerform(from)) return;
 
         if (check5) {
           const actions = toArray.typed(activity.actions);
@@ -497,6 +500,60 @@ export class AsyncInterpreter<
   }
 
   /**
+   * Pending waiters of the cached `after` timeouts.
+   */
+  #timeoutWaiters = new Map<
+    Timeout3,
+    { resolve: (value: string | false) => void; reject: (reason?: any) => void }[]
+  >();
+
+  /**
+   * Attaches a waiter to a cached timeout instance.
+   *
+   * @param timeout - The timeout instance of type {@linkcode Timeout3}.
+   * @param resolve - Callback invoked with the target state path or `false`.
+   * @param reject - Callback invoked when the timeout cannot reach a
+   * transition.
+   */
+  #addTimeoutWaiter = (
+    timeout: Timeout3,
+    resolve: (value: string | false) => void,
+    reject: (reason?: any) => void,
+  ) => {
+    const waiters = this.#timeoutWaiters.get(timeout) ?? [];
+    waiters.push({ resolve, reject });
+    this.#timeoutWaiters.set(timeout, waiters);
+  };
+
+  /**
+   * Resolves every waiter attached to a cached timeout instance.
+   *
+   * @param timeout - The timeout instance of type {@linkcode Timeout3}.
+   * @param value - The resolved target state path string, or `false`.
+   */
+  #settleTimeout = (timeout: Timeout3, value: string | false) => {
+    const waiters = this.#timeoutWaiters.get(timeout);
+    if (!waiters) return;
+
+    this.#timeoutWaiters.delete(timeout);
+    waiters.forEach(({ resolve }) => resolve(value));
+  };
+
+  /**
+   * Rejects every waiter attached to a cached timeout instance.
+   *
+   * @param timeout - The timeout instance of type {@linkcode Timeout3}.
+   * @param reason - The rejection reason.
+   */
+  #rejectTimeout = (timeout: Timeout3, reason: any) => {
+    const waiters = this.#timeoutWaiters.get(timeout);
+    if (!waiters) return;
+
+    this.#timeoutWaiters.delete(timeout);
+    waiters.forEach(({ reject }) => reject(reason));
+  };
+
+  /**
    * Schedules delayed (`after`) transitions for a given state path.
    *
    * @param from - The state path originating the delayed transition.
@@ -520,23 +577,51 @@ export class AsyncInterpreter<
         return;
       }
 
+      const id = `${from}::${_delay}`;
       const transitions = toArray.typed(transition);
-      const func = () => this.__performTransitions(from, ...(transitions as any));
 
-      const _promise = async () => {
-        await sleep(delay);
-        if (this.__cannotPerform(from)) return false;
+      const _promise = () =>
+        new Promise<string | false>((resolve, reject) => {
+          const cached = this.__cachedTimeouts.find(f => f.id === id);
+          const check2 = cached?.state === 'active';
 
-        this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
-        const out = await func();
+          if (check2) {
+            this.#addTimeoutWaiter(cached, resolve, reject);
+            return;
+          }
 
-        if (out === false) {
-          const message = `No transitions reached from "${from}" by delay "${_delay}" !`;
+          const callback = () => {
+            if (this.__cannotPerform(from)) {
+              return this.#settleTimeout(timeout, false);
+            }
 
-          throw message;
-        }
-        return out;
-      };
+            this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
+
+            this.__performTransitions(from, ...(transitions as any)).then(
+              out => {
+                const check3 = out === false;
+                if (check3) {
+                  const message = `No transitions reached from "${from}" by delay "${_delay}" !`;
+
+                  return this.#rejectTimeout(timeout, message);
+                }
+
+                this.#settleTimeout(timeout, out);
+              },
+              error => this.#rejectTimeout(timeout, error),
+            );
+          };
+
+          const timeout = this.__executeTimeout(from, _delay, delay, callback);
+          this.#addTimeoutWaiter(timeout, resolve, reject);
+
+          timeout.subscribe(state => {
+            const check3 = state === 'disposed';
+            if (check3) this.#settleTimeout(timeout, false);
+          });
+
+          timeout.start();
+        });
 
       const promise = withTimeout(
         _promise,

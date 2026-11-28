@@ -46,9 +46,12 @@ import type {
   SyncProvideMachineOptions_F,
 } from './options.types';
 
-import type { ExecuteActivity_F, InterpretArgs, Mode } from '#common/interpreter';
+import {
+  type ExecuteActivity_F,
+  type InterpretArgs,
+  type Mode,
+} from '#common/interpreter';
 
-import { deepEqual } from '#utils';
 import type {
   AddSubscriber_F,
   AnyInterpreter,
@@ -376,7 +379,10 @@ export class SyncInterpreter<
         }
 
         const transitions = toArray.typed(transition);
-        const time = setTimeout(() => {
+
+        const callback = () => {
+          if (this.__cannotPerform(from)) return;
+
           this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
           const target = this.__performTransitions(...(transitions as any));
 
@@ -384,18 +390,15 @@ export class SyncInterpreter<
             this._addWarning(
               `No transitions reached from "${from}" by delay "${_delay}" !`,
             );
-          } else {
-            this.__performConfig(target);
-            this._next();
+            return;
           }
-        }, delay);
 
-        this.__subscribe(
-          () => {
-            if (this.__cannotPerform(from)) clearTimeout(time);
-          },
-          { equals: (one, two) => deepEqual(one.value, two.value) },
-        );
+          this.__performConfig(target);
+          this._next();
+        };
+
+        const timeout = this.__executeTimeout(from, _delay, delay, callback);
+        timeout.start();
       });
     };
   };

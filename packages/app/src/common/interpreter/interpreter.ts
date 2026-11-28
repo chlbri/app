@@ -52,7 +52,12 @@ import {
   transformEventArg,
 } from '@bemedev/app-plugins/internal';
 import { asyncfy } from '@bemedev/better-promise';
-import { createInterval, type Interval3 } from '@bemedev/interval3';
+import {
+  createInterval,
+  createTimeout,
+  type Interval3,
+  type Timeout3,
+} from '@bemedev/interval3';
 import { getEntries, getExits, type CommonMachine } from '../machine';
 import { createSubscriber, type Subscriber } from '../subscriber';
 import type {
@@ -623,6 +628,62 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   };
 
   /**
+   * Extracts the origin state path from a cached timeout identifier.
+   *
+   * Timeout identifiers are formatted as `state::delay`.
+   *
+   * @param id - The timeout identifier string.
+   *
+   * @returns The origin state path string.
+   */
+  private __timeoutFrom = (id: string) => {
+    const index = id.lastIndexOf('::');
+    return index < 0 ? id : id.substring(0, index);
+  };
+
+  /**
+   * Pauses all cached `after` timeouts.
+   */
+  private __pauseAllTimeouts = () => {
+    this.__cachedTimeouts.forEach(this.__pause);
+  };
+
+  /**
+   * Resumes the cached `after` timeouts whose origin state is still active.
+   */
+  private __resumeAllTimeouts = () => {
+    this.__disposeInvalidTimeouts();
+    this.__cachedTimeouts
+      .filter(({ state }) => state === 'paused')
+      .forEach(this.__start);
+  };
+
+  /**
+   * Disposes the cached `after` timeouts whose origin state is no longer
+   * active.
+   */
+  private __disposeInvalidTimeouts = () => {
+    this.__cachedTimeouts = this.__cachedTimeouts.filter(timeout => {
+      const from = this.__timeoutFrom(timeout.id);
+      const check = this.__isInsideValue(from);
+      if (!check) timeout.pause();
+      return check;
+    });
+  };
+
+  /**
+   * Disposes all cached `after` timeouts.
+   */
+  private __disposeAllTimeouts = () => {
+    this.__cachedTimeouts.forEach(timeout => {
+      timeout.pause();
+      timeout.dispose();
+    });
+
+    this.__cachedTimeouts = [];
+  };
+
+  /**
    * Counter tracking consecutive self-transitions to prevent infinite loop recursion.
    */
   protected __selfTransitionsCounter = 0;
@@ -1021,6 +1082,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   pause = () => {
     this.__setStatus('busy');
     this.__pauseAllActivities();
+    this.__pauseAllTimeouts();
     this.__pauseChildren();
     this.__pausePausables();
     this.__setStatus('paused');
@@ -1033,6 +1095,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   resume = () => {
     if (this.__status === 'paused') {
       this.__performActivities();
+      this.__resumeAllTimeouts();
       this.__setStatus('busy');
       this.__subscribers.forEach(this.__open);
       this.__resumeChildren();
@@ -1047,7 +1110,9 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   stop = () => {
     this.__setStatus('busy');
     this.__pauseAllActivities();
+    this.__pauseAllTimeouts();
     this.__cachedIntervals.forEach(this.__dispose);
+    this.__disposeAllTimeouts();
     this.__stopPausables();
     this.__stopChildren();
     this.__setStatus('stopped');
@@ -1486,6 +1551,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__collectChildren();
     this.__collectPausables();
     this.__selfTransitionsCounter++;
+    this.__disposeInvalidTimeouts();
     this.__pauseAllActivities();
     this.__performActivities();
     this.__stopPausables(filter);
@@ -1774,9 +1840,53 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   protected createInterval = createInterval;
 
   /**
+   * Registers and caches the one-shot timeout of an `after` transition.
+   *
+   * Every timeout is identified by `${from}::${delay}`. A still armed timeout
+   * is reused, while an idle, paused or disposed one is rebuilt, so context
+   * changes affecting the delay are taken into account.
+   *
+   * @param from - The origin state path string.
+   * @param delay - The delay name of the `after` transition.
+   * @param timeout - The computed delay in milliseconds.
+   * @param callback - The callback executed when the timeout fires.
+   *
+   * @returns The cached or newly created timeout instance of type
+   * {@linkcode Timeout3}.
+   */
+  protected __executeTimeout = (
+    from: string,
+    delay: string,
+    timeout: number,
+    callback: Fn,
+  ) => {
+    const id = `${from}::${delay}`;
+    const _timeout = this.__cachedTimeouts.find(v => v.id === id);
+    if (_timeout) return _timeout;
+
+    const out = this.createTimeout({ callback, id, timeout });
+    this.__cachedTimeouts.push(out);
+    return out;
+  };
+
+  /**
+   * Creates a timeout instance of type {@linkcode Timeout3}.
+   *
+   * @param config - Timeout parameters object of type {@linkcode TimeoutParams}.
+   *
+   * @returns New timeout instance of type {@linkcode Timeout3}.
+   */
+  protected createTimeout = createTimeout;
+
+  /**
    * Cached array of active interval instances of type {@linkcode Interval3}.
    */
   protected __cachedIntervals: Interval3[] = [];
+
+  /**
+   * Cached array of active timeout instances of type {@linkcode Timeout3}.
+   */
+  protected __cachedTimeouts: Timeout3[] = [];
 
   /**
    * Abstract method executing final state cleanup hooks.
