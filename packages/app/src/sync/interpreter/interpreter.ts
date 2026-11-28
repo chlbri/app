@@ -354,12 +354,12 @@ export class SyncInterpreter<
    * Creates a delayed transition handler for a specific state path.
    *
    * @param from - The state path string.
-   * @param after - The delayed transitions configuration of type {@linkcode DelayedTransitions}.
+   * @param afterTransitions - The delayed transitions configuration of type {@linkcode DelayedTransitions}.
    *
    * @returns A parameterless function that schedules delayed transitions.
    */
-  private __performAfter = (from: string, after: DelayedTransitions) => {
-    const entries = Object.entries(after);
+  private __performAfter = (from: string, afterTransitions: DelayedTransitions) => {
+    const entries = Object.entries(afterTransitions);
 
     return () => {
       entries.forEach(([_delay, transition]) => {

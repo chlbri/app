@@ -55,9 +55,24 @@ export type IntervalParams = CommonTimerParams & {
 };
 
 /**
+ * Configuration parameters for creating a timeout timer.
+ */
+export type TimeoutParams = CommonTimerParams & {
+  /** Timeout duration in milliseconds, defaults to 1000. */
+  timeout?: number;
+};
+
+/**
  * Represents the lifecycle state of a timer instance.
  */
 export type TimerState = 'idle' | 'active' | 'paused' | 'disposed';
+
+/**
+ * Listener callback signature for timeout state changes.
+ *
+ * @param state - Current timeout state of type {@linkcode TimerState}.
+ */
+export type TimeoutListener = (state: TimerState) => any;
 
 /**
  * Listener callback signature for interval state changes.
@@ -73,3 +88,10 @@ export type IntervalListener = (state: TimerState, ticks: number) => any;
  */
 export type RenewIntervalParams = Pick<IntervalParams, 'id'> &
   Partial<Omit<IntervalParams, 'id'>>;
+
+/**
+ * Configuration parameters for renewing a timeout instance based on type
+ * {@linkcode TimeoutParams}.
+ */
+export type RenewTimeoutParams = Pick<TimeoutParams, 'id'> &
+  Partial<Omit<TimeoutParams, 'id'>>;

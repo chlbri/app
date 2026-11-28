@@ -521,12 +521,12 @@ export class AsyncInterpreter<
       }
 
       const transitions = toArray.typed(transition);
+      const func = () => this.__performTransitions(from, ...(transitions as any));
 
       const _promise = async () => {
         await sleep(delay);
         if (this.__cannotPerform(from)) return false;
 
-        const func = () => this.__performTransitions(from, ...(transitions as any));
         this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
         const out = await func();
 

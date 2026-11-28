@@ -52,6 +52,10 @@
       "import": "./lib/interval.js",
       "types": "./lib/interval.d.ts"
     },
+    "./timeout": {
+      "import": "./lib/timeout.js",
+      "types": "./lib/timeout.d.ts"
+    },
     "./timer": {
       "import": "./lib/timer.js",
       "types": "./lib/timer.d.ts"
