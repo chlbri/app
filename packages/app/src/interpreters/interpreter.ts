@@ -694,6 +694,12 @@ export class AsyncInterpreter<
     });
 
     this.#collectedAfters.forEach(([from, after]) => {
+      const check = !this.__isInsideValue(from);
+      if (check) return;
+
+      // `#performAfter` arms its timeout guards eagerly, so it must only be
+      // built for active states: the inactive entries are filtered out below
+      // and their timers would never be cleared.
       const inner = entries.get(from);
       if (inner) {
         inner.after = this.#performAfter(from, after);

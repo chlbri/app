@@ -27,7 +27,7 @@ import { toDelay } from '#delays';
 import { toEmitterSrc } from '#emitters';
 import { toPredicate, type GuardConfig } from '#guards';
 import { flatMap, initialConfig, nextSV, nodeToValue, resolveNode } from '#states';
-import { decomposeSV, isStringEmpty, replaceAll } from '#utils';
+import { decomposeSV, deepEqual, isStringEmpty, replaceAll } from '#utils';
 import type {
   ActivityConfig,
   AlwaysConfig,
@@ -1789,6 +1789,15 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
           id,
           pauser: ({ interval }) => this._pauser(_delay, interval),
         });
+
+        this.__subscribe(
+          () => {
+            if (this.__cannotPerform(from)) {
+              promise.pause();
+            }
+          },
+          { equals: (prev, next) => deepEqual(prev.value, next.value) },
+        );
 
         this.__cachedIntervals.push(promise);
 
