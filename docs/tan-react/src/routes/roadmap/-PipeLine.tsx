@@ -7,7 +7,7 @@ import { Wrapper } from '@bemedev/hook-wrapper/component';
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { ChevronLeft, ChevronRight, Timer } from 'lucide-react';
-import { type FC } from 'react';
+import { type CSSProperties, type FC } from 'react';
 import { STAGES } from './-data';
 
 type MachineState = Extract<keyof typeof roadmapMachine.flat, string>;
@@ -29,9 +29,29 @@ export type RoadmapStage = (typeof ROADMAP_STAGES)[number];
 /** Radius of the stage ring, as a percentage of its square container. */
 const NODE_RADIUS = 38;
 
+const STAGE_COUNT = ROADMAP_STAGES.length;
+
+/** Angular width of one stage segment, in degrees. */
+const STAGE_ANGLE = 360 / STAGE_COUNT;
+
+/** Arc length of one stage segment, in `pathLength` units (normalized to 100). */
+const STAGE_ARC = 100 / STAGE_COUNT;
+
+/** Screen angle of stage `index`, clockwise from 3 o'clock. */
+const stageAngle = (index: number) => -90 + STAGE_ANGLE * index;
+
+/**
+ * Duration of the auto-advance delay declared on the machine, in milliseconds.
+ * The tick arc uses it exactly so the arc completes when the transition fires.
+ */
+const AUTO_DELAY_MS = (() => {
+  const delay = roadmapMachine.delays?.AUTO?.valueOf();
+  return typeof delay === 'number' ? delay : 6000;
+})();
+
 /** Position of stage `index` on the ring, starting at 12 o'clock. */
 const nodePosition = (index: number) => {
-  const angle = (-90 + (360 / ROADMAP_STAGES.length) * index) * (Math.PI / 180);
+  const angle = stageAngle(index) * (Math.PI / 180);
 
   return {
     left: `${50 + NODE_RADIUS * Math.cos(angle)}%`,
@@ -62,9 +82,9 @@ export const Pipeline: FC = () => {
       {/* Stage ring */}
       <div className='border-mono-line bg-mono-panel/70 rounded-2xl border p-6 sm:p-8'>
         <div className='relative mx-auto aspect-square w-full max-w-md sm:max-w-lg'>
-          {/* Rotating dashed ring the stages sit on */}
+          {/* Solid ring the stages sit on */}
           <svg
-            className='ring-dash absolute inset-0 h-full w-full'
+            className='absolute inset-0 h-full w-full'
             viewBox='0 0 100 100'
             aria-hidden='true'
           >
@@ -74,27 +94,35 @@ export const Pipeline: FC = () => {
               r='38'
               fill='none'
               stroke='var(--color-mono-line)'
-              strokeWidth='0.75'
-              strokeDasharray='3 3'
-              strokeLinecap='round'
+              strokeWidth='1'
             />
           </svg>
 
-          {/* Auto-advance arc, restarted by remounting it (key={stage}) */}
+          {/*
+           * Tick arc: only the segment from the current stage to the next one.
+           * Remounted per stage (key={stage}) so the arc restarts on every tick.
+           */}
           <Wrapper
             hook={() => {
               const status = hooks.state({ selector: s => s.status });
               const stage = hooks.state({ selector: s => s.value });
+              const index = ROADMAP_STAGES.indexOf(stage as RoadmapStage);
+              const fromIndex = index < 0 ? 0 : index;
 
-              return { isReady: status !== 'idle' && status !== 'stopped', stage };
+              return {
+                isReady: status !== 'idle' && status !== 'stopped',
+                stage,
+                startAngle: stageAngle(fromIndex),
+              };
             }}
           >
-            {({ isReady, stage }) =>
+            {({ isReady, stage, startAngle }) =>
               isReady && (
                 <svg
                   key={String(stage)}
-                  className='absolute inset-0 h-full w-full -rotate-90'
+                  className='absolute inset-0 z-[1] h-full w-full'
                   viewBox='0 0 100 100'
+                  style={{ transform: `rotate(${startAngle}deg)` }}
                   aria-hidden='true'
                 >
                   <circle
@@ -103,11 +131,18 @@ export const Pipeline: FC = () => {
                     r='38'
                     fill='none'
                     stroke='var(--color-mono-orange-light)'
-                    strokeWidth='1.25'
+                    strokeWidth='1.5'
                     pathLength={100}
-                    strokeDasharray={100}
+                    strokeDasharray={`${STAGE_ARC} 100`}
                     className='stage-progress-ring'
                     strokeLinecap='round'
+                    data-duration={AUTO_DELAY_MS}
+                    style={
+                      {
+                        '--stage-arc': STAGE_ARC,
+                        '--stage-duration': `${AUTO_DELAY_MS}ms`,
+                      } as CSSProperties
+                    }
                   />
                 </svg>
               )
@@ -125,8 +160,7 @@ export const Pipeline: FC = () => {
             {({ stage, ticks, status }) => {
               const isReady = status !== 'idle' && status !== 'stopped';
               const index = ROADMAP_STAGES.indexOf(stage as RoadmapStage);
-              const _delay = roadmapMachine.delays?.AUTO;
-              const delay = typeof _delay === 'number' ? _delay / 1000 : 0;
+              const delay = AUTO_DELAY_MS / 1000;
 
               return (
                 <div className='absolute inset-0 flex flex-col items-center justify-center px-16 text-center'>
@@ -188,7 +222,7 @@ export const Pipeline: FC = () => {
                   onClick={() => goTo(name)}
                   style={nodePosition(i)}
                   className={cn(
-                    'group absolute flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border transition-all sm:h-16 sm:w-16',
+                    'group absolute z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border shadow-lg shadow-black/50 transition-all sm:h-16 sm:w-16',
                     active
                       ? 'glow-pulse border-mono-orange-light/60 bg-mono-orange-light/10'
                       : done

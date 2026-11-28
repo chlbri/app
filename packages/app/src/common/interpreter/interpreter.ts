@@ -1128,8 +1128,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @returns A subscriber object of type {@linkcode Subscriber}.
    */
-  // @ts-expect-error Already used recursively
-  private __subscribe: AddSubscriber_F<Ct> = (_subscriber, options) => {
+  protected __subscribe: AddSubscriber_F<Ct> = (_subscriber, options) => {
     const events = this.__machine.eventsList;
     const subscriber = createSubscriber<Ct>(_subscriber, options, ...events);
     this.__innerSubscribers.add(subscriber as any);

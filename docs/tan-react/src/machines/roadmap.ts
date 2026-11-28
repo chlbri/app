@@ -83,7 +83,7 @@ export const roadmapMachine = createMachine(
   },
 ).provideOptions(({ assign }) => ({
   actions: { tick: assign('ticks', ({ context }) => context.ticks + 1) },
-  delays: { AUTO: 16000 },
+  delays: { AUTO: 10_000 },
 }));
 
 export type RoadmapService = SyncInterpreterFrom<typeof roadmapMachine>;

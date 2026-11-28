@@ -55,30 +55,21 @@ html {
   }
 }
 
-/* Roadmap stage progress — a circular arc, restarted by remounting
- * the ring (key={stage}). pathLength is normalized to 100. */
+/* Roadmap stage tick — the arc of a single transition, restarted by
+ * remounting the ring (key={stage}). `pathLength` is normalized to 100, so
+ * `--stage-arc` is one stage segment and `--stage-duration` mirrors the
+ * machine's AUTO delay (also exposed as `data-duration`). */
 .stage-progress-ring {
-  stroke-dashoffset: 100;
-  animation: stage-progress-ring 6s linear forwards;
+  stroke-dashoffset: var(--stage-arc, 16.667);
+  animation: stage-progress-ring var(--stage-duration, 6s) linear forwards;
 }
 
 @keyframes stage-progress-ring {
   from {
-    stroke-dashoffset: 100;
+    stroke-dashoffset: var(--stage-arc, 16.667);
   }
   to {
     stroke-dashoffset: 0;
-  }
-}
-
-/* Slowly rotating dashed ring linking the pipeline stages. */
-.ring-dash {
-  animation: ring-dash 12s linear infinite;
-}
-
-@keyframes ring-dash {
-  to {
-    transform: rotate(360deg);
   }
 }
 

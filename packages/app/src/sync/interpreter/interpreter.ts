@@ -48,6 +48,7 @@ import type {
 
 import type { ExecuteActivity_F, InterpretArgs, Mode } from '#common/interpreter';
 
+import { deepEqual } from '#utils';
 import type {
   AddSubscriber_F,
   AnyInterpreter,
@@ -375,10 +376,8 @@ export class SyncInterpreter<
         }
 
         const transitions = toArray.typed(transition);
-        setTimeout(() => {
-          if (this.__cannotPerform(from)) return;
+        const time = setTimeout(() => {
           this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
-
           const target = this.__performTransitions(...(transitions as any));
 
           if (target === false) {
@@ -390,6 +389,13 @@ export class SyncInterpreter<
             this._next();
           }
         }, delay);
+
+        this.__subscribe(
+          () => {
+            if (this.__cannotPerform(from)) clearTimeout(time);
+          },
+          { equals: (one, two) => deepEqual(one.value, two.value) },
+        );
       });
     };
   };
