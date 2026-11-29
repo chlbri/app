@@ -1,9 +1,4 @@
 {
   "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "outDir": "./lib",
-    "rootDir": "./src",
-    "jsx": "react",
-    "paths": { "#tester": ["./src/constructTests.ts"] }
-  }
+  "compilerOptions": { "outDir": "./lib", "rootDir": "./src", "jsx": "react-jsx" }
 }

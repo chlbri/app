@@ -89,8 +89,8 @@ export const Route = createFileRoute('/')({
                     Interpreter Status
                   </div>
                   <div className='flex items-center gap-2'>
-                    <CanStop
-                      render={canStop => (
+                    <CanStop>
+                      {canStop => (
                         <span
                           className={cn(
                             'h-3 w-3 rounded-full',
@@ -100,7 +100,7 @@ export const Route = createFileRoute('/')({
                           )}
                         />
                       )}
-                    />
+                    </CanStop>
                     <Status />
                   </div>
                 </div>
@@ -128,8 +128,8 @@ export const Route = createFileRoute('/')({
                       <Activity className='h-5 w-5 text-emerald-400' /> State
                       Inspector
                     </span>
-                    <StateValue
-                      render={v => {
+                    <StateValue>
+                      {v => {
                         const variant = v.includes('speed_high')
                           ? 'purple'
                           : v.includes('speed_low')
@@ -138,7 +138,7 @@ export const Route = createFileRoute('/')({
 
                         return <Badge variant={variant}>{v}</Badge>;
                       }}
-                    />
+                    </StateValue>
                   </CardTitle>
                   <CardDescription>
                     Current hierarchical state value and active tags
@@ -173,8 +173,8 @@ export const Route = createFileRoute('/')({
                     </div>
 
                     <div className='flex items-center gap-2'>
-                      <CanStop
-                        render={disabled => (
+                      <CanStop>
+                        {disabled => (
                           <Button
                             variant='outline'
                             size='icon'
@@ -184,10 +184,10 @@ export const Route = createFileRoute('/')({
                             <Minus className='h-4 w-4' />
                           </Button>
                         )}
-                      />
+                      </CanStop>
 
-                      <CanStop
-                        render={disabled => (
+                      <CanStop>
+                        {disabled => (
                           <Button
                             variant='default'
                             size='icon'
@@ -197,7 +197,7 @@ export const Route = createFileRoute('/')({
                             <Plus className='h-4 w-4' />
                           </Button>
                         )}
-                      />
+                      </CanStop>
                     </div>
                   </div>
                 </CardContent>
@@ -216,8 +216,8 @@ export const Route = createFileRoute('/')({
                 <CardContent>
                   <div className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
                     <ActivateCounters />
-                    <CanStop
-                      render={disabled => (
+                    <CanStop>
+                      {disabled => (
                         <Button
                           variant='secondary'
                           onClick={sendEvent('ACCELERATE')}
@@ -227,9 +227,9 @@ export const Route = createFileRoute('/')({
                           <Flame className='h-4 w-4 text-amber-400' /> ACCELERATE
                         </Button>
                       )}
-                    />
-                    <CanStop
-                      render={disabled => (
+                    </CanStop>
+                    <CanStop>
+                      {disabled => (
                         <Button
                           variant='secondary'
                           onClick={sendEvent('DECELERATE')}
@@ -239,9 +239,9 @@ export const Route = createFileRoute('/')({
                           <Gauge className='h-4 w-4 text-sky-400' /> DECELERATE
                         </Button>
                       )}
-                    />
-                    <CanStop
-                      render={disabled => (
+                    </CanStop>
+                    <CanStop>
+                      {disabled => (
                         <Button
                           variant='destructive'
                           onClick={sendEvent('STOP')}
@@ -251,7 +251,7 @@ export const Route = createFileRoute('/')({
                           <Square className='h-4 w-4' /> STOP COUNTERS
                         </Button>
                       )}
-                    />
+                    </CanStop>
                   </div>
 
                   <Reset />
@@ -295,14 +295,14 @@ export const Route = createFileRoute('/')({
                     <div className='font-mono text-xs text-teal-400'>
                       useService(service, &#123; selector: s =&gt; s.value &#125;)
                     </div>
-                    <StateValue
-                      render={v => (
+                    <StateValue>
+                      {v => (
                         <div className='text-sm font-semibold text-slate-200'>
                           State Value:{' '}
                           <span className='font-bold text-white'>{v}</span>
                         </div>
                       )}
-                    />
+                    </StateValue>
                   </div>
                 </CardContent>
               </Card>

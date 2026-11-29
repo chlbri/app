@@ -81,6 +81,9 @@
   "dependencies": {
     "@bemedev/typings": "catalog:"
   },
+  "bundleDependencies": [
+    "@bemedev/app-utils-bemedev"
+  ],
   "devDependencies": {
     "@bemedev/app-utils-bemedev": "workspace:^",
     "@bemedev/dev-utils": "catalog:",

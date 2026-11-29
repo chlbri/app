@@ -1,9 +1,13 @@
 import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
+import { expandFn, type NOmit } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
+import { ReactNode } from 'react';
 import type { UseStateOptions } from './types';
 import { useCan } from './useCan';
 import { useIsInside } from './useIsInside';
 import { useState } from './useState';
+import { wrap as _wrap } from './wrap';
+import { Wrapper, WrapperProps } from './Wrapper';
 
 /**
  * React hook that binds state management, event checking, and hierarchy querying for a service.
@@ -26,13 +30,36 @@ export function useService<const Ct extends Contract = Contract>(service: {
   state: State<Ct>;
   canEvents: (...events: ContractEventType<Ct>[]) => boolean;
 }) {
+  const wrap = expandFn(
+    <T = State<Ct>>(
+      selector: (state: State<Ct>) => T,
+      options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
+    ) => {
+      return _wrap(service, { ...options, selector });
+    },
+    {
+      noParams: <T = State<Ct>>(
+        selector: (state: State<Ct>) => T,
+        children: (data: T) => ReactNode,
+        options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
+      ) => {
+        return () => _wrap(service, { ...options, selector })({ children });
+      },
+    },
+  );
+
   return {
+    can: useCan(service),
+    isInside: useIsInside(service),
+    wrap,
+
     state: <T = State<Ct>>(options?: UseStateOptions<Ct, T>) => {
       return useState(service, options);
     },
 
-    can: useCan(service),
-    isInside: useIsInside(service),
+    Wrapper: <T = State<Ct>>(args: NOmit<WrapperProps<Ct, T>, 'service'>) => {
+      return Wrapper({ ...args, service });
+    },
   };
 }
 
