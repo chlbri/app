@@ -1,11 +1,11 @@
 import { counterMachine } from '#/machines/counter';
-import { cn } from '#/ui/cn';
 import { Logs } from '#/ui/components/Logs';
 import { MachineConfig } from '#/ui/components/MachineConfig';
 import { Tags } from '#/ui/components/tags';
 import { ONE_SECOND, useSecondTicks } from '#/ui/hooks/useTicks';
 import { wrap } from '@bemedev/hook-wrapper';
 import { createFileRoute } from '@tanstack/react-router';
+import { cn } from 'cn';
 import {
   Activity,
   Code2,
