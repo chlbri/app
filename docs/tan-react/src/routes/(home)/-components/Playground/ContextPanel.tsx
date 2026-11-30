@@ -10,11 +10,11 @@ export const ContextPanel: FC = () => {
   return (
     <hooks.Wrapper selector={({ context }) => context}>
       {({ attempts, result, startedAt }) => (
-        <div className='border-mono-line bg-mono-bg rounded-xl border p-4'>
-          <div className='text-mono-comment mb-2 flex items-center gap-1.5 font-mono text-xs'>
-            <FileJson className='h-3.5 w-3.5' /> context (assign only)
+        <div className='border-mono-line bg-mono-bg rounded-lg border p-3'>
+          <div className='text-mono-comment mb-1.5 flex items-center gap-1.5 font-mono text-[11px]'>
+            <FileJson className='h-3 w-3' /> context (assign only)
           </div>
-          <pre className='text-mono-fg overflow-x-auto font-mono text-xs leading-relaxed'>
+          <pre className='text-mono-fg overflow-x-auto font-mono text-[10px] leading-snug'>
             {JSON.stringify({ attempts, result, startedAt }, null, 2)}
           </pre>
         </div>

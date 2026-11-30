@@ -4,35 +4,23 @@ import { CONTROL_VARIANTS, type ControlVariant } from '../../-data';
 
 export const ControlButton: FC<{
   label: string;
-  hint: string;
   variant?: ControlVariant;
   disabled?: boolean;
   onClick: () => void;
-}> = ({ label, hint, variant = 'default', disabled, onClick }) => (
+}> = ({ label, variant = 'default', disabled, onClick }) => (
   <button
     type='button'
     disabled={disabled}
     onClick={onClick}
     className={cn(
-      'relative flex cursor-pointer flex-col items-center gap-1 overflow-hidden rounded-xl border p-3 transition-all active:scale-[0.98] disabled:cursor-not-allowed',
+      'relative max-w-max flex cursor-pointer flex-col items-center gap-0.5 overflow-hidden rounded-lg border py-2 px-3 xs:px-5 transition-all active:scale-[0.98] disabled:cursor-not-allowed',
       disabled ? 'border-mono-line/60 bg-mono-bg/50' : CONTROL_VARIANTS[variant],
     )}
   >
     <span
-      className={cn(
-        'text-mono-fg font-mono text-sm font-bold',
-        disabled && 'opacity-40',
-      )}
+      className={cn('text-mono-fg font-mono font-bold', disabled && 'opacity-40')}
     >
       {label}
-    </span>
-    <span
-      className={cn(
-        'text-mono-comment font-mono text-[10px] leading-tight',
-        disabled && 'opacity-40',
-      )}
-    >
-      {hint}
     </span>
 
     {disabled && (

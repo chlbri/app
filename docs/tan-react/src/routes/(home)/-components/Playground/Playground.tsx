@@ -25,11 +25,11 @@ export const Playground: FC = () => {
   }, [service]);
 
   return (
-    <div className='grid grid-cols-1 gap-6 xl:grid-cols-[1.15fr_1fr]'>
+    <div className='grid grid-cols-1 gap-4 xl:grid-cols-[1.15fr_1fr]'>
       {/* Live machine panel */}
-      <Card className='space-y-6'>
-        <CardHeader>
-          <CardTitle className='justify-between'>
+      <Card className='space-y-4 p-4'>
+        <CardHeader className='pb-2'>
+          <CardTitle className='justify-between text-base'>
             <span className='flex items-center gap-2'>
               <Boxes className='text-mono-orange-light h-5 w-5' /> docsMachine
             </span>
@@ -38,13 +38,13 @@ export const Playground: FC = () => {
           </CardTitle>
         </CardHeader>
 
-        <CardContent className='relative space-y-6'>
+        <CardContent className='relative space-y-4'>
           <StateRing />
           <LoadingHint />
           <Controls />
 
           {/* Context + log */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
+          <div className='grid grid-cols-1 gap-3 md:grid-cols-2'>
             <ContextPanel />
             <TransitionLog />
           </div>
@@ -52,15 +52,19 @@ export const Playground: FC = () => {
       </Card>
 
       {/* Declared config panel */}
-      <div className='space-y-4'>
-        <div className='text-mono-dim flex items-center gap-2 font-sans text-sm'>
+      <div className='space-y-3'>
+        <div className='text-mono-dim flex items-center gap-2 font-sans text-xs leading-snug'>
           <Play className='text-mono-orange-light h-4 w-4' />
           The panel on the left is driven by this exact declaration — config (data) +
           options (implementations) + interpreter (runtime):
         </div>
-        <CodeBlock code={PLAYGROUND_CONFIG} title='docs.machine.ts' />
+        <CodeBlock
+          code={PLAYGROUND_CONFIG}
+          title='docs.machine.ts'
+          bodyClassName='max-h-96 overflow-y-auto leading-snug'
+        />
 
-        <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+        <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
           <LearnCard
             icon={<CheckCircle2 className='text-mono-green h-4 w-4' />}
             title='Impossible by construction'

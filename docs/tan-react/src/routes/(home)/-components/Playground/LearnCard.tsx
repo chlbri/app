@@ -6,11 +6,15 @@ export const LearnCard: FC<{ icon: ReactNode; title: string; body: string }> = (
   title,
   body,
 }) => (
-  <div className='border-mono-line bg-mono-panel/60 rounded-xl border p-4'>
-    <div className='flex items-center gap-2'>
+  <div className='border-mono-line bg-mono-panel/60 flex flex-col gap-2 rounded-lg border p-3'>
+    <div className='flex items-center gap-1.5'>
       {icon}
-      <span className='text-mono-fg font-sans text-sm font-semibold'>{title}</span>
+      <span className='text-mono-fg font-sans text-xs font-semibold'>{title}</span>
     </div>
-    <p className='text-mono-dim mt-2 font-sans text-xs leading-relaxed'>{body}</p>
+    <div className='flex flex-1 items-center'>
+      <p className='text-mono-dim mt-1.5 font-sans text-[11px] leading-snug'>
+        {body}
+      </p>
+    </div>
   </div>
 );

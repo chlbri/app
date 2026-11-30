@@ -1,3 +1,5 @@
+import { AUTO_DELAY_MS } from './-components/helpers';
+
 export const RING_RADIUS = 36;
 
 export const NODES = [
@@ -219,7 +221,7 @@ export const PLAYGROUND_CONFIG = `const docsMachine = createMachine(
 ).provideOptions(({ assign }) => ({
   actions: { tick: assign('attempts', ({ context }) => context.attempts + 1) },
   guards: { canFetch: ({ context }) => context.attempts < 3 },
-  delays: { RESOLVE: 1600 },
+  delays: { RESOLVE: ${AUTO_DELAY_MS} },
 }));`;
 
 export const CONTROLS = [

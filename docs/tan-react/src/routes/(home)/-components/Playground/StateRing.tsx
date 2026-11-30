@@ -10,7 +10,7 @@ export const StateRing: FC = () => {
   const hooks = useService(service);
 
   return (
-    <div className='border-mono-line bg-mono-bg/40 relative mx-auto aspect-square w-full max-w-sm rounded-2xl border p-4 sm:max-w-md'>
+    <div className='border-mono-line bg-mono-bg/40 relative mx-auto aspect-square w-full max-w-80 rounded-xl border p-2 sm:max-w-96'>
       <svg
         className='absolute inset-0 h-full w-full'
         viewBox='0 0 100 100'
@@ -57,7 +57,7 @@ export const StateRing: FC = () => {
               style={nodePosition(index)}
               aria-current={active ? 'step' : undefined}
               className={cn(
-                'absolute flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0.5 rounded-full border text-center shadow-lg shadow-black/40 transition-all sm:h-24 sm:w-24',
+                'absolute flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0 rounded-full border text-center shadow-md shadow-black/40 transition-all sm:h-14 sm:w-14',
                 active
                   ? cn('glow-pulse z-10', node.border)
                   : 'border-mono-line bg-mono-bg/70 opacity-60',
@@ -65,7 +65,7 @@ export const StateRing: FC = () => {
             >
               <span
                 className={cn(
-                  'font-mono text-xs font-bold sm:text-sm',
+                  'font-mono text-[10px] font-bold sm:text-[11px]',
                   active ? node.cls : 'text-mono-comment',
                 )}
               >
@@ -73,7 +73,7 @@ export const StateRing: FC = () => {
               </span>
               <span
                 className={cn(
-                  'font-mono text-[9px]',
+                  'font-mono text-[8px]',
                   active ? 'text-mono-fg' : 'text-mono-comment/70',
                 )}
               >
@@ -96,33 +96,33 @@ export const StateRing: FC = () => {
           const activeNode = NODES.find(node => node.name === value);
 
           return (
-            <div className='absolute inset-0 flex flex-col items-center justify-center px-14 text-center sm:px-20'>
-              <span className='text-mono-comment font-mono text-[10px] font-bold tracking-widest uppercase'>
+            <div className='absolute inset-0 flex flex-col items-center justify-center px-9 text-center sm:px-11'>
+              <span className='text-mono-comment font-mono text-[8px] font-bold tracking-widest uppercase'>
                 current state
               </span>
               <span
                 className={cn(
-                  'mt-1 font-mono text-xl font-bold sm:text-2xl',
+                  'mt-0.5 font-mono text-base font-bold sm:text-lg',
                   activeNode?.cls ?? 'text-mono-fg',
                 )}
               >
                 {String(value)}
               </span>
-              <span className='mt-2 flex flex-wrap justify-center gap-1'>
+              <span className='mt-1 flex flex-wrap justify-center gap-1'>
                 {tags.map(tag => (
                   <span
                     key={tag}
-                    className='border-mono-line text-mono-dim rounded-full border px-1.5 font-mono text-[9px]'
+                    className='border-mono-line text-mono-dim rounded-full border px-1 font-mono text-[8px]'
                   >
                     #{tag}
                   </span>
                 ))}
               </span>
-              <span className='text-mono-dim mt-2 font-mono text-[10px]'>
+              <span className='text-mono-dim mt-1 font-mono text-[9px]'>
                 attempts{' '}
                 <span className='text-mono-purple font-bold'>{attempts}</span> / 3
               </span>
-              <span className='text-mono-comment mt-1 font-mono text-[10px]'>
+              <span className='text-mono-comment mt-0.5 font-mono text-[9px]'>
                 status <span className='text-mono-cyan'>{String(status)}</span>
               </span>
             </div>

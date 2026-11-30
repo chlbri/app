@@ -14,9 +14,9 @@ export const LoadingHint: FC = () => {
     <hooks.Wrapper selector={({ value }) => value === 'loading'}>
       {loading =>
         loading ? (
-          <div className='absolute top-2 flex w-full items-center justify-center'>
-            <div className='border-mono-yellow/30 bg-mono-yellow/5 text-mono-yellow text-2xs flex w-80 animate-bounce items-center justify-center gap-2 rounded-xl border px-3 py-1 font-mono'>
-              <Timer className='size-4 animate-pulse' />
+          <div className='absolute top-1 flex w-full items-center justify-center'>
+            <div className='border-mono-yellow/30 bg-mono-yellow/5 text-mono-yellow flex w-64 animate-bounce items-center justify-center gap-2 rounded-lg border px-2 py-1 font-mono text-[9px]'>
+              <Timer className='size-3 animate-pulse' />
               after RESOLVE → /success in {DELAY}s — leave now and the timer is
               discarded
             </div>
