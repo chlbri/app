@@ -5,7 +5,7 @@
 <details>
 <summary>
 
-## **[4.0.0] - 30/11/2026** => _19:50_
+## **[4.0.1] - 30/11/2026** => _19:50_
 
 </summary>
 
@@ -18,7 +18,7 @@
 
 ### Dependencies
 
-- **Workspace Dependencies**: Bump version to 4.0.0 to align with the workspace
+- **Workspace Dependencies**: Bump version to 4.0.1 to align with the workspace
   release of `@bemedev/app`.
 
 </details>

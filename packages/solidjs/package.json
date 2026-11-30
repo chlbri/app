@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-solidjs",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "description": "Middleware between @bemedev/app-ts and solidjs",
   "keywords": [
     "app",
