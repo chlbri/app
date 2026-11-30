@@ -78,7 +78,7 @@ export function CodeBlock({ code, lang = 'ts', title, className }: CodeBlockProp
         </span>
       </div>
 
-      <pre className='overflow-x-auto p-4 font-mono text-[13px] leading-relaxed'>
+      <pre className='overflow-x-auto p-4 font-mono text-xs leading-relaxed md:text-sm'>
         <code>
           {lines.map((line, i) => (
             <div key={i} className='flex min-w-max'>
