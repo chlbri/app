@@ -32,7 +32,7 @@ export function QaHero() {
         <h1 className='max-w-4xl font-sans text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl'>
           <span className='text-mono-fg'>Questions </span>
           <span className='text-mono-green'>&amp;</span>
-          <span className='text-mono-fg'> answers</span>
+          <span className='text-mono-fg'> Answers</span>
         </h1>
 
         <p className='text-mono-dim max-w-2xl font-sans text-base leading-relaxed'>
