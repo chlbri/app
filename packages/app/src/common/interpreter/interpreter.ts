@@ -477,6 +477,20 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__initialNode = this.__resolveNode(this.__initialConfig);
   }
 
+  #uncache = (args: { id: string; stop: () => any }[]) => {
+    this.__subscribe(
+      () => {
+        args.forEach(({ id, stop }) => {
+          const from = this.__getFrom(id);
+          const check = this.__cannotPerform(from);
+          if (check) stop();
+        });
+      },
+      { equals: (prev, next) => deepEqual(prev.value, next.value) },
+    );
+    return args;
+  };
+
   /**
    * Internal initialization helper configuring state machine reference and structures.
    *
@@ -500,6 +514,8 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__collectEmitterConfigs();
     this.__collectChildrenConfig();
     this.__throwing();
+    this.#uncache(this.__cachedTimeouts);
+    this.#uncache(this.__cachedIntervals);
   };
 
   /**
@@ -637,7 +653,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @returns The origin state path string.
    */
-  private __timeoutFrom = (id: string) => {
+  private __getFrom = (id: string) => {
     const index = id.lastIndexOf('::');
     return index < 0 ? id : id.substring(0, index);
   };
@@ -665,7 +681,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    */
   private __disposeInvalidTimeouts = () => {
     this.__cachedTimeouts = this.__cachedTimeouts.filter(timeout => {
-      const from = this.__timeoutFrom(timeout.id);
+      const from = this.__getFrom(timeout.id);
       const check = this.__isInsideValue(from);
       if (!check) timeout.pause();
       return check;
@@ -1791,15 +1807,6 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
           pauser: ({ interval }) => this._pauser(_delay, interval),
         });
 
-        this.__subscribe(
-          () => {
-            if (this.__cannotPerform(from)) {
-              promise.pause();
-            }
-          },
-          { equals: (prev, next) => deepEqual(prev.value, next.value) },
-        );
-
         this.__cachedIntervals.push(promise);
 
         return id;
@@ -1881,20 +1888,12 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
       timeout,
       pauser: ({ timeout }) => {
         const check1 = timeout > DEFAULT_MAX_TIME_PROMISE;
-        /* v8 ignore else -- @preserve */
         if (check1) this._addWarning(`Delay ${delay} is too long`);
-
         return check1;
       },
     });
-    this.__cachedTimeouts.push(out);
 
-    this.__subscribe(
-      () => {
-        if (this.__cannotPerform(from)) out.stop();
-      },
-      { equals: (one, two) => deepEqual(one.value, two.value) },
-    );
+    this.__cachedTimeouts.push(out);
     return out;
   };
 
