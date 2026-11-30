@@ -44,6 +44,16 @@
   --color-mono-cyan: #66d9ef;
   --color-mono-purple: #ae81ff;
   --animate-wiggle: wiggle 1s ease-in-out infinite;
+}
+
+/*
+ * `inline` is required here: the value references `--stage-duration`, which is
+ * set per-element (on the <circle>). A regular `@theme` entry is emitted on
+ * `:root`, so `var(--stage-duration, 6s)` would be resolved there (falling back
+ * to 6s) and the resolved value inherited, ignoring the element's own value.
+ * Inlining makes the utility resolve the variable on the element itself.
+ */
+@theme inline {
   --animate-ring: stage-progress-ring var(--stage-duration, 6s) linear forwards;
 }
 
@@ -137,7 +147,7 @@ body {
 /* The ring conveys timing rather than decoration, so keep it but slow the
  * sweep when the user asks for reduced motion. */
 @media (prefers-reduced-motion: reduce) {
-  .stage-progress-ring {
+  .animate-ring {
     animation-duration: calc(var(--stage-duration, 6s) * 2);
   }
 }

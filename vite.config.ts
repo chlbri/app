@@ -28,6 +28,7 @@ export default defineConfig({
     jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
     categories: { correctness: 'off' },
     env: { builtin: true, node: true },
+    options: { typeAware: true, typeCheck: true },
 
     ignorePatterns: [
       '**/node_modules',
@@ -42,9 +43,8 @@ export default defineConfig({
       '**/*.mjs',
       '**/*.js',
       '**/*.cjs',
+      '**/*.gen.ts',
     ],
-
-    options: { typeAware: true, typeCheck: true },
 
     rules: {
       'vite-plus/prefer-vite-plus-imports': 'error',
