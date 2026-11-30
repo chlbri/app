@@ -5,6 +5,29 @@
 <details>
 <summary>
 
+## **[4.0.0-beta-03] - 30/11/2026** => _17:21_
+
+</summary>
+
+### Features
+
+- **Wrapper utilities**: add `wrap` and `Wrapper` helpers backed by
+  `@bemedev/hook-wrapper`, returning render-prop components bound to a service and
+  its selection options.
+- **Service helpers**: expose `wrap` and `Wrapper` through the object returned by
+  `useService`.
+
+### Dependencies
+
+- Add `@bemedev/hook-wrapper` as a dependency.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[3.3.1] - 26/11/2026** => _18:31_
 
 </summary>

@@ -8,6 +8,8 @@ import type { SyncInterpreterFrom } from '@bemedev/app/types';
  * The roadmap page of the documentation site is driven by this machine:
  * - `after AUTO` advances automatically (a delayed transition),
  * - `NEXT` / `PREV` navigate manually, and wrap around the cycle,
+ * - `CONTRACT`, `GENERATE`, `OPTIONS`, `MACHINE`, `SERVICE` and `APP`
+ *   jump directly to their stage from anywhere,
  * - the `tick` action counts every observed transition in the context,
  *   proving that `assign` runs on each move.
  */
@@ -25,6 +27,14 @@ export type RoadmapStage = (typeof ROADMAP_STAGES)[number];
 export const roadmapMachine = createMachine(
   {
     initial: 'contract',
+    on: {
+      CONTRACT: '/contract',
+      GENERATE: '/generate',
+      OPTIONS: '/options',
+      MACHINE: '/machine',
+      SERVICE: '/service',
+      APP: '/app',
+    },
     states: {
       contract: {
         tags: ['stage_contract'],
@@ -78,7 +88,16 @@ export const roadmapMachine = createMachine(
   },
   {
     context: type({ ticks: 'number' }),
-    eventsMap: type({ NEXT: 'never', PREV: 'never' }),
+    eventsMap: type({
+      NEXT: 'never',
+      PREV: 'never',
+      CONTRACT: 'never',
+      GENERATE: 'never',
+      OPTIONS: 'never',
+      MACHINE: 'never',
+      SERVICE: 'never',
+      APP: 'never',
+    }),
     sync: true,
   },
 ).provideOptions(({ assign }) => ({

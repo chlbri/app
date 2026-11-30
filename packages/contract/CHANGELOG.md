@@ -5,6 +5,22 @@
 <details>
 <summary>
 
+## **[4.0.0-beta-03] - 30/11/2026** => _17:21_
+
+</summary>
+
+### Dependencies
+
+- Bundle `@bemedev/app-utils-bemedev` through `bundleDependencies` so the package
+  resolves its helpers when installed standalone.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.0.0-beta-02] - 28/11/2026** => _12:50_
 
 </summary>

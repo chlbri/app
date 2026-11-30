@@ -14,7 +14,7 @@
   "code_actions_on_format": { "source.organizeImports": true },
   "languages": {
     "CSS": {
-      "language_servers": ["tailwindcss-intellisense-css"],
+      "language_servers": ["tailwindcss-intellisense-css", "oxfmt"],
       "format_on_save": "on",
       "prettier": { "allowed": false },
       "formatter": [{ "language_server": { "name": "oxfmt" } }]

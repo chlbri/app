@@ -4,7 +4,6 @@
     "outDir": "./lib",
     "jsx": "preserve",
     "jsxImportSource": "solid-js",
-    "rootDir": "./src",
-    "paths": { "#tester": ["./src/constructTests.ts"] }
+    "rootDir": "./src"
   }
 }

@@ -1,3 +1,34 @@
+import { AUTO_DELAY_MS } from './-components/helpers';
+
+export const RING_RADIUS = 36;
+
+export const NODES = [
+  {
+    name: 'idle',
+    tag: 'ready',
+    cls: 'text-mono-cyan',
+    border: 'border-mono-cyan/50 bg-mono-cyan/10',
+  },
+  {
+    name: 'loading',
+    tag: 'busy',
+    cls: 'text-mono-yellow',
+    border: 'border-mono-yellow/50 bg-mono-yellow/10',
+  },
+  {
+    name: 'success',
+    tag: 'done',
+    cls: 'text-mono-green',
+    border: 'border-mono-green/50 bg-mono-green/10',
+  },
+  {
+    name: 'error',
+    tag: 'failed',
+    cls: 'text-mono-red',
+    border: 'border-mono-red/50 bg-mono-red/10',
+  },
+] as const;
+
 /**
  * Static content of the home page: philosophy, quick start and the
  * @bemedev/app* family map. Pure data — the interactive parts of the page
@@ -190,5 +221,23 @@ export const PLAYGROUND_CONFIG = `const docsMachine = createMachine(
 ).provideOptions(({ assign }) => ({
   actions: { tick: assign('attempts', ({ context }) => context.attempts + 1) },
   guards: { canFetch: ({ context }) => context.attempts < 3 },
-  delays: { RESOLVE: 1600 },
+  delays: { RESOLVE: ${AUTO_DELAY_MS} },
 }));`;
+
+export const CONTROLS = [
+  { event: 'FETCH', hint: 'guarded transition', variant: 'default' },
+  { event: 'CANCEL', hint: 'exits loading — timer discarded', variant: 'outline' },
+  { event: 'FAIL', hint: 'manual error path', variant: 'destructive' },
+  { event: 'RETRY', hint: 'error → loading', variant: 'secondary' },
+  { event: 'RESET', hint: 'assign clears the context', variant: 'outline' },
+] as const;
+
+export const CONTROL_VARIANTS = {
+  default:
+    'border-mono-orange-light/50 bg-mono-orange-light/10 hover:bg-mono-orange-light/20',
+  outline: 'border-mono-line bg-mono-panel/60 hover:bg-mono-raise',
+  destructive: 'border-mono-red/40 bg-mono-red/10 hover:bg-mono-red/20',
+  secondary: 'border-mono-line bg-mono-raise/60 hover:bg-mono-line',
+} as const;
+
+export type ControlVariant = keyof typeof CONTROL_VARIANTS;

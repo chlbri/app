@@ -56,10 +56,19 @@ export interface CodeBlockProps {
   lang?: 'ts' | 'tsx' | 'bash';
   title?: string;
   className?: string;
+  /** Extra classes for the scrollable `<pre>` body. */
+  bodyClassName?: string;
 }
 
-export function CodeBlock({ code, lang = 'ts', title, className }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  lang = 'ts',
+  title,
+  className,
+  bodyClassName,
+}: CodeBlockProps) {
   const lines = code.replace(/\n$/, '').split('\n');
+  const snippetName = title ?? `snippet.${lang === 'bash' ? 'sh' : lang}`;
 
   return (
     <div
@@ -74,15 +83,23 @@ export function CodeBlock({ code, lang = 'ts', title, className }: CodeBlockProp
         <span className='bg-mono-green/80 h-2.5 w-2.5 rounded-full' />
 
         <span className='text-mono-comment ml-2 truncate font-mono text-xs'>
-          {title ?? `snippet.${lang === 'bash' ? 'sh' : lang}`}
+          {snippetName}
         </span>
       </div>
 
-      <pre className='overflow-x-auto p-4 font-mono text-[13px] leading-relaxed'>
+      <pre
+        tabIndex={0}
+        role='region'
+        aria-label={snippetName}
+        className={cn(
+          'overflow-y-auto overscroll-contain p-4 font-mono text-2xs md:text-xs leading-relaxed',
+          bodyClassName,
+        )}
+      >
         <code>
           {lines.map((line, i) => (
-            <div key={i} className='flex min-w-max'>
-              <span className='text-mono-comment/50 w-7 shrink-0 text-right select-none'>
+            <span key={i} className='flex min-w-max'>
+              <span className='text-mono-comment w-7 shrink-0 text-right select-none'>
                 {i + 1}
               </span>
               <span className='pl-4 whitespace-pre'>
@@ -92,7 +109,7 @@ export function CodeBlock({ code, lang = 'ts', title, className }: CodeBlockProp
                   </span>
                 ))}
               </span>
-            </div>
+            </span>
           ))}
         </code>
       </pre>

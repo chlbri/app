@@ -45,7 +45,7 @@
     "pretest": "vp run -r pretest",
     "posttest": "vp run size",
     "rm": "pnpm clean --lockfile --yes",
-    "up": "pnpm update !solid-js !@vitest/coverage-v8 !@vitest/ui --latest",
+    "up": "pnpm update -r !solid-js !@vitest/coverage-v8 !@vitest/ui --latest",
     "rm:lib": "pnpm run -r rm:lib",
     "generate:lib": "vp run -r generate:lib",
     "prepare": "husky"

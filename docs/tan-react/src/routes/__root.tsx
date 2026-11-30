@@ -18,6 +18,7 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'theme-color', content: '#272822' },
       { title: '@bemedev/app* — Official documentation' },
       {
         name: 'description',
@@ -26,6 +27,16 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
       },
     ],
     links: [
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      {
+        rel: 'preconnect',
+        href: 'https://fonts.gstatic.com',
+        crossOrigin: 'anonymous',
+      },
+      {
+        rel: 'stylesheet',
+        href: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@400;500;600;700;800&display=swap',
+      },
       { rel: 'stylesheet', href: appCss },
       { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
     ],
@@ -43,8 +54,13 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
           <HeadContent />
         </head>
         <body className='bg-mono-bg text-mono-fg selection:bg-mono-orange-light/30 selection:text-mono-fg flex min-h-screen flex-col font-sans antialiased'>
+          <a href='#main-content' className='skip-link'>
+            Skip to content
+          </a>
           <Header />
-          <div className='flex-1'>{children}</div>
+          <main id='main-content' tabIndex={-1} className='flex-1'>
+            {children}
+          </main>
           <Footer />
           <Scripts />
         </body>

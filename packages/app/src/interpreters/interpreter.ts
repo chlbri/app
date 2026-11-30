@@ -361,7 +361,6 @@ export class AsyncInterpreter<
   __executeActivity: ExecuteActivity_F = (from, activities) => {
     const callback = async () => {
       for (const activity of activities) {
-        if (this.__cannotPerform(from)) return;
         if (typeof activity === 'string') {
           await this.__performActions(from, activity);
           continue;
@@ -370,8 +369,6 @@ export class AsyncInterpreter<
         const check5 = await this.#performPredicates(
           ...toArray.typed(activity.guards),
         );
-
-        if (this.__cannotPerform(from)) return;
 
         if (check5) {
           const actions = toArray.typed(activity.actions);
@@ -569,13 +566,6 @@ export class AsyncInterpreter<
       const delayF = this.toDelayFn(_delay);
       const check0 = !isDefined(delayF);
       if (check0) return;
-      const delay = this.__executeDelay(delayF);
-
-      const check1 = delay > DEFAULT_MAX_TIME_PROMISE;
-      if (check1) {
-        this._addWarning(`Delay ${_delay} is too long`);
-        return;
-      }
 
       const id = `${from}::${_delay}`;
       const transitions = toArray.typed(transition);
@@ -612,7 +602,12 @@ export class AsyncInterpreter<
             );
           };
 
-          const timeout = this.__executeTimeout(from, _delay, delay, callback);
+          const timeout = this.__executeTimeout(
+            from,
+            _delay,
+            () => this.__executeDelay(delayF),
+            callback,
+          );
           this.#addTimeoutWaiter(timeout, resolve, reject);
 
           timeout.subscribe(state => {

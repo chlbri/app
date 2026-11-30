@@ -58,6 +58,7 @@ import {
   type Interval3,
   type Timeout3,
 } from '@bemedev/interval3';
+import type { TimerFn } from '@bemedev/interval3/types';
 import { getEntries, getExits, type CommonMachine } from '../machine';
 import { createSubscriber, type Subscriber } from '../subscriber';
 import type {
@@ -476,6 +477,20 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__initialNode = this.__resolveNode(this.__initialConfig);
   }
 
+  #uncache = (args: { id: string; stop: () => any }[]) => {
+    this.__subscribe(
+      () => {
+        args.forEach(({ id, stop }) => {
+          const from = this.__getFrom(id);
+          const check = this.__cannotPerform(from);
+          if (check) stop();
+        });
+      },
+      { equals: (prev, next) => deepEqual(prev.value, next.value) },
+    );
+    return args;
+  };
+
   /**
    * Internal initialization helper configuring state machine reference and structures.
    *
@@ -499,6 +514,8 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__collectEmitterConfigs();
     this.__collectChildrenConfig();
     this.__throwing();
+    this.#uncache(this.__cachedTimeouts);
+    this.#uncache(this.__cachedIntervals);
   };
 
   /**
@@ -636,7 +653,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @returns The origin state path string.
    */
-  private __timeoutFrom = (id: string) => {
+  private __getFrom = (id: string) => {
     const index = id.lastIndexOf('::');
     return index < 0 ? id : id.substring(0, index);
   };
@@ -664,7 +681,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    */
   private __disposeInvalidTimeouts = () => {
     this.__cachedTimeouts = this.__cachedTimeouts.filter(timeout => {
-      const from = this.__timeoutFrom(timeout.id);
+      const from = this.__getFrom(timeout.id);
       const check = this.__isInsideValue(from);
       if (!check) timeout.pause();
       return check;
@@ -1790,34 +1807,27 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
           pauser: ({ interval }) => this._pauser(_delay, interval),
         });
 
-        this.__subscribe(
-          () => {
-            if (this.__cannotPerform(from)) {
-              promise.pause();
-            }
-          },
-          { equals: (prev, next) => deepEqual(prev.value, next.value) },
-        );
-
         this.__cachedIntervals.push(promise);
-
         return id;
       };
 
       if (_interval) {
         const check = _interval.state === 'idle' || _interval.state === 'paused';
+
         if (check) {
           this.__cachedIntervals.splice(index, 1);
           const result = buildCallback();
           if (!result) return [];
           outs.push(result);
-        } else outs.push(id);
+        } else {
+          outs.push(id);
+        }
+
         continue;
       }
 
       const result = buildCallback();
       if (!result) return [];
-
       outs.push(result);
     }
 
@@ -1857,7 +1867,8 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @param from - The origin state path string.
    * @param delay - The delay name of the `after` transition.
-   * @param timeout - The computed delay in milliseconds.
+   * @param timeout - The duration computer of type {@linkcode TimerFn}, in
+   * milliseconds.
    * @param callback - The callback executed when the timeout fires.
    *
    * @returns The cached or newly created timeout instance of type
@@ -1866,14 +1877,24 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   protected __executeTimeout = (
     from: string,
     delay: string,
-    timeout: number,
+    timeout: TimerFn,
     callback: Fn,
   ) => {
     const id = `${from}::${delay}`;
     const _timeout = this.__cachedTimeouts.find(v => v.id === id);
     if (_timeout) return _timeout;
 
-    const out = this.createTimeout({ callback, id, timeout });
+    const out = this.createTimeout({
+      callback,
+      id,
+      timeout,
+      pauser: ({ timeout }) => {
+        const check1 = timeout > DEFAULT_MAX_TIME_PROMISE;
+        if (check1) this._addWarning(`Delay ${delay} is too long`);
+        return check1;
+      },
+    });
+
     this.__cachedTimeouts.push(out);
     return out;
   };

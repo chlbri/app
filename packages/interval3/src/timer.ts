@@ -13,6 +13,16 @@ export abstract class Timer3<T> {
   private __stateValue: TimerState = 'idle';
 
   /**
+   * Duration left before the timeout fires, in milliseconds.
+   */
+  protected __remaining!: number;
+
+  /**
+   * Timestamp at which the pending timeout was armed.
+   */
+  protected __startedAt = 0;
+
+  /**
    * Set of subscribed listeners of type `T`.
    */
   protected __subscribers = new Set<T>();
@@ -34,7 +44,11 @@ export abstract class Timer3<T> {
    * @returns `true` if state is `'idle'` or `'paused'`, otherwise `false`.
    */
   protected get __canStart(): boolean {
-    return this.__stateValue === 'idle' || this.__stateValue === 'paused';
+    return (
+      this.__stateValue === 'idle' ||
+      this.__stateValue === 'paused' ||
+      this.__stateValue === 'stopped'
+    );
   }
 
   /**
@@ -89,6 +103,7 @@ export abstract class Timer3<T> {
    * @returns Current state of type {@linkcode TimerState}.
    */
   abstract pause: () => TimerState;
+  abstract stop: () => TimerState;
 
   /**
    * Resumes the timer lifecycle by invoking {@linkcode Timer3.start}.
@@ -110,8 +125,15 @@ export abstract class Timer3<T> {
    * Disposes the timer by resetting its state and clearing subscribers.
    */
   dispose = () => {
+    this.stop();
     this.state = 'disposed';
     this.__subscribers.clear();
+  };
+
+  protected __remain = () => {
+    const elapsed = Date.now() - this.__startedAt;
+    const __remaining2 = Math.max(0, this.__remaining - elapsed);
+    this.__remaining = __remaining2 === 0 ? this.__remaining : __remaining2;
   };
 
   /**
