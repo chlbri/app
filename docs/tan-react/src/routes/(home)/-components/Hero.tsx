@@ -1,5 +1,5 @@
 import { Badge } from '#/ui/components/badge';
-import { ArrowRight, BookOpen, Cpu, GitBranch, Link } from 'lucide-react';
+import { ArrowRight, Cpu, GitBranch, Link } from 'lucide-react';
 
 export const HeroSection = () => {
   return (
@@ -43,16 +43,6 @@ export const HeroSection = () => {
             From contract to app
             <ArrowRight className='h-5 w-5' />
           </Link>
-
-          <a
-            href='https://github.com/chlbri/app/tree/main/docs/markdown'
-            target='_blank'
-            rel='noreferrer'
-            className='border-mono-line bg-mono-panel/60 text-mono-dim hover:bg-mono-raise hover:text-mono-fg inline-flex min-h-12 items-center gap-2 rounded-xl border px-6 text-base font-medium transition'
-          >
-            <BookOpen className='h-5 w-5' />
-            Written docs
-          </a>
 
           <a
             href='https://github.com/chlbri/app'

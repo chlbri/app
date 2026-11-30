@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-reactjs",
-  "version": "4.0.0-beta-02",
+  "version": "4.0.0-beta-03",
   "description": "Middleware between @bemedev/app and reactjs",
   "keywords": [
     "app",

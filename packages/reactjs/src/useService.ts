@@ -1,13 +1,14 @@
 import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
 import { expandFn, type NOmit } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { UseStateOptions } from './types';
 import { useCan } from './useCan';
 import { useIsInside } from './useIsInside';
 import { useState } from './useState';
 import { wrap as _wrap } from './wrap';
-import { Wrapper, WrapperProps } from './Wrapper';
+import type { WrapperProps } from './Wrapper';
+import { Wrapper } from './Wrapper';
 
 /**
  * React hook that binds state management, event checking, and hierarchy querying for a service.
@@ -21,7 +22,8 @@ import { Wrapper, WrapperProps } from './Wrapper';
  * @param service.state - Current state derived from the contract.
  * @param service.canEvents - Method to check event execution capability.
  *
- * @returns Service hooks object containing `state`, `can`, and `isInside`.
+ * @returns Service hooks object containing `state`, `can`, `isInside`, `wrap`
+ * and `Wrapper`.
  *
  * @see {@linkcode useState}, {@linkcode useCan}, {@linkcode useIsInside}, -- type {@linkcode UseStateOptions}
  */

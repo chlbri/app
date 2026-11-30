@@ -8,6 +8,42 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.0.0-beta-03] - 30/11/2026** => _17:21_
+
+</summary>
+
+### Features
+
+- **Cached `after` timeouts**: replace the sleep-based delayed transitions with
+  cached `Timeout3` instances in the sync and async interpreters. An armed timeout is
+  reused, while idle, paused or disposed ones are rebuilt.
+- **Lazy timeout duration**: compute the `after` duration only when a fresh timeout
+  is armed, so context changes affecting the delay are taken into account.
+- **Lifecycle-aware timers**: pause cached timeouts on `pause`, resume those whose
+  origin state is still active on `resume`, and dispose all of them on `stop`.
+
+### Fixes
+
+- **Inactive origin states**: skip arming `after` timeouts for states that are not
+  active at startup, and pause a pending timeout once its origin state can no longer
+  perform.
+- **Blocked sync states**: break out of the activity loop and clear the pending
+  `after` timer when the source state becomes unreachable.
+- **Bundle metadata**: rename `bundledDependencies` to `bundleDependencies` so the
+  bundled `@bemedev/interval3` is published correctly.
+
+### Refactor
+
+- **Stale timer cleanup**: centralize cleanup in a single subscription over the
+  cached timeouts and intervals, and rename `__timeoutFrom` to `__getFrom`.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.0.0-beta-02] - 28/11/2026** => _12:50_
 
 </summary>
