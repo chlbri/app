@@ -13,6 +13,10 @@
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
+  /* Extra-extra-small text (10px), for dense labels and metadata. */
+  --text-2xs: 0.625rem;
+  --text-2xs--line-height: calc(1 / 0.625);
+
   /* Monokai — dark base */
   --color-mono-bg: #272822;
   --color-mono-panel: #2e2f28;
