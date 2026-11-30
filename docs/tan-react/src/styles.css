@@ -45,7 +45,6 @@
   --color-mono-purple: #ae81ff;
   --animate-wiggle: wiggle 1s ease-in-out infinite;
   --animate-ring: stage-progress-ring var(--stage-duration, 6s) linear forwards;
-
 }
 
 :root {
@@ -115,8 +114,6 @@ body {
     transform: translateY(0);
   }
 }
-
-
 
 @keyframes wiggle {
   0%,
