@@ -10,8 +10,35 @@ import { cn } from '#/ui/cn';
 import { Badge } from '#/ui/components/badge';
 import { Markdown } from '#/ui/components/Markdown';
 import { Tags } from '#/ui/components/Tags';
+import type { FC } from '#/ui/components/types';
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
+
+type NavCardProps = { direction: 'previous' | 'next'; entry: QaEntry };
+
+const NavCard: FC<NavCardProps> = ({ direction, entry }) => {
+  const isNext = direction === 'next';
+
+  return (
+    <Link
+      to='/q-a/$docId'
+      params={{ docId: contentId(entry) }}
+      className={cn(
+        'border-mono-line bg-mono-panel/60 hover:border-mono-orange-light/40 hover:bg-mono-panel group flex flex-col gap-1 rounded-xl border p-4 transition-colors',
+        isNext ? 'sm:text-right' : '',
+      )}
+    >
+      <span className='text-mono-comment text-2xs font-mono tracking-wider uppercase'>
+        {isNext ? 'Next' : 'Previous'}
+      </span>
+      <span className='text-mono-fg group-hover:text-mono-orange-light inline-flex items-center gap-2 font-sans text-sm font-semibold transition-colors'>
+        {!isNext ? <ArrowLeft className='h-4 w-4 shrink-0' /> : null}
+        {entry.title}
+        {isNext ? <ArrowRight className='ml-auto h-4 w-4 shrink-0' /> : null}
+      </span>
+    </Link>
+  );
+};
 
 export const Route = createFileRoute('/q-a/$docId')({
   loader: ({ params }) => {
@@ -48,95 +75,68 @@ export const Route = createFileRoute('/q-a/$docId')({
     </div>
   ),
 
-  component: DocDetail,
-});
+  component: () => {
+    const entry = Route.useLoaderData();
+    const meta = kindMeta(entry.kind);
+    const id = contentId(entry);
+    const { previous, next } = neighbours(id);
 
-function DocDetail() {
-  const entry = Route.useLoaderData();
-  const meta = kindMeta(entry.kind);
-  const id = contentId(entry);
-  const { previous, next } = neighbours(id);
+    return (
+      <div className='px-4 py-8 sm:px-8'>
+        <div className='mx-auto max-w-4xl space-y-10'>
+          <Link
+            to='/q-a'
+            className='text-mono-dim hover:text-mono-orange-light inline-flex items-center gap-2 font-mono text-sm transition-colors'
+          >
+            <ArrowLeft className='h-4 w-4' /> Q&amp;A
+          </Link>
 
-  return (
-    <div className='px-4 py-8 sm:px-8'>
-      <div className='mx-auto max-w-4xl space-y-10'>
-        <Link
-          to='/q-a'
-          className='text-mono-dim hover:text-mono-orange-light inline-flex items-center gap-2 font-mono text-sm transition-colors'
-        >
-          <ArrowLeft className='h-4 w-4' /> Q&amp;A
-        </Link>
+          <header className='space-y-4'>
+            <div className='flex flex-wrap items-center gap-2'>
+              <Badge variant={meta.variant}>{meta.label}</Badge>
+              <Tags tags={entry.tags} />
+            </div>
 
-        <header className='space-y-4'>
-          <div className='flex flex-wrap items-center gap-2'>
-            <Badge variant={meta.variant}>{meta.label}</Badge>
-            <Tags tags={entry.tags} />
-          </div>
+            <h1 className='text-mono-fg font-sans text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl'>
+              {entry.title}
+            </h1>
 
-          <h1 className='text-mono-fg font-sans text-3xl leading-tight font-extrabold tracking-tight sm:text-4xl'>
-            {entry.title}
-          </h1>
+            <p className='text-mono-dim max-w-2xl font-sans text-base leading-relaxed'>
+              {entry.summary}
+            </p>
 
-          <p className='text-mono-dim max-w-2xl font-sans text-base leading-relaxed'>
-            {entry.summary}
-          </p>
+            <div className='text-mono-comment flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs'>
+              <span>{entry.author}</span>
+              {entry.date ? (
+                <>
+                  <span aria-hidden='true'>·</span>
+                  <span>{entry.date}</span>
+                </>
+              ) : null}
+              <span aria-hidden='true'>·</span>
+              <span className='inline-flex items-center gap-1.5'>
+                <Clock className='h-3 w-3' />
+                {readingTime(entry.content)} min read
+              </span>
+            </div>
+          </header>
 
-          <div className='text-mono-comment flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs'>
-            <span>{entry.author}</span>
-            {entry.date ? (
-              <>
-                <span aria-hidden='true'>·</span>
-                <span>{entry.date}</span>
-              </>
-            ) : null}
-            <span aria-hidden='true'>·</span>
-            <span className='inline-flex items-center gap-1.5'>
-              <Clock className='h-3 w-3' />
-              {readingTime(entry.content)} min read
-            </span>
-          </div>
-        </header>
+          <article className='border-mono-line bg-mono-panel/40 rounded-2xl border p-6 shadow-xl shadow-black/20 sm:p-10'>
+            <Markdown html={entry.html} />
+          </article>
 
-        <article className='border-mono-line bg-mono-panel/40 rounded-2xl border p-6 shadow-xl shadow-black/20 sm:p-10'>
-          <Markdown html={entry.html} />
-        </article>
-
-        {previous || next ? (
-          <nav className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-            {previous ? <NavCard direction='previous' entry={previous} /> : <div />}
-            {next ? <NavCard direction='next' entry={next} /> : null}
-          </nav>
-        ) : null}
+          {previous || next ? (
+            <nav className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+              {previous ? (
+                <NavCard direction='previous' entry={previous} />
+              ) : (
+                <div />
+              )}
+              {next ? <NavCard direction='next' entry={next} /> : null}
+            </nav>
+          ) : null}
+        </div>
       </div>
-    </div>
-  );
-}
-
-interface NavCardProps {
-  direction: 'previous' | 'next';
-  entry: QaEntry;
-}
-
-function NavCard({ direction, entry }: NavCardProps) {
-  const isNext = direction === 'next';
-
-  return (
-    <Link
-      to='/q-a/$docId'
-      params={{ docId: contentId(entry) }}
-      className={cn(
-        'border-mono-line bg-mono-panel/60 hover:border-mono-orange-light/40 hover:bg-mono-panel group flex flex-col gap-1 rounded-xl border p-4 transition-colors',
-        isNext ? 'sm:text-right' : '',
-      )}
-    >
-      <span className='text-mono-comment text-2xs font-mono tracking-wider uppercase'>
-        {isNext ? 'Next' : 'Previous'}
-      </span>
-      <span className='text-mono-fg group-hover:text-mono-orange-light inline-flex items-center gap-2 font-sans text-sm font-semibold transition-colors'>
-        {!isNext ? <ArrowLeft className='h-4 w-4 shrink-0' /> : null}
-        {entry.title}
-        {isNext ? <ArrowRight className='ml-auto h-4 w-4 shrink-0' /> : null}
-      </span>
-    </Link>
-  );
-}
+    );
+  },
+});
