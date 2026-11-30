@@ -56,9 +56,17 @@ export interface CodeBlockProps {
   lang?: 'ts' | 'tsx' | 'bash';
   title?: string;
   className?: string;
+  /** Extra classes for the scrollable `<pre>` body. */
+  bodyClassName?: string;
 }
 
-export function CodeBlock({ code, lang = 'ts', title, className }: CodeBlockProps) {
+export function CodeBlock({
+  code,
+  lang = 'ts',
+  title,
+  className,
+  bodyClassName,
+}: CodeBlockProps) {
   const lines = code.replace(/\n$/, '').split('\n');
 
   return (
@@ -78,7 +86,12 @@ export function CodeBlock({ code, lang = 'ts', title, className }: CodeBlockProp
         </span>
       </div>
 
-      <pre className='overflow-x-auto p-4 font-mono text-xs leading-relaxed md:text-sm'>
+      <pre
+        className={cn(
+          'overflow-auto p-4 font-mono text-xs leading-relaxed md:text-sm',
+          bodyClassName,
+        )}
+      >
         <code>
           {lines.map((line, i) => (
             <div key={i} className='flex min-w-max'>

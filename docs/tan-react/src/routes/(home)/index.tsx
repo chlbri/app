@@ -5,7 +5,7 @@ import {
   PHILOSOPHY,
   PLAYGROUND_CONFIG,
   QUICK_START,
-} from '#/routes/-index.data';
+} from '#/routes/(home)/-data';
 import { cn } from '#/ui/cn';
 import { CodeBlock } from '#/ui/components/CodeBlock';
 import { useService } from '@bemedev/app-reactjs';
@@ -27,10 +27,27 @@ import {
   Zap,
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import { Badge } from '../ui/components/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/components/card';
+import { Badge } from '../../ui/components/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '../../ui/components/card';
 
-export const Route = createFileRoute('/')({ component: HomePage });
+export const Route = createFileRoute('/(home)/')({
+  component: () => {
+    const service = Route.useRouteContext({ select: s => s.docsService });
+
+    return (
+      <div className='px-4 py-8 sm:px-8'>
+        <div className='mx-auto max-w-7xl space-y-20'>
+          <Hero />
+          <PhilosophySection />
+          <QuickStartSection />
+          <FamilySection />
+          {service ? <PlaygroundSection service={service} /> : null}
+          <RoadmapCta />
+        </div>
+      </div>
+    );
+  },
+});
 
 /* -------------------------------------------------------------------------- */
 /*  Section helpers                                                            */
@@ -59,27 +76,6 @@ const LayerDot: React.FC<{ layer: keyof typeof LAYERS }> = ({ layer }) => (
     })}
   />
 );
-
-/* -------------------------------------------------------------------------- */
-/*  Home page                                                                   */
-/* -------------------------------------------------------------------------- */
-
-function HomePage() {
-  const service = Route.useRouteContext({ select: s => s.docsService });
-
-  return (
-    <div className='px-4 py-8 sm:px-8'>
-      <div className='mx-auto max-w-7xl space-y-20'>
-        <Hero />
-        <PhilosophySection />
-        <QuickStartSection />
-        <FamilySection />
-        {service ? <PlaygroundSection service={service} /> : null}
-        <RoadmapCta />
-      </div>
-    </div>
-  );
-}
 
 /* -------------------------------------------------------------------------- */
 /*  Hero                                                                       */

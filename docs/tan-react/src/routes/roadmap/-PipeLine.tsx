@@ -3,39 +3,18 @@ import { Badge } from '#/ui/components/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '#/ui/components/card';
 import { CodeBlock } from '#/ui/components/CodeBlock';
 import { useService } from '@bemedev/app-reactjs';
-import { Wrapper } from '@bemedev/hook-wrapper/component';
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { ChevronLeft, ChevronRight, Pause, PlayCircle, Timer } from 'lucide-react';
 import { type CSSProperties, type FC } from 'react';
-import { STAGES } from './-data';
-
-type MachineState = Extract<keyof typeof roadmapMachine.flat, string>;
-
-type StripLeadingSlash<S extends string> = S extends `/${infer Name}` ? Name : S;
-
-type StageName = StripLeadingSlash<Exclude<MachineState, '/'>>;
-
-/**
- * The machine states, without the leading `/` used by the flat map.
- * The root state (`'/'`) is not a stage.
- */
-export const ROADMAP_STAGES = Object.keys(roadmapMachine.flat)
-  .filter(key => key !== '/')
-  .map(key => key.slice(1) as StageName);
-
-export type RoadmapStage = (typeof ROADMAP_STAGES)[number];
-
-/** Radius of the stage ring, as a percentage of its square container. */
-const NODE_RADIUS = 38;
-
-const STAGE_COUNT = ROADMAP_STAGES.length;
-
-/** Angular width of one stage segment, in degrees. */
-const STAGE_ANGLE = 360 / STAGE_COUNT;
-
-/** Arc length of one stage segment, in `pathLength` units (normalized to 100). */
-const STAGE_ARC = 100 / STAGE_COUNT;
+import {
+  NODE_RADIUS,
+  ROADMAP_STAGES,
+  STAGE_ANGLE,
+  STAGE_ARC,
+  STAGES,
+  type StageName,
+} from './-data';
 
 /** Screen angle of stage `index`, clockwise from 3 o'clock. */
 const stageAngle = (index: number) => -90 + STAGE_ANGLE * index;
@@ -106,20 +85,14 @@ export const Pipeline: FC = () => {
              * grows through the current stage. Both reset when the machine wraps
              * back to the first stage ('contract').
              */}
-            <Wrapper
-              hook={() => {
-                const status = hooks.state({ selector: s => s.status });
-                const stage = hooks.state({ selector: s => s.value });
-                const index = ROADMAP_STAGES.indexOf(stage as RoadmapStage);
+            <hooks.Wrapper
+              selector={({ status, value: stage }) => {
+                const index = ROADMAP_STAGES.indexOf(stage as StageName);
                 const currentIndex = index < 0 ? 0 : index;
-
-                return {
-                  isReady: status !== 'idle' && status !== 'stopped',
-                  paused: status === 'paused',
-                  stage,
-                  currentIndex,
-                  startAngle: stageAngle(currentIndex),
-                };
+                const isReady = status !== 'idle' && status !== 'stopped';
+                const paused = status === 'paused';
+                const startAngle = stageAngle(currentIndex);
+                return { isReady, paused, stage, currentIndex, startAngle };
               }}
             >
               {({ isReady, paused, stage, currentIndex, startAngle }) =>
@@ -183,19 +156,19 @@ export const Pipeline: FC = () => {
                   </>
                 )
               }
-            </Wrapper>
+            </hooks.Wrapper>
 
             {/* Center readout */}
-            <Wrapper
-              hook={() => ({
-                stage: hooks.state({ selector: s => s.value }),
-                ticks: hooks.state({ selector: s => s.context.ticks }),
-                status: hooks.state({ selector: s => s.status }),
+            <hooks.Wrapper
+              selector={({ value: stage, context: { ticks }, status }) => ({
+                stage,
+                ticks,
+                status,
               })}
             >
               {({ stage, ticks, status }) => {
                 const isReady = status !== 'idle' && status !== 'stopped';
-                const index = ROADMAP_STAGES.indexOf(stage as RoadmapStage);
+                const index = ROADMAP_STAGES.indexOf(stage as StageName);
                 const delay = AUTO_DELAY_MS / 1000;
 
                 return (
@@ -224,33 +197,32 @@ export const Pipeline: FC = () => {
                   </div>
                 );
               }}
-            </Wrapper>
+            </hooks.Wrapper>
 
             {/* Stage nodes, placed around the ring */}
             {ROADMAP_STAGES.map((name, i) => (
-              <Wrapper
+              <hooks.Wrapper
                 key={name}
-                hook={() => {
-                  const stage = hooks.state({ selector: s => s.value });
-                  const status = hooks.state({ selector: s => s.status });
-                  const current = ROADMAP_STAGES.indexOf(stage as RoadmapStage);
-                  const isReady = status !== 'idle' && status !== 'stopped';
 
+                selector={({ value: stage, status }) => {
+                  const current = ROADMAP_STAGES.indexOf(stage as StageName);
+                  const isReady = status !== 'idle' && status !== 'stopped';
                   const done = i < current;
                   const active = i === current;
+                  const len = ROADMAP_STAGES.length;
 
-                  const goTo = (target: RoadmapStage) => {
+                  const goTo = (target: StageName) => {
                     if (!isReady) return;
 
                     const to = ROADMAP_STAGES.indexOf(target);
-                    const steps =
-                      (to - current + ROADMAP_STAGES.length) % ROADMAP_STAGES.length;
-
+                    const steps = (to - current + len) % len;
                     for (let step = 0; step < steps; step++) service.send('NEXT');
                   };
 
                   return { done, active, goTo };
                 }}
+
+                equals={(a, b) => a.done === b.done && a.active === b.active}
               >
                 {({ done, active, goTo }) => (
                   <button
@@ -293,30 +265,25 @@ export const Pipeline: FC = () => {
                     </span>
                   </button>
                 )}
-              </Wrapper>
+              </hooks.Wrapper>
             ))}
           </div>
         </div>
 
-        {/* Active stage detail */}
-        <div className='min-w-0 xl:flex-1'>
-          <Wrapper
-            hook={() => {
-              const stage = hooks.state({ selector: s => s.value });
-              const status = hooks.state({ selector: s => s.status });
-
-              return {
-                stage,
-                isReady: status !== 'idle' && status !== 'stopped',
-                activeIndex: ROADMAP_STAGES.indexOf(stage as RoadmapStage),
-                content: STAGES[stage as RoadmapStage],
-              };
-            }}
+        {/* Active stage detail — height is driven by the stage ring (xl only) */}
+        <div className='min-w-0 xl:relative xl:flex-1'>
+          <hooks.Wrapper
+            selector={({ value: stage, status }) => ({
+              stage,
+              isReady: status !== 'idle' && status !== 'stopped',
+              activeIndex: ROADMAP_STAGES.indexOf(stage as StageName),
+              content: STAGES[stage as StageName],
+            })}
           >
             {({ stage, isReady, activeIndex, content }) => (
-              <div key={String(stage)} className='rise-in xl:h-full'>
+              <div key={String(stage)} className='rise-in xl:absolute xl:inset-0'>
                 <Card className='xl:flex xl:h-full xl:flex-col'>
-                  <CardHeader>
+                  <CardHeader className='shrink-0'>
                     <CardTitle className='flex-wrap justify-between gap-3'>
                       <span className='flex flex-wrap items-center gap-3'>
                         <span className='text-mono-orange-light font-mono text-xs font-bold tracking-widest uppercase'>
@@ -334,38 +301,34 @@ export const Pipeline: FC = () => {
                           onClick={() => service.send('PREV')}
                           className='border-mono-line bg-mono-raise text-mono-dim hover:bg-mono-line hover:text-mono-fg inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border px-3 font-mono text-xs font-bold transition disabled:pointer-events-none disabled:opacity-40'
                         >
-                          <ChevronLeft className='h-4 w-4' />
+                          <ChevronLeft className='size-4' />
                           PREV
                         </button>
 
-                        <div className='flex'>
-                          <hooks.Wrapper selector={s => s.status}>
-                            {status => {
-                              const show = status === 'paused';
-                              return show ? (
-                                <button
-                                  type='button'
-                                  disabled={!isReady}
-                                  onClick={service.resume}
-                                  className='text-mono-bg flex h-9 w-24 cursor-pointer items-center justify-center gap-1 rounded-lg bg-linear-to-r from-green-700 to-green-300 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
-                                >
-                                  RESUME
-                                  <PlayCircle className='h-4 w-4' />
-                                </button>
-                              ) : (
-                                <button
-                                  type='button'
-                                  disabled={!isReady}
-                                  onClick={service.pause}
-                                  className='text-mono-bg inline-flex h-9 w-24 cursor-pointer items-center justify-center gap-1 rounded-lg bg-linear-to-r from-orange-300 to-blue-400 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
-                                >
-                                  PAUSE
-                                  <Pause className='h-4 w-4' />
-                                </button>
-                              );
-                            }}
-                          </hooks.Wrapper>
-                        </div>
+                        <hooks.Wrapper selector={s => s.status === 'paused'}>
+                          {show => {
+                            return (
+                              <button
+                                type='button'
+                                disabled={!isReady}
+                                onClick={show ? service.resume : service.pause}
+                                className={cn(
+                                  'text-mono-bg inline-flex h-9 w-24 cursor-pointer items-center justify-center gap-1 rounded-lg bg-linear-to-r font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40',
+                                  show
+                                    ? 'from-green-700 to-green-300'
+                                    : 'from-orange-200 via-blue-200 to-blue-400',
+                                )}
+                              >
+                                {show ? 'RESUME' : 'PAUSE'}
+                                {show ? (
+                                  <PlayCircle className='size-4' />
+                                ) : (
+                                  <Pause className='size-4' />
+                                )}
+                              </button>
+                            );
+                          }}
+                        </hooks.Wrapper>
                         <button
                           type='button'
                           disabled={!isReady}
@@ -373,7 +336,7 @@ export const Pipeline: FC = () => {
                           className='from-mono-orange to-mono-orange-light text-mono-bg inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-linear-to-r px-3 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
                         >
                           NEXT
-                          <ChevronRight className='h-4 w-4' />
+                          <ChevronRight className='size-4' />
                         </button>
                       </span>
                     </CardTitle>
@@ -383,14 +346,16 @@ export const Pipeline: FC = () => {
                     </p>
                   </CardHeader>
 
-                  <CardContent className='space-y-5 xl:flex-1'>
+                  <CardContent className='space-y-5 xl:flex xl:min-h-0 xl:flex-1 xl:flex-col'>
                     <CodeBlock
                       code={content.code}
                       lang={content.lang}
                       title={content.file}
+                      className='xl:flex xl:min-h-0 xl:flex-1 xl:flex-col'
+                      bodyClassName='xl:min-h-0 xl:flex-1'
                     />
 
-                    <div className='flex flex-wrap items-center gap-2'>
+                    <div className='flex shrink-0 flex-wrap items-center gap-2'>
                       <span className='text-mono-comment font-mono text-xs'>
                         handled by:
                       </span>
@@ -404,16 +369,16 @@ export const Pipeline: FC = () => {
                 </Card>
               </div>
             )}
-          </Wrapper>
+          </hooks.Wrapper>
         </div>
       </div>
 
       {/* Machine inspector */}
-      <Wrapper
-        hook={() => ({
-          stage: hooks.state({ selector: s => s.value }),
-          ticks: hooks.state({ selector: s => s.context.ticks }),
-          status: hooks.state({ selector: s => s.status }),
+      <hooks.Wrapper
+        selector={({ value: stage, context: { ticks }, status }) => ({
+          stage,
+          ticks,
+          status,
         })}
       >
         {({ stage, ticks, status }) => (
@@ -435,7 +400,7 @@ export const Pipeline: FC = () => {
             />
           </div>
         )}
-      </Wrapper>
+      </hooks.Wrapper>
 
       <p className='text-mono-comment font-mono text-xs leading-relaxed'>
         <span className='text-mono-red'>note</span> — clicking a stage sends repeated{' '}

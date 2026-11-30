@@ -1,4 +1,4 @@
-import type { RoadmapStage } from '#/machines/roadmap';
+import { roadmapMachine, type RoadmapStage } from '#/machines/roadmap';
 
 /**
  * Content of the six "contract → app" stages shown on the roadmap page.
@@ -170,3 +170,26 @@ export const LAYERS_CONTENT = [
     ] as const,
   },
 ];
+
+type MachineState = Extract<keyof typeof roadmapMachine.flat, string>;
+type StripLeadingSlash<S extends string> = S extends `/${infer Name}` ? Name : S;
+export type StageName = StripLeadingSlash<Exclude<MachineState, '/'>>;
+
+/**
+ * The machine states, without the leading `/` used by the flat map.
+ * The root state (`'/'`) is not a stage.
+ */
+export const ROADMAP_STAGES = Object.keys(roadmapMachine.flat)
+  .filter(key => key !== '/')
+  .map(key => key.slice(1) as StageName);
+
+/** Radius of the stage ring, as a percentage of its square container. */
+export const NODE_RADIUS = 38;
+
+const STAGE_COUNT = ROADMAP_STAGES.length;
+
+/** Angular width of one stage segment, in degrees. */
+export const STAGE_ANGLE = 360 / STAGE_COUNT;
+
+/** Arc length of one stage segment, in `pathLength` units (normalized to 100). */
+export const STAGE_ARC = 100 / STAGE_COUNT;
