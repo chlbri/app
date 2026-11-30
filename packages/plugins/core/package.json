@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-plugins",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "Utilities for @bemedev/app",
   "keywords": [
     "state machines",

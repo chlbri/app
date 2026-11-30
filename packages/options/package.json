@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-options",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "Contract-driven option helpers for @bemedev/app",
   "keywords": [
     "state machines",

@@ -115,13 +115,6 @@ pnpm add @bemedev/app
 
 ## 4.0.0
 
-> [!WARNING]
-> **Breaking changes across the whole family, `@bemedev/app-contract` included.**
-> This major removes `description` from **every** token — **actions included** — in
-> contracts and machines alike, and the `{ name, description }` (`Describer`) form is
-> no longer accepted. Descriptions for any token move to the new `describe` method,
-> available on both contracts and machines. Read this section before upgrading.
-
 Version **4.0.0** of the `@bemedev/app` family is a **breaking** release that focuses
 the API on **AI agents** as first-class consumers of machine definitions.
 Agent-facing configs are pure data, so human-oriented prose leaves the model
