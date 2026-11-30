@@ -2,21 +2,17 @@ import { Badge } from '#/ui/components/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '#/ui/components/card';
 import { CodeBlock } from '#/ui/components/CodeBlock';
 import type { FC } from '#types';
-import { useService } from '@bemedev/app-reactjs';
-import { useRouteContext } from '@tanstack/react-router';
+import { deepEqual } from '@bemedev/app';
 import { cn } from 'cn';
 import { ChevronLeft, ChevronRight, Pause, PlayCircle, Timer } from 'lucide-react';
 import { type CSSProperties } from 'react';
 import { ROADMAP_STAGES, STAGE_ARC, STAGES, type StageName } from '../../-data';
 import { AUTO_DELAY_MS, nodePosition, stageAngle } from '../helpers';
 import { InspectorCell } from './InpectorCell';
+import { useHooks } from './Pipeline.hooks';
 
 export const Pipeline: FC = () => {
-  const service = useRouteContext({
-    from: '/roadmap/',
-    select: s => s.roadmapService,
-  });
-  const hooks = useService(service);
+  const { pause, resume, prev, next, goTo, Wrapper, switcher } = useHooks();
 
   return (
     <section className='space-y-8'>
@@ -47,7 +43,7 @@ export const Pipeline: FC = () => {
              * grows through the current stage. Both reset when the machine wraps
              * back to the first stage ('contract').
              */}
-            <hooks.Wrapper
+            <Wrapper
               selector={({ status, value: stage }) => {
                 const index = ROADMAP_STAGES.indexOf(stage as StageName);
                 const currentIndex = index < 0 ? 0 : index;
@@ -118,10 +114,10 @@ export const Pipeline: FC = () => {
                   </>
                 )
               }
-            </hooks.Wrapper>
+            </Wrapper>
 
             {/* Center readout */}
-            <hooks.Wrapper
+            <Wrapper
               selector={({ value: stage, context: { ticks }, status }) => ({
                 stage,
                 ticks,
@@ -159,88 +155,86 @@ export const Pipeline: FC = () => {
                   </div>
                 );
               }}
-            </hooks.Wrapper>
+            </Wrapper>
 
             {/* Stage nodes, placed around the ring */}
             {ROADMAP_STAGES.map((name, i) => (
-              <hooks.Wrapper
+              <Wrapper
                 key={name}
 
-                selector={({ value: stage, status }) => {
-                  const current = ROADMAP_STAGES.indexOf(stage as StageName);
-                  const isReady = status !== 'idle' && status !== 'stopped';
+                selector={({ value }) => {
+                  const current = ROADMAP_STAGES.indexOf(value as StageName);
                   const done = i < current;
-                  const active = i === current;
-                  const len = ROADMAP_STAGES.length;
-
-                  const goTo = (target: StageName) => {
-                    if (!isReady) return;
-
-                    const to = ROADMAP_STAGES.indexOf(target);
-                    const steps = (to - current + len) % len;
-                    for (let step = 0; step < steps; step++) service.send('NEXT');
-                  };
-
-                  return { done, active, goTo };
+                  const active = value === name;
+                  return { done, active };
                 }}
 
-                equals={(a, b) => a.done === b.done && a.active === b.active}
+                // equals={(a, b) => a.done === b.done && a.active === b.active}
+                stateEquals={(a, b) => deepEqual(a.value, b.value)}
               >
-                {({ done, active, goTo }) => (
-                  <button
-                    type='button'
-                    onClick={() => goTo(name)}
-                    style={nodePosition(i)}
-                    className={cn(
-                      'group absolute z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border shadow-lg shadow-black/50 transition-all sm:h-16 sm:w-16',
-                      active
-                        ? 'glow-pulse border-mono-orange-light/60 bg-mono-orange-light/10'
-                        : done
-                          ? 'border-mono-green/40 bg-mono-bg/80 hover:border-mono-orange-light/30'
-                          : 'border-mono-line bg-mono-bg/70 opacity-60 hover:border-mono-orange-light/30 hover:opacity-100',
-                    )}
-                  >
-                    <span
+                {({ done, active }) => {
+                  return (
+                    <button
+                      type='button'
+                      onClick={() => goTo(name)}
+                      style={nodePosition(i)}
                       className={cn(
-                        'font-mono text-xs font-bold',
+                        'group absolute z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border shadow-lg shadow-black/50 transition-all sm:h-16 sm:w-16',
                         active
-                          ? 'text-mono-orange-light'
+                          ? 'glow-pulse border-mono-orange-light/60 bg-mono-orange-light/10'
                           : done
-                            ? 'text-mono-green'
-                            : 'text-mono-comment',
+                            ? 'border-mono-green/40 bg-mono-bg/80 hover:border-mono-orange-light/30'
+                            : 'border-mono-line bg-mono-bg/70 opacity-60 hover:border-mono-orange-light/30 hover:opacity-100',
                       )}
                     >
-                      0{i + 1}
-                    </span>
+                      <span
+                        className={cn(
+                          'font-mono text-xs font-bold',
+                          active
+                            ? 'text-mono-orange-light'
+                            : done
+                              ? 'text-mono-green'
+                              : 'text-mono-comment',
+                        )}
+                      >
+                        0{i + 1}
+                      </span>
 
-                    <span
-                      className={cn(
-                        'font-mono text-[9px] font-bold',
-                        active
-                          ? 'text-mono-fg'
-                          : done
-                            ? 'text-mono-dim'
-                            : 'text-mono-comment/70',
-                      )}
-                    >
-                      {name}
-                    </span>
-                  </button>
-                )}
-              </hooks.Wrapper>
+                      <span
+                        className={cn(
+                          'font-mono text-[9px] font-bold',
+                          active
+                            ? 'text-mono-fg'
+                            : done
+                              ? 'text-mono-dim'
+                              : 'text-mono-comment/70',
+                        )}
+                      >
+                        {name}
+                      </span>
+                    </button>
+                  );
+                }}
+              </Wrapper>
             ))}
           </div>
         </div>
 
         {/* Active stage detail — height is driven by the stage ring (xl only) */}
-        <div className='min-w-0 xl:relative xl:flex-1'>
-          <hooks.Wrapper
+        <div
+          className='min-w-0 xl:relative xl:flex-1'
+          onPointerEnter={pause}
+          onPointerLeave={resume}
+        >
+          <Wrapper
             selector={({ value: stage, status }) => ({
               stage,
               isReady: status !== 'idle' && status !== 'stopped',
               activeIndex: ROADMAP_STAGES.indexOf(stage as StageName),
               content: STAGES[stage as StageName],
             })}
+
+            stateEquals={(a, b) => deepEqual(a.value, b.value)}
           >
             {({ stage, isReady, activeIndex, content }) => (
               <div key={String(stage)} className='rise-in xl:absolute xl:inset-0'>
@@ -260,20 +254,20 @@ export const Pipeline: FC = () => {
                         <button
                           type='button'
                           disabled={!isReady}
-                          onClick={() => service.send('PREV')}
+                          onClick={() => prev()}
                           className='border-mono-line bg-mono-raise text-mono-dim hover:bg-mono-line hover:text-mono-fg inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border px-3 font-mono text-xs font-bold transition disabled:pointer-events-none disabled:opacity-40'
                         >
                           <ChevronLeft className='size-4' />
                           PREV
                         </button>
 
-                        <hooks.Wrapper selector={s => s.status === 'paused'}>
+                        <Wrapper selector={s => s.status === 'paused'}>
                           {show => {
                             return (
                               <button
                                 type='button'
                                 disabled={!isReady}
-                                onClick={show ? service.resume : service.pause}
+                                onClick={() => switcher(show)}
                                 className={cn(
                                   'text-mono-bg inline-flex h-9 w-24 cursor-pointer items-center justify-center gap-1 rounded-lg bg-linear-to-r font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40',
                                   show
@@ -290,11 +284,11 @@ export const Pipeline: FC = () => {
                               </button>
                             );
                           }}
-                        </hooks.Wrapper>
+                        </Wrapper>
                         <button
                           type='button'
                           disabled={!isReady}
-                          onClick={() => service.send('NEXT')}
+                          onClick={() => next()}
                           className='from-mono-orange to-mono-orange-light text-mono-bg inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-linear-to-r px-3 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
                         >
                           NEXT
@@ -331,12 +325,12 @@ export const Pipeline: FC = () => {
                 </Card>
               </div>
             )}
-          </hooks.Wrapper>
+          </Wrapper>
         </div>
       </div>
 
       {/* Machine inspector */}
-      <hooks.Wrapper
+      <Wrapper
         selector={({ value: stage, context: { ticks }, status }) =>
           [
             {
@@ -366,7 +360,7 @@ export const Pipeline: FC = () => {
             {CELLS.map(InspectorCell)}
           </div>
         )}
-      </hooks.Wrapper>
+      </Wrapper>
 
       <p className='text-mono-comment font-mono text-xs leading-relaxed'>
         <span className='text-mono-red'>note</span> — clicking a stage sends repeated{' '}
