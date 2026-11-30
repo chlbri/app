@@ -1,53 +1,15 @@
-import { roadmapMachine } from '#/machines/roadmap';
 import { Badge } from '#/ui/components/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '#/ui/components/card';
 import { CodeBlock } from '#/ui/components/CodeBlock';
+import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { ChevronLeft, ChevronRight, Pause, PlayCircle, Timer } from 'lucide-react';
-import { type CSSProperties, type FC } from 'react';
-import {
-  NODE_RADIUS,
-  ROADMAP_STAGES,
-  STAGE_ANGLE,
-  STAGE_ARC,
-  STAGES,
-  type StageName,
-} from './-data';
-
-/** Screen angle of stage `index`, clockwise from 3 o'clock. */
-const stageAngle = (index: number) => -90 + STAGE_ANGLE * index;
-
-/**
- * Duration of the auto-advance delay declared on the machine, in milliseconds.
- * The tick arc uses it exactly so the arc completes when the transition fires.
- */
-const AUTO_DELAY_MS = (() => {
-  const delay = roadmapMachine.delays?.AUTO?.valueOf();
-  return typeof delay === 'number' ? delay : 6000;
-})();
-
-/** Position of stage `index` on the ring, starting at 12 o'clock. */
-const nodePosition = (index: number) => {
-  const angle = stageAngle(index) * (Math.PI / 180);
-
-  return {
-    left: `${50 + NODE_RADIUS * Math.cos(angle)}%`,
-    top: `${50 + NODE_RADIUS * Math.sin(angle)}%`,
-  };
-};
-
-const InspectorCell: FC<{ label: string; value: string; accent: string }> = ({
-  label,
-  value,
-  accent,
-}) => (
-  <div className='border-mono-line bg-mono-panel/60 rounded-xl border p-4 font-mono'>
-    <div className='text-mono-comment text-xs'>{label}</div>
-    <div className={cn('mt-1 text-lg font-bold', accent)}>{value}</div>
-  </div>
-);
+import { type CSSProperties } from 'react';
+import { ROADMAP_STAGES, STAGE_ARC, STAGES, type StageName } from '../../-data';
+import { AUTO_DELAY_MS, nodePosition, stageAngle } from '../helpers';
+import { InspectorCell } from './InpectorCell';
 
 export const Pipeline: FC = () => {
   const service = useRouteContext({
@@ -375,29 +337,33 @@ export const Pipeline: FC = () => {
 
       {/* Machine inspector */}
       <hooks.Wrapper
-        selector={({ value: stage, context: { ticks }, status }) => ({
-          stage,
-          ticks,
-          status,
-        })}
+        selector={({ value: stage, context: { ticks }, status }) =>
+          [
+            {
+              label: 'service.value',
+              accent: 'text-mono-orange-light',
+              value: stage,
+            },
+            {
+              label: 'service.context.ticks',
+              accent: 'text-mono-orange-light',
+              value: ticks,
+            },
+            {
+              label: 'service.status',
+              accent: 'text-mono-orange-light',
+              value: status,
+            },
+          ].map(({ accent, label, value }) => ({
+            accent,
+            label,
+            value: String(value),
+          }))
+        }
       >
-        {({ stage, ticks, status }) => (
+        {CELLS => (
           <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-            <InspectorCell
-              label='service.value'
-              value={String(stage)}
-              accent='text-mono-orange-light'
-            />
-            <InspectorCell
-              label='service.context.ticks'
-              value={String(ticks)}
-              accent='text-mono-purple'
-            />
-            <InspectorCell
-              label='service.status'
-              value={String(status)}
-              accent='text-mono-cyan'
-            />
+            {CELLS.map(InspectorCell)}
           </div>
         )}
       </hooks.Wrapper>

@@ -1,0 +1,33 @@
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { useRouteContext } from '@tanstack/react-router';
+import { cn } from 'cn';
+
+/** Status pill of the live service, subscribed in isolation. */
+export const ServiceStatus: FC = () => {
+  const service = useRouteContext({ from: '__root__', select: s => s.docsService });
+  const hooks = useService(service);
+
+  return (
+    <hooks.Wrapper selector={({ status }) => status}>
+      {status => {
+        const isReady = status !== 'idle' && status !== 'stopped';
+
+        return (
+          <span className='flex items-center gap-2 font-mono text-xs font-medium'>
+            <span
+              className={cn(
+                'h-2.5 w-2.5 rounded-full',
+                isReady
+                  ? 'animate-pulse bg-mono-green shadow-lg shadow-mono-green/40'
+                  : 'bg-mono-comment',
+              )}
+            />
+            <span className='text-mono-comment'>status:</span>
+            <span className='text-mono-fg'>{String(status)}</span>
+          </span>
+        );
+      }}
+    </hooks.Wrapper>
+  );
+};

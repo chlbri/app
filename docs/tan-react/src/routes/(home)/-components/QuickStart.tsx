@@ -1,0 +1,48 @@
+import { CodeBlock } from '#/ui/components/CodeBlock';
+import { QUICK_START } from '../-data';
+import { Kicker } from './Kicker';
+
+const STEPS = [
+  'Declare the contract — pure data plus schemas.',
+  'Create a machine and interpret it.',
+  'Send events and read state — everything typed.',
+  'Dispose cleanly with asyncDispose.',
+];
+
+export const QuickStartSection = () => {
+  return (
+    <section className='space-y-6'>
+      <Kicker>// 02 — quick start</Kicker>
+      <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>
+        A working machine in twenty lines
+      </h2>
+
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]'>
+        <CodeBlock code={QUICK_START} title='quickstart.ts' />
+
+        <div className='space-y-4'>
+          {STEPS.map((step, i) => (
+            <div
+              key={i}
+              className='border-mono-line bg-mono-panel/60 flex items-start gap-3 rounded-xl border p-4'
+            >
+              <span className='text-mono-orange-light font-mono text-sm font-bold'>
+                0{i + 1}
+              </span>
+              <p className='text-mono-dim font-sans text-sm leading-relaxed'>
+                {step}
+              </p>
+            </div>
+          ))}
+          <div className='border-mono-line bg-mono-bg text-mono-comment rounded-xl border p-4 font-mono text-xs leading-relaxed'>
+            <span className='text-mono-red'>await</span>{' '}
+            <span className='text-mono-cyan'>service</span>.
+            <span className='text-mono-yellow'>send</span>(
+            <span className='text-mono-yellow'>'START'</span>) — events are the only
+            way to trigger work.
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

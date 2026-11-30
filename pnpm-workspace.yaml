@@ -76,7 +76,7 @@ catalog:
   '@size-limit/file': '^14.3.0'
   '@vitest/coverage-v8': 5.1.1
   '@vitest/ui': 5.1.1
-  glob: '^14.0.6'
+  glob: ^15.0.0
   globals: '^17.14.0'
   husky: '^9.1.7'
   onchange: '^7.1.0'
