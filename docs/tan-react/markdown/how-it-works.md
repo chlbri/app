@@ -1,3 +1,18 @@
+---
+title: 'How the library works'
+summary:
+  'The pipeline from contract to app: the 10 libraries, the 3 layers, the CLI code
+  generation and the interpreter lifecycle.'
+kind: guide
+level: intermediate
+tags:
+  - architecture
+  - pipeline
+date: '2025-11-30'
+author: chlbri
+order: 2
+---
+
 # How the library works
 
 One idea drives the whole `@bemedev/app*` family:

@@ -10,11 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as homeIndexRouteImport } from './routes/(home)/index'
+import { Route as QAIndexRouteImport } from './routes/q-a/index'
+import { Route as QADocIdRouteImport } from './routes/q-a/$docId'
 import { Route as RoadmapIndexRouteImport } from './routes/roadmap/index'
 
 const homeIndexRoute = homeIndexRouteImport.update({
   id: '/(home)/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QAIndexRoute = QAIndexRouteImport.update({
+  id: '/q-a/',
+  path: '/q-a/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QADocIdRoute = QADocIdRouteImport.update({
+  id: '/q-a/$docId',
+  path: '/q-a/$docId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoadmapIndexRoute = RoadmapIndexRouteImport.update({
@@ -24,28 +36,36 @@ const RoadmapIndexRoute = RoadmapIndexRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/q-a/$docId': typeof QADocIdRoute
   '/': typeof homeIndexRoute
+  '/q-a/': typeof QAIndexRoute
   '/roadmap/': typeof RoadmapIndexRoute
 }
 export interface FileRoutesByTo {
+  '/q-a/$docId': typeof QADocIdRoute
   '/': typeof homeIndexRoute
+  '/q-a': typeof QAIndexRoute
   '/roadmap': typeof RoadmapIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/q-a/$docId': typeof QADocIdRoute
   '/(home)/': typeof homeIndexRoute
+  '/q-a/': typeof QAIndexRoute
   '/roadmap/': typeof RoadmapIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/roadmap/'
+  fullPaths: '/q-a/$docId' | '/' | '/q-a/' | '/roadmap/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/roadmap'
-  id: '__root__' | '/(home)/' | '/roadmap/'
+  to: '/q-a/$docId' | '/' | '/q-a' | '/roadmap'
+  id: '__root__' | '/q-a/$docId' | '/(home)/' | '/q-a/' | '/roadmap/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  QADocIdRoute: typeof QADocIdRoute
   homeIndexRoute: typeof homeIndexRoute
+  QAIndexRoute: typeof QAIndexRoute
   RoadmapIndexRoute: typeof RoadmapIndexRoute
 }
 
@@ -56,6 +76,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof homeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/q-a/': {
+      id: '/q-a/'
+      path: '/q-a'
+      fullPath: '/q-a/'
+      preLoaderRoute: typeof QAIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/q-a/$docId': {
+      id: '/q-a/$docId'
+      path: '/q-a/$docId'
+      fullPath: '/q-a/$docId'
+      preLoaderRoute: typeof QADocIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roadmap/': {
@@ -69,7 +103,9 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  QADocIdRoute: QADocIdRoute,
   homeIndexRoute: homeIndexRoute,
+  QAIndexRoute: QAIndexRoute,
   RoadmapIndexRoute: RoadmapIndexRoute,
 }
 export const routeTree = rootRouteImport

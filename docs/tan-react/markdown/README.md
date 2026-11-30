@@ -1,3 +1,18 @@
+---
+title: '@bemedev/app* — the documentation set'
+summary:
+  'The written documentation of the @bemedev/app* family: glossary, statechart
+  concept, how it works and FAQ.'
+kind: guide
+level: beginner
+tags:
+  - overview
+  - documentation
+date: '2025-11-30'
+author: chlbri
+order: 4
+---
+
 # @bemedev/app\* — Documentation set
 
 This folder holds the written documentation of the `@bemedev/app*` family: the

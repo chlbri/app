@@ -34,6 +34,13 @@ export default function Header() {
           >
             Roadmap
           </Link>
+          <Link
+            to='/q-a'
+            className='text-mono-dim hover:text-mono-fg inline-flex min-h-6 items-center transition-colors'
+            activeProps={{ className: 'font-semibold text-mono-orange-light' }}
+          >
+            Q&amp;A
+          </Link>
           <a
             href='https://github.com/chlbri/app'
             target='_blank'

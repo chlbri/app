@@ -1,3 +1,16 @@
+---
+title: 'Glossary'
+summary: 'Every term used across the @bemedev/app* family, in alphabetical order.'
+kind: guide
+level: beginner
+tags:
+  - reference
+  - vocabulary
+date: '2025-11-30'
+author: chlbri
+order: 3
+---
+
 # Glossary
 
 Every term used across the `@bemedev/app*` family, in alphabetical order. Each entry

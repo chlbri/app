@@ -39,6 +39,9 @@
     "@bemedev/typings": "catalog:"
   },
   "devDependencies": {
+    "@content-collections/core": "catalog:",
+    "@content-collections/markdown": "catalog:",
+    "@content-collections/vite": "catalog:",
     "@tailwindcss/typography": "catalog:",
     "@tanstack/devtools-vite": "catalog:",
     "@tanstack/router-cli": "catalog:",
@@ -48,6 +51,8 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "jsdom": "catalog:",
+    "rehype-slug": "catalog:",
+    "remark-gfm": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plus": "catalog:"

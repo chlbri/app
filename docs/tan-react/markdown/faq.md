@@ -1,3 +1,18 @@
+---
+title: 'FAQ — questions and answers'
+summary:
+  'Every question a person can reasonably ask about the @bemedev/app* family, grouped
+  by theme.'
+kind: qa
+level: beginner
+tags:
+  - faq
+  - support
+date: '2025-11-30'
+author: chlbri
+order: 0
+---
+
 # FAQ — questions and answers
 
 Every question a person can reasonably ask about the `@bemedev/app*` family, grouped

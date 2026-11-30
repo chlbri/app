@@ -11,18 +11,21 @@ pure data, read the way an editor reads a source file.
 
 ## Pages
 
-| Route      | What it does                                                                                                                                                                                    |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`        | Classic home: philosophy, quick start, the ten published libraries, and a **live playground** driven by a real machine.                                                                         |
-| `/roadmap` | The dynamic page: an interactive **contract → app** pipeline. The stepper itself is a real `@bemedev/app` machine — auto-advancing through `after` transitions, navigable with `NEXT` / `PREV`. |
+| Route      | What it does                                                                                                                                                                                      |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`        | Classic home: philosophy, quick start, the ten published libraries, and a **live playground** driven by a real machine.                                                                           |
+| `/roadmap` | The dynamic page: an interactive **contract → app** pipeline. The stepper itself is a real `@bemedev/app` machine — auto-advancing through `after` transitions, navigable with `NEXT` / `PREV`.   |
+| `/q-a`     | The written documentation set rendered from `markdown/*.md` through **content-collections** (the same setup as `beme.dev`, adapted here): index of documents plus compiled markdown detail pages. |
 
 Every interactive widget on the site runs on `@bemedev/app` + `@bemedev/app-reactjs`,
 not on ad-hoc React state — the documentation dogfoods the library it documents.
 
 ## The written documentation set
 
-The site is the interactive face of [`../markdown`](../markdown): glossary,
-statechart concept, how-it-works and FAQ.
+The site is the interactive face of [`markdown/`](./markdown): glossary, statechart
+concept, how-it-works and FAQ. The `/q-a` route compiles those markdown files with
+`content-collections`, exactly like the `beme.dev` blog does, and renders each one at
+`/q-a/<id>`.
 
 ## Development
 
@@ -46,11 +49,15 @@ Other scripts (identical to `apps/reactjs`):
 
 ```text
 src/
+├── content/     # typed view over the generated content-collections data
 ├── machines/     # docsMachine (playground) and roadmapMachine (stepper)
-├── routes/      # file-based routes: __root, index, roadmap
+├── routes/      # file-based routes: __root, index, roadmap, q-a
 ├── services.ts # interpreter factories + router context type
-├── styles.css  # Monokai theme tokens (Tailwind v4 @theme)
-└── ui/          # cn, badge, button, card, CodeBlock, Header, Footer
+├── styles.css  # Monokai theme tokens (Tailwind v4 @theme) + markdown styles
+└── ui/          # cn, badge, button, card, CodeBlock, Markdown, Tags, Header, Footer
+
+content-collections.ts # markdown → HTML collection over markdown/*.md
+markdown/              # frontmatter-tagged sources (glossary, statechart, …)
 ```
 
 ## Theme

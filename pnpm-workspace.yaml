@@ -104,6 +104,9 @@ catalog:
   valibot: ^1.5.0
 
   # Apps
+  '@content-collections/core': '^0.15.3'
+  '@content-collections/markdown': '^0.1.4'
+  '@content-collections/vite': '^0.3.1'
   '@faker-js/faker': '^10.6.0'
   '@solid-primitives/storage': ^5.0.1
   '@tailwindcss/typography': '^0.5.20'
@@ -130,6 +133,8 @@ catalog:
   react-virtuoso: '^4.18.24'
   react-window: '^2.5.4'
   reactflow: 11.11.4
+  rehype-slug: '^6.0.0'
+  remark-gfm: '^4.0.1'
   solid-js: '^1.9.19'
   tailwind-merge: '^3.7.1'
   tailwindcss: '^4.3.5'

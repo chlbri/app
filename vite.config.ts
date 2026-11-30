@@ -20,7 +20,7 @@ export default defineConfig({
     trailingComma: 'all',
     useTabs: false,
     vueIndentScriptAndStyle: true,
-    ignorePatterns: ['node_modules', 'publish', 'publish_npm', 'lib'],
+    ignorePatterns: ['node_modules', 'publish', 'publish_npm', 'lib', '**/*.gen.ts'],
   },
 
   lint: {

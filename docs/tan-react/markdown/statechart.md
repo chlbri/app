@@ -1,3 +1,18 @@
+---
+title: 'The statechart concept'
+summary:
+  'States, transitions, guards, actors — the statechart model explained from zero,
+  mapped to the @bemedev/app* tokens.'
+kind: guide
+level: beginner
+tags:
+  - concepts
+  - statecharts
+date: '2025-11-30'
+author: chlbri
+order: 1
+---
+
 # The statechart concept
 
 Statecharts are one of the oldest and most battle-tested ways to model behavior with
