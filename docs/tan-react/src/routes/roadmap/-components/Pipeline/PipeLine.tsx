@@ -99,7 +99,7 @@ export const Pipeline: FC = () => {
                         strokeWidth='1.5'
                         pathLength={100}
                         strokeDasharray={`${STAGE_ARC} 100`}
-                        className='stage-progress-ring'
+                        className='animate-ring'
                         strokeLinecap='round'
                         data-duration={AUTO_DELAY_MS}
                         style={

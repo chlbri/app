@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { useEffect } from 'react';
 import { RoadmapHero } from './-components/Hero';
 import { LayersSection } from './-components/Layers';
 import { Pipeline } from './-components/Pipeline';
@@ -6,8 +7,9 @@ import { Pipeline } from './-components/Pipeline';
 export const Route = createFileRoute('/roadmap/')({
   component: () => {
     const service = Route.useRouteContext({ select: s => s.roadmapService });
-
-    if (!service) return null;
+    useEffect(() => {
+      if (service.status === 'idle') service.start();
+    }, [service]);
 
     return (
       <div className='px-4 py-8 sm:px-8'>

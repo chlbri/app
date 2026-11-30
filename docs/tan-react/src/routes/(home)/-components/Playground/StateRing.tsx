@@ -2,8 +2,35 @@ import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
+import { useEffect, useState } from 'react';
 import { NODES, RING_RADIUS } from '../../-data';
 import { nodePosition } from '../helpers';
+
+const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
+  const service = useRouteContext({ from: '__root__', select: s => s.docsService });
+  const [wiggle, setWiggle] = useState(false);
+
+  useEffect(() => {
+    if (!cannotRetry) setWiggle(false);
+  }, [cannotRetry]);
+
+  service.addOptions(({ action }) => ({
+    actions: { signal: action(() => setWiggle(true)) },
+  }));
+
+  return (
+    cannotRetry && (
+      <span
+        className={cn(
+          'text-2xs font-mono font-thin text-yellow-300 underline underline-offset-2',
+          wiggle && 'animate-wiggle',
+        )}
+      >
+        retry is guarded
+      </span>
+    )
+  );
+};
 
 export const StateRing: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
@@ -57,7 +84,7 @@ export const StateRing: FC = () => {
               style={nodePosition(index)}
               aria-current={active ? 'step' : undefined}
               className={cn(
-                'absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0 rounded-full border text-center shadow-md shadow-black/40 transition sm:min-h-14 sm:min-w-14',
+                'absolute flex size-14 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0 rounded-full border text-center shadow-md shadow-black/40 transition sm:size-16',
                 active
                   ? cn(
                       'z-10',
@@ -77,14 +104,6 @@ export const StateRing: FC = () => {
               >
                 {node.name}
               </span>
-              <span
-                className={cn(
-                  'font-mono text-3xs',
-                  active ? 'text-mono-fg' : 'text-mono-comment',
-                )}
-              >
-                #{node.tag}
-              </span>
             </div>
           )}
         </hooks.Wrapper>
@@ -96,9 +115,10 @@ export const StateRing: FC = () => {
           tags,
           status,
           attempts,
+          cannotRetry: attempts >= 3,
         })}
       >
-        {({ value, tags, status, attempts }) => {
+        {({ value, tags, status, attempts, cannotRetry }) => {
           const activeNode = NODES.find(node => node.name === value);
 
           return (
@@ -124,13 +144,22 @@ export const StateRing: FC = () => {
                   </span>
                 ))}
               </span>
-              <span className='text-mono-dim text-3xs mt-1 font-mono'>
+              <span className='text-mono-dim mt-1 font-mono text-xs'>
                 attempts{' '}
-                <span className='text-mono-purple font-bold'>{attempts}</span> / 3
+                <span
+                  className={cn(
+                    'font-bold',
+                    cannotRetry ? 'text-red-300' : 'text-mono-purple',
+                  )}
+                >
+                  {attempts}
+                </span>{' '}
+                / 3
               </span>
               <span className='text-mono-comment text-3xs mt-0.5 font-mono'>
                 status <span className='text-mono-cyan'>{String(status)}</span>
               </span>
+              <Signal cannotRetry={cannotRetry} />
             </div>
           );
         }}

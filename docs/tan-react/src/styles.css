@@ -43,6 +43,9 @@
   --color-mono-green: #a6e22e;
   --color-mono-cyan: #66d9ef;
   --color-mono-purple: #ae81ff;
+  --animate-wiggle: wiggle 1s ease-in-out infinite;
+  --animate-ring: stage-progress-ring var(--stage-duration, 6s) linear forwards;
+
 }
 
 :root {
@@ -113,14 +116,25 @@ body {
   }
 }
 
-/* Roadmap stage tick — the arc of a single transition, restarted by
- * remounting the ring (key={stage}) while a separate cumulative arc keeps
- * completed stages filled. `pathLength` is normalized to 100, so
- * `--stage-arc` is one stage segment and `--stage-duration` mirrors the
- * machine's AUTO delay (also exposed as `data-duration`). */
-.stage-progress-ring {
-  stroke-dashoffset: var(--stage-arc, 16.667);
-  animation: stage-progress-ring var(--stage-duration, 6s) linear forwards;
+
+
+@keyframes wiggle {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+  20% {
+    rotate: calc(var(--wiggle-angle, 6deg) * -1);
+  }
+  40% {
+    rotate: var(--wiggle-angle, 6deg);
+  }
+  60% {
+    rotate: calc(var(--wiggle-angle, 6deg) * -0.6);
+  }
+  80% {
+    rotate: calc(var(--wiggle-angle, 6deg) * 0.6);
+  }
 }
 
 /* The ring conveys timing rather than decoration, so keep it but slow the

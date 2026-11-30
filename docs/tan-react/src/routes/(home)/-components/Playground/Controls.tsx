@@ -15,15 +15,20 @@ export const Controls: FC = () => {
         {CONTROLS.map(({ event, variant, hint }) => (
           <hooks.Wrapper
             key={event}
-            selector={({ status }) =>
-              status !== 'idle' && status !== 'stopped' && service.canEvents(event)
-            }
+            selector={({ status, context: { attempts } }) => {
+              const disabled =
+                status === 'idle' ||
+                status === 'stopped' ||
+                !service.canEvents(event);
+
+              const guarded = attempts >= 3 && event === 'RETRY';
+              return { disabled, guarded };
+            }}
           >
-            {enabled => (
+            {({ disabled, guarded }) => (
               <ControlButton
                 label={event}
-                {...{ variant, hint }}
-                disabled={!enabled}
+                {...{ variant, hint, guarded, disabled }}
                 onClick={() => service.send(event)}
               />
             )}

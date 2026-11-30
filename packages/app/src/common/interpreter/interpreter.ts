@@ -1808,24 +1808,26 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
         });
 
         this.__cachedIntervals.push(promise);
-
         return id;
       };
 
       if (_interval) {
         const check = _interval.state === 'idle' || _interval.state === 'paused';
+
         if (check) {
           this.__cachedIntervals.splice(index, 1);
           const result = buildCallback();
           if (!result) return [];
           outs.push(result);
-        } else outs.push(id);
+        } else {
+          outs.push(id);
+        }
+
         continue;
       }
 
       const result = buildCallback();
       if (!result) return [];
-
       outs.push(result);
     }
 

@@ -3,7 +3,6 @@ import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { Cpu, Repeat, Workflow } from 'lucide-react';
-import { useEffect } from 'react';
 
 export const RoadmapHero: FC = () => {
   const service = useRouteContext({
@@ -14,10 +13,6 @@ export const RoadmapHero: FC = () => {
 
   const status = hooks.state({ selector: s => s.status });
   const ticks = hooks.state({ selector: s => s.context.ticks });
-
-  useEffect(() => {
-    if (service.status === 'idle') service.start();
-  }, [service]);
 
   const isReady = status !== 'idle' && status !== 'stopped';
 

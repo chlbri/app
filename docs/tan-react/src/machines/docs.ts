@@ -44,7 +44,11 @@ export const docsMachine = createMachine(
       error: {
         tags: ['failed'],
         on: {
-          RETRY: { target: '/loading', actions: ['tick', 'stamp'] },
+          RETRY: [
+            { target: '/loading', actions: ['tick', 'stamp'], guards: 'canFetch' },
+            { actions: ['signal'], guards: 'noRetry' },
+            { actions: 'tick' },
+          ],
           RESET: { target: '/idle', actions: ['clearResult', 'resetAttempts'] },
         },
       },
@@ -77,7 +81,10 @@ export const docsMachine = createMachine(
     clearResult: assign('result', () => ''),
     resetAttempts: assign('attempts', () => 0),
   },
-  guards: { canFetch: ({ context }) => context.attempts < 3 },
+  guards: {
+    canFetch: ({ context }) => context.attempts < 3,
+    noRetry: ({ context }) => context.attempts >= 4,
+  },
   delays: { RESOLVE: 5_000 },
 }));
 
