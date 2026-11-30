@@ -8,18 +8,18 @@ Results directory: `/tmp/test-libs-beta03-aRaR8D`
 
 This file is deleted and rewritten on every `test-libs` run.
 
-| Library | npm | yarn | pnpm | bun | Warnings | Verdict |
-| --- | --- | --- | --- | --- | --- | --- |
-| @bemedev/app | PASS | PASS | PASS | PASS | — | PASS |
-| @bemedev/app-bemedev-plugins | PASS | PASS | PASS | PASS | — | PASS |
-| @bemedev/app-cli | PASS | PASS | PASS | PASS | — | PASS |
-| @bemedev/app-contract | PASS | PASS | PASS | PASS | — | PASS |
-| @bemedev/app-options | PASS | PASS | PASS | PASS | — | PASS |
-| @bemedev/app-plugins | PASS | PASS | PASS | PASS | — | PASS |
-| @bemedev/app-reactjs | PASS | FAIL | PASS | PASS | (1), (2) | FAIL |
-| @bemedev/app-solidjs | PASS | PASS | PASS | PASS | — | PASS |
-| @bemedev/app-valibot | PASS | PASS | PASS | PASS | — | PASS |
-| @bemedev/app-vitest | PASS | PASS | PASS | PASS | — | PASS |
+| Library                      | npm  | yarn | pnpm | bun  | Warnings | Verdict |
+| ---------------------------- | ---- | ---- | ---- | ---- | -------- | ------- |
+| @bemedev/app                 | PASS | PASS | PASS | PASS | —        | PASS    |
+| @bemedev/app-bemedev-plugins | PASS | PASS | PASS | PASS | —        | PASS    |
+| @bemedev/app-cli             | PASS | PASS | PASS | PASS | —        | PASS    |
+| @bemedev/app-contract        | PASS | PASS | PASS | PASS | —        | PASS    |
+| @bemedev/app-options         | PASS | PASS | PASS | PASS | —        | PASS    |
+| @bemedev/app-plugins         | PASS | PASS | PASS | PASS | —        | PASS    |
+| @bemedev/app-reactjs         | PASS | FAIL | PASS | PASS | (1), (2) | FAIL    |
+| @bemedev/app-solidjs         | PASS | PASS | PASS | PASS | —        | PASS    |
+| @bemedev/app-valibot         | PASS | PASS | PASS | PASS | —        | PASS    |
+| @bemedev/app-vitest          | PASS | PASS | PASS | PASS | —        | PASS    |
 
 ## Warnings
 
@@ -41,11 +41,9 @@ This file is deleted and rewritten on every `test-libs` run.
   - `Cannot find package '@bemedev/app-reactjs' imported from /private/tmp/test-libs-beta03-aRaR8D/bemedev-app-reactjs/work/yarn/check.mjs`
 - `yarn/install` — . require -> MODULE_NOT_FOUND
   - Applies to: `@bemedev/app-reactjs`
-  - `Cannot find module '@bemedev/app-reactjs'
-Require stack:
+  - `Cannot find module '@bemedev/app-reactjs' Require stack:
 - /private/tmp/test-libs-beta03-aRaR8D/bemedev-app-reactjs/work/yarn/check.mjs`
 - `yarn/install` — install failed
   - Applies to: `@bemedev/app-reactjs`
 - `yarn/install` — package not in node_modules
   - Applies to: `@bemedev/app-reactjs`
-

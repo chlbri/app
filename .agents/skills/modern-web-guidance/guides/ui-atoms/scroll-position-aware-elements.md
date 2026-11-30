@@ -2,7 +2,11 @@
 
 ## Overview
 
-Improve the user experience of floating buttons, like a "Back to Top" link, by showing them only when they are useful. This guide shows how to build these elements using CSS `container-scroll-state-queries`, which allows styling elements based on the scroll position of their container without relying on JavaScript scroll listeners or observers.
+Improve the user experience of floating buttons, like a "Back to Top" link, by
+showing them only when they are useful. This guide shows how to build these elements
+using CSS `container-scroll-state-queries`, which allows styling elements based on
+the scroll position of their container without relying on JavaScript scroll listeners
+or observers.
 
 ## Implementation
 
@@ -37,11 +41,15 @@ Place the element inside the container and style it. By default, it should be hi
 ```
 
 > [!IMPORTANT]
-> Sticky or floating elements hover above the scrollable content. Ensure that the main content has sufficient bottom padding or margin so that the last few elements are not permanently covered by the button when the user scrolls completely to the bottom.
+> Sticky or floating elements hover above the scrollable content. Ensure that the
+> main content has sufficient bottom padding or margin so that the last few elements
+> are not permanently covered by the button when the user scrolls completely to the
+> bottom.
 
 ### 3. Respond to the Scroll State
 
-Use the `@container` rule with the `scroll-state` function. To check if the user has scrolled down, check if the container is scrollable to the top.
+Use the `@container` rule with the `scroll-state` function. To check if the user has
+scrolled down, check if the container is scrollable to the top.
 
 ```css
 /* When the container can be scrolled toward the top, it means the user has scrolled down */
@@ -56,17 +64,27 @@ Use the `@container` rule with the `scroll-state` function. To check if the user
 
 ### 4. Manage Focus and Scroll Container Semantics
 
-When hiding elements that are dependent on scroll position, account for loss of focus when the control disappears. For example, if someone is focused on a "Back to Top" control and uses `Page Up` or `Home` to scroll the container in the background without activating the control directly, the control becomes hidden (`visibility: hidden`) at the top of the scrollable region and focus would otherwise reset to the `<body>` element. Listen for `focusout` and move focus to the scrollable region when the hidden control loses focus without transferring focus to another element:
-
+When hiding elements that are dependent on scroll position, account for loss of focus
+when the control disappears. For example, if someone is focused on a "Back to Top"
+control and uses `Page Up` or `Home` to scroll the container in the background
+without activating the control directly, the control becomes hidden
+(`visibility: hidden`) at the top of the scrollable region and focus would otherwise
+reset to the `<body>` element. Listen for `focusout` and move focus to the scrollable
+region when the hidden control loses focus without transferring focus to another
+element:
 
 ## Fallback strategies
 
-Browser support for Container scroll-state queries: Limited availability.
-Supported by: Chrome 144 (Jan 2026) and Edge 144 (Jan 2026).
-Unsupported in: Firefox and Safari.
+Browser support for Container scroll-state queries: Limited availability. Supported
+by: Chrome 144 (Jan 2026) and Edge 144 (Jan 2026). Unsupported in: Firefox and
+Safari.
 
 ### Basic Fallback
-If `container-scroll-state-queries` is not supported, the floating element will remain invisible because of the default `visibility: hidden`. To ensure functionality, you can choose to make the element always visible in unsupported browsers.
+
+If `container-scroll-state-queries` is not supported, the floating element will
+remain invisible because of the default `visibility: hidden`. To ensure
+functionality, you can choose to make the element always visible in unsupported
+browsers.
 
 ```css
 /* Fallback for browsers that do not support the feature */
@@ -81,7 +99,7 @@ If `container-scroll-state-queries` is not supported, the floating element will 
     visibility: hidden;
     opacity: 0;
   }
-  
+
   @container scroll-state(scrollable: top) {
     .back-to-top {
       visibility: visible;
@@ -93,7 +111,9 @@ If `container-scroll-state-queries` is not supported, the floating element will 
 ```
 
 ### Advanced Fallback (Intersection Observer)
-If dynamic visibility is required, use an `IntersectionObserver` to toggle a class when a sentinel element at the top of the scroller goes out of view.
+
+If dynamic visibility is required, use an `IntersectionObserver` to toggle a class
+when a sentinel element at the top of the scroller goes out of view.
 
 ```html
 <!-- Sentinel element placed at the top of the scroller -->
@@ -120,16 +140,19 @@ if (!CSS.supports('container-type', 'scroll-state')) {
   const sentinel = document.querySelector('.scroll-sentinel');
   const scroller = document.querySelector('.scroller');
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      // If the sentinel is NOT intersecting, it means the user has scrolled down
-      if (!entry.isIntersecting) {
-        scroller.classList.add('scrolled');
-      } else {
-        scroller.classList.remove('scrolled');
-      }
-    });
-  }, { root: scroller });
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        // If the sentinel is NOT intersecting, it means the user has scrolled down
+        if (!entry.isIntersecting) {
+          scroller.classList.add('scrolled');
+        } else {
+          scroller.classList.remove('scrolled');
+        }
+      });
+    },
+    { root: scroller },
+  );
 
   observer.observe(sentinel);
 }
