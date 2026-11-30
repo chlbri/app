@@ -21,10 +21,15 @@ export const TransitionLog: FC = () => {
 
   return (
     <div className='border-mono-line bg-mono-bg rounded-lg border p-3'>
-      <div className='text-mono-comment mb-1.5 flex items-center gap-1.5 font-mono text-[11px]'>
+      <div className='text-mono-comment text-2xs mb-1.5 flex items-center gap-1.5 font-mono'>
         <Layers className='size-3' /> transitions observed
       </div>
-      <div className='space-y-0.5 font-mono text-[10px] leading-snug'>
+      <div
+        role='status'
+        aria-live='polite'
+        aria-atomic='false'
+        className='text-2xs space-y-0.5 font-mono leading-snug'
+      >
         {log.length === 0 && (
           <span className='text-mono-comment'>waiting for events…</span>
         )}
@@ -32,7 +37,7 @@ export const TransitionLog: FC = () => {
           <div
             key={`${entry}-${i}`}
             className={cn(
-              'truncate text-[9px] md:text-[10px]',
+              'truncate text-3xs md:text-2xs',
               i === 0 ? 'text-mono-orange-light' : 'text-mono-comment',
             )}
           >

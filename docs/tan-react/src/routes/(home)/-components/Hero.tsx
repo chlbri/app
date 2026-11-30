@@ -37,7 +37,7 @@ export const HeroSection = () => {
         <div className='flex flex-wrap items-center gap-3'>
           <Link
             to='/roadmap'
-            className='from-mono-orange to-mono-orange-light text-mono-bg shadow-mono-orange-light/25 inline-flex h-12 items-center gap-2 rounded-xl bg-linear-to-r px-6 text-base font-bold shadow-lg transition hover:brightness-110'
+            className='from-mono-orange to-mono-orange-light text-mono-bg shadow-mono-orange-light/25 inline-flex min-h-12 items-center gap-2 rounded-xl bg-linear-to-r px-6 text-base font-bold shadow-lg transition hover:brightness-110'
           >
             <GitBranch className='h-5 w-5' />
             From contract to app
@@ -48,7 +48,7 @@ export const HeroSection = () => {
             href='https://github.com/chlbri/app/tree/main/docs/markdown'
             target='_blank'
             rel='noreferrer'
-            className='border-mono-line bg-mono-panel/60 text-mono-dim hover:bg-mono-raise hover:text-mono-fg inline-flex h-12 items-center gap-2 rounded-xl border px-6 text-base font-medium transition'
+            className='border-mono-line bg-mono-panel/60 text-mono-dim hover:bg-mono-raise hover:text-mono-fg inline-flex min-h-12 items-center gap-2 rounded-xl border px-6 text-base font-medium transition'
           >
             <BookOpen className='h-5 w-5' />
             Written docs
@@ -58,7 +58,7 @@ export const HeroSection = () => {
             href='https://github.com/chlbri/app'
             target='_blank'
             rel='noreferrer'
-            className='text-mono-comment hover:bg-mono-raise hover:text-mono-fg inline-flex h-12 items-center gap-2 rounded-xl px-4 text-base font-medium transition'
+            className='text-mono-comment hover:bg-mono-raise hover:text-mono-fg inline-flex min-h-12 items-center gap-2 rounded-xl px-4 text-base font-medium transition'
           >
             <svg
               viewBox='0 0 16 16'

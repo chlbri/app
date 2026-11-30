@@ -12,9 +12,7 @@ export const LearnCard: FC<{ icon: ReactNode; title: string; body: string }> = (
       <span className='text-mono-fg font-sans text-xs font-semibold'>{title}</span>
     </div>
     <div className='flex flex-1 items-center'>
-      <p className='text-mono-dim mt-1.5 font-sans text-[11px] leading-snug'>
-        {body}
-      </p>
+      <p className='text-mono-dim text-2xs mt-1.5 font-sans leading-snug'>{body}</p>
     </div>
   </div>
 );

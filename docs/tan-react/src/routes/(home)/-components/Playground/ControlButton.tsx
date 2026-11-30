@@ -13,7 +13,7 @@ export const ControlButton: FC<{
     disabled={disabled}
     onClick={onClick}
     className={cn(
-      'relative max-w-max flex cursor-pointer flex-col items-center gap-0.5 overflow-hidden rounded-lg border py-2 px-3 xs:px-5 transition-all active:scale-[0.98] disabled:cursor-not-allowed',
+      'relative max-w-max flex cursor-pointer flex-col items-center gap-0.5 overflow-hidden rounded-lg border py-2 px-3 xs:px-5 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mono-orange-light active:scale-[0.98] disabled:cursor-not-allowed',
       disabled ? 'border-mono-line/60 bg-mono-bg/50' : CONTROL_VARIANTS[variant],
     )}
   >

@@ -26,40 +26,41 @@ export const FamilySection: FC = () => {
         </div>
       </div>
 
-      <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
+      <ul className='grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 xl:grid-cols-3'>
         {FAMILY.map(pkg => (
-          <a
-            key={pkg.name}
-            href={pkg.href}
-            target='_blank'
-            rel='noreferrer'
-            className={cn(
-              'group rounded-2xl border border-mono-line bg-mono-panel/70 p-5 no-underline transition-all hover:-translate-y-0.5',
-              {
-                'hover:border-mono-green/50': pkg.layer === 'foundation',
-                'hover:border-mono-orange-light/50': pkg.layer === 'core',
-                'hover:border-mono-cyan/50': pkg.layer === 'tooling',
-              },
-            )}
-          >
-            <div className='flex items-center gap-2'>
-              <LayerDot layer={pkg.layer} />
-              <span className='text-mono-fg group-hover:text-mono-orange-light font-mono text-sm font-bold'>
-                {pkg.name}
-              </span>
-              {pkg.support && (
-                <span className='border-mono-line text-mono-comment ml-auto rounded-full border px-2 py-0.5 font-mono text-[10px]'>
-                  internal
-                </span>
+          <li key={pkg.name}>
+            <a
+              href={pkg.href}
+              target='_blank'
+              rel='noreferrer'
+              className={cn(
+                'group block h-full rounded-2xl border border-mono-line bg-mono-panel/70 p-5 no-underline transition hover:-translate-y-0.5',
+                {
+                  'hover:border-mono-green/50': pkg.layer === 'foundation',
+                  'hover:border-mono-orange-light/50': pkg.layer === 'core',
+                  'hover:border-mono-cyan/50': pkg.layer === 'tooling',
+                },
               )}
-            </div>
+            >
+              <div className='flex items-center gap-2'>
+                <LayerDot layer={pkg.layer} />
+                <span className='text-mono-fg group-hover:text-mono-orange-light font-mono text-sm font-bold'>
+                  {pkg.name}
+                </span>
+                {pkg.support && (
+                  <span className='border-mono-line text-mono-comment text-2xs ml-auto rounded-full border px-2 py-0.5 font-mono'>
+                    internal
+                  </span>
+                )}
+              </div>
 
-            <p className='text-mono-dim mt-3 font-sans text-sm leading-relaxed'>
-              {pkg.role}
-            </p>
-          </a>
+              <p className='text-mono-dim mt-3 font-sans text-sm leading-relaxed'>
+                {pkg.role}
+              </p>
+            </a>
+          </li>
         ))}
-      </div>
+      </ul>
 
       <p className='text-mono-comment font-mono text-xs'>
         Read bottom-up: <span className='text-mono-green'>foundation</span> →{' '}

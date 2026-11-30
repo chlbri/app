@@ -19,7 +19,7 @@ export const ServiceStatus: FC = () => {
               className={cn(
                 'h-2.5 w-2.5 rounded-full',
                 isReady
-                  ? 'animate-pulse bg-mono-green shadow-lg shadow-mono-green/40'
+                  ? 'motion-safe:animate-pulse bg-mono-green shadow-lg shadow-mono-green/40'
                   : 'bg-mono-comment',
               )}
             />

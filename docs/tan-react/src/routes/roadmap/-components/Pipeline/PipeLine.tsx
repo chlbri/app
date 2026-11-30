@@ -133,17 +133,17 @@ export const Pipeline: FC = () => {
                   <div className='absolute inset-0 flex flex-col items-center justify-center px-16 text-center'>
                     {isReady ? (
                       <>
-                        <span className='text-mono-comment font-mono text-[10px] font-bold tracking-widest uppercase'>
+                        <span className='text-mono-comment text-2xs font-mono font-bold tracking-widest uppercase'>
                           stage 0{index + 1} / 0{ROADMAP_STAGES.length}
                         </span>
                         <span className='text-mono-orange-light mt-1 font-mono text-2xl font-bold break-all'>
                           {String(stage)}
                         </span>
-                        <span className='text-mono-comment mt-3 flex items-center gap-1.5 font-mono text-[10px]'>
+                        <span className='text-mono-comment text-2xs mt-3 flex items-center gap-1.5 font-mono'>
                           <Timer className='text-mono-orange-light h-3 w-3' />
                           after AUTO — advancing in {delay}s
                         </span>
-                        <span className='text-mono-dim mt-1 font-mono text-[10px]'>
+                        <span className='text-mono-dim text-2xs mt-1 font-mono'>
                           ticks: <span className='text-mono-purple'>{ticks}</span>
                         </span>
                       </>
@@ -179,12 +179,12 @@ export const Pipeline: FC = () => {
                       onClick={() => goTo(name)}
                       style={nodePosition(i)}
                       className={cn(
-                        'group absolute z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border shadow-lg shadow-black/50 transition-all sm:h-16 sm:w-16',
+                        'group absolute z-10 flex min-h-14 min-w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border shadow-lg shadow-black/50 transition sm:min-h-16 sm:min-w-16',
                         active
                           ? 'glow-pulse border-mono-orange-light/60 bg-mono-orange-light/10'
                           : done
                             ? 'border-mono-green/40 bg-mono-bg/80 hover:border-mono-orange-light/30'
-                            : 'border-mono-line bg-mono-bg/70 opacity-60 hover:border-mono-orange-light/30 hover:opacity-100',
+                            : 'border-mono-line bg-mono-bg/70 hover:border-mono-orange-light/30',
                       )}
                     >
                       <span
@@ -202,12 +202,12 @@ export const Pipeline: FC = () => {
 
                       <span
                         className={cn(
-                          'font-mono text-[9px] font-bold',
+                          'font-mono text-3xs font-bold',
                           active
                             ? 'text-mono-fg'
                             : done
                               ? 'text-mono-dim'
-                              : 'text-mono-comment/70',
+                              : 'text-mono-comment',
                         )}
                       >
                         {name}
@@ -255,7 +255,7 @@ export const Pipeline: FC = () => {
                           type='button'
                           disabled={!isReady}
                           onClick={() => prev()}
-                          className='border-mono-line bg-mono-raise text-mono-dim hover:bg-mono-line hover:text-mono-fg inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg border px-3 font-mono text-xs font-bold transition disabled:pointer-events-none disabled:opacity-40'
+                          className='border-mono-line bg-mono-raise text-mono-dim hover:bg-mono-line hover:text-mono-fg focus-visible:outline-mono-orange-light inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-lg border px-3 font-mono text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40'
                         >
                           <ChevronLeft className='size-4' />
                           PREV
@@ -269,7 +269,7 @@ export const Pipeline: FC = () => {
                                 disabled={!isReady}
                                 onClick={() => switcher(show)}
                                 className={cn(
-                                  'text-mono-bg inline-flex h-9 w-24 cursor-pointer items-center justify-center gap-1 rounded-lg bg-linear-to-r font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40',
+                                  'text-mono-bg inline-flex min-h-9 w-24 cursor-pointer items-center justify-center gap-1 rounded-lg bg-linear-to-r font-mono text-xs font-bold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mono-orange-light disabled:pointer-events-none disabled:opacity-40',
                                   show
                                     ? 'from-green-700 to-green-300'
                                     : 'from-orange-200 via-blue-200 to-blue-400',
@@ -289,7 +289,7 @@ export const Pipeline: FC = () => {
                           type='button'
                           disabled={!isReady}
                           onClick={() => next()}
-                          className='from-mono-orange to-mono-orange-light text-mono-bg inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-linear-to-r px-3 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
+                          className='from-mono-orange to-mono-orange-light text-mono-bg focus-visible:outline-mono-orange-light inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-lg bg-linear-to-r px-3 font-mono text-xs font-bold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40'
                         >
                           NEXT
                           <ChevronRight className='size-4' />

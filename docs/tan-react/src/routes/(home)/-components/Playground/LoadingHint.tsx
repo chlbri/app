@@ -15,8 +15,8 @@ export const LoadingHint: FC = () => {
       {loading =>
         loading ? (
           <div className='absolute top-1 flex w-full items-center justify-center'>
-            <div className='border-mono-yellow/30 bg-mono-yellow/5 text-mono-yellow flex w-64 animate-bounce items-center justify-center gap-2 rounded-lg border px-2 py-1 font-mono text-[9px]'>
-              <Timer className='size-3 animate-pulse' />
+            <div className='border-mono-yellow/30 bg-mono-yellow/5 text-mono-yellow text-3xs flex w-64 items-center justify-center gap-2 rounded-lg border px-2 py-1 font-mono motion-safe:animate-bounce'>
+              <Timer className='size-3 motion-safe:animate-pulse' />
               after RESOLVE → /success in {DELAY}s — leave now and the timer is
               discarded
             </div>

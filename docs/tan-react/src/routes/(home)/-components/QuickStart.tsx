@@ -21,19 +21,21 @@ export const QuickStartSection = () => {
         <CodeBlock code={QUICK_START} title='quickstart.ts' />
 
         <div className='space-y-4'>
-          {STEPS.map((step, i) => (
-            <div
-              key={i}
-              className='border-mono-line bg-mono-panel/60 flex items-start gap-3 rounded-xl border p-4'
-            >
-              <span className='text-mono-orange-light font-mono text-sm font-bold'>
-                0{i + 1}
-              </span>
-              <p className='text-mono-dim font-sans text-sm leading-relaxed'>
-                {step}
-              </p>
-            </div>
-          ))}
+          <ol className='list-none space-y-4 p-0'>
+            {STEPS.map((step, i) => (
+              <li
+                key={i}
+                className='border-mono-line bg-mono-panel/60 flex items-start gap-3 rounded-xl border p-4'
+              >
+                <span className='text-mono-orange-light font-mono text-sm font-bold'>
+                  0{i + 1}
+                </span>
+                <p className='text-mono-dim font-sans text-sm leading-relaxed'>
+                  {step}
+                </p>
+              </li>
+            ))}
+          </ol>
           <div className='border-mono-line bg-mono-bg text-mono-comment rounded-xl border p-4 font-mono text-xs leading-relaxed'>
             <span className='text-mono-red'>await</span>{' '}
             <span className='text-mono-cyan'>service</span>.

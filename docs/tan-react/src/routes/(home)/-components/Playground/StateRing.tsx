@@ -31,7 +31,7 @@ export const StateRing: FC = () => {
         {loading =>
           loading && (
             <svg
-              className='absolute inset-0 h-full w-full animate-[spin_3s_linear_infinite]'
+              className='absolute inset-0 h-full w-full motion-safe:animate-[spin_3s_linear_infinite]'
               viewBox='0 0 100 100'
               aria-hidden='true'
             >
@@ -57,15 +57,21 @@ export const StateRing: FC = () => {
               style={nodePosition(index)}
               aria-current={active ? 'step' : undefined}
               className={cn(
-                'absolute flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0 rounded-full border text-center shadow-md shadow-black/40 transition-all sm:h-14 sm:w-14',
+                'absolute flex min-h-12 min-w-12 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0 rounded-full border text-center shadow-md shadow-black/40 transition sm:min-h-14 sm:min-w-14',
                 active
-                  ? cn('glow-pulse z-10', node.border)
-                  : 'border-mono-line bg-mono-bg/70 opacity-60',
+                  ? cn(
+                      'z-10',
+                      node.border,
+                      // Pulse only while work is in flight; idle/success/error
+                      // keep a static highlight.
+                      node.name === 'loading' && 'glow-pulse',
+                    )
+                  : 'border-mono-line bg-mono-bg/70',
               )}
             >
               <span
                 className={cn(
-                  'font-mono text-[10px] font-bold sm:text-[11px]',
+                  'font-mono text-2xs font-bold sm:text-xs',
                   active ? node.cls : 'text-mono-comment',
                 )}
               >
@@ -73,8 +79,8 @@ export const StateRing: FC = () => {
               </span>
               <span
                 className={cn(
-                  'font-mono text-[8px]',
-                  active ? 'text-mono-fg' : 'text-mono-comment/70',
+                  'font-mono text-3xs',
+                  active ? 'text-mono-fg' : 'text-mono-comment',
                 )}
               >
                 #{node.tag}
@@ -97,7 +103,7 @@ export const StateRing: FC = () => {
 
           return (
             <div className='absolute inset-0 flex flex-col items-center justify-center px-9 text-center sm:px-11'>
-              <span className='text-mono-comment font-mono text-[8px] font-bold tracking-widest uppercase'>
+              <span className='text-mono-comment text-3xs font-mono font-bold tracking-widest uppercase'>
                 current state
               </span>
               <span
@@ -112,17 +118,17 @@ export const StateRing: FC = () => {
                 {tags.map(tag => (
                   <span
                     key={tag}
-                    className='border-mono-line text-mono-dim rounded-full border px-1 font-mono text-[8px]'
+                    className='border-mono-line text-mono-dim text-3xs rounded-full border px-1 font-mono'
                   >
                     #{tag}
                   </span>
                 ))}
               </span>
-              <span className='text-mono-dim mt-1 font-mono text-[9px]'>
+              <span className='text-mono-dim text-3xs mt-1 font-mono'>
                 attempts{' '}
                 <span className='text-mono-purple font-bold'>{attempts}</span> / 3
               </span>
-              <span className='text-mono-comment mt-0.5 font-mono text-[9px]'>
+              <span className='text-mono-comment text-3xs mt-0.5 font-mono'>
                 status <span className='text-mono-cyan'>{String(status)}</span>
               </span>
             </div>

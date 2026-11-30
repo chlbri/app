@@ -7,7 +7,7 @@ export default function Header() {
       <nav className='mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3.5'>
         <Link
           to='/'
-          className='border-mono-orange-light/40 bg-mono-orange-light/10 shadow-mono-orange-light/10 hover:bg-mono-orange-light/20 flex items-center gap-2.5 rounded-full border px-4 py-1.5 font-mono text-sm font-bold no-underline shadow-lg transition'
+          className='border-mono-orange-light/40 bg-mono-orange-light/10 shadow-mono-orange-light/10 hover:bg-mono-orange-light/20 flex items-center gap-2.5 rounded-full border px-4 py-1.5 font-mono text-sm font-bold no-underline shadow-lg transition-colors'
         >
           <Boxes className='text-mono-orange-light h-4 w-4' />
           <span>
@@ -22,14 +22,14 @@ export default function Header() {
         <div className='flex items-center gap-4 text-sm font-medium'>
           <Link
             to='/'
-            className='text-mono-dim hover:text-mono-fg transition'
+            className='text-mono-dim hover:text-mono-fg inline-flex min-h-6 items-center transition-colors'
             activeProps={{ className: 'font-semibold text-mono-orange-light' }}
           >
             Home
           </Link>
           <Link
             to='/roadmap'
-            className='text-mono-dim hover:text-mono-fg transition'
+            className='text-mono-dim hover:text-mono-fg inline-flex min-h-6 items-center transition-colors'
             activeProps={{ className: 'font-semibold text-mono-orange-light' }}
           >
             Roadmap
@@ -38,7 +38,7 @@ export default function Header() {
             href='https://github.com/chlbri/app'
             target='_blank'
             rel='noreferrer'
-            className='border-mono-line bg-mono-panel text-mono-dim hover:bg-mono-raise hover:text-mono-fg flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-xs transition'
+            className='border-mono-line bg-mono-panel text-mono-dim hover:bg-mono-raise hover:text-mono-fg flex min-h-6 items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-xs transition-colors'
           >
             <svg
               viewBox='0 0 16 16'

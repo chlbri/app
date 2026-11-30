@@ -14,7 +14,7 @@ export default function Footer() {
             href='https://bemedev-app-reactjs.vercel.app'
             target='_blank'
             rel='noreferrer'
-            className='text-mono-comment hover:text-mono-orange-light transition'
+            className='text-mono-comment hover:text-mono-orange-light inline-flex min-h-6 items-center transition-colors'
           >
             React demo
           </a>
@@ -22,7 +22,7 @@ export default function Footer() {
             href='https://app-solidjs.vercel.app'
             target='_blank'
             rel='noreferrer'
-            className='text-mono-comment hover:text-mono-orange-light transition'
+            className='text-mono-comment hover:text-mono-orange-light inline-flex min-h-6 items-center transition-colors'
           >
             Solid demo
           </a>
@@ -30,7 +30,7 @@ export default function Footer() {
             href='https://github.com/chlbri/app/tree/main/docs/markdown'
             target='_blank'
             rel='noreferrer'
-            className='text-mono-comment hover:text-mono-orange-light transition'
+            className='text-mono-comment hover:text-mono-orange-light inline-flex min-h-6 items-center transition-colors'
           >
             Written docs
           </a>
