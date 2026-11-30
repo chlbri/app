@@ -1,3 +1,4 @@
+import { docsMachine } from '#/machines/docs';
 import { NODES, RING_RADIUS } from '../-data';
 
 export const nodePosition = (index: number) => {
@@ -8,3 +9,8 @@ export const nodePosition = (index: number) => {
     top: `${50 + RING_RADIUS * Math.sin(angle)}%`,
   };
 };
+
+export const AUTO_DELAY_MS = (() => {
+  const delay = docsMachine.delays?.RESOLVE?.valueOf();
+  return typeof delay === 'number' ? delay : 5_000;
+})();

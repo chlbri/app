@@ -11,22 +11,19 @@ export const Controls: FC = () => {
 
   return (
     <div className='grid grid-cols-2 gap-3 sm:grid-cols-3'>
-      {CONTROLS.map(control => (
+      {CONTROLS.map(({ event, variant, hint }) => (
         <hooks.Wrapper
-          key={control.event}
+          key={event}
           selector={({ status }) =>
-            status !== 'idle' &&
-            status !== 'stopped' &&
-            service.canEvents(control.event)
+            status !== 'idle' && status !== 'stopped' && service.canEvents(event)
           }
         >
           {enabled => (
             <ControlButton
-              label={control.event}
-              hint={control.hint}
-              variant={control.variant}
+              label={event}
+              {...{ variant, hint }}
               disabled={!enabled}
-              onClick={() => service.send(control.event)}
+              onClick={() => service.send(event)}
             />
           )}
         </hooks.Wrapper>

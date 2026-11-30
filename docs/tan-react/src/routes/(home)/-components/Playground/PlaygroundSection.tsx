@@ -11,7 +11,7 @@ export const PlaygroundSection: FC = () => {
         <div className='space-y-2'>
           <Kicker>// 04 — live playground</Kicker>
           <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>
-            Watch a machine think
+            Watch how a machine think
           </h2>
         </div>
         <Badge variant='active'>

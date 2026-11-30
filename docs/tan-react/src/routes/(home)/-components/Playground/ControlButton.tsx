@@ -36,33 +36,35 @@ export const ControlButton: FC<{
     </span>
 
     {disabled && (
-      <svg
-        className='text-mono-red pointer-events-none absolute inset-0 z-10 h-full w-full'
-        viewBox='0 0 100 100'
-        preserveAspectRatio='none'
-        aria-hidden='true'
-      >
-        <line
-          x1='8'
-          y1='8'
-          x2='92'
-          y2='92'
-          stroke='currentColor'
-          strokeWidth='3'
-          strokeLinecap='round'
-          vectorEffect='non-scaling-stroke'
-        />
-        <line
-          x1='92'
-          y1='8'
-          x2='8'
-          y2='92'
-          stroke='currentColor'
-          strokeWidth='3'
-          strokeLinecap='round'
-          vectorEffect='non-scaling-stroke'
-        />
-      </svg>
+      <div className='absolute inset-0 z-10 flex items-center justify-center'>
+        <svg
+          className='pointer-events-none size-8/12 text-rose-400 opacity-30'
+          viewBox='0 0 100 100'
+          preserveAspectRatio='none'
+          aria-hidden='true'
+        >
+          <line
+            x1='8'
+            y1='8'
+            x2='92'
+            y2='92'
+            stroke='currentColor'
+            strokeWidth='3'
+            strokeLinecap='round'
+            vectorEffect='non-scaling-stroke'
+          />
+          <line
+            x1='92'
+            y1='8'
+            x2='8'
+            y2='92'
+            stroke='currentColor'
+            strokeWidth='3'
+            strokeLinecap='round'
+            vectorEffect='non-scaling-stroke'
+          />
+        </svg>
+      </div>
     )}
   </button>
 );

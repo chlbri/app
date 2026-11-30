@@ -78,7 +78,7 @@ export const docsMachine = createMachine(
     resetAttempts: assign('attempts', () => 0),
   },
   guards: { canFetch: ({ context }) => context.attempts < 3 },
-  delays: { RESOLVE: 1600 },
+  delays: { RESOLVE: 5_000 },
 }));
 
 export type DocsService = SyncInterpreterFrom<typeof docsMachine>;

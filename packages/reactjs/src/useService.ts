@@ -53,6 +53,7 @@ export function useService<const Ct extends Contract = Contract>(service: {
     isInside: useIsInside(service),
     wrap,
 
+    // TODO : Create hooks.effect for useEffect */
     state: <T = State<Ct>>(options?: UseStateOptions<Ct, T>) => {
       return useState(service, options);
     },
