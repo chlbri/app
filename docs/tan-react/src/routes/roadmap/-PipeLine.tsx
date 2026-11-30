@@ -6,7 +6,7 @@ import { useService } from '@bemedev/app-reactjs';
 import { Wrapper } from '@bemedev/hook-wrapper/component';
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
-import { ChevronLeft, ChevronRight, Timer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pause, PlayCircle, Timer } from 'lucide-react';
 import { type CSSProperties, type FC } from 'react';
 import { STAGES } from './-data';
 
@@ -99,52 +99,86 @@ export const Pipeline: FC = () => {
           </svg>
 
           {/*
-           * Tick arc: only the segment from the current stage to the next one.
-           * Remounted per stage (key={stage}) so the arc restarts on every tick.
+           * Progress arcs, drawn in two layers so earlier stages stay filled:
+           * a static arc covering every completed stage, plus a tick arc that
+           * grows through the current stage. Both reset when the machine wraps
+           * back to the first stage ('contract').
            */}
           <Wrapper
             hook={() => {
               const status = hooks.state({ selector: s => s.status });
               const stage = hooks.state({ selector: s => s.value });
               const index = ROADMAP_STAGES.indexOf(stage as RoadmapStage);
-              const fromIndex = index < 0 ? 0 : index;
+              const currentIndex = index < 0 ? 0 : index;
 
               return {
                 isReady: status !== 'idle' && status !== 'stopped',
+                paused: status === 'paused',
                 stage,
-                startAngle: stageAngle(fromIndex),
+                currentIndex,
+                startAngle: stageAngle(currentIndex),
               };
             }}
           >
-            {({ isReady, stage, startAngle }) =>
+            {({ isReady, paused, stage, currentIndex, startAngle }) =>
               isReady && (
-                <svg
-                  key={String(stage)}
-                  className='absolute inset-0 z-1 h-full w-full'
-                  viewBox='0 0 100 100'
-                  style={{ transform: `rotate(${startAngle}deg)` }}
-                  aria-hidden='true'
-                >
-                  <circle
-                    cx='50'
-                    cy='50'
-                    r='38'
-                    fill='none'
-                    stroke='var(--color-mono-orange-light)'
-                    strokeWidth='1.5'
-                    pathLength={100}
-                    strokeDasharray={`${STAGE_ARC} 100`}
-                    className='stage-progress-ring'
-                    strokeLinecap='round'
-                    data-duration={AUTO_DELAY_MS}
-                    style={
-                      {
-                        '--stage-arc': STAGE_ARC,
-                        '--stage-duration': `${AUTO_DELAY_MS}ms`,
-                      } as CSSProperties
-                    }
-                  />
-                </svg>
+                <>
+                  {/* Completed stages: cumulative, never emptied per step. */}
+                  {currentIndex > 0 && (
+                    <svg
+                      className='absolute inset-0 z-1 h-full w-full'
+                      viewBox='0 0 100 100'
+                      style={{ transform: 'rotate(-90deg)' }}
+                      aria-hidden='true'
+                    >
+                      <circle
+                        cx='50'
+                        cy='50'
+                        r='38'
+                        fill='none'
+                        stroke='var(--color-mono-orange-light)'
+                        strokeWidth='1.5'
+                        pathLength={100}
+                        strokeDasharray={`${currentIndex * STAGE_ARC} 100`}
+                        strokeLinecap='round'
+                      />
+                    </svg>
+                  )}
+
+                  {/*
+                   * Tick arc: only the segment from the current stage to the
+                   * next one. Remounted per stage (key={stage}) so it restarts
+                   * on every tick, on top of the filled completed arc.
+                   */}
+                  <svg
+                    key={String(stage)}
+                    className='absolute inset-0 z-1 h-full w-full'
+                    viewBox='0 0 100 100'
+                    style={{ transform: `rotate(${startAngle}deg)` }}
+                    aria-hidden='true'
+                  >
+                    <circle
+                      cx='50'
+                      cy='50'
+                      r='38'
+                      fill='none'
+                      stroke='var(--color-mono-orange-light)'
+                      strokeWidth='1.5'
+                      pathLength={100}
+                      strokeDasharray={`${STAGE_ARC} 100`}
+                      className='stage-progress-ring'
+                      strokeLinecap='round'
+                      data-duration={AUTO_DELAY_MS}
+                      style={
+                        {
+                          '--stage-arc': STAGE_ARC,
+                          '--stage-duration': `${AUTO_DELAY_MS}ms`,
+                          animationPlayState: paused ? 'paused' : 'running',
+                        } as CSSProperties
+                      }
+                    />
+                  </svg>
+                </>
               )
             }
           </Wrapper>
@@ -301,11 +335,39 @@ export const Pipeline: FC = () => {
                       PREV
                     </button>
 
+                    <div className='mx-3 flex'>
+                      <hooks.Wrapper selector={s => s.status}>
+                        {status => {
+                          const show = status === 'paused';
+                          return show ? (
+                            <button
+                              type='button'
+                              disabled={!isReady}
+                              onClick={service.resume}
+                              className='text-mono-bg mx-3 flex h-9 w-24 cursor-pointer items-center justify-center gap-1 rounded-lg bg-linear-to-r from-green-700 to-green-300 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
+                            >
+                              RESUME
+                              <PlayCircle className='h-4 w-4' />
+                            </button>
+                          ) : (
+                            <button
+                              type='button'
+                              disabled={!isReady}
+                              onClick={service.pause}
+                              className='text-mono-bg mx-3 inline-flex h-9 w-24 cursor-pointer items-center justify-center gap-1 rounded-lg bg-linear-to-r from-orange-300 to-blue-400 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
+                            >
+                              PAUSE
+                              <Pause className='h-4 w-4' />
+                            </button>
+                          );
+                        }}
+                      </hooks.Wrapper>
+                    </div>
                     <button
                       type='button'
                       disabled={!isReady}
                       onClick={() => service.send('NEXT')}
-                      className='from-mono-orange to-mono-orange-light text-mono-bg inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-linear-to-r px-3 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
+                      className='from-mono-orange to-mono-orange-light text-mono-bg mx-3 inline-flex h-9 cursor-pointer items-center gap-1 rounded-lg bg-linear-to-r px-3 font-mono text-xs font-bold transition hover:brightness-110 disabled:pointer-events-none disabled:opacity-40'
                     >
                       NEXT
                       <ChevronRight className='h-4 w-4' />

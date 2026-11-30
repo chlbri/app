@@ -56,7 +56,8 @@ html {
 }
 
 /* Roadmap stage tick — the arc of a single transition, restarted by
- * remounting the ring (key={stage}). `pathLength` is normalized to 100, so
+ * remounting the ring (key={stage}) while a separate cumulative arc keeps
+ * completed stages filled. `pathLength` is normalized to 100, so
  * `--stage-arc` is one stage segment and `--stage-duration` mirrors the
  * machine's AUTO delay (also exposed as `data-duration`). */
 .stage-progress-ring {
