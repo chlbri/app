@@ -33,11 +33,11 @@ export const TransitionLog: FC = () => {
         {log.length === 0 && (
           <span className='text-mono-comment'>waiting for events…</span>
         )}
-        {log.slice(0, 4).map((entry, i) => (
+        {log.slice(0, 5).map((entry, i) => (
           <div
             key={`${entry}-${i}`}
             className={cn(
-              'truncate text-3xs md:text-2xs',
+              'truncate text-3xs md:text-xs',
               i === 0 ? 'text-mono-orange-light' : 'text-mono-comment',
             )}
           >

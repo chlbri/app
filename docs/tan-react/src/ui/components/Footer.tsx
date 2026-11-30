@@ -2,7 +2,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className='border-mono-line bg-mono-panel text-mono-comment border-t px-4 py-6 backdrop-blur-xl'>
+    <footer className='border-mono-line bg-mono-panel text-mono-comment border-t px-4 py-2 backdrop-blur-xl'>
       <div className='mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-center font-sans sm:flex-row sm:text-left'>
         <p className='m-0 text-sm'>
           &copy; {year} chlbri — the{' '}

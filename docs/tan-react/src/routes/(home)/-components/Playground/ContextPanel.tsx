@@ -18,7 +18,7 @@ export const ContextPanel: FC = () => {
             tabIndex={0}
             role='region'
             aria-label='Service context JSON'
-            className='text-mono-fg text-2xs overflow-x-auto font-mono leading-snug'
+            className='text-mono-fg text-2xs overflow-x-auto font-mono leading-snug lg:text-xs'
           >
             {JSON.stringify({ attempts, result, startedAt }, null, 2)}
           </pre>

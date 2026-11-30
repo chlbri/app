@@ -2,7 +2,7 @@
 title: '@bemedev/app* — the documentation set'
 summary:
   'The written documentation of the @bemedev/app* family: glossary, statechart
-  concept, how it works and FAQ.'
+  concept, how it works, packages and dependencies, and FAQ.'
 kind: guide
 level: beginner
 tags:
@@ -25,12 +25,13 @@ the same content dynamically, with live machines running on the page.
 
 ## File map
 
-| File                                   | Content                                                                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| [`glossary.md`](./glossary.md)         | Every term of the family, from `action` to `useService`, alphabetically.                                                  |
-| [`statechart.md`](./statechart.md)     | The statechart concept: states, transitions, guards, actors, and how the library maps each idea to a token.               |
-| [`how-it-works.md`](./how-it-works.md) | The pipeline from contract to app: the 10 libraries, the 3 layers, the CLI code generation and the interpreter lifecycle. |
-| [`faq.md`](./faq.md)                   | Questions and answers: installation, concepts, typing, tooling, migration to 4.0.0.                                       |
+| File                                   | Content                                                                                                                       |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| [`glossary.md`](./glossary.md)         | Every term of the family, from `action` to `useService`, alphabetically.                                                      |
+| [`statechart.md`](./statechart.md)     | The statechart concept: states, transitions, guards, actors, and how the library maps each idea to a token.                   |
+| [`how-it-works.md`](./how-it-works.md) | The pipeline from contract to app: the 10 libraries, the 3 layers, the CLI code generation and the interpreter lifecycle.     |
+| [`dependencies.md`](./dependencies.md) | The workspace inventory: public packages, bundled internals, apps, test fixtures, and every external peer or prod dependency. |
+| [`faq.md`](./faq.md)                   | Questions and answers: installation, concepts, typing, tooling, migration to 4.0.0.                                           |
 
 ## How to read
 
@@ -38,6 +39,7 @@ the same content dynamically, with live machines running on the page.
 - **Evaluating the library?** Read [`how-it-works.md`](./how-it-works.md), then skim
   [`faq.md`](./faq.md).
 - **Looking for a word?** It is in [`glossary.md`](./glossary.md).
+- **Auditing what is installed?** Read [`dependencies.md`](./dependencies.md).
 
 ## Sources of truth
 
