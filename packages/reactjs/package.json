@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-reactjs",
-  "version": "3.3.1",
+  "version": "4.0.0-beta-03",
   "description": "Middleware between @bemedev/app and reactjs",
   "keywords": [
     "app",
@@ -54,6 +54,7 @@
     "test:watch": "vp test"
   },
   "dependencies": {
+    "@bemedev/hook-wrapper": "catalog:",
     "@bemedev/react-sync": "catalog:"
   },
   "devDependencies": {
@@ -87,8 +88,8 @@
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "@bemedev/app-contract": "workspace:^",
     "@bemedev/app": "workspace:^",
+    "@bemedev/app-contract": "workspace:^",
     "@bemedev/decompose": "catalog:",
     "react": "catalog:"
   },

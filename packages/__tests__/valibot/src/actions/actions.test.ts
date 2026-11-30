@@ -24,13 +24,18 @@ describe('TESTS', () => {
         expected: false,
       },
       {
-        invite: 'describe object => true',
+        invite: 'describe object => false',
+        parameters: [{ name: 'action' }],
+        expected: false,
+      },
+      {
+        invite: 'describe object with description key => false',
         parameters: [{ name: 'action', description: 'A action' }],
-        expected: true,
+        expected: false,
       },
       {
         invite: 'describe object with extra keys => false',
-        parameters: [{ name: 'action', description: 'A action', extra: 34 }],
+        parameters: [{ name: 'action', extra: 34 }],
         expected: false,
       },
       {

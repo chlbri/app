@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-contract",
-  "version": "3.3.1",
+  "version": "4.0.0-beta-03",
   "description": "Lightweight machine contracts for @bemedev/app",
   "keywords": [
     "state machines",
@@ -81,6 +81,9 @@
   "dependencies": {
     "@bemedev/typings": "catalog:"
   },
+  "bundleDependencies": [
+    "@bemedev/app-utils-bemedev"
+  ],
   "devDependencies": {
     "@bemedev/app-utils-bemedev": "workspace:^",
     "@bemedev/dev-utils": "catalog:",

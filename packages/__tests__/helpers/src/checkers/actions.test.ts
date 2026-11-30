@@ -1,13 +1,13 @@
-import { describe, expect, test } from 'vite-plus/test';
 import { checkAction, checkActions } from '@bemedev/app-options/internal';
+import { describe, expect, test } from 'vite-plus/test';
 
 describe('checkAction', () => {
   test('#01 => string accepted', () => {
     expect(checkAction('action')).toBe(true);
   });
 
-  test('#02 => describer accepted', () => {
-    expect(checkAction({ name: 'action', description: 'An action' })).toBe(true);
+  test('#02 => describer rejected', () => {
+    expect(checkAction({ name: 'action' })).toBe(false);
   });
 
   test('#03 => number rejected', () => expect(checkAction(42)).toBe(false));
@@ -28,12 +28,9 @@ describe('checkActions', () => {
     expect(checkActions(['first', 'second'])).toBe(true);
   });
 
-  test('#03 => array of describers accepted', () => {
-    const actions = [
-      { name: 'first', description: 'First' },
-      { name: 'second', description: 'Second' },
-    ];
-    expect(checkActions(actions)).toBe(true);
+  test('#03 => array of describers rejected', () => {
+    const actions = [{ name: 'first' }, { name: 'second' }];
+    expect(checkActions(actions)).toBe(false);
   });
 
   test('#04 => invalid entry rejected', () => {

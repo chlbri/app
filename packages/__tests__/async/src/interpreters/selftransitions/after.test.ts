@@ -1,7 +1,7 @@
-import { DEFAULT_MAX_TIME_PROMISE } from '@bemedev/app/constants';
-import { constructTests } from '@bemedev/app-vitest';
-import { returnFalse } from '@bemedev/app/guards';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
+import { DEFAULT_MAX_TIME_PROMISE } from '@bemedev/app/constants';
+import { returnFalse } from '@bemedev/app/guards';
 import _machine1 from './after.1.machine';
 import _machine2 from './after.2.machine';
 import _machine3 from './after.3.machine';
@@ -22,7 +22,7 @@ describe('after', () => {
 
     const service = interpret(machine);
 
-    const { useStateValue, useWaiter, start } = constructTests(
+    const { useStateValue, useWaiter, start, stop } = constructTests(
       service,
       ({ waiter }) => ({ useWaiter: waiter(DELAY) }),
     );
@@ -31,6 +31,7 @@ describe('after', () => {
     test(...useStateValue('idle'));
     test(...useWaiter());
     test(...useStateValue('active'));
+    test(...stop());
   });
 
   describe('#02 => complex, two delays', () => {

@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vite-plus/test';
 import { checkGuards } from '@bemedev/app-options/internal';
+import { describe, expect, test } from 'vite-plus/test';
 
 describe('checkGuards', () => {
   describe('#01 => direct values', () => {
@@ -7,8 +7,8 @@ describe('checkGuards', () => {
       expect(checkGuards('isOn')).toBe(true);
     });
 
-    test('#02 => describer accepted', () => {
-      expect(checkGuards({ name: 'isOn', description: 'Guard' })).toBe(true);
+    test('#02 => describer rejected', () => {
+      expect(checkGuards({ name: 'isOn' })).toBe(false);
     });
 
     test('#03 => undefined rejected', () => {

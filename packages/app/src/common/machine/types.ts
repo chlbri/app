@@ -6,7 +6,6 @@ import type {
   NodeConfig2,
   TargetDef,
   TransitionsConfig,
-  WithDescriber,
 } from '@bemedev/app-contract/internal';
 
 import type { FlatMapN } from '#states';
@@ -177,7 +176,7 @@ export type CommonElements<Ct extends Contract = Contract> = {
 /**
  * Helper function for extracting entry or exit actions from a node.
  */
-export type GetIO_F = (key: 'exit' | 'entry', node?: any) => WithDescriber[];
+export type GetIO_F = (key: 'exit' | 'entry', node?: any) => string[];
 
 /**
  * Common function signature for timer actions.
@@ -327,7 +326,6 @@ export type CommonChild<
   R extends { eventsMap: any } = { eventsMap: any },
 > = {
   src: CommonChildFunction2<Ct, R>;
-  description?: string;
   id: string;
   on: Identitfy<RecordS<AsyncTransition<Ct>>>[];
   contexts: string[];

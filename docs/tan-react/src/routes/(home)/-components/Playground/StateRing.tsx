@@ -1,0 +1,169 @@
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { useRouteContext } from '@tanstack/react-router';
+import { cn } from 'cn';
+import { useEffect, useState } from 'react';
+import { NODES, RING_RADIUS } from '../../-data';
+import { nodePosition } from '../helpers';
+
+const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
+  const service = useRouteContext({ from: '__root__', select: s => s.docsService });
+  const [wiggle, setWiggle] = useState(false);
+
+  useEffect(() => {
+    if (!cannotRetry) setWiggle(false);
+  }, [cannotRetry]);
+
+  service.addOptions(({ action }) => ({
+    actions: { signal: action(() => setWiggle(true)) },
+  }));
+
+  return (
+    cannotRetry && (
+      <span
+        className={cn(
+          'text-2xs font-mono font-thin text-yellow-300 underline underline-offset-2',
+          wiggle && 'animate-wiggle',
+        )}
+      >
+        retry is guarded
+      </span>
+    )
+  );
+};
+
+export const StateRing: FC = () => {
+  const service = useRouteContext({ from: '__root__', select: s => s.docsService });
+  const hooks = useService(service);
+
+  return (
+    <div className='border-mono-line bg-mono-bg/40 relative mx-auto aspect-square w-full max-w-80 rounded-xl border p-2 sm:max-w-96'>
+      <svg
+        className='absolute inset-0 h-full w-full'
+        viewBox='0 0 100 100'
+        aria-hidden='true'
+      >
+        <circle
+          cx='50'
+          cy='50'
+          r={RING_RADIUS}
+          fill='none'
+          stroke='var(--color-mono-line)'
+          strokeWidth='1'
+        />
+      </svg>
+
+      {/* Dashed ring spins only while the delayed RESOLVE timer is pending. */}
+      <hooks.Wrapper selector={({ value }) => value === 'loading'}>
+        {loading =>
+          loading && (
+            <svg
+              className='absolute inset-0 h-full w-full motion-safe:animate-[spin_3s_linear_infinite]'
+              viewBox='0 0 100 100'
+              aria-hidden='true'
+            >
+              <circle
+                cx='50'
+                cy='50'
+                r={RING_RADIUS}
+                fill='none'
+                stroke='var(--color-mono-yellow)'
+                strokeWidth='1.5'
+                strokeDasharray='3 9'
+                strokeLinecap='round'
+              />
+            </svg>
+          )
+        }
+      </hooks.Wrapper>
+
+      {NODES.map((node, index) => (
+        <hooks.Wrapper key={node.name} selector={({ value }) => value === node.name}>
+          {active => (
+            <div
+              style={nodePosition(index)}
+              aria-current={active ? 'step' : undefined}
+              className={cn(
+                'absolute flex size-14 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center gap-0 rounded-full border text-center shadow-md shadow-black/40 transition sm:size-16',
+                active
+                  ? cn(
+                      'z-10',
+                      node.border,
+                      // Pulse only while work is in flight; idle/success/error
+                      // keep a static highlight.
+                      node.name === 'loading' && 'glow-pulse',
+                    )
+                  : 'border-mono-line bg-mono-bg/70',
+              )}
+            >
+              <span
+                className={cn(
+                  'font-mono text-2xs font-bold sm:text-xs',
+                  active ? node.cls : 'text-mono-comment',
+                )}
+              >
+                {node.name}
+              </span>
+            </div>
+          )}
+        </hooks.Wrapper>
+      ))}
+
+      <hooks.Wrapper
+        selector={({ value, tags, status, context: { attempts } }) => ({
+          value,
+          tags,
+          status,
+          attempts,
+          cannotRetry: attempts >= 3,
+        })}
+      >
+        {({ value, tags, status, attempts, cannotRetry }) => {
+          const activeNode = NODES.find(node => node.name === value);
+
+          return (
+            <div className='absolute inset-0 flex flex-col items-center justify-center px-9 text-center sm:px-11'>
+              <span className='text-mono-comment text-3xs font-mono font-bold tracking-widest uppercase'>
+                current state
+              </span>
+              <span
+                className={cn(
+                  'mt-0.5 font-mono text-base font-bold sm:text-lg',
+                  activeNode?.cls ?? 'text-mono-fg',
+                )}
+              >
+                {String(value)}
+              </span>
+              <span className='mt-1 flex flex-wrap justify-center gap-1'>
+                {tags.map(tag => (
+                  <span
+                    key={tag}
+                    className='border-mono-line text-mono-dim text-3xs rounded-full border px-1 font-mono'
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </span>
+              <span className='text-mono-dim mt-1 font-mono text-xs'>
+                attempts{' '}
+                <span
+                  className={cn(
+                    'font-bold',
+                    cannotRetry ? 'text-red-300' : 'text-mono-purple',
+                  )}
+                >
+                  {attempts}
+                </span>{' '}
+                / 3
+              </span>
+              <span className='text-mono-comment text-3xs mt-0.5 font-mono'>
+                status <span className='text-mono-cyan'>{String(status)}</span>
+              </span>
+              <Signal cannotRetry={cannotRetry} />
+            </div>
+          );
+        }}
+      </hooks.Wrapper>
+    </div>
+  );
+};

@@ -13,10 +13,15 @@ packages:
   - 'packages/plugins/core'
   - 'packages/plugins/bemedev'
   - 'apps/*'
+  - 'docs/tan-react'
 
 allowBuilds:
   '@parcel/watcher': true
   esbuild: true
+
+update:
+  ignoreDeps:
+    - typescript
 
 # Workspace deps that are bundled into a published package stay linked (not
 # injected): an injected dep is a hardlink snapshot taken at install time, so a
@@ -24,7 +29,6 @@ allowBuilds:
 # the package would fail during the build. `pnpm pack` follows the symlink and
 # still bundles the dep's files into the tarball.
 nodeLinker: hoisted
-hoistingLimits: workspaces
 
 minimumReleaseAge: 300
 
@@ -42,11 +46,7 @@ minimumReleaseAgeExclude:
   - '@vitest/*'
 
 overrides:
-  typescript: 6.0.3
-
-update:
-  ignoreDeps:
-    - pnpm
+  typescript: 'catalog:'
 
 catalog:
   # Bemedev packages
@@ -56,7 +56,7 @@ catalog:
   '@bemedev/decompose': '^2.3.0'
   '@bemedev/dev-utils': '^1.6.2'
   '@bemedev/function-swap': '^0.2.5'
-  '@bemedev/hook-wrapper': '^1.0.0'
+  '@bemedev/hook-wrapper': ^1.2.0
   '@bemedev/interval2': '^1.2.1'
   '@bemedev/pipe': '^1.6.1'
   '@bemedev/react-sync': '^0.1.1'
@@ -76,7 +76,7 @@ catalog:
   '@size-limit/file': '^14.3.0'
   '@vitest/coverage-v8': 5.1.1
   '@vitest/ui': 5.1.1
-  glob: '^14.0.6'
+  glob: ^15.0.0
   globals: '^17.14.0'
   husky: '^9.1.7'
   onchange: '^7.1.0'
@@ -86,7 +86,7 @@ catalog:
   size-limit: '^14.3.0'
   tslib: '^2.9.1'
   tsx: '^4.23.15'
-  typescript: 7.0.2
+  typescript: 6.0.3
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vite-plus: 1.8.0
   vitest: 5.1.2
@@ -101,11 +101,11 @@ catalog:
   node-watch: '^0.7.4'
   rxjs: '^7.8.2'
   ts-morph: '^28.0.0'
-  valibot: '^1.4.2'
+  valibot: ^1.5.0
 
   # Apps
   '@faker-js/faker': '^10.6.0'
-  '@solid-primitives/storage': '^5.0.0'
+  '@solid-primitives/storage': ^5.0.1
   '@tailwindcss/typography': '^0.5.20'
   '@tailwindcss/vite': '^4.3.5'
   '@tanstack/devtools-vite': latest
@@ -113,17 +113,17 @@ catalog:
   '@tanstack/react-router': latest
   '@tanstack/react-router-devtools': latest
   '@tanstack/react-start': latest
-  '@tanstack/router-cli': '^1.168.0'
+  '@tanstack/router-cli': ^1.168.1
   '@tanstack/solid-router': 1.170.43
   '@tanstack/solid-router-devtools': 1.167.4
-  '@tanstack/solid-start': 1.169.7
+  '@tanstack/solid-start': 1.170.0
   '@vitejs/plugin-react': '^6.3.0'
   class-variance-authority: '^0.7.1'
   clsx: '^2.1.1'
   cn: '^0.5.2'
   jsdom: '^31.0.1'
-  lucide-react: '^1.80.0'
-  lucide-solid: '^1.80.0'
+  lucide-react: ^1.84.0
+  lucide-solid: ^1.84.0
   nitro: '3.0.261103-rc'
   react: '^19.3.1'
   react-dom: '^19.3.1'

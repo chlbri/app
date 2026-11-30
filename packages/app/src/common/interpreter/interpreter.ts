@@ -14,7 +14,7 @@ import {
   type Fn,
 } from '@bemedev/app-contract/bemedev';
 
-import { toAction, type WithDescriber } from '#actions';
+import { toAction } from '#actions';
 import type { ChildConfig, EmitterConfig } from '#actor';
 import { getTags, toChildSrc } from '#common/functions';
 import {
@@ -27,7 +27,7 @@ import { toDelay } from '#delays';
 import { toEmitterSrc } from '#emitters';
 import { toPredicate, type GuardConfig } from '#guards';
 import { flatMap, initialConfig, nextSV, nodeToValue, resolveNode } from '#states';
-import { decomposeSV, isStringEmpty, reduceDescriber, replaceAll } from '#utils';
+import { decomposeSV, deepEqual, isStringEmpty, replaceAll } from '#utils';
 import type {
   ActivityConfig,
   AlwaysConfig,
@@ -42,6 +42,7 @@ import type {
   TransitionConfig,
   WorkingStatus,
 } from '@bemedev/app-contract';
+import type { AllowedNames, StateValue } from '@bemedev/app-contract/bemedev';
 import { byKey2, merge2 } from '@bemedev/app-options/internal';
 import type { AnyMachine } from '@bemedev/app-plugins';
 import { type MachineType } from '@bemedev/app-plugins';
@@ -50,9 +51,14 @@ import {
   IS_TEST,
   transformEventArg,
 } from '@bemedev/app-plugins/internal';
-import type { AllowedNames, StateValue } from '@bemedev/app-contract/bemedev';
 import { asyncfy } from '@bemedev/better-promise';
-import { createInterval, type Interval3 } from '@bemedev/interval3';
+import {
+  createInterval,
+  createTimeout,
+  type Interval3,
+  type Timeout3,
+} from '@bemedev/interval3';
+import type { TimerFn } from '@bemedev/interval3/types';
 import { getEntries, getExits, type CommonMachine } from '../machine';
 import { createSubscriber, type Subscriber } from '../subscriber';
 import type {
@@ -471,6 +477,20 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__initialNode = this.__resolveNode(this.__initialConfig);
   }
 
+  #uncache = (args: { id: string; stop: () => any }[]) => {
+    this.__subscribe(
+      () => {
+        args.forEach(({ id, stop }) => {
+          const from = this.__getFrom(id);
+          const check = this.__cannotPerform(from);
+          if (check) stop();
+        });
+      },
+      { equals: (prev, next) => deepEqual(prev.value, next.value) },
+    );
+    return args;
+  };
+
   /**
    * Internal initialization helper configuring state machine reference and structures.
    *
@@ -494,6 +514,8 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__collectEmitterConfigs();
     this.__collectChildrenConfig();
     this.__throwing();
+    this.#uncache(this.__cachedTimeouts);
+    this.#uncache(this.__cachedIntervals);
   };
 
   /**
@@ -620,6 +642,62 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    */
   private __pauseAllActivities = () => {
     this.__cachedIntervals.forEach(this.__pause);
+  };
+
+  /**
+   * Extracts the origin state path from a cached timeout identifier.
+   *
+   * Timeout identifiers are formatted as `state::delay`.
+   *
+   * @param id - The timeout identifier string.
+   *
+   * @returns The origin state path string.
+   */
+  private __getFrom = (id: string) => {
+    const index = id.lastIndexOf('::');
+    return index < 0 ? id : id.substring(0, index);
+  };
+
+  /**
+   * Pauses all cached `after` timeouts.
+   */
+  private __pauseAllTimeouts = () => {
+    this.__cachedTimeouts.forEach(this.__pause);
+  };
+
+  /**
+   * Resumes the cached `after` timeouts whose origin state is still active.
+   */
+  private __resumeAllTimeouts = () => {
+    this.__disposeInvalidTimeouts();
+    this.__cachedTimeouts
+      .filter(({ state }) => state === 'paused')
+      .forEach(this.__start);
+  };
+
+  /**
+   * Disposes the cached `after` timeouts whose origin state is no longer
+   * active.
+   */
+  private __disposeInvalidTimeouts = () => {
+    this.__cachedTimeouts = this.__cachedTimeouts.filter(timeout => {
+      const from = this.__getFrom(timeout.id);
+      const check = this.__isInsideValue(from);
+      if (!check) timeout.pause();
+      return check;
+    });
+  };
+
+  /**
+   * Disposes all cached `after` timeouts.
+   */
+  private __disposeAllTimeouts = () => {
+    this.__cachedTimeouts.forEach(timeout => {
+      timeout.pause();
+      timeout.dispose();
+    });
+
+    this.__cachedTimeouts = [];
   };
 
   /**
@@ -1021,6 +1099,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   pause = () => {
     this.__setStatus('busy');
     this.__pauseAllActivities();
+    this.__pauseAllTimeouts();
     this.__pauseChildren();
     this.__pausePausables();
     this.__setStatus('paused');
@@ -1033,6 +1112,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   resume = () => {
     if (this.__status === 'paused') {
       this.__performActivities();
+      this.__resumeAllTimeouts();
       this.__setStatus('busy');
       this.__subscribers.forEach(this.__open);
       this.__resumeChildren();
@@ -1047,7 +1127,9 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   stop = () => {
     this.__setStatus('busy');
     this.__pauseAllActivities();
+    this.__pauseAllTimeouts();
     this.__cachedIntervals.forEach(this.__dispose);
+    this.__disposeAllTimeouts();
     this.__stopPausables();
     this.__stopChildren();
     this.__setStatus('stopped');
@@ -1128,8 +1210,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @returns A subscriber object of type {@linkcode Subscriber}.
    */
-  // @ts-expect-error Already used recursively
-  private __subscribe: AddSubscriber_F<Ct> = (_subscriber, options) => {
+  protected __subscribe: AddSubscriber_F<Ct> = (_subscriber, options) => {
     const events = this.__machine.eventsList;
     const subscriber = createSubscriber<Ct>(_subscriber, options, ...events);
     this.__innerSubscribers.add(subscriber as any);
@@ -1428,8 +1509,8 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     const keysNext = Object.keys(flatNext);
 
     const keys = entriesCurrent.map(([key]) => key);
-    const diffEntries: WithDescriber[] = [];
-    const diffExits: WithDescriber[] = [];
+    const diffEntries: string[] = [];
+    const diffExits: string[] = [];
 
     // #region Entry actions
 
@@ -1487,6 +1568,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__collectChildren();
     this.__collectPausables();
     this.__selfTransitionsCounter++;
+    this.__disposeInvalidTimeouts();
     this.__pauseAllActivities();
     this.__performActivities();
     this.__stopPausables(filter);
@@ -1726,24 +1808,26 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
         });
 
         this.__cachedIntervals.push(promise);
-
         return id;
       };
 
       if (_interval) {
         const check = _interval.state === 'idle' || _interval.state === 'paused';
+
         if (check) {
           this.__cachedIntervals.splice(index, 1);
           const result = buildCallback();
           if (!result) return [];
           outs.push(result);
-        } else outs.push(id);
+        } else {
+          outs.push(id);
+        }
+
         continue;
       }
 
       const result = buildCallback();
       if (!result) return [];
-
       outs.push(result);
     }
 
@@ -1775,9 +1859,64 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   protected createInterval = createInterval;
 
   /**
+   * Registers and caches the one-shot timeout of an `after` transition.
+   *
+   * Every timeout is identified by `${from}::${delay}`. A still armed timeout
+   * is reused, while an idle, paused or disposed one is rebuilt, so context
+   * changes affecting the delay are taken into account.
+   *
+   * @param from - The origin state path string.
+   * @param delay - The delay name of the `after` transition.
+   * @param timeout - The duration computer of type {@linkcode TimerFn}, in
+   * milliseconds.
+   * @param callback - The callback executed when the timeout fires.
+   *
+   * @returns The cached or newly created timeout instance of type
+   * {@linkcode Timeout3}.
+   */
+  protected __executeTimeout = (
+    from: string,
+    delay: string,
+    timeout: TimerFn,
+    callback: Fn,
+  ) => {
+    const id = `${from}::${delay}`;
+    const _timeout = this.__cachedTimeouts.find(v => v.id === id);
+    if (_timeout) return _timeout;
+
+    const out = this.createTimeout({
+      callback,
+      id,
+      timeout,
+      pauser: ({ timeout }) => {
+        const check1 = timeout > DEFAULT_MAX_TIME_PROMISE;
+        if (check1) this._addWarning(`Delay ${delay} is too long`);
+        return check1;
+      },
+    });
+
+    this.__cachedTimeouts.push(out);
+    return out;
+  };
+
+  /**
+   * Creates a timeout instance of type {@linkcode Timeout3}.
+   *
+   * @param config - Timeout parameters object of type {@linkcode TimeoutParams}.
+   *
+   * @returns New timeout instance of type {@linkcode Timeout3}.
+   */
+  protected createTimeout = createTimeout;
+
+  /**
    * Cached array of active interval instances of type {@linkcode Interval3}.
    */
   protected __cachedIntervals: Interval3[] = [];
+
+  /**
+   * Cached array of active timeout instances of type {@linkcode Timeout3}.
+   */
+  protected __cachedTimeouts: Timeout3[] = [];
 
   /**
    * Abstract method executing final state cleanup hooks.
@@ -1874,17 +2013,17 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   /**
    * Resolves an action function from an action describer object.
    *
-   * @param action - Action describer of type {@linkcode WithDescriber}.
+   * @param action - Action name.
    *
    * @returns Resolved action function, or `undefined`.
    */
-  toActionFn = (action: WithDescriber) => {
+  toActionFn = (action: string) => {
     const events = this.__machine.eventsList;
     const actions = this.__machine.actions;
 
     const out = this.__returnWithWarning(
       toAction<Ct>(action, actions, ...events),
-      `Action (${reduceDescriber(action)}) is not defined`,
+      `Action (${action}) is not defined`,
     );
 
     return out;
@@ -1936,7 +2075,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
 
     return this.__returnWithWarning(
       toChildSrc<Ct>(machine, machines as any, ...events),
-      `Machine (${reduceDescriber(machine)}) is not defined`,
+      `Machine (${machine}) is not defined`,
     );
   };
 
@@ -1952,7 +2091,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
 
     return this.__returnWithWarning(
       toEmitterSrc<Ct>(emitter, emitters as any),
-      `Emitter (${reduceDescriber(emitter)}) is not defined`,
+      `Emitter (${emitter}) is not defined`,
     );
   };
 

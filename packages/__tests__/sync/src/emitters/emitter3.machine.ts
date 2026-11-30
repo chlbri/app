@@ -1,7 +1,7 @@
 import { createMachine } from '@bemedev/app';
+import { type } from '@bemedev/app-contract/typings';
 import { notU } from '@bemedev/app/utils';
 import { createPausable } from '@bemedev/rx-pausable';
-import { type } from '@bemedev/app-contract/typings';
 import { interval } from 'rxjs/internal/observable/interval';
 import { map } from 'rxjs/internal/operators/map';
 import { take } from 'rxjs/internal/operators/take';
@@ -12,26 +12,13 @@ export default createMachine(
   {
     initial: 'inactive',
     states: {
-      inactive: {
-        on: {
-          NEXT: {
-            target: '/active',
-            guards: {
-              name: 'returnTrue',
-              description: 'Always evaluate to true, used to bypass guard check',
-            },
-          },
-        },
-      },
+      inactive: { on: { NEXT: { target: '/active', guards: 'returnTrue' } } },
       active: {
         on: { NEXT: '/inactive' },
         actors: {
           interval1: {
             next: { actions: ['assigN'] },
-            description: 'Interval emitter for active state',
-            complete: [
-              { name: 'mockCompleteAction', description: 'Mock complete action' },
-            ],
+            complete: ['mockCompleteAction'],
           },
         },
       },

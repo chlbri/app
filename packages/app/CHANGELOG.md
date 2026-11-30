@@ -8,6 +8,81 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.0.0-beta-03] - 30/11/2026** => _17:21_
+
+</summary>
+
+### Features
+
+- **Cached `after` timeouts**: replace the sleep-based delayed transitions with
+  cached `Timeout3` instances in the sync and async interpreters. An armed timeout is
+  reused, while idle, paused or disposed ones are rebuilt.
+- **Lazy timeout duration**: compute the `after` duration only when a fresh timeout
+  is armed, so context changes affecting the delay are taken into account.
+- **Lifecycle-aware timers**: pause cached timeouts on `pause`, resume those whose
+  origin state is still active on `resume`, and dispose all of them on `stop`.
+
+### Fixes
+
+- **Inactive origin states**: skip arming `after` timeouts for states that are not
+  active at startup, and pause a pending timeout once its origin state can no longer
+  perform.
+- **Blocked sync states**: break out of the activity loop and clear the pending
+  `after` timer when the source state becomes unreachable.
+- **Bundle metadata**: rename `bundledDependencies` to `bundleDependencies` so the
+  bundled `@bemedev/interval3` is published correctly.
+
+### Refactor
+
+- **Stale timer cleanup**: centralize cleanup in a single subscription over the
+  cached timeouts and intervals, and rename `__timeoutFrom` to `__getFrom`.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
+## **[4.0.0-beta-02] - 28/11/2026** => _12:50_
+
+</summary>
+
+### Breaking changes
+
+- **Descriptions leave the config**: remove `description` from every machine token —
+  actions included — and drop the `{ name, description }` (`Describer`) /
+  `WithDescriber` form. Actions and guards are referenced by their plain string name.
+- **String-based action helpers**: replace the `NoExtraKeysWithDescriber*` and
+  `FromDescriber` generics with the `NoExtraKeysAction*` helpers and a plain
+  pass-through `FromActionConfig`.
+
+### Features
+
+- **`describe` on machines**: add `CommonMachine.describe`, forwarding the typed
+  description hierarchy to the contract and returning the machine for chaining.
+- **Typed description props**: type `describe` with `DescriptionProps` imported from
+  `@bemedev/app-contract`.
+
+### Refactor
+
+- **Shared types**: import config and option types from `@bemedev/app-contract`,
+  re-exported through `@bemedev/app/types`, and remove the obsolete `reduceDescriber`
+  helper.
+
+### Dependencies
+
+- Move the workspace package manager to pnpm 12.23.0.
+- Align the workspace on TypeScript 6.0.3.
+- Bump the Lucide packages to 1.83.0.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[3.3.1] - 26/11/2026** => _18:31_
 
 </summary>

@@ -3,19 +3,19 @@ import { eventToType } from '#events';
 import { type GuardConfig } from '#guards';
 import { initialConfig, nextSV } from '#states';
 import type { DelayedTransitions, TransitionConfig } from '#transitions';
+import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
 import type { ContractEvents } from '@bemedev/app-contract/types';
 import type { Contract, OptionsPlugin } from '@bemedev/app-options';
-import { byKey2, isDescriber, merge2 } from '@bemedev/app-options/internal';
+import { byKey2, merge2 } from '@bemedev/app-options/internal';
 import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
 import {
   AFTER_EVENT,
   ALWAYS_EVENT,
   transformEventArg,
 } from '@bemedev/app-plugins/internal';
-import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
 import { recompose } from '@bemedev/decompose';
+import type { Timeout3 } from '@bemedev/interval3';
 import { createScheduler } from '@bemedev/scheduler';
-import { sleep } from '@bemedev/sleep';
 import equal from 'fast-deep-equal';
 import { type EmptyObject } from '~types';
 import type { AsyncAddOptions_F } from '../asyncMachine';
@@ -64,7 +64,6 @@ import type {
   EventObject,
   ExtendedActionsParams,
   FinallyConfig,
-  WithDescriber,
 } from '@bemedev/app-contract/internal';
 
 /**
@@ -266,13 +265,13 @@ export class AsyncInterpreter<
    * Sequentially converts and executes multiple action describers or functions.
    *
    * @param from - The origin state path or `false`.
-   * @param actions - Array of type {@linkcode WithDescriber} action definitions to execute.
+   * @param actions - Array of action names to execute.
    *
    * @returns A promise resolving when all actions have finished.
    */
   protected __performActions = async (
     from: string | false,
-    ...actions: WithDescriber[]
+    ...actions: string[]
   ) => {
     const fns = actions.map(this.toActionFn).filter(f => f !== undefined);
 
@@ -362,11 +361,7 @@ export class AsyncInterpreter<
   __executeActivity: ExecuteActivity_F = (from, activities) => {
     const callback = async () => {
       for (const activity of activities) {
-        const check2 = typeof activity === 'string';
-        const check3 = isDescriber(activity);
-        const check4 = check2 || check3;
-
-        if (check4) {
+        if (typeof activity === 'string') {
           await this.__performActions(from, activity);
           continue;
         }
@@ -425,7 +420,7 @@ export class AsyncInterpreter<
 
     if (response) {
       await this.__performActions(from, ...toArray.typed(diffExits));
-      await this.__performActions(from, ...toArray<WithDescriber>(actions));
+      await this.__performActions(from, ...toArray<string>(actions));
       await this.__performActions(from, ...toArray.typed(diffEntries));
       return target ?? false;
     }
@@ -468,11 +463,7 @@ export class AsyncInterpreter<
     const finals = toArray.typed(_finally);
 
     for (const final of finals) {
-      const check2 = typeof final === 'string';
-      const check3 = isDescriber(final);
-
-      const check4 = check2 || check3;
-      if (check4) {
+      if (typeof final === 'string') {
         await this.__performActions(from, final);
         continue;
       }
@@ -506,6 +497,60 @@ export class AsyncInterpreter<
   }
 
   /**
+   * Pending waiters of the cached `after` timeouts.
+   */
+  #timeoutWaiters = new Map<
+    Timeout3,
+    { resolve: (value: string | false) => void; reject: (reason?: any) => void }[]
+  >();
+
+  /**
+   * Attaches a waiter to a cached timeout instance.
+   *
+   * @param timeout - The timeout instance of type {@linkcode Timeout3}.
+   * @param resolve - Callback invoked with the target state path or `false`.
+   * @param reject - Callback invoked when the timeout cannot reach a
+   * transition.
+   */
+  #addTimeoutWaiter = (
+    timeout: Timeout3,
+    resolve: (value: string | false) => void,
+    reject: (reason?: any) => void,
+  ) => {
+    const waiters = this.#timeoutWaiters.get(timeout) ?? [];
+    waiters.push({ resolve, reject });
+    this.#timeoutWaiters.set(timeout, waiters);
+  };
+
+  /**
+   * Resolves every waiter attached to a cached timeout instance.
+   *
+   * @param timeout - The timeout instance of type {@linkcode Timeout3}.
+   * @param value - The resolved target state path string, or `false`.
+   */
+  #settleTimeout = (timeout: Timeout3, value: string | false) => {
+    const waiters = this.#timeoutWaiters.get(timeout);
+    if (!waiters) return;
+
+    this.#timeoutWaiters.delete(timeout);
+    waiters.forEach(({ resolve }) => resolve(value));
+  };
+
+  /**
+   * Rejects every waiter attached to a cached timeout instance.
+   *
+   * @param timeout - The timeout instance of type {@linkcode Timeout3}.
+   * @param reason - The rejection reason.
+   */
+  #rejectTimeout = (timeout: Timeout3, reason: any) => {
+    const waiters = this.#timeoutWaiters.get(timeout);
+    if (!waiters) return;
+
+    this.#timeoutWaiters.delete(timeout);
+    waiters.forEach(({ reject }) => reject(reason));
+  };
+
+  /**
    * Schedules delayed (`after`) transitions for a given state path.
    *
    * @param from - The state path originating the delayed transition.
@@ -521,31 +566,57 @@ export class AsyncInterpreter<
       const delayF = this.toDelayFn(_delay);
       const check0 = !isDefined(delayF);
       if (check0) return;
-      const delay = this.__executeDelay(delayF);
 
-      const check1 = delay > DEFAULT_MAX_TIME_PROMISE;
-      if (check1) {
-        this._addWarning(`Delay ${_delay} is too long`);
-        return;
-      }
-
+      const id = `${from}::${_delay}`;
       const transitions = toArray.typed(transition);
 
-      const _promise = async () => {
-        await sleep(delay);
-        if (this.__cannotPerform(from)) return false;
+      const _promise = () =>
+        new Promise<string | false>((resolve, reject) => {
+          const cached = this.__cachedTimeouts.find(f => f.id === id);
+          const check2 = cached?.state === 'active';
 
-        const func = () => this.__performTransitions(from, ...(transitions as any));
-        this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
-        const out = await func();
+          if (check2) {
+            this.#addTimeoutWaiter(cached, resolve, reject);
+            return;
+          }
 
-        if (out === false) {
-          const message = `No transitions reached from "${from}" by delay "${_delay}" !`;
+          const callback = () => {
+            if (this.__cannotPerform(from)) {
+              return this.#settleTimeout(timeout, false);
+            }
 
-          throw message;
-        }
-        return out;
-      };
+            this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
+
+            this.__performTransitions(from, ...(transitions as any)).then(
+              out => {
+                const check3 = out === false;
+                if (check3) {
+                  const message = `No transitions reached from "${from}" by delay "${_delay}" !`;
+
+                  return this.#rejectTimeout(timeout, message);
+                }
+
+                this.#settleTimeout(timeout, out);
+              },
+              error => this.#rejectTimeout(timeout, error),
+            );
+          };
+
+          const timeout = this.__executeTimeout(
+            from,
+            _delay,
+            () => this.__executeDelay(delayF),
+            callback,
+          );
+          this.#addTimeoutWaiter(timeout, resolve, reject);
+
+          timeout.subscribe(state => {
+            const check3 = state === 'disposed';
+            if (check3) this.#settleTimeout(timeout, false);
+          });
+
+          timeout.start();
+        });
 
       const promise = withTimeout(
         _promise,
@@ -618,6 +689,12 @@ export class AsyncInterpreter<
     });
 
     this.#collectedAfters.forEach(([from, after]) => {
+      const check = !this.__isInsideValue(from);
+      if (check) return;
+
+      // `#performAfter` arms its timeout guards eagerly, so it must only be
+      // built for active states: the inactive entries are filtered out below
+      // and their timers would never be cleared.
       const inner = entries.get(from);
       if (inner) {
         inner.after = this.#performAfter(from, after);

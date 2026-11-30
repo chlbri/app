@@ -199,7 +199,7 @@ describe('TESTS', () => {
       await vi.advanceTimersByTimeAsync(100);
       expect(pauser).toHaveBeenNthCalledWith(1, {
         interval: 50,
-        state: 'active',
+        state: 'idle',
         ticks: 0,
       });
       expect(pauser).toHaveBeenNthCalledWith(2, {
@@ -389,9 +389,11 @@ describe('TESTS', () => {
 
       const unsubscribe = timer.subscribe(state => {
         if (state !== 'active' || timer.ticks !== 1) return;
-        unsubscribe();
         timer.pause();
+        unsubscribe();
       });
+
+      console.warn(0 % 100);
 
       await vi.advanceTimersByTimeAsync(100);
       expect(callback).toHaveBeenCalledTimes(1);
@@ -409,6 +411,7 @@ describe('TESTS', () => {
     test('#03 => resumes with a fresh delay after the drop', async () => {
       expect(timer.resume()).toBe('active');
 
+      expect(callback).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(99);
       expect(callback).toHaveBeenCalledTimes(1);
 

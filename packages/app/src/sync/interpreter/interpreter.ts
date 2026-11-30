@@ -4,10 +4,10 @@ import { eventToType, type ExtractSender } from '#events';
 import { type GuardConfig } from '#guards';
 import { initialConfig, nextSV } from '#states';
 import type { Contract } from '@bemedev/app-contract';
-import type { OptionsPlugin } from '@bemedev/app-options';
-import { byKey2, isDescriber, merge2 } from '@bemedev/app-options/internal';
-import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
+import type { OptionsPlugin } from '@bemedev/app-options';
+import { byKey2, merge2 } from '@bemedev/app-options/internal';
+import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
 import { recompose } from '@bemedev/decompose';
 import { createScheduler } from '@bemedev/scheduler/sync';
 import equal from 'fast-deep-equal';
@@ -16,7 +16,7 @@ import { createSubscriber } from '../../common/subscriber';
 import type { SyncAddOptions_F } from '../machine';
 import type { SyncMachine } from '../machine/machine';
 
-import { DEFAULT_MAX_SELF_TRANSITIONS, DEFAULT_MAX_TIME_PROMISE } from '#constants';
+import { DEFAULT_MAX_SELF_TRANSITIONS } from '#constants';
 
 import type {
   AlwaysConfig,
@@ -29,7 +29,6 @@ import type {
   EventObject,
   FinallyConfig,
   TransitionConfig,
-  WithDescriber,
 } from '@bemedev/app-contract';
 
 import {
@@ -47,7 +46,11 @@ import type {
   SyncProvideMachineOptions_F,
 } from './options.types';
 
-import type { ExecuteActivity_F, InterpretArgs, Mode } from '#common/interpreter';
+import {
+  type ExecuteActivity_F,
+  type InterpretArgs,
+  type Mode,
+} from '#common/interpreter';
 
 import type {
   AddSubscriber_F,
@@ -188,9 +191,9 @@ export class SyncInterpreter<
   /**
    * Performs multiple actions in sequence.
    *
-   * @param actions - The list of action describers of type {@linkcode WithDescriber}.
+   * @param actions - The list of action names.
    */
-  protected __performActions = (...actions: WithDescriber[]) => {
+  protected __performActions = (...actions: string[]) => {
     const fns = actions.map(this.toActionFn).filter(f => f !== undefined);
 
     for (const fn of fns) {
@@ -269,7 +272,7 @@ export class SyncInterpreter<
 
     if (response) {
       this.__performActions(...toArray.typed(diffExits));
-      this.__performActions(...toArray<WithDescriber>(actions));
+      this.__performActions(...toArray<string>(actions));
       this.__performActions(...toArray.typed(diffEntries));
       return target ?? false;
     }
@@ -307,11 +310,7 @@ export class SyncInterpreter<
     const finals = toArray.typed(_finally);
 
     for (const final of finals) {
-      const check2 = typeof final === 'string';
-      const check3 = isDescriber(final);
-
-      const check4 = check2 || check3;
-      if (check4) {
+      if (typeof final === 'string') {
         this.__performActions(final);
         continue;
       }
@@ -358,43 +357,44 @@ export class SyncInterpreter<
    * Creates a delayed transition handler for a specific state path.
    *
    * @param from - The state path string.
-   * @param after - The delayed transitions configuration of type {@linkcode DelayedTransitions}.
+   * @param afterTransitions - The delayed transitions configuration of type {@linkcode DelayedTransitions}.
    *
    * @returns A parameterless function that schedules delayed transitions.
    */
-  private __performAfter = (from: string, after: DelayedTransitions) => {
-    const entries = Object.entries(after);
+  private __performAfter = (from: string, afterTransitions: DelayedTransitions) => {
+    const entries = Object.entries(afterTransitions);
 
     return () => {
       entries.forEach(([_delay, transition]) => {
         const delayF = this.toDelayFn(_delay);
         const check0 = !isDefined(delayF);
         if (check0) return;
-        const delay = this.__executeDelay(delayF);
-
-        const check1 = delay > DEFAULT_MAX_TIME_PROMISE;
-        /* v8 ignore else -- @preserve */
-        if (check1) {
-          this._addWarning(`Delay ${_delay} is too long`);
-          return;
-        }
 
         const transitions = toArray.typed(transition);
-        setTimeout(() => {
-          if (this.__cannotPerform(from)) return;
-          this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
 
+        const callback = () => {
+          this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
           const target = this.__performTransitions(...(transitions as any));
 
           if (target === false) {
             this._addWarning(
               `No transitions reached from "${from}" by delay "${_delay}" !`,
             );
-          } else {
-            this.__performConfig(target);
-            this._next();
+            return;
           }
-        }, delay);
+
+          this.__performConfig(target);
+          this._next();
+        };
+
+        const timeout = this.__executeTimeout(
+          from,
+          _delay,
+          () => this.__executeDelay(delayF),
+          callback,
+        );
+
+        timeout.start();
       });
     };
   };
@@ -435,11 +435,7 @@ export class SyncInterpreter<
   __executeActivity: ExecuteActivity_F = (_, activities) => {
     const callback = () => {
       for (const activity of activities) {
-        const check2 = typeof activity === 'string';
-        const check3 = isDescriber(activity);
-        const check4 = check2 || check3;
-
-        if (check4) {
+        if (typeof activity === 'string') {
           this.__performActions(activity);
           continue;
         }

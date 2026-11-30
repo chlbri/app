@@ -1,4 +1,6 @@
 import type { CreateContract_F } from './contract.types';
+import { mergeDescriptions, type DescriptionProps } from './descriptions';
+import type { Contract } from './types';
 export type * from './contract.types';
 
 /**
@@ -12,8 +14,9 @@ export type * from './contract.types';
  * @param configOrTypes - Machine JSON config (named form) or type schemas (unnamed form).
  * @param maybeTypes - Optional type schemas (named form only).
  *
- * @returns A frozen object holding {@linkcode Contract.config} and
- * {@linkcode Contract.types}.
+ * @returns A frozen object holding {@linkcode Contract.config},
+ * {@linkcode Contract.types} and the description hierarchy set by
+ * {@linkcode Contract.describe}.
  */
 const createContractImpl = (
   nameOrConfig: any,
@@ -23,8 +26,28 @@ const createContractImpl = (
   const named = typeof nameOrConfig === 'string';
   const config = named ? configOrTypes : nameOrConfig;
   const types = (named ? maybeTypes : configOrTypes) ?? {};
+  const descriptions: DescriptionProps<Contract> = {};
 
-  return Object.freeze({ config, types });
+  type RuntimeContract = {
+    config: any;
+    types: any;
+    readonly descriptions: DescriptionProps<Contract>;
+    describe: (props: DescriptionProps<Contract>) => RuntimeContract;
+  };
+
+  const contract: RuntimeContract = {
+    config,
+    types,
+    get descriptions() {
+      return descriptions;
+    },
+    describe(props: DescriptionProps<Contract>) {
+      mergeDescriptions(descriptions, props);
+      return contract;
+    },
+  };
+
+  return Object.freeze(contract);
 };
 
 /**

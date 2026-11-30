@@ -66,6 +66,49 @@ describe('#01 => createContract', () => {
 
     expect(rich.config).toMatchObject({ initial: 'idle' });
   });
+
+  test('#08 => describe attaches descriptions and returns itself', () => {
+    const described = createContract({ initial: 'idle', states: { idle: {} } });
+    const descriptions = {
+      general: ['A simple contract'],
+      actors: { children: {}, emitters: {} },
+      delays: {},
+      actions: {},
+      guards: {},
+      states: { '/idle': ['The idle state'] },
+    };
+
+    const returned = described.describe(descriptions);
+
+    expect(returned).toBe(described);
+    expect(described.descriptions).toEqual(descriptions);
+  });
+
+  test('#09 => cumulates descriptions across calls', () => {
+    const described = createContract({ initial: 'idle', states: { idle: {} } });
+
+    described.describe({
+      general: ['First'],
+      actions: { first: ['First action'] },
+      states: { '/idle': ['Idle'] },
+    });
+    described.describe({
+      general: ['Second'],
+      actions: { first: ['More first'], second: ['Second action'] },
+      states: { '/idle': ['Still idle'] },
+    });
+
+    expect(described.descriptions?.general).toEqual(['First', 'Second']);
+    expect(described.descriptions?.actions?.first).toEqual([
+      'First action',
+      'More first',
+    ]);
+    expect(described.descriptions?.actions?.second).toEqual(['Second action']);
+    expect(described.descriptions?.states?.['/idle']).toEqual([
+      'Idle',
+      'Still idle',
+    ]);
+  });
 });
 
 describe('#02 => contract types', () => {

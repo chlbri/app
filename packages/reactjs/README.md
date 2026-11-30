@@ -106,11 +106,41 @@ const insideLoading = useIsInside(service).and('authenticated', 'loading');
 Creates the service helpers that re-render whenever the interpreter transitions,
 using deep comparison to prevent unnecessary renders.
 
-| Property   | Type                               | Description                                                              |
-| ---------- | ---------------------------------- | ------------------------------------------------------------------------ |
-| `state`    | `(options?: UseStateOptions) => T` | Selects machine state or a context slice.                                |
-| `can`      | `(...events: string[]) => boolean` | Checks whether the given event(s) can be accepted (`can.or`, `can.and`). |
-| `isInside` | `(...states: string[]) => boolean` | Checks whether the machine is inside the given state hierarchies.        |
+| Property   | Type                                | Description                                                              |
+| ---------- | ----------------------------------- | ------------------------------------------------------------------------ |
+| `state`    | `(options?: UseStateOptions) => T`  | Selects machine state or a context slice.                                |
+| `can`      | `(...events: string[]) => boolean`  | Checks whether the given event(s) can be accepted (`can.or`, `can.and`). |
+| `isInside` | `(...states: string[]) => boolean`  | Checks whether the machine is inside the given state hierarchies.        |
+| `wrap`     | `(selector, options?) => Component` | Builds a render-prop component receiving the selected state.             |
+| `Wrapper`  | `(props) => ReactNode`              | Renders `children` with the selected state.                              |
+
+### Render-prop helpers
+
+`hooks.wrap(selector, options?)` returns a component whose `children` render function
+receives the selected state:
+
+```tsx
+function Counter() {
+  const hooks = useService(service);
+  const Wrap = hooks.wrap(state => state.context.count);
+
+  return <Wrap>{count => <p>Count: {count}</p>}</Wrap>;
+}
+```
+
+`hooks.Wrapper` renders the same selection directly, without an intermediate
+component:
+
+```tsx
+function Counter() {
+  const hooks = useService(service);
+
+  return hooks.Wrapper({
+    selector: state => state.context.count,
+    children: count => <p>Count: {count}</p>,
+  });
+}
+```
 
 ### `UseStateOptions`
 

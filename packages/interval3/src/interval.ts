@@ -1,10 +1,10 @@
 import { Timer3 } from './timer';
 import type {
-  IntervalFn,
   IntervalListener,
   IntervalParams,
   PauserListener,
   RenewIntervalParams,
+  TimerFn,
 } from './types.types';
 
 /**
@@ -13,14 +13,14 @@ import type {
  *
  * Unlike a native `setInterval`, no handle is scheduled once and for all: a
  * single timeout is armed per pass. The delay computer of type
- * {@linkcode IntervalFn} is invoked again after every callback, before arming
+ * {@linkcode TimerFn} is invoked again after every callback, before arming
  * the next pass. Inherits from abstract class {@linkcode Timer3}.
  */
 class Interval3 extends Timer3<IntervalListener> {
   /**
-   * Delay computer of type {@linkcode IntervalFn}, invoked on every pass.
+   * Delay computer of type {@linkcode TimerFn}, invoked on every pass.
    */
-  private __interval: IntervalFn;
+  private __interval: TimerFn;
 
   /**
    * Counter tracking executed tick count.
@@ -45,7 +45,7 @@ class Interval3 extends Timer3<IntervalListener> {
    * @param params.callback - Callback function of type
    * {@linkcode IntervalParams.callback}.
    * @param params.id - Unique string identifier.
-   * @param params.interval - Delay computer of type {@linkcode IntervalFn}.
+   * @param params.interval - Delay computer of type {@linkcode TimerFn}.
    * @param params.maxTicks - Maximum tick limit before pausing.
    * @param params.pauser - Custom pauser predicate function.
    */
@@ -83,7 +83,7 @@ class Interval3 extends Timer3<IntervalListener> {
   /**
    * Gets the delay computer invoked on every pass.
    *
-   * @returns Delay computer of type {@linkcode IntervalFn}.
+   * @returns Delay computer of type {@linkcode TimerFn}.
    */
   get interval() {
     return this.__interval;
@@ -139,11 +139,16 @@ class Interval3 extends Timer3<IntervalListener> {
    */
   start = () => {
     if (this.__canStart) {
-      this.state = 'active';
+      // if (this.state !== 'paused')
+
       this.__schedule();
     }
     return this.state;
   };
+
+  get #interval() {
+    return Math.max(0, this.__interval());
+  }
 
   /**
    * Pending timeout handle, `undefined` while no pass is scheduled.
@@ -160,13 +165,15 @@ class Interval3 extends Timer3<IntervalListener> {
    * @returns Current timer state of type {@linkcode Timer3.state}.
    */
   private __schedule = () => {
-    const interval = this.__interval();
+    if (this.state !== 'paused') this.__remaining = this.#interval;
     const state = this.state;
     const ticks = this.__ticks;
-    const pausered = this.__pauser?.({ state, ticks, interval });
+    const pausered = this.__pauser?.({ state, ticks, interval: this.__remaining });
     if (pausered) return this.pause();
+    this.state = 'active';
 
-    this.__timer = setTimeout(this.__cb, interval);
+    this.__timer = setTimeout(this.__cb, this.__remaining);
+    this.__startedAt = Date.now();
     return this.state;
   };
 
@@ -184,6 +191,8 @@ class Interval3 extends Timer3<IntervalListener> {
     if (this.__ticks >= this.__maxTicks) return this.pause();
 
     this.__notifySubscribers();
+    if (this.state !== 'active') return this.pause();
+
     return this.__schedule();
   };
 
@@ -199,7 +208,24 @@ class Interval3 extends Timer3<IntervalListener> {
     clearTimeout(this.__timer);
     if (this.state !== 'active') return this.state;
 
+    this.__remain();
     return (this.state = 'paused');
+  };
+
+  /**
+   * @returns Current timer state of type {@linkcode Timer3.state}.
+   */
+  stop = () => {
+    if (
+      this.state === 'disposed' ||
+      this.state === 'idle' ||
+      this.state === 'stopped'
+    ) {
+      return this.state;
+    }
+
+    this.pause();
+    return (this.state = 'stopped');
   };
 }
 

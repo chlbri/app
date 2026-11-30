@@ -1,4 +1,5 @@
 import { PrimitiveObject, StandardOutput } from '@bemedev/typings/types';
+import type { DescriptionProps } from './descriptions';
 import type {
   ActorsConfigMap,
   AnyMachineOptions,
@@ -122,12 +123,34 @@ export type Contract<
   readonly config: Config;
   /** Inferred typing surface of the contract. */
   readonly types: Types;
+  /** Description hierarchy attached with `describe`. */
+  readonly descriptions?: DescriptionProps<Contract<Config, Types, Options>>;
   /**
    * Type-only options surface: the return type of `createOptions`. Never
    * defined at runtime.
    */
   readonly options?: Options;
+  /**
+   * Appends a description hierarchy to the contract.
+   *
+   * Calls are cumulative: existing token arrays receive the tail of the new
+   * array, and missing tokens are created.
+   *
+   * @param props - Description hierarchy of every token category.
+   *
+   * @returns The contract itself.
+   */
+  describe(
+    props: DescriptionProps<Contract<Config, Types, Options>>,
+  ): Contract<Config, Types, Options>;
 };
+
+/**
+ * Extracts the description hierarchy of a contract.
+ *
+ * @template `C` - Contract type.
+ */
+export type ContractDescriptions<C extends Contract> = C['descriptions'];
 
 /**
  * Extracts the inferred typing surface of a contract.
@@ -177,6 +200,15 @@ export type ContractEventArg<C extends Contract> = EventArgAll<ContractEvents<C>
  * @template `C` - Contract type.
  */
 export type ContractEventsMap<C extends Contract> = ContractTypesOf<C>['eventMap'];
+
+/**
+ * Extracts the union of event names declared by a contract.
+ *
+ * @template `C` - Contract type.
+ *
+ * @see -- type {@linkcode ContractEventsMap}
+ */
+export type ContractEventKeys<C extends Contract> = keyof ContractEventsMap<C>;
 
 /**
  * Extracts the raw actors map of a contract.
