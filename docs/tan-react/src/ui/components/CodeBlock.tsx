@@ -88,7 +88,7 @@ export function CodeBlock({
 
       <pre
         className={cn(
-          'overflow-auto p-4 font-mono text-xs leading-relaxed md:text-sm',
+          'overflow-auto p-4 font-mono text-2xs md:text-xs leading-relaxed',
           bodyClassName,
         )}
       >
