@@ -5,6 +5,23 @@
 <details>
 <summary>
 
+## **[4.0.0] - 30/11/2026** => _19:50_
+
+</summary>
+
+### Dependencies
+
+- **Workspace Dependencies**: Bump version to 4.0.0 to align with the workspace
+  release of `@bemedev/app` and promote the 4.0.0 beta line to stable. No runtime
+  change since `4.0.0-beta-02`.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.0.0-beta-02] - 28/11/2026** => _12:50_
 
 </summary>

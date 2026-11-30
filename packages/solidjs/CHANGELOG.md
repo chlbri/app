@@ -5,6 +5,29 @@
 <details>
 <summary>
 
+## **[4.0.0] - 30/11/2026** => _19:50_
+
+</summary>
+
+### Breaking changes
+
+- **Family-wide 4.0.0**: the breaking changes announced in 3.3.1 are now released.
+  `description` is removed from every token — **actions included** — and the
+  `{ name, description }` (`Describer`) form is no longer accepted. Descriptions move
+  to the `describe` method available on contracts and machines.
+
+### Dependencies
+
+- **Workspace Dependencies**: Bump version to 4.0.0 to align with the workspace
+  release of `@bemedev/app`.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[3.3.1] - 26/11/2026** => _18:31_
 
 </summary>

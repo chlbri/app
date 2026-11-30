@@ -1,8 +1,8 @@
 # Test libraries — last report
 
-Generated: 2026-11-30T17:27:32.025Z
+Generated: 2026-11-30T19:53:16.136Z
 
-Results directory: `/tmp/test-libs-beta03-aRaR8D`
+Results directory: `/tmp/test-libs-crEVOi`
 
 **Summary:** 10 libraries · 9 PASS · 0 PASS_WITH_WARNINGS · 1 FAIL
 
@@ -38,11 +38,11 @@ This file is deleted and rewritten on every `test-libs` run.
 
 - `yarn/install` — . import -> ERR_MODULE_NOT_FOUND
   - Applies to: `@bemedev/app-reactjs`
-  - `Cannot find package '@bemedev/app-reactjs' imported from /private/tmp/test-libs-beta03-aRaR8D/bemedev-app-reactjs/work/yarn/check.mjs`
+  - `Cannot find package '@bemedev/app-reactjs' imported from /private/tmp/test-libs-crEVOi/bemedev-app-reactjs/work/yarn/check.mjs`
 - `yarn/install` — . require -> MODULE_NOT_FOUND
   - Applies to: `@bemedev/app-reactjs`
   - `Cannot find module '@bemedev/app-reactjs' Require stack:
-- /private/tmp/test-libs-beta03-aRaR8D/bemedev-app-reactjs/work/yarn/check.mjs`
+- /private/tmp/test-libs-crEVOi/bemedev-app-reactjs/work/yarn/check.mjs`
 - `yarn/install` — install failed
   - Applies to: `@bemedev/app-reactjs`
 - `yarn/install` — package not in node_modules

@@ -25,9 +25,17 @@ export type CommonTimerParams = {
   callback: Cb;
 };
 
+/**
+ * Parameters passed to an interval pauser predicate.
+ *
+ * @see {@linkcode PauserListener}
+ */
 export type PauseListenerParams = {
+  /** Current timer state of type {@linkcode TimerState}. */
   state: TimerState;
+  /** Number of ticks already performed by the interval. */
   ticks: number;
+  /** Configured delay, in milliseconds, of the interval. */
   interval: number;
 };
 

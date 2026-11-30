@@ -8,7 +8,7 @@ the addons supplied by `createOptions`, so a plugin only adds utilities on top o
 default helpers and never runs its builder eagerly.
 
 > [!WARNING]
-> **Upcoming 4.0.0 — breaking changes across the whole `@bemedev/app` family,
+> **4.0.0 — breaking changes across the whole `@bemedev/app` family,
 > `@bemedev/app-contract` included.** The release focuses on AI agents and removes
 > `description` from **every** token — **actions included** — in contracts and
 > machines alike. The `{ name, description }` (`Describer`) form is no longer
@@ -16,7 +16,7 @@ default helpers and never runs its builder eagerly.
 > actors, activities and transitions lose the field outright. Descriptions for any
 > token are added with the new `describe` method, available on both contracts and
 > machines. See the
-> [@bemedev/app roadmap](https://github.com/chlbri/app/blob/main/packages/app/README.md#upcoming-400).
+> [@bemedev/app roadmap](https://github.com/chlbri/app/blob/main/packages/app/README.md#400).
 
 ## Installation
 

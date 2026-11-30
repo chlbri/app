@@ -113,11 +113,11 @@ pnpm add @bemedev/app
 
 <br/>
 
-## Upcoming 4.0.0
+## 4.0.0
 
 > [!WARNING]
-> **Breaking changes across the whole family, `@bemedev/app-contract` included.** The
-> next major removes `description` from **every** token — **actions included** — in
+> **Breaking changes across the whole family, `@bemedev/app-contract` included.**
+> This major removes `description` from **every** token — **actions included** — in
 > contracts and machines alike, and the `{ name, description }` (`Describer`) form is
 > no longer accepted. Descriptions for any token move to the new `describe` method,
 > available on both contracts and machines. Read this section before upgrading.
@@ -151,9 +151,9 @@ definition pure data while tooling and agents can still read the metadata on dem
 The 3.3.1 release changed no runtime behaviour: it announced the 4.0.0 breaking
 changes so the migration could start.
 
-The removal is implemented in the 4.0.0 beta line: no token accepts `description`,
-and `describe` forwards a typed description hierarchy to the contract and returns the
-machine for chaining:
+The removal is released in 4.0.0: no token accepts `description`, and `describe`
+forwards a typed description hierarchy to the contract and returns the machine for
+chaining:
 
 ```typescript
 const machine = createMachine(contract).describe({
@@ -205,7 +205,7 @@ await service[Symbol.asyncDispose]();
   - [Names, not references](#names-not-references)
   - [Actors — two kinds of external work](#actors--two-kinds-of-external-work)
 - [Installation](#installation)
-- [Upcoming 4.0.0](#upcoming-400)
+- [4.0.0](#400)
 - [Quick Start](#quick-start)
 - [1. Machine Configuration](#1-machine-configuration)
   - [`createConfig(config)`](#createconfigconfig)
