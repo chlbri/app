@@ -66,11 +66,15 @@ export const useHooks = () => {
   const next = useCallback(() => {
     resumeIfPaused();
     service.send('NEXT');
+    service.pause();
+    hoverPaused.current = true;
   }, [resumeIfPaused, service]);
 
   const prev = useCallback(() => {
     resumeIfPaused();
     service.send('PREV');
+    service.pause();
+    hoverPaused.current = true;
   }, [resumeIfPaused, service]);
 
   const cleanup = () => {
