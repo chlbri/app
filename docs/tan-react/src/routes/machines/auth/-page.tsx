@@ -11,7 +11,7 @@ import {
   Terminal,
   XCircle,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { AuthService } from './-service';
 
@@ -32,10 +32,8 @@ type Props = { service: AuthService };
  */
 export const AuthPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const { Wrapper: ServiceWrapper } = useService(service);
-  // `useService` builds a new `Wrapper` component on each render ; keeping one
-  // identity alive lets the email input hold focus while it is being typed in.
-  const Wrapper = useRef(ServiceWrapper).current;
+  const { Wrapper } = useService(service);
+
   const [input, setInput] = useState('bri@beme.dev');
 
   return (

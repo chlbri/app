@@ -2,13 +2,32 @@ import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
 import { expandFn, type NOmit } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
 import type { ReactNode } from 'react';
+import { effect as _effect, EffectOptions } from './effect';
 import type { UseStateOptions } from './types';
 import { useCan } from './useCan';
 import { useIsInside } from './useIsInside';
 import { useState } from './useState';
 import { wrap as _wrap } from './wrap';
-import type { WrapperProps } from './Wrapper';
-import { Wrapper } from './Wrapper';
+import type { WrapperPropsWithHook, WrapperPropsWithoutHook } from './Wrapper';
+import { Wrapper as _Wrapper } from './Wrapper';
+
+/**
+ * Type of the `Wrapper` helper returned by {@linkcode useService}.
+ *
+ * When a `hook` is provided, the render function receives the hook return
+ * value as second argument. Otherwise it only receives the selected state.
+ *
+ * @template | {@linkcode Contract} `Ct` - Contract of the service.
+ */
+type ServiceWrapper<Ct extends Contract> = {
+  /** With a custom hook: `children` receives `(data, hookData)`. */
+  <T = State<Ct>, R = any>(
+    args: NOmit<WrapperPropsWithHook<Ct, T, R>, 'service'>,
+  ): ReactNode;
+
+  /** Without a custom hook: `children` only receives `(data)`. */
+  <T = State<Ct>>(args: NOmit<WrapperPropsWithoutHook<Ct, T>, 'service'>): ReactNode;
+};
 
 /**
  * React hook that binds state management, event checking, and hierarchy querying for a service.
@@ -32,36 +51,37 @@ export function useService<const Ct extends Contract = Contract>(service: {
   state: State<Ct>;
   canEvents: (...events: ContractEventType<Ct>[]) => boolean;
 }) {
-  const wrap = expandFn(
-    <T = State<Ct>>(
-      selector: (state: State<Ct>) => T,
-      options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
-    ) => {
-      return _wrap(service, { ...options, selector });
-    },
-    {
-      noParams: <T = State<Ct>>(
-        selector: (state: State<Ct>) => T,
-        children: (data: T) => ReactNode,
-        options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
-      ) => {
-        return () => _wrap(service, { ...options, selector })({ children });
-      },
-    },
-  );
+  const Wrapper: ServiceWrapper<Ct> = (args: any) => {
+    return _Wrapper({ ...args, service });
+  };
 
   return {
     can: useCan(service),
     isInside: useIsInside(service),
-    wrap,
+    Wrapper,
+    effect: (options?: EffectOptions<Ct>) => _effect(service, options),
+
+    wrap: expandFn(
+      <T = State<Ct>>(
+        selector: (state: State<Ct>) => T,
+        options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
+      ) => {
+        return _wrap(service, { ...options, selector });
+      },
+      {
+        noParams: <T = State<Ct>>(
+          selector: (state: State<Ct>) => T,
+          children: (data: T) => ReactNode,
+          options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
+        ) => {
+          return () => _wrap(service, { ...options, selector })({ children });
+        },
+      },
+    ),
 
     // TODO : Create hooks.effect for useEffect */
     state: <T = State<Ct>>(options?: UseStateOptions<Ct, T>) => {
       return useState(service, options);
-    },
-
-    Wrapper: <T = State<Ct>>(args: NOmit<WrapperProps<Ct, T>, 'service'>) => {
-      return Wrapper({ ...args, service });
     },
   };
 }

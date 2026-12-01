@@ -11,7 +11,7 @@ import {
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { DoorLockService } from './-service';
 
@@ -32,10 +32,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
  */
 export const DoorLockPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const { Wrapper: ServiceWrapper } = useService(service);
-  // `useService` builds a new `Wrapper` component on each render ; keeping one
-  // identity alive keeps the keypad buttons focused while a code is typed.
-  const Wrapper = useRef(ServiceWrapper).current;
+  const { Wrapper } = useService(service);
   const [code, setCode] = useState('');
 
   const press = (key: string) => {

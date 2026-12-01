@@ -10,7 +10,7 @@ import {
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { AtmService } from './-service';
 
@@ -36,10 +36,10 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'enter'
  */
 export const AtmPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const { Wrapper: ServiceWrapper } = useService(service);
+  const { Wrapper } = useService(service);
   // `useService` builds a new `Wrapper` component on each render ; keeping one
   // identity alive prevents a PIN key press from remounting every subscription.
-  const Wrapper = useRef(ServiceWrapper).current;
+
   const [pin, setPin] = useState('');
 
   const submitPin = () => {

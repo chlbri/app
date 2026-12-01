@@ -131,6 +131,31 @@ function Counter() {
 }
 ```
 
+#### Using hooks inside the render function
+
+React hooks cannot be called from a render callback. With `hooks.Wrapper`, provide a
+parameterless custom hook through the `hook` option instead: it runs inside the
+component and its return value is forwarded as the **second** argument of the render
+function.
+
+```tsx
+function Counter() {
+  const hooks = useService(service);
+
+  return hooks.Wrapper({
+    selector: state => state.context.count,
+    hook: () => {
+      const [offset] = useState(10);
+      return offset;
+    },
+    children: (count, offset) => <p>Total: {count + offset}</p>,
+  });
+}
+```
+
+When `hook` is omitted, `hooks.Wrapper` keeps a single `(data)` render argument.
+`hooks.wrap` and `hooks.wrap.noParams` do not accept a `hook` option.
+
 ### `UseStateOptions`
 
 | Option        | Type                  | Description                                                                                                   |
