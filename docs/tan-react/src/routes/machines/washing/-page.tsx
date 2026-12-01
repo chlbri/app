@@ -1,0 +1,253 @@
+import type { WashingService } from './-service';
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { Link } from '@tanstack/react-router';
+import {
+  ArrowLeft,
+  DoorClosed,
+  DoorOpen,
+  Droplets,
+  Play,
+  RotateCcw,
+  Square,
+  Waves,
+  Wind,
+} from 'lucide-react';
+import { MachineFooter, useStartMachine } from '../-components/shared';
+
+type Props = { service: WashingService };
+
+const PHASES = [
+  { key: 'washing', label: 'Wash', icon: Droplets, color: 'text-[#66d9ef]' },
+  { key: 'rinsing', label: 'Rinse', icon: Waves, color: 'text-[#ae81ff]' },
+  { key: 'spinning', label: 'Spin', icon: Wind, color: 'text-[#a6e22e]' },
+] as const;
+
+export const WashingPage: FC<Props> = ({ service }) => {
+  useStartMachine(service);
+  const hooks = useService(service);
+  const program = hooks.state({ selector: s => s.context.program });
+  const cycles = hooks.state({ selector: s => s.context.cycles });
+  const doorOpen = hooks.state({ selector: s => s.context.doorOpen });
+  const message = hooks.state({ selector: s => s.context.message });
+
+  const washing = hooks.isInside('washing');
+  const rinsing = hooks.isInside('rinsing');
+  const spinning = hooks.isInside('spinning');
+  const done = hooks.isInside('done');
+  const busy = washing || rinsing || spinning;
+  const activePhase = washing
+    ? 'washing'
+    : rinsing
+      ? 'rinsing'
+      : spinning
+        ? 'spinning'
+        : null;
+
+  return (
+    <>
+      <div className='relative overflow-hidden bg-[#0b1315] text-[#e5f7f8]'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_25%,rgba(102,217,239,0.12),transparent_55%)]'
+        />
+        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Link
+              to='/machines'
+              className='inline-flex items-center gap-2 font-mono text-xs text-[#78989c] transition-colors hover:text-[#66d9ef]'
+            >
+              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            </Link>
+            <span className='text-2xs rounded-full border border-[#274247] bg-[#0f1d20] px-3 py-1 font-mono tracking-widest text-[#a6c9ce] uppercase'>
+              linear cycle · door guard
+            </span>
+          </div>
+
+          <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
+            <div>
+              <p className='font-mono text-xs tracking-[0.3em] text-[#66d9ef] uppercase'>
+                // laundry 6 kg
+              </p>
+              <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
+                Wash. Rinse.
+                <br />
+                <span className='text-[#66d9ef]'>Spin.</span>
+              </h1>
+              <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#a6c9ce]'>
+                The drum cannot skip a phase. A door guard turns a physical condition
+                into structure: with the door open, START is refused before anything
+                spins.
+              </p>
+            </div>
+            <div className='rounded-2xl border border-[#274247] bg-[#0f1d20] px-5 py-4 text-right'>
+              <p className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
+                completed cycles
+              </p>
+              <p className='font-mono text-4xl font-bold text-[#a6e22e]'>{cycles}</p>
+            </div>
+          </header>
+
+          <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_0.95fr]'>
+            <div className='rounded-[2rem] border border-[#2c4b51] bg-gradient-to-b from-[#16282c] to-[#0c171a] p-6 shadow-2xl shadow-black/50'>
+              <div className='flex items-center justify-between'>
+                <span className='font-mono text-xs tracking-[0.25em] text-[#a6c9ce] uppercase'>
+                  monokai washer
+                </span>
+                <div className='flex gap-1.5'>
+                  {PHASES.map(phase => {
+                    const active =
+                      activePhase === phase.key ||
+                      (done && phase.key === 'spinning');
+                    return (
+                      <span
+                        key={phase.key}
+                        title={phase.label}
+                        className={`h-2.5 w-2.5 rounded-full transition-colors ${
+                          active
+                            ? 'bg-[#66d9ef] shadow-[0_0_10px_#66d9ef]'
+                            : 'bg-[#274247]'
+                        }`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className='relative mx-auto mt-7 flex aspect-square w-full max-w-sm items-center justify-center rounded-full border-[10px] border-[#395d63] bg-[#081114] shadow-inner'>
+                <div className='absolute inset-5 overflow-hidden rounded-full border border-[#274247] bg-[radial-gradient(circle_at_50%_45%,#14383f,#071013_70%)]'>
+                  <div
+                    className={`absolute inset-4 rounded-full border border-[#2c4b51] ${
+                      busy
+                        ? '[animation-duration:2.4s] motion-safe:animate-spin'
+                        : ''
+                    }`}
+                  >
+                    <span className='absolute top-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full bg-[#a6e22e]/50' />
+                    <span className='absolute bottom-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full bg-[#66d9ef]/50' />
+                    <span className='absolute top-1/2 left-2 h-3 w-8 -translate-y-1/2 rounded-full bg-[#ae81ff]/40' />
+                    <span className='absolute top-1/2 right-2 h-3 w-8 -translate-y-1/2 rounded-full bg-[#e6db74]/40' />
+                  </div>
+                  <div className='absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0c2830] to-transparent' />
+                </div>
+                <div className='relative text-center'>
+                  <p className='font-mono text-4xl font-bold text-[#e5f7f8]'>
+                    {done ? 'done' : (activePhase ?? 'idle')}
+                  </p>
+                  <p className='text-2xs mt-1 font-mono tracking-widest text-[#78989c] uppercase'>
+                    {program}
+                  </p>
+                </div>
+                <span className='absolute top-5 right-5 h-3 w-3 rounded-full border border-[#395d63] bg-[#16282c]' />
+              </div>
+
+              <div className='mt-6 grid grid-cols-3 gap-2'>
+                {PHASES.map(phase => {
+                  const Icon = phase.icon;
+                  const active = activePhase === phase.key;
+                  return (
+                    <div
+                      key={phase.key}
+                      className={`rounded-xl border px-3 py-2 text-center transition-colors ${
+                        active
+                          ? 'border-[#66d9ef]/50 bg-[#0f2c31]'
+                          : 'border-[#274247] bg-[#0c171a]'
+                      }`}
+                    >
+                      <Icon
+                        className={`mx-auto h-4 w-4 ${active ? phase.color : 'text-[#4f7176]'}`}
+                      />
+                      <p
+                        className={`text-2xs mt-1 font-mono ${active ? 'text-[#e5f7f8]' : 'text-[#78989c]'}`}
+                      >
+                        {phase.label}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <aside className='space-y-4'>
+              <div className='rounded-2xl border border-[#274247] bg-[#0f1d20] p-5'>
+                <p className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
+                  cycle controls
+                </p>
+                <div className='mt-3 grid grid-cols-2 gap-2'>
+                  <button
+                    type='button'
+                    onClick={() => service.send('START')}
+                    disabled={busy}
+                    className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#66d9ef] py-3 font-mono text-xs font-bold text-[#0b1315] transition hover:bg-[#8be4f4] disabled:cursor-not-allowed disabled:opacity-30'
+                  >
+                    <Play className='h-4 w-4' /> START
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => service.send('STOP')}
+                    disabled={!busy}
+                    className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#274247] py-3 font-mono text-xs text-[#a6c9ce] transition hover:bg-[#13282c] disabled:cursor-not-allowed disabled:opacity-30'
+                  >
+                    <Square className='h-4 w-4' /> STOP
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => service.send('TOGGLE_DOOR')}
+                    disabled={busy}
+                    className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#274247] py-3 font-mono text-xs text-[#e6db74] transition hover:bg-[#13282c] disabled:cursor-not-allowed disabled:opacity-30'
+                  >
+                    {doorOpen ? (
+                      <DoorOpen className='h-4 w-4' />
+                    ) : (
+                      <DoorClosed className='h-4 w-4' />
+                    )}
+                    {doorOpen ? 'CLOSE DOOR' : 'OPEN DOOR'}
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => service.send('RESET')}
+                    className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#274247] py-3 font-mono text-xs text-[#78989c] transition hover:bg-[#13282c]'
+                  >
+                    <RotateCcw className='h-4 w-4' /> RESET
+                  </button>
+                </div>
+              </div>
+
+              <div className='rounded-2xl border border-[#274247] bg-[#0f1d20] p-5'>
+                <div className='flex items-center justify-between'>
+                  <span className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
+                    door
+                  </span>
+                  <span
+                    className={`text-2xs font-mono ${doorOpen ? 'text-[#ff7b9c]' : 'text-[#a6e22e]'}`}
+                  >
+                    {doorOpen ? 'open' : 'closed'}
+                  </span>
+                </div>
+                <p className='mt-2 min-h-12 font-sans text-sm leading-relaxed text-[#c4e3e7]'>
+                  {message}
+                </p>
+              </div>
+
+              <div className='rounded-2xl border border-[#274247] bg-[#0f1d20]/60 p-5'>
+                <p className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
+                  sequence
+                </p>
+                <p className='mt-2 font-mono text-xs leading-6 text-[#a6c9ce]'>
+                  idle → washing → rinsing → spinning → done
+                </p>
+                <p className='mt-2 font-sans text-xs leading-relaxed text-[#78989c]'>
+                  Every arrow is declared with an{' '}
+                  <code className='text-[#e6db74]'>after</code> delay. There is no
+                  timer variable in this component.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <MachineFooter slug='washing' />
+    </>
+  );
+};

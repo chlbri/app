@@ -1,0 +1,235 @@
+import type { VendingService } from './-service';
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { Link } from '@tanstack/react-router';
+import { ArrowLeft, Banknote, Coins, PackageCheck, RotateCcw } from 'lucide-react';
+import { MachineFooter, useStartMachine } from '../-components/shared';
+
+type Props = { service: VendingService };
+
+const PRODUCTS = [
+  {
+    name: 'Neon Cola',
+    price: 1.5,
+    art: '◉',
+    tone: 'text-mono-red border-mono-red/40',
+  },
+  {
+    name: 'Byte Chips',
+    price: 2,
+    art: '▰',
+    tone: 'text-mono-yellow border-mono-yellow/40',
+  },
+  {
+    name: 'Mint Module',
+    price: 2.5,
+    art: '◇',
+    tone: 'text-mono-green border-mono-green/40',
+  },
+  {
+    name: 'Purple Soda',
+    price: 3,
+    art: '◈',
+    tone: 'text-mono-purple border-mono-purple/40',
+  },
+] as const;
+
+export const VendingPage: FC<Props> = ({ service }) => {
+  useStartMachine(service);
+  const hooks = useService(service);
+  const state = hooks.state({ selector: s => s.value as string });
+  const credit = hooks.state({ selector: s => s.context.credit });
+  const product = hooks.state({ selector: s => s.context.product });
+  const purchases = hooks.state({ selector: s => s.context.purchases });
+  const message = hooks.state({ selector: s => s.context.message });
+
+  const credited = state === 'credited';
+
+  return (
+    <>
+      <div className='relative overflow-hidden bg-[#120f1a] text-[#f8f8f2]'>
+        <div
+          aria-hidden='true'
+          className='bg-mono-purple/20 pointer-events-none absolute -top-32 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full blur-3xl'
+        />
+
+        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Link
+              to='/machines'
+              className='text-mono-comment hover:text-mono-purple inline-flex items-center gap-2 font-mono text-xs transition-colors'
+            >
+              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            </Link>
+            <span className='border-mono-purple/30 bg-mono-purple/10 text-mono-purple text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'>
+              credit → selection → drop
+            </span>
+          </div>
+
+          <header className='mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
+            <div>
+              <p className='text-mono-purple font-mono text-xs tracking-[0.3em] uppercase'>
+                // slot 4-C
+              </p>
+              <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
+                Vending
+                <span className='text-mono-purple'> machine</span>
+              </h1>
+              <p className='text-mono-dim mt-3 max-w-xl font-sans text-sm leading-relaxed'>
+                Insert credit. The machine refuses a selection only when the price
+                guard says no — the UI does not decide for it.
+              </p>
+            </div>
+            <div className='border-mono-purple/30 rounded-2xl border bg-[#1a1424] px-5 py-3 text-right'>
+              <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
+                credit
+              </p>
+              <p className='text-mono-yellow font-mono text-3xl font-bold'>
+                € {credit.toFixed(2)}
+              </p>
+            </div>
+          </header>
+
+          <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]'>
+            <div className='shadow-mono-purple/10 rounded-[2rem] border-2 border-[#3a2d52] bg-gradient-to-b from-[#241a34] to-[#171020] p-4 shadow-2xl sm:p-6'>
+              <div className='flex items-center justify-between border-b border-[#3a2d52] pb-3'>
+                <span className='text-mono-purple font-mono text-sm font-bold tracking-[0.2em] uppercase'>
+                  Monokai Snacks
+                </span>
+                <span className='text-2xs text-mono-comment flex items-center gap-1.5 font-mono'>
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      state === 'dispensing'
+                        ? 'bg-mono-yellow animate-pulse'
+                        : 'bg-mono-green'
+                    }`}
+                  />
+                  {state}
+                </span>
+              </div>
+
+              <div className='mt-4 rounded-2xl border border-[#4a3a68] bg-[#0f0b16] p-3 shadow-inner'>
+                <div className='grid grid-cols-2 gap-3'>
+                  {PRODUCTS.map(item => {
+                    const affordable = credit >= item.price;
+                    const active = product === item.name;
+
+                    return (
+                      <button
+                        key={item.name}
+                        type='button'
+                        onClick={() =>
+                          service.send({
+                            type: 'SELECT',
+                            payload: { name: item.name, price: item.price },
+                          })
+                        }
+                        className={`group relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-[#171020] p-4 transition-all ${
+                          active
+                            ? 'border-mono-yellow bg-mono-yellow/10'
+                            : `${item.tone} hover:bg-white/[0.04]`
+                        } ${credited && affordable ? 'opacity-100' : 'opacity-80'}`}
+                      >
+                        <span className={`text-4xl ${item.tone.split(' ')[0]}`}>
+                          {item.art}
+                        </span>
+                        <span className='text-mono-fg font-mono text-xs font-semibold'>
+                          {item.name}
+                        </span>
+                        <span className='text-2xs text-mono-comment font-mono'>
+                          € {item.price.toFixed(2)}
+                        </span>
+                        <span
+                          className={`absolute top-2 right-2 h-1.5 w-1.5 rounded-full ${
+                            affordable ? 'bg-mono-green' : 'bg-mono-red'
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className='mt-4 flex items-center justify-between rounded-xl border border-[#3a2d52] bg-[#0f0b16] px-4 py-3'>
+                <div>
+                  <p className='text-mono-comment text-2xs font-mono uppercase'>
+                    selection
+                  </p>
+                  <p className='text-mono-fg font-mono text-sm'>{product || '—'}</p>
+                </div>
+                <div className='flex items-center gap-2'>
+                  {[2, 1, 0.5].map(coin => (
+                    <button
+                      key={coin}
+                      type='button'
+                      onClick={() => service.send({ type: 'INSERT', payload: coin })}
+                      className='border-mono-yellow/40 bg-mono-yellow/10 text-mono-yellow hover:bg-mono-yellow/20 cursor-pointer rounded-full border px-3 py-2 font-mono text-xs transition-colors'
+                    >
+                      +{coin.toFixed(2)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <aside className='space-y-4'>
+              <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424] p-5'>
+                <div className='text-mono-yellow flex items-center gap-2'>
+                  <Coins className='h-4 w-4' />
+                  <span className='text-2xs font-mono tracking-widest uppercase'>
+                    transaction
+                  </span>
+                </div>
+                <p className='text-mono-dim mt-3 min-h-16 font-sans text-sm leading-relaxed'>
+                  {message}
+                </p>
+                <div className='mt-4 flex items-center justify-between border-t border-[#3a2d52] pt-3 font-mono text-xs'>
+                  <span className='text-mono-comment'>purchases</span>
+                  <span className='text-mono-green inline-flex items-center gap-1.5'>
+                    <PackageCheck className='h-4 w-4' /> {purchases}
+                  </span>
+                </div>
+              </div>
+
+              <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424] p-5'>
+                <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
+                  controls
+                </p>
+                <div className='mt-3 space-y-2'>
+                  <button
+                    type='button'
+                    onClick={() => service.send('ACK')}
+                    className='border-mono-green/40 bg-mono-green/10 text-mono-green hover:bg-mono-green/20 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm transition-colors'
+                  >
+                    <Banknote className='h-4 w-4' /> ACK / RESUME
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => service.send('CANCEL')}
+                    className='border-mono-line text-mono-dim hover:bg-mono-raise flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm transition-colors'
+                  >
+                    <RotateCcw className='h-4 w-4' /> CANCEL / REFUND
+                  </button>
+                </div>
+              </div>
+
+              <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424]/60 p-5'>
+                <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
+                  the guard
+                </p>
+                <p className='text-mono-dim mt-2 font-sans text-xs leading-relaxed'>
+                  <code className='text-mono-yellow'>canAfford</code> reads the
+                  SELECT payload and the current credit. The fallback transition
+                  leads to a real <code className='text-mono-red'>error</code> state,
+                  not a toast.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <MachineFooter slug='vending' />
+    </>
+  );
+};

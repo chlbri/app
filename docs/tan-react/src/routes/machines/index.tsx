@@ -1,0 +1,281 @@
+import {
+  ACCENT,
+  FAMILY_META,
+  MACHINE_FAMILIES,
+  MACHINES,
+  machinesOfFamily,
+  type MachineFamily,
+} from '#/machines/catalog';
+import { cn } from '#/ui/cn';
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowUpRight, Boxes, Layers3, MousePointerClick } from 'lucide-react';
+import { useState } from 'react';
+
+export const Route = createFileRoute('/machines/')({
+  head: () => ({
+    meta: [
+      { title: 'Machine examples — @bemedev/app*' },
+      {
+        name: 'description',
+        content:
+          'Twenty very different finite state machines, each with its own page, visual language and route-owned interpreter.',
+      },
+    ],
+  }),
+  component: () => {
+    const [filter, setFilter] = useState<Filter>('all');
+    const visibleFamilies =
+      filter === 'all'
+        ? MACHINE_FAMILIES
+        : MACHINE_FAMILIES.filter(f => f === filter);
+
+    return (
+      <div className='relative overflow-hidden'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-[0.18]'
+          style={{
+            backgroundImage:
+              'linear-gradient(rgba(248,248,242,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(248,248,242,0.15) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+            maskImage:
+              'radial-gradient(ellipse at 50% 0%, black 0%, transparent 72%)',
+          }}
+        />
+
+        <div className='relative px-4 py-10 sm:px-8 sm:py-14'>
+          <div className='mx-auto max-w-7xl'>
+            <header className='max-w-4xl'>
+              <div className='text-mono-orange-light flex items-center gap-2 font-mono text-xs tracking-widest uppercase'>
+                <Boxes className='h-4 w-4' />
+                // examples / machine gallery
+              </div>
+
+              <h1 className='text-mono-fg mt-4 font-sans text-4xl leading-[0.98] font-extrabold tracking-tight sm:text-6xl lg:text-7xl'>
+                Twenty machines.
+                <br />
+                <span className='text-mono-orange-light'>Twenty ways</span> to be
+                explicit.
+              </h1>
+
+              <p className='text-mono-dim mt-5 max-w-2xl font-sans text-base leading-relaxed sm:text-lg'>
+                Every page below is a real interpreter created in its route context.
+                The machine defines what can happen; the page is only one projection
+                of that truth. The visuals change with the subject — the semantics
+                never do.
+              </p>
+
+              <div className='mt-7 flex flex-wrap gap-2.5'>
+                <span className='border-mono-line bg-mono-panel/70 text-mono-dim inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs'>
+                  <Layers3 className='text-mono-cyan h-3.5 w-3.5' />
+                  {MACHINES.length} machines · {STATE_COUNT} states
+                </span>
+                <span className='border-mono-line bg-mono-panel/70 text-mono-dim inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs'>
+                  <MousePointerClick className='text-mono-green h-3.5 w-3.5' />
+                  {EVENT_COUNT} typed events
+                </span>
+                <span className='border-mono-line bg-mono-panel/70 text-mono-dim inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs'>
+                  <span className='bg-mono-orange-light h-2 w-2 animate-pulse rounded-full' />
+                  route-owned service in context
+                </span>
+              </div>
+            </header>
+
+            <div className='border-mono-line mt-10 flex flex-wrap gap-2 border-t pt-6'>
+              <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
+                All · {MACHINES.length}
+              </FilterChip>
+              {MACHINE_FAMILIES.map(family => (
+                <FilterChip
+                  key={family}
+                  active={filter === family}
+                  onClick={() => setFilter(family)}
+                >
+                  {FAMILY_META[family].label} · {machinesOfFamily(family).length}
+                </FilterChip>
+              ))}
+            </div>
+
+            <div className='mt-10 space-y-14'>
+              {visibleFamilies.map(family => {
+                const meta = FAMILY_META[family];
+                const machines = machinesOfFamily(family);
+
+                return (
+                  <section key={family} aria-labelledby={`family-${family}`}>
+                    <div className='mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between'>
+                      <div>
+                        <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
+                          {meta.kicker}
+                        </p>
+                        <h2
+                          id={`family-${family}`}
+                          className='text-mono-fg font-sans text-2xl font-bold tracking-tight'
+                        >
+                          {meta.label}
+                        </h2>
+                      </div>
+                      <p className='text-mono-comment max-w-xl font-sans text-xs leading-relaxed'>
+                        {meta.description}
+                      </p>
+                    </div>
+
+                    <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
+                      {machines.map(machine => (
+                        <MachineCard
+                          key={machine.slug}
+                          index={MACHINES.findIndex(m => m.slug === machine.slug)}
+                          machine={machine}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+
+            <aside className='border-mono-line bg-mono-panel/50 mt-16 rounded-2xl border p-6 sm:p-8'>
+              <p className='text-mono-orange-light text-2xs font-mono tracking-widest uppercase'>
+                // how to read the gallery
+              </p>
+              <h2 className='text-mono-fg mt-2 font-sans text-xl font-bold tracking-tight'>
+                Each page is a different projection, one same runtime.
+              </h2>
+              <p className='text-mono-dim mt-2 max-w-3xl font-sans text-sm leading-relaxed'>
+                Controls use the honest API:{' '}
+                <code className='text-mono-yellow font-mono text-xs'>
+                  service.send
+                </code>
+                ,{' '}
+                <code className='text-mono-yellow font-mono text-xs'>
+                  useService
+                </code>{' '}
+                selectors and guards. No local state imitates the machine; if a
+                button looks unavailable, the active state does not declare the
+                event.
+              </p>
+            </aside>
+          </div>
+        </div>
+      </div>
+    );
+  },
+});
+
+type Filter = MachineFamily | 'all';
+
+const STATE_COUNT = MACHINES.reduce(
+  (total, machine) => total + machine.states.length,
+  0,
+);
+
+const EVENT_COUNT = MACHINES.reduce(
+  (total, machine) => total + machine.events.length,
+  0,
+);
+
+function FilterChip({
+  active,
+  children,
+  onClick,
+}: {
+  active: boolean;
+  children: React.ReactNode;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type='button'
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'cursor-pointer rounded-full border px-3.5 py-1.5 font-mono text-xs font-medium transition-colors',
+        active
+          ? 'border-mono-orange-light/60 bg-mono-orange-light/15 text-mono-orange-light'
+          : 'border-mono-line bg-mono-panel/60 text-mono-dim hover:border-mono-orange-light/30 hover:text-mono-fg',
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+function MachineCard({
+  index,
+  machine,
+}: {
+  index: number;
+  machine: (typeof MACHINES)[number];
+}) {
+  const accent = ACCENT[machine.accent];
+  const Icon = machine.icon;
+
+  return (
+    <Link
+      to='/machines/$machineId'
+      params={{ machineId: machine.slug }}
+      className='group border-mono-line bg-mono-panel/60 hover:border-mono-orange-light/40 relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/40'
+    >
+      <span
+        aria-hidden='true'
+        className={cn(
+          'pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b opacity-40 transition-opacity group-hover:opacity-80',
+          accent.gradient,
+        )}
+      />
+
+      <div className='relative flex items-start justify-between gap-3'>
+        <div
+          className={cn(
+            'flex h-11 w-11 items-center justify-center rounded-xl border',
+            accent.border,
+            accent.bg,
+          )}
+        >
+          <Icon className={cn('h-5 w-5', accent.text)} />
+        </div>
+
+        <div className='flex items-center gap-2'>
+          <span className='text-mono-comment text-2xs font-mono tracking-widest'>
+            {String(index + 1).padStart(2, '0')}
+          </span>
+          <ArrowUpRight className='text-mono-comment group-hover:text-mono-orange-light h-4 w-4 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5' />
+        </div>
+      </div>
+
+      <div className='relative mt-4 flex-1'>
+        <p
+          className={cn('font-mono text-2xs tracking-widest uppercase', accent.text)}
+        >
+          {FAMILY_META[machine.family].label}
+        </p>
+        <h3 className='text-mono-fg mt-1 font-sans text-xl font-bold tracking-tight'>
+          {machine.title}
+        </h3>
+        <p className='text-mono-dim mt-1 font-sans text-sm leading-snug font-medium'>
+          {machine.tagline}
+        </p>
+        <p className='text-mono-comment mt-2 font-sans text-xs leading-relaxed'>
+          {machine.description}
+        </p>
+      </div>
+
+      <div className='relative mt-4 flex flex-wrap gap-1.5'>
+        {machine.concepts.map(concept => (
+          <span
+            key={concept}
+            className='border-mono-line bg-mono-bg/70 text-mono-comment text-3xs rounded-md border px-2 py-0.5 font-mono'
+          >
+            {concept}
+          </span>
+        ))}
+      </div>
+
+      <div className='border-mono-line/70 text-mono-comment text-2xs relative mt-4 flex items-center gap-4 border-t pt-3 font-mono'>
+        <span>{machine.states.length} states</span>
+        <span aria-hidden='true'>·</span>
+        <span>{machine.events.length} events</span>
+      </div>
+    </Link>
+  );
+}

@@ -1,4 +1,4 @@
-import { roadmapMachine } from '#/machines/roadmap';
+import { roadmapMachine } from '#/machines/docs/roadmap';
 import { NODE_RADIUS, STAGE_ANGLE } from '../-data';
 
 /** Screen angle of stage `index`, clockwise from 3 o'clock. */

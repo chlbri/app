@@ -1,5 +1,5 @@
 import { interpret } from '@bemedev/app';
-import { roadmapMachine } from './src/machines/roadmap';
+import { roadmapMachine } from './src/machines/docs/roadmap';
 
 const service = interpret(roadmapMachine, { context: { ticks: 0 } });
 service.start();

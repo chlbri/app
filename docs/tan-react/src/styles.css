@@ -44,6 +44,8 @@
   --color-mono-cyan: #66d9ef;
   --color-mono-purple: #ae81ff;
   --animate-wiggle: wiggle 1s ease-in-out infinite;
+  --animate-orbit: orbit-path 10s ease-in-out infinite;
+  --animate-stage-drift: stage-drift 3.4s ease-in-out infinite alternate;
 }
 
 /*
@@ -141,6 +143,39 @@ body {
   }
   80% {
     rotate: calc(var(--wiggle-angle, 6deg) * 0.6);
+  }
+}
+
+/* Orbit: the vehicle traces a slow ellipse and banks into the turn. The
+ * animation is `infinite`, so the craft keeps drifting instead of freezing on
+ * the last keyframe. */
+@keyframes orbit-path {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(26px, -14px) rotate(4deg);
+  }
+  50% {
+    transform: translate(0, -28px) rotate(0deg);
+  }
+  75% {
+    transform: translate(-26px, -14px) rotate(-4deg);
+  }
+}
+
+/* Stage separation: once in orbit the spent lower stage sinks away from the
+ * vehicle. `alternate` + `infinite` keeps it drifting back and forth instead
+ * of parking on the final frame. */
+@keyframes stage-drift {
+  from {
+    transform: translateY(6px) rotate(-2deg);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(24px) rotate(-9deg);
+    opacity: 0.35;
   }
 }
 

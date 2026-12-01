@@ -10,13 +10,45 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as homeIndexRouteImport } from './routes/(home)/index'
+import { Route as MachinesIndexRouteImport } from './routes/machines/index'
+import { Route as MachinesMachineIdRouteImport } from './routes/machines/$machineId'
 import { Route as QAIndexRouteImport } from './routes/q-a/index'
 import { Route as QADocIdRouteImport } from './routes/q-a/$docId'
 import { Route as RoadmapIndexRouteImport } from './routes/roadmap/index'
+import { Route as MachinesAtmIndexRouteImport } from './routes/machines/atm/index'
+import { Route as MachinesAuthIndexRouteImport } from './routes/machines/auth/index'
+import { Route as MachinesCharacterIndexRouteImport } from './routes/machines/character/index'
+import { Route as MachinesCheckoutIndexRouteImport } from './routes/machines/checkout/index'
+import { Route as MachinesCoffeeIndexRouteImport } from './routes/machines/coffee/index'
+import { Route as MachinesDoorLockIndexRouteImport } from './routes/machines/door-lock/index'
+import { Route as MachinesDroneIndexRouteImport } from './routes/machines/drone/index'
+import { Route as MachinesElevatorIndexRouteImport } from './routes/machines/elevator/index'
+import { Route as MachinesKanbanIndexRouteImport } from './routes/machines/kanban/index'
+import { Route as MachinesMediaPlayerIndexRouteImport } from './routes/machines/media-player/index'
+import { Route as MachinesNetworkIndexRouteImport } from './routes/machines/network/index'
+import { Route as MachinesOrderIndexRouteImport } from './routes/machines/order/index'
+import { Route as MachinesPomodoroIndexRouteImport } from './routes/machines/pomodoro/index'
+import { Route as MachinesRocketIndexRouteImport } from './routes/machines/rocket/index'
+import { Route as MachinesThermostatIndexRouteImport } from './routes/machines/thermostat/index'
+import { Route as MachinesTrafficLightIndexRouteImport } from './routes/machines/traffic-light/index'
+import { Route as MachinesTurnstileIndexRouteImport } from './routes/machines/turnstile/index'
+import { Route as MachinesVendingIndexRouteImport } from './routes/machines/vending/index'
+import { Route as MachinesWashingIndexRouteImport } from './routes/machines/washing/index'
+import { Route as MachinesWizardIndexRouteImport } from './routes/machines/wizard/index'
 
 const homeIndexRoute = homeIndexRouteImport.update({
   id: '/(home)/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesIndexRoute = MachinesIndexRouteImport.update({
+  id: '/machines/',
+  path: '/machines/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesMachineIdRoute = MachinesMachineIdRouteImport.update({
+  id: '/machines/$machineId',
+  path: '/machines/$machineId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const QAIndexRoute = QAIndexRouteImport.update({
@@ -34,39 +66,308 @@ const RoadmapIndexRoute = RoadmapIndexRouteImport.update({
   path: '/roadmap/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MachinesAtmIndexRoute = MachinesAtmIndexRouteImport.update({
+  id: '/machines/atm/',
+  path: '/machines/atm/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesAuthIndexRoute = MachinesAuthIndexRouteImport.update({
+  id: '/machines/auth/',
+  path: '/machines/auth/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesCharacterIndexRoute = MachinesCharacterIndexRouteImport.update({
+  id: '/machines/character/',
+  path: '/machines/character/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesCheckoutIndexRoute = MachinesCheckoutIndexRouteImport.update({
+  id: '/machines/checkout/',
+  path: '/machines/checkout/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesCoffeeIndexRoute = MachinesCoffeeIndexRouteImport.update({
+  id: '/machines/coffee/',
+  path: '/machines/coffee/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesDoorLockIndexRoute = MachinesDoorLockIndexRouteImport.update({
+  id: '/machines/door-lock/',
+  path: '/machines/door-lock/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesDroneIndexRoute = MachinesDroneIndexRouteImport.update({
+  id: '/machines/drone/',
+  path: '/machines/drone/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesElevatorIndexRoute = MachinesElevatorIndexRouteImport.update({
+  id: '/machines/elevator/',
+  path: '/machines/elevator/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesKanbanIndexRoute = MachinesKanbanIndexRouteImport.update({
+  id: '/machines/kanban/',
+  path: '/machines/kanban/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesMediaPlayerIndexRoute =
+  MachinesMediaPlayerIndexRouteImport.update({
+    id: '/machines/media-player/',
+    path: '/machines/media-player/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const MachinesNetworkIndexRoute = MachinesNetworkIndexRouteImport.update({
+  id: '/machines/network/',
+  path: '/machines/network/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesOrderIndexRoute = MachinesOrderIndexRouteImport.update({
+  id: '/machines/order/',
+  path: '/machines/order/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesPomodoroIndexRoute = MachinesPomodoroIndexRouteImport.update({
+  id: '/machines/pomodoro/',
+  path: '/machines/pomodoro/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesRocketIndexRoute = MachinesRocketIndexRouteImport.update({
+  id: '/machines/rocket/',
+  path: '/machines/rocket/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesThermostatIndexRoute = MachinesThermostatIndexRouteImport.update({
+  id: '/machines/thermostat/',
+  path: '/machines/thermostat/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesTrafficLightIndexRoute =
+  MachinesTrafficLightIndexRouteImport.update({
+    id: '/machines/traffic-light/',
+    path: '/machines/traffic-light/',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const MachinesTurnstileIndexRoute = MachinesTurnstileIndexRouteImport.update({
+  id: '/machines/turnstile/',
+  path: '/machines/turnstile/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesVendingIndexRoute = MachinesVendingIndexRouteImport.update({
+  id: '/machines/vending/',
+  path: '/machines/vending/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesWashingIndexRoute = MachinesWashingIndexRouteImport.update({
+  id: '/machines/washing/',
+  path: '/machines/washing/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MachinesWizardIndexRoute = MachinesWizardIndexRouteImport.update({
+  id: '/machines/wizard/',
+  path: '/machines/wizard/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/machines/$machineId': typeof MachinesMachineIdRoute
   '/q-a/$docId': typeof QADocIdRoute
   '/': typeof homeIndexRoute
+  '/machines/': typeof MachinesIndexRoute
   '/q-a/': typeof QAIndexRoute
   '/roadmap/': typeof RoadmapIndexRoute
+  '/machines/atm/': typeof MachinesAtmIndexRoute
+  '/machines/auth/': typeof MachinesAuthIndexRoute
+  '/machines/character/': typeof MachinesCharacterIndexRoute
+  '/machines/checkout/': typeof MachinesCheckoutIndexRoute
+  '/machines/coffee/': typeof MachinesCoffeeIndexRoute
+  '/machines/door-lock/': typeof MachinesDoorLockIndexRoute
+  '/machines/drone/': typeof MachinesDroneIndexRoute
+  '/machines/elevator/': typeof MachinesElevatorIndexRoute
+  '/machines/kanban/': typeof MachinesKanbanIndexRoute
+  '/machines/media-player/': typeof MachinesMediaPlayerIndexRoute
+  '/machines/network/': typeof MachinesNetworkIndexRoute
+  '/machines/order/': typeof MachinesOrderIndexRoute
+  '/machines/pomodoro/': typeof MachinesPomodoroIndexRoute
+  '/machines/rocket/': typeof MachinesRocketIndexRoute
+  '/machines/thermostat/': typeof MachinesThermostatIndexRoute
+  '/machines/traffic-light/': typeof MachinesTrafficLightIndexRoute
+  '/machines/turnstile/': typeof MachinesTurnstileIndexRoute
+  '/machines/vending/': typeof MachinesVendingIndexRoute
+  '/machines/washing/': typeof MachinesWashingIndexRoute
+  '/machines/wizard/': typeof MachinesWizardIndexRoute
 }
 export interface FileRoutesByTo {
+  '/machines/$machineId': typeof MachinesMachineIdRoute
   '/q-a/$docId': typeof QADocIdRoute
   '/': typeof homeIndexRoute
+  '/machines': typeof MachinesIndexRoute
   '/q-a': typeof QAIndexRoute
   '/roadmap': typeof RoadmapIndexRoute
+  '/machines/atm': typeof MachinesAtmIndexRoute
+  '/machines/auth': typeof MachinesAuthIndexRoute
+  '/machines/character': typeof MachinesCharacterIndexRoute
+  '/machines/checkout': typeof MachinesCheckoutIndexRoute
+  '/machines/coffee': typeof MachinesCoffeeIndexRoute
+  '/machines/door-lock': typeof MachinesDoorLockIndexRoute
+  '/machines/drone': typeof MachinesDroneIndexRoute
+  '/machines/elevator': typeof MachinesElevatorIndexRoute
+  '/machines/kanban': typeof MachinesKanbanIndexRoute
+  '/machines/media-player': typeof MachinesMediaPlayerIndexRoute
+  '/machines/network': typeof MachinesNetworkIndexRoute
+  '/machines/order': typeof MachinesOrderIndexRoute
+  '/machines/pomodoro': typeof MachinesPomodoroIndexRoute
+  '/machines/rocket': typeof MachinesRocketIndexRoute
+  '/machines/thermostat': typeof MachinesThermostatIndexRoute
+  '/machines/traffic-light': typeof MachinesTrafficLightIndexRoute
+  '/machines/turnstile': typeof MachinesTurnstileIndexRoute
+  '/machines/vending': typeof MachinesVendingIndexRoute
+  '/machines/washing': typeof MachinesWashingIndexRoute
+  '/machines/wizard': typeof MachinesWizardIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/machines/$machineId': typeof MachinesMachineIdRoute
   '/q-a/$docId': typeof QADocIdRoute
   '/(home)/': typeof homeIndexRoute
+  '/machines/': typeof MachinesIndexRoute
   '/q-a/': typeof QAIndexRoute
   '/roadmap/': typeof RoadmapIndexRoute
+  '/machines/atm/': typeof MachinesAtmIndexRoute
+  '/machines/auth/': typeof MachinesAuthIndexRoute
+  '/machines/character/': typeof MachinesCharacterIndexRoute
+  '/machines/checkout/': typeof MachinesCheckoutIndexRoute
+  '/machines/coffee/': typeof MachinesCoffeeIndexRoute
+  '/machines/door-lock/': typeof MachinesDoorLockIndexRoute
+  '/machines/drone/': typeof MachinesDroneIndexRoute
+  '/machines/elevator/': typeof MachinesElevatorIndexRoute
+  '/machines/kanban/': typeof MachinesKanbanIndexRoute
+  '/machines/media-player/': typeof MachinesMediaPlayerIndexRoute
+  '/machines/network/': typeof MachinesNetworkIndexRoute
+  '/machines/order/': typeof MachinesOrderIndexRoute
+  '/machines/pomodoro/': typeof MachinesPomodoroIndexRoute
+  '/machines/rocket/': typeof MachinesRocketIndexRoute
+  '/machines/thermostat/': typeof MachinesThermostatIndexRoute
+  '/machines/traffic-light/': typeof MachinesTrafficLightIndexRoute
+  '/machines/turnstile/': typeof MachinesTurnstileIndexRoute
+  '/machines/vending/': typeof MachinesVendingIndexRoute
+  '/machines/washing/': typeof MachinesWashingIndexRoute
+  '/machines/wizard/': typeof MachinesWizardIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/q-a/$docId' | '/' | '/q-a/' | '/roadmap/'
+  fullPaths:
+    | '/machines/$machineId'
+    | '/q-a/$docId'
+    | '/'
+    | '/machines/'
+    | '/q-a/'
+    | '/roadmap/'
+    | '/machines/atm/'
+    | '/machines/auth/'
+    | '/machines/character/'
+    | '/machines/checkout/'
+    | '/machines/coffee/'
+    | '/machines/door-lock/'
+    | '/machines/drone/'
+    | '/machines/elevator/'
+    | '/machines/kanban/'
+    | '/machines/media-player/'
+    | '/machines/network/'
+    | '/machines/order/'
+    | '/machines/pomodoro/'
+    | '/machines/rocket/'
+    | '/machines/thermostat/'
+    | '/machines/traffic-light/'
+    | '/machines/turnstile/'
+    | '/machines/vending/'
+    | '/machines/washing/'
+    | '/machines/wizard/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/q-a/$docId' | '/' | '/q-a' | '/roadmap'
-  id: '__root__' | '/q-a/$docId' | '/(home)/' | '/q-a/' | '/roadmap/'
+  to:
+    | '/machines/$machineId'
+    | '/q-a/$docId'
+    | '/'
+    | '/machines'
+    | '/q-a'
+    | '/roadmap'
+    | '/machines/atm'
+    | '/machines/auth'
+    | '/machines/character'
+    | '/machines/checkout'
+    | '/machines/coffee'
+    | '/machines/door-lock'
+    | '/machines/drone'
+    | '/machines/elevator'
+    | '/machines/kanban'
+    | '/machines/media-player'
+    | '/machines/network'
+    | '/machines/order'
+    | '/machines/pomodoro'
+    | '/machines/rocket'
+    | '/machines/thermostat'
+    | '/machines/traffic-light'
+    | '/machines/turnstile'
+    | '/machines/vending'
+    | '/machines/washing'
+    | '/machines/wizard'
+  id:
+    | '__root__'
+    | '/machines/$machineId'
+    | '/q-a/$docId'
+    | '/(home)/'
+    | '/machines/'
+    | '/q-a/'
+    | '/roadmap/'
+    | '/machines/atm/'
+    | '/machines/auth/'
+    | '/machines/character/'
+    | '/machines/checkout/'
+    | '/machines/coffee/'
+    | '/machines/door-lock/'
+    | '/machines/drone/'
+    | '/machines/elevator/'
+    | '/machines/kanban/'
+    | '/machines/media-player/'
+    | '/machines/network/'
+    | '/machines/order/'
+    | '/machines/pomodoro/'
+    | '/machines/rocket/'
+    | '/machines/thermostat/'
+    | '/machines/traffic-light/'
+    | '/machines/turnstile/'
+    | '/machines/vending/'
+    | '/machines/washing/'
+    | '/machines/wizard/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  MachinesMachineIdRoute: typeof MachinesMachineIdRoute
   QADocIdRoute: typeof QADocIdRoute
   homeIndexRoute: typeof homeIndexRoute
+  MachinesIndexRoute: typeof MachinesIndexRoute
   QAIndexRoute: typeof QAIndexRoute
   RoadmapIndexRoute: typeof RoadmapIndexRoute
+  MachinesAtmIndexRoute: typeof MachinesAtmIndexRoute
+  MachinesAuthIndexRoute: typeof MachinesAuthIndexRoute
+  MachinesCharacterIndexRoute: typeof MachinesCharacterIndexRoute
+  MachinesCheckoutIndexRoute: typeof MachinesCheckoutIndexRoute
+  MachinesCoffeeIndexRoute: typeof MachinesCoffeeIndexRoute
+  MachinesDoorLockIndexRoute: typeof MachinesDoorLockIndexRoute
+  MachinesDroneIndexRoute: typeof MachinesDroneIndexRoute
+  MachinesElevatorIndexRoute: typeof MachinesElevatorIndexRoute
+  MachinesKanbanIndexRoute: typeof MachinesKanbanIndexRoute
+  MachinesMediaPlayerIndexRoute: typeof MachinesMediaPlayerIndexRoute
+  MachinesNetworkIndexRoute: typeof MachinesNetworkIndexRoute
+  MachinesOrderIndexRoute: typeof MachinesOrderIndexRoute
+  MachinesPomodoroIndexRoute: typeof MachinesPomodoroIndexRoute
+  MachinesRocketIndexRoute: typeof MachinesRocketIndexRoute
+  MachinesThermostatIndexRoute: typeof MachinesThermostatIndexRoute
+  MachinesTrafficLightIndexRoute: typeof MachinesTrafficLightIndexRoute
+  MachinesTurnstileIndexRoute: typeof MachinesTurnstileIndexRoute
+  MachinesVendingIndexRoute: typeof MachinesVendingIndexRoute
+  MachinesWashingIndexRoute: typeof MachinesWashingIndexRoute
+  MachinesWizardIndexRoute: typeof MachinesWizardIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -76,6 +377,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof homeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/': {
+      id: '/machines/'
+      path: '/machines'
+      fullPath: '/machines/'
+      preLoaderRoute: typeof MachinesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/$machineId': {
+      id: '/machines/$machineId'
+      path: '/machines/$machineId'
+      fullPath: '/machines/$machineId'
+      preLoaderRoute: typeof MachinesMachineIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/q-a/': {
@@ -99,14 +414,176 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoadmapIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/machines/atm/': {
+      id: '/machines/atm/'
+      path: '/machines/atm'
+      fullPath: '/machines/atm/'
+      preLoaderRoute: typeof MachinesAtmIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/auth/': {
+      id: '/machines/auth/'
+      path: '/machines/auth'
+      fullPath: '/machines/auth/'
+      preLoaderRoute: typeof MachinesAuthIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/character/': {
+      id: '/machines/character/'
+      path: '/machines/character'
+      fullPath: '/machines/character/'
+      preLoaderRoute: typeof MachinesCharacterIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/checkout/': {
+      id: '/machines/checkout/'
+      path: '/machines/checkout'
+      fullPath: '/machines/checkout/'
+      preLoaderRoute: typeof MachinesCheckoutIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/coffee/': {
+      id: '/machines/coffee/'
+      path: '/machines/coffee'
+      fullPath: '/machines/coffee/'
+      preLoaderRoute: typeof MachinesCoffeeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/door-lock/': {
+      id: '/machines/door-lock/'
+      path: '/machines/door-lock'
+      fullPath: '/machines/door-lock/'
+      preLoaderRoute: typeof MachinesDoorLockIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/drone/': {
+      id: '/machines/drone/'
+      path: '/machines/drone'
+      fullPath: '/machines/drone/'
+      preLoaderRoute: typeof MachinesDroneIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/elevator/': {
+      id: '/machines/elevator/'
+      path: '/machines/elevator'
+      fullPath: '/machines/elevator/'
+      preLoaderRoute: typeof MachinesElevatorIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/kanban/': {
+      id: '/machines/kanban/'
+      path: '/machines/kanban'
+      fullPath: '/machines/kanban/'
+      preLoaderRoute: typeof MachinesKanbanIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/media-player/': {
+      id: '/machines/media-player/'
+      path: '/machines/media-player'
+      fullPath: '/machines/media-player/'
+      preLoaderRoute: typeof MachinesMediaPlayerIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/network/': {
+      id: '/machines/network/'
+      path: '/machines/network'
+      fullPath: '/machines/network/'
+      preLoaderRoute: typeof MachinesNetworkIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/order/': {
+      id: '/machines/order/'
+      path: '/machines/order'
+      fullPath: '/machines/order/'
+      preLoaderRoute: typeof MachinesOrderIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/pomodoro/': {
+      id: '/machines/pomodoro/'
+      path: '/machines/pomodoro'
+      fullPath: '/machines/pomodoro/'
+      preLoaderRoute: typeof MachinesPomodoroIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/rocket/': {
+      id: '/machines/rocket/'
+      path: '/machines/rocket'
+      fullPath: '/machines/rocket/'
+      preLoaderRoute: typeof MachinesRocketIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/thermostat/': {
+      id: '/machines/thermostat/'
+      path: '/machines/thermostat'
+      fullPath: '/machines/thermostat/'
+      preLoaderRoute: typeof MachinesThermostatIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/traffic-light/': {
+      id: '/machines/traffic-light/'
+      path: '/machines/traffic-light'
+      fullPath: '/machines/traffic-light/'
+      preLoaderRoute: typeof MachinesTrafficLightIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/turnstile/': {
+      id: '/machines/turnstile/'
+      path: '/machines/turnstile'
+      fullPath: '/machines/turnstile/'
+      preLoaderRoute: typeof MachinesTurnstileIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/vending/': {
+      id: '/machines/vending/'
+      path: '/machines/vending'
+      fullPath: '/machines/vending/'
+      preLoaderRoute: typeof MachinesVendingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/washing/': {
+      id: '/machines/washing/'
+      path: '/machines/washing'
+      fullPath: '/machines/washing/'
+      preLoaderRoute: typeof MachinesWashingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/machines/wizard/': {
+      id: '/machines/wizard/'
+      path: '/machines/wizard'
+      fullPath: '/machines/wizard/'
+      preLoaderRoute: typeof MachinesWizardIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  MachinesMachineIdRoute: MachinesMachineIdRoute,
   QADocIdRoute: QADocIdRoute,
   homeIndexRoute: homeIndexRoute,
+  MachinesIndexRoute: MachinesIndexRoute,
   QAIndexRoute: QAIndexRoute,
   RoadmapIndexRoute: RoadmapIndexRoute,
+  MachinesAtmIndexRoute: MachinesAtmIndexRoute,
+  MachinesAuthIndexRoute: MachinesAuthIndexRoute,
+  MachinesCharacterIndexRoute: MachinesCharacterIndexRoute,
+  MachinesCheckoutIndexRoute: MachinesCheckoutIndexRoute,
+  MachinesCoffeeIndexRoute: MachinesCoffeeIndexRoute,
+  MachinesDoorLockIndexRoute: MachinesDoorLockIndexRoute,
+  MachinesDroneIndexRoute: MachinesDroneIndexRoute,
+  MachinesElevatorIndexRoute: MachinesElevatorIndexRoute,
+  MachinesKanbanIndexRoute: MachinesKanbanIndexRoute,
+  MachinesMediaPlayerIndexRoute: MachinesMediaPlayerIndexRoute,
+  MachinesNetworkIndexRoute: MachinesNetworkIndexRoute,
+  MachinesOrderIndexRoute: MachinesOrderIndexRoute,
+  MachinesPomodoroIndexRoute: MachinesPomodoroIndexRoute,
+  MachinesRocketIndexRoute: MachinesRocketIndexRoute,
+  MachinesThermostatIndexRoute: MachinesThermostatIndexRoute,
+  MachinesTrafficLightIndexRoute: MachinesTrafficLightIndexRoute,
+  MachinesTurnstileIndexRoute: MachinesTurnstileIndexRoute,
+  MachinesVendingIndexRoute: MachinesVendingIndexRoute,
+  MachinesWashingIndexRoute: MachinesWashingIndexRoute,
+  MachinesWizardIndexRoute: MachinesWizardIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,4 @@
-import { roadmapMachine, type RoadmapStage } from '#/machines/roadmap';
+import { roadmapMachine, type RoadmapStage } from '#/machines/docs/roadmap';
 
 /**
  * Content of the six "contract → app" stages shown on the roadmap page.

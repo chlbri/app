@@ -1,0 +1,256 @@
+import type { CheckoutService } from './-service';
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { Link } from '@tanstack/react-router';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CreditCard,
+  Package,
+  ReceiptText,
+  RotateCcw,
+  X,
+} from 'lucide-react';
+import { MachineFooter, useStartMachine } from '../-components/shared';
+
+type Props = { service: CheckoutService };
+
+const STEPS = ['cart', 'shipping', 'payment', 'processing', 'success'] as const;
+const LABELS: Record<string, string> = {
+  cart: 'Basket',
+  shipping: 'Shipping',
+  payment: 'Payment',
+  processing: 'Processing',
+  success: 'Success',
+  failed: 'Declined',
+};
+
+const PRODUCTS = [
+  { name: 'Field notebook', price: 18 },
+  { name: 'Mechanical pencil', price: 9 },
+  { name: 'Desk lamp', price: 32 },
+] as const;
+
+export const CheckoutPage: FC<Props> = ({ service }) => {
+  useStartMachine(service);
+  const hooks = useService(service);
+  const state = hooks.state({ selector: s => s.value as string });
+  const items = hooks.state({ selector: s => s.context.items });
+  const total = hooks.state({ selector: s => s.context.total });
+  const receipt = hooks.state({ selector: s => s.context.receipt });
+  const message = hooks.state({ selector: s => s.context.message });
+
+  const stepIndex = STEPS.indexOf(state as (typeof STEPS)[number]);
+  const activeIndex = state === 'failed' ? 2 : stepIndex;
+
+  return (
+    <>
+      <div className='relative overflow-hidden bg-[#101812] text-[#eef4ea]'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-[0.12]'
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(45deg, transparent 0 18px, #a6e22e 18px 19px)',
+          }}
+        />
+        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Link
+              to='/machines'
+              className='inline-flex items-center gap-2 font-mono text-xs text-[#8da08f] transition-colors hover:text-[#a6e22e]'
+            >
+              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            </Link>
+            <span className='text-2xs rounded-full border border-[#2e4433] bg-[#152119] px-3 py-1 font-mono tracking-widest text-[#a8c3a9] uppercase'>
+              no skippable holes
+            </span>
+          </div>
+
+          <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
+            <div>
+              <p className='font-mono text-xs tracking-[0.3em] text-[#a6e22e] uppercase'>
+                // order desk
+              </p>
+              <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
+                A purchase,
+                <br />
+                <span className='text-[#a6e22e]'>in order.</span>
+              </h1>
+              <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#a8bda9]'>
+                Every step exists only after the previous one completed. The cart
+                cannot jump to payment, and processing waits for exactly one outcome.
+              </p>
+            </div>
+            <div className='text-right'>
+              <p className='text-2xs font-mono tracking-widest text-[#8da08f] uppercase'>
+                total
+              </p>
+              <p className='font-mono text-4xl font-bold text-[#e6db74]'>€{total}</p>
+              <p className='text-2xs font-mono text-[#8da08f]'>{items} item(s)</p>
+            </div>
+          </header>
+
+          <div className='mt-9 flex items-center gap-1 overflow-x-auto pb-2'>
+            {STEPS.map((step, index) => {
+              const done = activeIndex > index;
+              const active =
+                state === step || (state === 'failed' && step === 'payment');
+              return (
+                <div key={step} className='flex min-w-0 flex-1 items-center gap-1'>
+                  <div
+                    className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 py-2 ${
+                      active
+                        ? 'border-[#a6e22e]/60 bg-[#a6e22e]/10'
+                        : done
+                          ? 'border-[#2e4433] bg-[#152119]'
+                          : 'border-[#223026] bg-[#0d1510]'
+                    }`}
+                  >
+                    <span
+                      className={`text-3xs flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono ${
+                        done
+                          ? 'border-[#a6e22e] bg-[#a6e22e] text-[#101812]'
+                          : active
+                            ? 'border-[#a6e22e] text-[#a6e22e]'
+                            : 'border-[#3a5240] text-[#6d846f]'
+                      }`}
+                    >
+                      {done ? <Check className='h-3 w-3' /> : index + 1}
+                    </span>
+                    <span className='text-2xs truncate font-mono text-[#c9dbc9]'>
+                      {LABELS[step]}
+                    </span>
+                  </div>
+                  {index < STEPS.length - 1 ? (
+                    <ArrowRight className='h-3 w-3 shrink-0 text-[#3a5240]' />
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className='mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]'>
+            <div className='rounded-2xl border border-[#2e4433] bg-[#152119] p-5 sm:p-6'>
+              <p className='text-2xs font-mono tracking-widest text-[#8da08f] uppercase'>
+                shelf
+              </p>
+              <div className='mt-3 space-y-2'>
+                {PRODUCTS.map(product => (
+                  <button
+                    key={product.name}
+                    type='button'
+                    onClick={() =>
+                      service.send({ type: 'ADD', payload: product.price })
+                    }
+                    className='group flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#2e4433] bg-[#101812] px-4 py-3 text-left transition hover:border-[#a6e22e]/40 hover:bg-[#17261b]'
+                  >
+                    <span>
+                      <span className='block font-sans text-sm font-semibold'>
+                        {product.name}
+                      </span>
+                      <span className='text-2xs font-mono text-[#8da08f]'>
+                        add to basket
+                      </span>
+                    </span>
+                    <span className='font-mono text-sm text-[#e6db74]'>
+                      €{product.price}
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <div className='mt-5 grid grid-cols-2 gap-2'>
+                <button
+                  type='button'
+                  onClick={() => service.send('BACK')}
+                  disabled={state === 'cart' || state === 'success'}
+                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#2e4433] py-2.5 font-mono text-xs text-[#a8bda9] transition hover:bg-[#17261b] disabled:cursor-not-allowed disabled:opacity-30'
+                >
+                  <ArrowLeft className='h-4 w-4' /> BACK
+                </button>
+                <button
+                  type='button'
+                  onClick={() => service.send('NEXT')}
+                  disabled={!['cart', 'shipping'].includes(state)}
+                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#a6e22e] py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
+                >
+                  NEXT <ArrowRight className='h-4 w-4' />
+                </button>
+                <button
+                  type='button'
+                  onClick={() => service.send('PAY')}
+                  disabled={state !== 'payment'}
+                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e6db74] py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#f1e894] disabled:cursor-not-allowed disabled:opacity-30'
+                >
+                  <CreditCard className='h-4 w-4' /> PAY
+                </button>
+                <button
+                  type='button'
+                  onClick={() => service.send(state === 'failed' ? 'RETRY' : 'FAIL')}
+                  disabled={!['processing', 'failed'].includes(state)}
+                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5c3038] py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a151a] disabled:cursor-not-allowed disabled:opacity-30'
+                >
+                  <X className='h-4 w-4' /> {state === 'failed' ? 'RETRY' : 'FAIL'}
+                </button>
+              </div>
+              <button
+                type='button'
+                onClick={() => service.send('RESET')}
+                className='mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#2e4433] py-2.5 font-mono text-xs text-[#8da08f] transition hover:bg-[#17261b]'
+              >
+                <RotateCcw className='h-4 w-4' /> NEW BASKET
+              </button>
+            </div>
+
+            <div className='relative'>
+              <div className='mx-auto max-w-sm rounded-sm bg-[#f4f0e4] p-6 font-mono text-[#25302a] shadow-2xl shadow-black/50'>
+                <div className='flex items-center justify-between border-b border-dashed border-[#b9b5a6] pb-3'>
+                  <ReceiptText className='h-5 w-5' />
+                  <span className='text-2xs tracking-[0.2em] uppercase'>
+                    monokai store
+                  </span>
+                  <span className='text-2xs'>#2048</span>
+                </div>
+                <div className='mt-4 space-y-2 text-xs'>
+                  <div className='flex justify-between'>
+                    <span className='text-[#6f7368]'>items</span>
+                    <span>{items}</span>
+                  </div>
+                  <div className='flex justify-between'>
+                    <span className='text-[#6f7368]'>shipping</span>
+                    <span>{state === 'cart' ? '—' : 'free'}</span>
+                  </div>
+                  <div className='flex justify-between'>
+                    <span className='text-[#6f7368]'>status</span>
+                    <span>{LABELS[state] ?? state}</span>
+                  </div>
+                </div>
+                <div className='my-4 border-t border-dashed border-[#b9b5a6]' />
+                <div className='flex items-end justify-between'>
+                  <span className='text-2xs tracking-widest uppercase'>total</span>
+                  <span className='text-3xl font-bold'>€{total}</span>
+                </div>
+                {receipt ? (
+                  <p className='text-3xs mt-4 rounded bg-[#e5dfcd] p-2 leading-relaxed'>
+                    {receipt}
+                  </p>
+                ) : null}
+                <p className='text-3xs mt-5 leading-relaxed text-[#6f7368]'>
+                  {message}
+                </p>
+                <div className='text-3xs mt-5 flex items-center justify-between text-[#6f7368]'>
+                  <Package className='h-4 w-4' />
+                  <span>thank you · come again</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <MachineFooter slug='checkout' />
+    </>
+  );
+};

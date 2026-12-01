@@ -1,0 +1,233 @@
+import type { ElevatorService } from './-service';
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { Link } from '@tanstack/react-router';
+import {
+  AlertOctagon,
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  RotateCcw,
+} from 'lucide-react';
+import { MachineFooter, useStartMachine } from '../-components/shared';
+
+type Props = { service: ElevatorService };
+
+const FLOORS = [5, 4, 3, 2, 1] as const;
+
+export const ElevatorPage: FC<Props> = ({ service }) => {
+  useStartMachine(service);
+  const hooks = useService(service);
+  const state = hooks.state({ selector: s => s.value as string });
+  const floor = hooks.state({ selector: s => s.context.floor });
+  const target = hooks.state({ selector: s => s.context.target });
+  const trips = hooks.state({ selector: s => s.context.trips });
+  const message = hooks.state({ selector: s => s.context.message });
+
+  const moving = state === 'movingUp' || state === 'movingDown';
+  const shownFloor = moving ? target : floor;
+  const direction =
+    state === 'movingUp' ? 'up' : state === 'movingDown' ? 'down' : 'still';
+
+  return (
+    <>
+      <div className='relative overflow-hidden bg-[#0b1114] text-[#dbe9ee]'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-30'
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(90deg, transparent 0 79px, rgba(102,217,239,0.12) 79px 80px)',
+          }}
+        />
+        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Link
+              to='/machines'
+              className='inline-flex items-center gap-2 font-mono text-xs text-[#6f8f9a] transition-colors hover:text-[#66d9ef]'
+            >
+              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            </Link>
+            <span className='text-2xs rounded-full border border-[#28414b] bg-[#101a1e] px-3 py-1 font-mono tracking-widest text-[#8db4c2] uppercase'>
+              direction is a state
+            </span>
+          </div>
+
+          <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
+            <div>
+              <p className='font-mono text-xs tracking-[0.3em] text-[#66d9ef] uppercase'>
+                // shaft b · 5 floors
+              </p>
+              <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-6xl'>
+                Up, down,
+                <br />
+                <span className='text-[#66d9ef]'>or doors.</span>
+              </h1>
+              <p className='mt-3 max-w-lg font-sans text-sm leading-relaxed text-[#8db4c2]'>
+                A cabin is never &ldquo;moving and waiting&rdquo;. Calls retarget the
+                current trip, arrivals are delayed transitions, and an emergency
+                freezes the whole shaft.
+              </p>
+            </div>
+            <div className='grid grid-cols-3 gap-2 text-center'>
+              <div className='border border-[#28414b] bg-[#101a1e] px-3 py-2'>
+                <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>floor</p>
+                <p className='font-mono text-2xl font-bold text-[#66d9ef]'>
+                  {floor}
+                </p>
+              </div>
+              <div className='border border-[#28414b] bg-[#101a1e] px-3 py-2'>
+                <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>target</p>
+                <p className='font-mono text-2xl font-bold text-[#e6db74]'>
+                  {target}
+                </p>
+              </div>
+              <div className='border border-[#28414b] bg-[#101a1e] px-3 py-2'>
+                <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>trips</p>
+                <p className='font-mono text-2xl font-bold text-[#a6e22e]'>
+                  {trips}
+                </p>
+              </div>
+            </div>
+          </header>
+
+          <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[0.95fr_1.05fr]'>
+            <div className='rounded-2xl border border-[#28414b] bg-[#0e171b] p-4 sm:p-6'>
+              <div className='relative h-[30rem] overflow-hidden rounded-xl border border-[#1e333b] bg-[#081013]'>
+                <div className='absolute inset-y-4 left-1/2 w-40 -translate-x-1/2 border-x border-[#2a4650]' />
+                {FLOORS.map(value => (
+                  <div
+                    key={value}
+                    className='absolute inset-x-0 flex h-1/5 items-center border-b border-[#1a2c33] last:border-b-0'
+                    style={{ bottom: `${(value - 1) * 20}%` }}
+                  >
+                    <span className='ml-3 w-8 font-mono text-sm text-[#6f8f9a]'>
+                      {String(value).padStart(2, '0')}
+                    </span>
+                    <span className='h-px flex-1 bg-[#1a2c33]' />
+                    <span className='text-2xs mr-3 font-mono text-[#394f58]'>
+                      FL{value}
+                    </span>
+                  </div>
+                ))}
+
+                <div
+                  className='absolute left-1/2 h-[19%] w-36 -translate-x-1/2 transition-[bottom] duration-[1400ms] ease-in-out'
+                  style={{ bottom: `${(shownFloor - 1) * 20}%` }}
+                >
+                  <div className='relative flex h-full flex-col overflow-hidden rounded-md border border-[#3a606c] bg-gradient-to-b from-[#163039] to-[#0d1e24] shadow-xl shadow-[#66d9ef]/10'>
+                    <div className='text-2xs flex h-6 items-center justify-between border-b border-[#2a4650] px-2 font-mono text-[#66d9ef]'>
+                      <span>
+                        {direction === 'up' ? '▲' : direction === 'down' ? '▼' : '■'}
+                      </span>
+                      <span>{state === 'doorsOpen' ? 'OPEN' : 'CABIN'}</span>
+                    </div>
+                    <div
+                      className={`relative flex-1 ${
+                        state === 'doorsOpen' ? 'bg-[#0b1114]' : 'bg-[#10242b]'
+                      }`}
+                    >
+                      <div
+                        className={`absolute inset-y-0 left-0 w-1/2 border-r border-[#2a4650] bg-[#1a3b46] transition-transform duration-500 ${
+                          state === 'doorsOpen'
+                            ? '-translate-x-full'
+                            : 'translate-x-0'
+                        }`}
+                      />
+                      <div
+                        className={`absolute inset-y-0 right-0 w-1/2 border-l border-[#2a4650] bg-[#1a3b46] transition-transform duration-500 ${
+                          state === 'doorsOpen'
+                            ? 'translate-x-full'
+                            : 'translate-x-0'
+                        }`}
+                      />
+                      {state === 'doorsOpen' ? (
+                        <span className='text-2xs absolute inset-0 flex items-center justify-center font-mono tracking-widest text-[#a6e22e]'>
+                          DOORS OPEN
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className='mt-4 flex items-center justify-between font-mono text-xs text-[#6f8f9a]'>
+                <span className='inline-flex items-center gap-1.5'>
+                  {direction === 'up' ? (
+                    <ArrowUp className='h-4 w-4 text-[#a6e22e]' />
+                  ) : direction === 'down' ? (
+                    <ArrowDown className='h-4 w-4 text-[#fd971f]' />
+                  ) : (
+                    <span className='h-1.5 w-1.5 rounded-full bg-[#66d9ef]' />
+                  )}
+                  {direction}
+                </span>
+                <span>{message}</span>
+              </div>
+            </div>
+
+            <aside className='space-y-4'>
+              <div className='rounded-2xl border border-[#28414b] bg-[#0e171b] p-5'>
+                <p className='text-2xs font-mono tracking-widest text-[#6f8f9a] uppercase'>
+                  call panel
+                </p>
+                <div className='mt-3 grid grid-cols-5 gap-2'>
+                  {FLOORS.map(value => (
+                    <button
+                      key={value}
+                      type='button'
+                      onClick={() => service.send({ type: 'CALL', payload: value })}
+                      className={`cursor-pointer rounded-lg border py-3 font-mono text-lg font-bold transition ${
+                        value === floor
+                          ? 'border-[#66d9ef]/60 bg-[#66d9ef]/15 text-[#66d9ef]'
+                          : 'border-[#28414b] bg-[#102127] text-[#9fc5d1] hover:border-[#66d9ef]/40'
+                      }`}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+                <div className='mt-4 grid grid-cols-2 gap-2'>
+                  <button
+                    type='button'
+                    onClick={() => service.send('CLOSE')}
+                    className='cursor-pointer rounded-lg border border-[#28414b] py-2.5 font-mono text-xs text-[#9fc5d1] transition hover:bg-[#133039]'
+                  >
+                    CLOSE DOORS
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => service.send('EMERGENCY')}
+                    className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#5c2c35] bg-[#1e0e12] py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a141a]'
+                  >
+                    <AlertOctagon className='h-4 w-4' /> STOP
+                  </button>
+                </div>
+                <button
+                  type='button'
+                  onClick={() => service.send('RESET')}
+                  className='mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#2a4650] py-2.5 font-mono text-xs text-[#8db4c2] transition hover:bg-[#133039]'
+                >
+                  <RotateCcw className='h-4 w-4' /> RESET SERVICE
+                </button>
+              </div>
+
+              <div className='rounded-2xl border border-[#28414b] bg-[#0e171b] p-5'>
+                <p className='text-2xs font-mono tracking-widest text-[#6f8f9a] uppercase'>
+                  why two moving states
+                </p>
+                <p className='mt-2 font-sans text-sm leading-relaxed text-[#8db4c2]'>
+                  Direction guards read the CALL payload against the current floor.
+                  Same-floor calls open the doors; others start an up or down trip.
+                  The cabin cannot be in both.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <MachineFooter slug='elevator' />
+    </>
+  );
+};

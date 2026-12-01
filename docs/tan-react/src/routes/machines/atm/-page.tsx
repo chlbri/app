@@ -1,0 +1,291 @@
+import type { AtmService } from './-service';
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { Link } from '@tanstack/react-router';
+import {
+  ArrowLeft,
+  Banknote,
+  CreditCard,
+  Delete,
+  Lock,
+  RotateCcw,
+  ShieldCheck,
+} from 'lucide-react';
+import { useState } from 'react';
+import { MachineFooter, useStartMachine } from '../-components/shared';
+
+type Props = { service: AtmService };
+
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'enter'];
+
+export const AtmPage: FC<Props> = ({ service }) => {
+  useStartMachine(service);
+  const hooks = useService(service);
+  const state = hooks.state({ selector: s => s.value as string });
+  const attempts = hooks.state({ selector: s => s.context.attempts });
+  const balance = hooks.state({ selector: s => s.context.balance });
+  const amount = hooks.state({ selector: s => s.context.amount });
+  const message = hooks.state({ selector: s => s.context.message });
+  const [pin, setPin] = useState('');
+
+  const auth = state === 'authenticating';
+  const menu = state === 'menu';
+  const locked = state === 'locked';
+
+  const submitPin = () => {
+    if (pin.length !== 4) return;
+    service.send({ type: 'PIN', payload: Number(pin) });
+    setPin('');
+  };
+
+  const press = (key: string) => {
+    if (key === 'clear') return setPin('');
+    if (key === 'enter') return submitPin();
+    if (pin.length < 4) setPin(value => value + key);
+  };
+
+  return (
+    <>
+      <div className='relative overflow-hidden bg-[#07120d] text-[#d9f7e6]'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-20'
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(0deg, rgba(166,226,46,0.18) 0 1px, transparent 1px 4px)',
+          }}
+        />
+        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Link
+              to='/machines'
+              className='inline-flex items-center gap-2 font-mono text-xs text-[#6f9a80] transition-colors hover:text-[#a6e22e]'
+            >
+              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            </Link>
+            <span className='text-2xs border-[#2f4d3a] bg-[#0c1d14] px-3 py-1 font-mono tracking-widest text-[#7bbf8d] uppercase'>
+              secure terminal / local demo
+            </span>
+          </div>
+
+          <header className='mt-10'>
+            <p className='font-mono text-xs tracking-[0.3em] text-[#7bbf8d] uppercase'>
+              // branch 0247
+            </p>
+            <h1 className='mt-2 font-mono text-4xl font-bold tracking-tight sm:text-6xl'>
+              AUTH <span className='text-[#a6e22e]'>→</span> CASH
+            </h1>
+            <p className='mt-3 max-w-2xl font-sans text-sm leading-relaxed text-[#8bb79b]'>
+              The card reader, the PIN pad and the cash dispenser are one machine.
+              Three wrong PINs do not show an error toast — they move the session to
+              a terminal <span className='text-[#ff7b9c]'>locked</span> state.
+            </p>
+          </header>
+
+          <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]'>
+            <div className='rounded-[2rem] border border-[#2f4d3a] bg-[#0a1810] p-4 shadow-2xl shadow-black/60 sm:p-6'>
+              <div className='rounded-2xl border border-[#244330] bg-[#04100a] p-4'>
+                <div className='text-2xs flex items-center justify-between border-b border-[#1d3626] pb-3 font-mono tracking-widest text-[#5f8e70] uppercase'>
+                  <span>monokai national bank</span>
+                  <span className='flex items-center gap-1.5'>
+                    <span
+                      className={`h-2 w-2 rounded-full ${
+                        locked
+                          ? 'bg-[#ff7b9c]'
+                          : menu
+                            ? 'bg-[#a6e22e]'
+                            : 'bg-[#e6db74]'
+                      }`}
+                    />
+                    {state}
+                  </span>
+                </div>
+
+                <div className='mt-5 min-h-40'>
+                  <p className='font-mono text-3xl font-bold text-[#a6e22e]'>
+                    {locked
+                      ? 'CARD RETAINED'
+                      : menu
+                        ? `€ ${balance.toFixed(2)}`
+                        : 'WELCOME'}
+                  </p>
+                  <p className='mt-2 font-mono text-xs leading-relaxed text-[#7bbf8d]'>
+                    {message}
+                  </p>
+
+                  <div className='text-2xs mt-5 grid grid-cols-3 gap-2 font-mono'>
+                    <div className='border border-[#244330] p-2'>
+                      <p className='text-[#5f8e70]'>attempts</p>
+                      <p className='text-lg text-[#e6db74]'>{attempts}/3</p>
+                    </div>
+                    <div className='border border-[#244330] p-2'>
+                      <p className='text-[#5f8e70]'>staged</p>
+                      <p className='text-lg text-[#66d9ef]'>€{amount}</p>
+                    </div>
+                    <div className='border border-[#244330] p-2'>
+                      <p className='text-[#5f8e70]'>session</p>
+                      <p className='text-lg text-[#ae81ff]'>
+                        {state === 'idle' ? '—' : 'open'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className='mt-3 flex items-center justify-between border-t border-[#1d3626] pt-3'>
+                  <span className='text-2xs font-mono text-[#5f8e70]'>
+                    {pin ? `PIN ${'•'.repeat(pin.length)}` : 'PIN ____'}
+                  </span>
+                  <button
+                    type='button'
+                    onClick={() => service.send('INSERT_CARD')}
+                    className='text-2xs inline-flex cursor-pointer items-center gap-2 rounded border border-[#3d6b4e] px-3 py-1.5 font-mono text-[#a6e22e] transition hover:bg-[#102a1b]'
+                  >
+                    <CreditCard className='h-3.5 w-3.5' /> INSERT CARD
+                  </button>
+                </div>
+              </div>
+
+              <div className='mt-4 grid grid-cols-2 gap-4'>
+                <div>
+                  <p className='text-2xs mb-2 font-mono tracking-widest text-[#5f8e70] uppercase'>
+                    keypad
+                  </p>
+                  <div className='grid grid-cols-3 gap-2'>
+                    {KEYS.map(key => (
+                      <button
+                        key={key}
+                        type='button'
+                        disabled={!auth}
+                        onClick={() => press(key)}
+                        className='h-11 cursor-pointer rounded border border-[#2f4d3a] bg-[#0d2016] font-mono text-sm text-[#c8f0d6] transition hover:border-[#a6e22e]/60 hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        {key === 'clear' ? (
+                          <Delete className='mx-auto h-4 w-4' />
+                        ) : key === 'enter' ? (
+                          '↵'
+                        ) : (
+                          key
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className='text-2xs mb-2 font-mono tracking-widest text-[#5f8e70] uppercase'>
+                    cash
+                  </p>
+                  <div className='grid grid-cols-2 gap-2'>
+                    {[20, 40, 100].map(value => (
+                      <button
+                        key={value}
+                        type='button'
+                        disabled={!menu}
+                        onClick={() =>
+                          service.send({ type: 'WITHDRAW', payload: value })
+                        }
+                        className='cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs text-[#e6db74] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        €{value}
+                      </button>
+                    ))}
+                    <button
+                      type='button'
+                      disabled={!menu}
+                      onClick={() => service.send({ type: 'DEPOSIT', payload: 50 })}
+                      className='cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs text-[#66d9ef] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      +€50
+                    </button>
+                  </div>
+                  <button
+                    type='button'
+                    onClick={() => service.send('EJECT')}
+                    className='mt-2 w-full cursor-pointer rounded border border-[#5a3340] bg-[#1c0d14] py-2 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a1420]'
+                  >
+                    EJECT CARD
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <aside className='space-y-4'>
+              <div className='border border-[#2f4d3a] bg-[#0a1810] p-5'>
+                <div className='flex items-center gap-2 text-[#a6e22e]'>
+                  <ShieldCheck className='h-4 w-4' />
+                  <span className='text-2xs font-mono tracking-widest uppercase'>
+                    guard map
+                  </span>
+                </div>
+                <ul className='text-2xs mt-3 space-y-2 font-mono text-[#7bbf8d]'>
+                  <li className='flex justify-between border-b border-[#1d3626] pb-2'>
+                    <span>pinOk</span>
+                    <span className='text-[#e6db74]'>payload === 1984</span>
+                  </li>
+                  <li className='flex justify-between border-b border-[#1d3626] pb-2'>
+                    <span>willLock</span>
+                    <span className='text-[#ff7b9c]'>attempts ≥ 2</span>
+                  </li>
+                  <li className='flex justify-between pb-2'>
+                    <span>canWithdraw</span>
+                    <span className='text-[#66d9ef]'>amount ≤ balance</span>
+                  </li>
+                </ul>
+                <p className='mt-3 font-sans text-xs leading-relaxed text-[#8bb79b]'>
+                  Demo PIN: <span className='font-mono text-[#e6db74]'>1984</span>.
+                  The balance starts at €240.
+                </p>
+              </div>
+
+              <div className='border border-[#2f4d3a] bg-[#0a1810] p-5'>
+                <div className='flex items-center gap-2 text-[#e6db74]'>
+                  <Banknote className='h-4 w-4' />
+                  <span className='text-2xs font-mono tracking-widest uppercase'>
+                    dispense delay
+                  </span>
+                </div>
+                <p className='mt-2 font-sans text-xs leading-relaxed text-[#8bb79d]'>
+                  Withdrawals enter{' '}
+                  <span className='font-mono text-[#66d9ef]'>dispensing</span> for
+                  1.1 seconds. The balance only changes when that delayed transition
+                  fires.
+                </p>
+                <button
+                  type='button'
+                  onClick={() => service.send('CANCEL')}
+                  className='text-2xs mt-4 inline-flex cursor-pointer items-center gap-2 font-mono text-[#5f8e70] hover:text-[#a6e22e]'
+                >
+                  <Lock className='h-3.5 w-3.5' /> cancel session
+                </button>
+              </div>
+
+              {locked ? (
+                <div className='border border-[#5a3340] bg-[#1c0d14] p-5'>
+                  <div className='flex items-center gap-2 text-[#ff7b9c]'>
+                    <Lock className='h-4 w-4' />
+                    <span className='text-2xs font-mono tracking-widest uppercase'>
+                      terminal blocked
+                    </span>
+                  </div>
+                  <p className='mt-2 font-sans text-xs leading-relaxed text-[#c99aa4]'>
+                    Three wrong PINs retained the card. Reset the terminal to clear
+                    the session and start again.
+                  </p>
+                  <button
+                    type='button'
+                    onClick={() => service.send('RESET')}
+                    className='mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded border border-[#7a3a4a] bg-[#2a1420] py-2.5 font-mono text-xs font-bold text-[#ff7b9c] transition hover:bg-[#3a1b2a]'
+                  >
+                    <RotateCcw className='h-4 w-4' /> RESET TERMINAL
+                  </button>
+                </div>
+              ) : null}
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <MachineFooter slug='atm' />
+    </>
+  );
+};

@@ -10,7 +10,7 @@ import {
   createDocsService,
   createRoadmapService,
   type RootRouterContext,
-} from '#/services';
+} from '#/docs.services';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRouteWithContext<RootRouterContext>()({

@@ -1,0 +1,255 @@
+import type { CoffeeService } from './-service';
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { Link } from '@tanstack/react-router';
+import { ArrowLeft, Coffee, Droplets, Power, Sparkles, X } from 'lucide-react';
+import { MachineFooter, useStartMachine } from '../-components/shared';
+
+type Props = { service: CoffeeService };
+
+export const CoffeePage: FC<Props> = ({ service }) => {
+  useStartMachine(service);
+  const hooks = useService(service);
+  const recipe = hooks.state({ selector: s => s.context.recipe });
+  const water = hooks.state({ selector: s => s.context.water });
+  const beans = hooks.state({ selector: s => s.context.beans });
+  const cups = hooks.state({ selector: s => s.context.cups });
+  const message = hooks.state({ selector: s => s.context.message });
+
+  const brewing = hooks.isInside('brewing');
+  const grinding = hooks.isInside('brewing.grinding');
+  const extracting = hooks.isInside('brewing.extracting');
+  const pouring = hooks.isInside('brewing.pouring');
+  const cleaning = hooks.isInside('cleaning');
+  const maintenance = hooks.isInside('maintenance');
+  const off = hooks.isInside('off');
+
+  const fill = pouring ? 82 : extracting ? 48 : grinding ? 18 : cups > 0 ? 100 : 0;
+
+  return (
+    <>
+      <div className='relative overflow-hidden bg-[#f2e7d5] text-[#2a1d14]'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[#c98b58]/25 blur-3xl'
+        />
+        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Link
+              to='/machines'
+              className='inline-flex items-center gap-2 font-mono text-xs text-[#7a6453] transition-colors hover:text-[#2a1d14]'
+            >
+              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            </Link>
+            <span className='text-2xs rounded-full border border-[#b99a7c] bg-white/40 px-3 py-1 font-mono tracking-widest text-[#7a6453] uppercase'>
+              brewing is a compound state
+            </span>
+          </div>
+
+          <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
+            <div>
+              <p className='font-mono text-xs tracking-[0.3em] text-[#a05a2c] uppercase'>
+                // barista station
+              </p>
+              <h1 className='mt-2 font-serif text-5xl font-bold tracking-tight sm:text-7xl'>
+                Slow coffee,
+                <br />
+                <span className='text-[#a05a2c] italic'>explicit</span> states.
+              </h1>
+              <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#6b5546]'>
+                Grinding, extracting and pouring are children of the same parent.
+                Cancel from anywhere inside the brew and the whole ritual is
+                discarded.
+              </p>
+            </div>
+            <div className='rounded-2xl border border-[#d6c0a5] bg-white/50 px-5 py-4 text-center'>
+              <p className='text-2xs font-mono tracking-widest text-[#8d7560] uppercase'>
+                cups pulled
+              </p>
+              <p className='font-serif text-4xl font-bold text-[#a05a2c]'>{cups}</p>
+            </div>
+          </header>
+
+          <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]'>
+            <div className='relative rounded-[2.5rem] border border-[#c8ad8e] bg-gradient-to-b from-[#e7d5bd] to-[#d8c1a2] p-5 shadow-2xl shadow-[#6b4a2a]/20 sm:p-8'>
+              <div className='absolute top-5 right-6 flex items-center gap-2'>
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    brewing
+                      ? 'animate-pulse bg-[#b6452c]'
+                      : off
+                        ? 'bg-[#9d8b78]'
+                        : 'bg-[#5c8a4a]'
+                  }`}
+                />
+                <span className='text-2xs font-mono tracking-wider text-[#6f5743] uppercase'>
+                  {off
+                    ? 'power off'
+                    : cleaning
+                      ? 'descaling'
+                      : maintenance
+                        ? 'needs stock'
+                        : brewing
+                          ? 'brewing'
+                          : 'ready'}
+                </span>
+              </div>
+
+              <div className='mx-auto mt-8 flex max-w-sm flex-col items-center'>
+                <div className='relative h-44 w-36 rounded-t-2xl rounded-b-lg border-4 border-[#4b3526] bg-[#2d1f17] p-3 shadow-inner'>
+                  <div className='flex h-full flex-col justify-between rounded-md bg-[#1a110c] p-2'>
+                    <div className='flex justify-between'>
+                      <span className='h-2 w-2 rounded-full bg-[#d8653f]' />
+                      <span className='h-2 w-2 rounded-full bg-[#c9a227]' />
+                    </div>
+                    <div className='self-center text-center'>
+                      <Coffee className='mx-auto h-8 w-8 text-[#d8b18b]' />
+                      <p className='text-3xs mt-1 font-mono tracking-widest text-[#bda282] uppercase'>
+                        group head
+                      </p>
+                    </div>
+                    <div className='h-1.5 rounded bg-[#6b4a33]' />
+                  </div>
+                </div>
+
+                <div className='h-7 w-10 bg-[#4b3526]' />
+                <div className='relative h-24 w-44 overflow-hidden rounded-b-[2rem] border-4 border-[#4b3526] bg-[#f4eadc]'>
+                  <div
+                    className='absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#4a2a16] to-[#8a4b2a] transition-all duration-700'
+                    style={{ height: `${fill}%` }}
+                  />
+                  <div className='absolute inset-x-0 bottom-0 h-3 bg-[#2d1f17]' />
+                  <div className='text-3xs absolute inset-x-0 top-2 text-center font-mono tracking-[0.3em] text-[#4b3526]/60 uppercase'>
+                    {recipe}
+                  </div>
+                </div>
+
+                <div className='mt-4 h-8 w-28 rounded-full border border-[#c8ad8e] bg-[#e9dac6]' />
+
+                {brewing ? (
+                  <div className='text-2xs mt-4 flex gap-2 font-mono text-[#a05a2c]'>
+                    <span className={grinding ? 'font-bold' : 'opacity-40'}>
+                      grind
+                    </span>
+                    <span aria-hidden='true'>→</span>
+                    <span className={extracting ? 'font-bold' : 'opacity-40'}>
+                      extract
+                    </span>
+                    <span aria-hidden='true'>→</span>
+                    <span className={pouring ? 'font-bold' : 'opacity-40'}>
+                      pour
+                    </span>
+                  </div>
+                ) : (
+                  <div className='text-2xs mt-4 font-mono text-[#8d7560]'>
+                    {message}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className='space-y-4'>
+              <div className='rounded-2xl border border-[#d6c0a5] bg-white/50 p-5'>
+                <div className='flex items-center gap-2 text-[#a05a2c]'>
+                  <Sparkles className='h-4 w-4' />
+                  <span className='text-2xs font-mono tracking-widest uppercase'>
+                    recipe
+                  </span>
+                </div>
+                <div className='mt-3 grid grid-cols-2 gap-2'>
+                  <button
+                    type='button'
+                    disabled={off || cleaning}
+                    onClick={() => service.send('ESPRESSO')}
+                    className='cursor-pointer rounded-xl bg-[#3b2a1f] px-4 py-3 font-sans text-sm font-semibold text-[#f4eadc] transition hover:bg-[#5b402d] disabled:opacity-40'
+                  >
+                    Espresso
+                  </button>
+                  <button
+                    type='button'
+                    disabled={off || cleaning}
+                    onClick={() => service.send('LATTE')}
+                    className='cursor-pointer rounded-xl border border-[#b99a7c] bg-[#eadbc6] px-4 py-3 font-sans text-sm font-semibold text-[#3b2a1f] transition hover:bg-[#f4eadc] disabled:opacity-40'
+                  >
+                    Latte
+                  </button>
+                </div>
+
+                <div className='mt-4 flex gap-2'>
+                  <button
+                    type='button'
+                    onClick={() => service.send('CANCEL')}
+                    className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#cbb49a] px-3 py-2 font-mono text-xs text-[#6b5546] transition hover:bg-white/60'
+                  >
+                    <X className='h-3.5 w-3.5' /> cancel brew
+                  </button>
+                  <button
+                    type='button'
+                    onClick={() => service.send('CLEAN')}
+                    className='cursor-pointer rounded-xl border border-[#cbb49a] px-3 py-2 font-mono text-xs text-[#6b5546] transition hover:bg-white/60'
+                  >
+                    clean
+                  </button>
+                </div>
+              </div>
+
+              <div className='rounded-2xl border border-[#d6c0a5] bg-white/50 p-5'>
+                <div className='flex items-center justify-between'>
+                  <span className='text-2xs inline-flex items-center gap-2 font-mono tracking-widest text-[#8d7560] uppercase'>
+                    <Droplets className='h-4 w-4' /> water
+                  </span>
+                  <span className='font-mono text-sm font-bold text-[#3b2a1f]'>
+                    {water}/6
+                  </span>
+                </div>
+                <div className='mt-2 h-2 overflow-hidden rounded-full bg-[#d8c1a2]'>
+                  <div
+                    className='h-full rounded-full bg-[#6f97b5] transition-all'
+                    style={{ width: `${(water / 6) * 100}%` }}
+                  />
+                </div>
+                <div className='mt-4 flex items-center justify-between'>
+                  <span className='text-2xs font-mono tracking-widest text-[#8d7560] uppercase'>
+                    beans
+                  </span>
+                  <span className='font-mono text-sm font-bold text-[#3b2a1f]'>
+                    {beans}/6
+                  </span>
+                </div>
+                <div className='mt-2 h-2 overflow-hidden rounded-full bg-[#d8c1a2]'>
+                  <div
+                    className='h-full rounded-full bg-[#8a4b2a] transition-all'
+                    style={{ width: `${(beans / 6) * 100}%` }}
+                  />
+                </div>
+                <button
+                  type='button'
+                  onClick={() => service.send('RESTOCK')}
+                  className='mt-4 w-full cursor-pointer rounded-xl bg-[#a05a2c] px-4 py-2.5 font-mono text-xs font-bold text-[#f8ecdc] transition hover:bg-[#b96f3b]'
+                >
+                  RESTOCK TANKS
+                </button>
+              </div>
+
+              <div className='flex items-center justify-between rounded-2xl border border-[#d6c0a5] bg-white/30 p-4'>
+                <p className='max-w-xs font-sans text-xs leading-relaxed text-[#6b5546]'>
+                  {message}
+                </p>
+                <button
+                  type='button'
+                  onClick={() => service.send('POWER')}
+                  className='inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#cbb49a] p-2.5 text-[#6b5546] transition hover:bg-white/60'
+                  aria-label='Toggle power'
+                >
+                  <Power className='h-4 w-4' />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <MachineFooter slug='coffee' />
+    </>
+  );
+};

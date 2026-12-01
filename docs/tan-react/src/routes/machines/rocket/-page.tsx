@@ -1,0 +1,258 @@
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { Link } from '@tanstack/react-router';
+import {
+  ArrowLeft,
+  Flame,
+  Orbit,
+  Rocket,
+  RotateCcw,
+  ShieldAlert,
+} from 'lucide-react';
+import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { RocketService } from './-service';
+
+type Props = { service: RocketService };
+
+const isCounting = (state: string) => state === 'countdown';
+const isFlying = (state: string) => state === 'launched' || state === 'orbit';
+const isAborted = (state: string) => state === 'aborted';
+
+export const RocketPage: FC<Props> = ({ service }) => {
+  useStartMachine(service);
+  const { Wrapper } = useService(service);
+
+  return (
+    <>
+      <div className='relative overflow-hidden bg-[#080b14] text-[#eef2ff]'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-60'
+          style={{
+            backgroundImage:
+              'radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 34% 8%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 68% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 88% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 52% 42%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 22% 62%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 78% 66%, #fff 50%, transparent 51%)',
+          }}
+        />
+        <div
+          aria-hidden='true'
+          className='bg-mono-orange/10 pointer-events-none absolute -bottom-28 left-1/2 h-72 w-176 -translate-x-1/2 rounded-full blur-3xl'
+        />
+
+        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Link
+              to='/machines'
+              className='hover:text-mono-orange inline-flex items-center gap-2 font-mono text-xs text-[#7c86a3] transition-colors'
+            >
+              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            </Link>
+            <Wrapper selector={s => String(s.value)}>
+              {value => (
+                <span className='text-2xs rounded-full border border-[#2d354a] bg-[#0e1422] px-3 py-1 font-mono tracking-widest text-[#9aa6c4] uppercase'>
+                  sequence · {value}
+                </span>
+              )}
+            </Wrapper>
+          </div>
+
+          <div className='mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[0.95fr_1.05fr]'>
+            <div>
+              <p className='text-mono-orange font-mono text-xs tracking-[0.3em] uppercase'>
+                // launch complex 07
+              </p>
+              <h1 className='mt-2 font-sans text-5xl leading-[0.95] font-extrabold tracking-tight sm:text-7xl'>
+                T-minus
+                <br />
+                <span className='text-mono-orange'>is a state.</span>
+              </h1>
+              <p className='mt-4 max-w-lg font-sans text-sm leading-relaxed text-[#9aa6c4]'>
+                The counter is context in motion. A delayed self-transition
+                decrements it, and an{' '}
+                <code className='text-mono-yellow font-mono'>always</code> guard
+                takes over at zero. Abort is available until ignition.
+              </p>
+
+              <div className='mt-8 flex items-end gap-4'>
+                <Wrapper selector={s => s.context.countdown}>
+                  {countdown => (
+                    <p className='font-mono text-[7rem] leading-none font-bold text-[#eef2ff] tabular-nums sm:text-[9rem]'>
+                      {String(Math.max(countdown, 0)).padStart(2, '0')}
+                    </p>
+                  )}
+                </Wrapper>
+                <div className='pb-4'>
+                  <p className='text-2xs font-mono tracking-[0.3em] text-[#7c86a3] uppercase'>
+                    seconds
+                  </p>
+                  <Wrapper selector={s => s.context.message}>
+                    {message => (
+                      <p className='mt-1 max-w-48 font-sans text-xs leading-relaxed text-[#9aa6c4]'>
+                        {message}
+                      </p>
+                    )}
+                  </Wrapper>
+                </div>
+              </div>
+
+              <div className='mt-7 space-y-3'>
+                <Wrapper selector={s => s.context.fuel}>
+                  {fuel => (
+                    <div>
+                      <div className='text-2xs flex justify-between font-mono text-[#7c86a3]'>
+                        <span>fuel</span>
+                        <span>{fuel}%</span>
+                      </div>
+                      <div className='mt-1 h-2 overflow-hidden rounded-full bg-[#1a2133]'>
+                        <div
+                          className='from-mono-orange to-mono-yellow h-full rounded-full bg-linear-to-r transition-all'
+                          style={{ width: `${fuel}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </Wrapper>
+
+                <div className='flex flex-wrap gap-2'>
+                  <Wrapper
+                    selector={s =>
+                      !['grounded', 'aborted'].includes(s.value as string)
+                    }
+                  >
+                    {disabled => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('PREFLIGHT')}
+                        disabled={disabled}
+                        className='bg-mono-orange cursor-pointer rounded-xl px-4 py-2.5 font-mono text-xs font-bold text-[#080b14] transition hover:bg-[#ffad4d] disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        BEGIN PREFLIGHT
+                      </button>
+                    )}
+                  </Wrapper>
+                  <Wrapper selector={s => s.value !== 'preflight'}>
+                    {disabled => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('LAUNCH')}
+                        disabled={disabled}
+                        className='text-mono-orange hover:bg-mono-orange/20 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#fd971f]/40 bg-[#fd971f]/10 px-4 py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        <Flame className='h-4 w-4' /> LAUNCH
+                      </button>
+                    )}
+                  </Wrapper>
+                  <Wrapper
+                    selector={s =>
+                      !['preflight', 'countdown'].includes(s.value as string)
+                    }
+                  >
+                    {disabled => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('ABORT')}
+                        disabled={disabled}
+                        className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#5a2d3a] bg-[#1c0f17] px-4 py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a1620] disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        <ShieldAlert className='h-4 w-4' /> ABORT
+                      </button>
+                    )}
+                  </Wrapper>
+                  <Wrapper selector={s => s.value !== 'launched'}>
+                    {disabled => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('SEPARATE')}
+                        disabled={disabled}
+                        className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#66d9ef]/40 bg-[#66d9ef]/10 px-4 py-2.5 font-mono text-xs text-[#66d9ef] transition hover:bg-[#66d9ef]/20 disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        <Orbit className='h-4 w-4' /> SEPARATE
+                      </button>
+                    )}
+                  </Wrapper>
+                  <button
+                    type='button'
+                    onClick={() => service.send('RESET')}
+                    className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#2d354a] px-4 py-2.5 font-mono text-xs text-[#9aa6c4] transition hover:bg-[#131a29]'
+                  >
+                    <RotateCcw className='h-4 w-4' /> RESET
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className='relative flex min-h-120 items-end justify-center overflow-hidden rounded-3xl border border-[#2d354a] bg-gradient-to-b from-[#0b1120] via-[#0a0f1c] to-[#151017] p-6'>
+              <div className='absolute bottom-0 h-12 w-full border-t border-[#2d354a] bg-[#0e1422]' />
+              <div
+                aria-hidden='true'
+                className='bg-mono-orange/10 absolute bottom-10 h-40 w-40 rounded-full blur-2xl'
+              />
+              <Wrapper selector={s => s.value as string}>
+                {state => {
+                  const counting = isCounting(state);
+                  const flying = isFlying(state);
+                  const aborted = isAborted(state);
+
+                  return (
+                    <div
+                      className={`relative transition-all duration-1000 ${
+                        flying
+                          ? '-translate-y-24'
+                          : aborted
+                            ? 'translate-y-2 opacity-60'
+                            : 'translate-y-0'
+                      }`}
+                    >
+                      <div className='relative mx-auto h-56 w-20'>
+                        <div className='absolute top-0 left-1/2 h-20 w-10 -translate-x-1/2 rounded-t-full border border-[#4a5570] bg-gradient-to-b from-[#d9e2f5] to-[#8b97b3]' />
+                        <div className='absolute top-16 left-1/2 h-28 w-16 -translate-x-1/2 rounded-t-lg border border-[#4a5570] bg-gradient-to-b from-[#eef2ff] to-[#9aa6c4]' />
+                        <div className='absolute top-24 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full border-2 border-[#66d9ef] bg-[#0a0f1c]' />
+                        <div className='absolute top-24 left-0 h-16 w-7 rounded-bl-2xl border border-[#fd971f]/60 bg-[#b55f17]' />
+                        <div className='absolute top-24 right-0 h-16 w-7 rounded-br-2xl border border-[#fd971f]/60 bg-[#b55f17]' />
+                        <div className='absolute top-40 left-1/2 h-10 w-10 -translate-x-1/2 rounded-b-full bg-[#3a4258]' />
+                        {counting || flying ? (
+                          <div className='absolute top-48 left-1/2 h-16 w-8 -translate-x-1/2 rounded-b-full bg-gradient-to-b from-[#fd971f] via-[#e6db74] to-transparent blur-[1px] motion-safe:animate-pulse' />
+                        ) : null}
+                      </div>
+                      <p className='text-2xs mt-6 text-center font-mono tracking-[0.3em] text-[#7c86a3] uppercase'>
+                        {state === 'orbit'
+                          ? 'orbit achieved'
+                          : flying
+                            ? 'ascent'
+                            : 'vehicle standing by'}
+                      </p>
+                    </div>
+                  );
+                }}
+              </Wrapper>
+
+              <Wrapper selector={s => s.value as string}>
+                {state => {
+                  const counting = isCounting(state);
+                  const flying = isFlying(state);
+
+                  return (
+                    <div className='text-2xs absolute top-5 left-5 space-y-1 font-mono text-[#7c86a3]'>
+                      <p>PAD 07 · 28.6°N</p>
+                      <p className={counting ? 'text-[#e6db74]' : ''}>
+                        COUNTDOWN {counting ? 'ACTIVE' : 'IDLE'}
+                      </p>
+                      <p className={flying ? 'text-[#66d9ef]' : ''}>
+                        TELEMETRY {flying ? 'LIVE' : 'STANDBY'}
+                      </p>
+                    </div>
+                  );
+                }}
+              </Wrapper>
+
+              <div className='text-2xs absolute top-5 right-5 flex items-center gap-2 font-mono text-[#7c86a3]'>
+                <Rocket className='h-4 w-4 text-[#fd971f]' /> A-07
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <MachineFooter slug='rocket' />
+    </>
+  );
+};

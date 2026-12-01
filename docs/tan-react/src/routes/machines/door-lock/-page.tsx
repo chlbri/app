@@ -1,0 +1,228 @@
+import type { DoorLockService } from './-service';
+import type { FC } from '#types';
+import { useService } from '@bemedev/app-reactjs';
+import { Link } from '@tanstack/react-router';
+import {
+  ArrowLeft,
+  Check,
+  DoorClosed,
+  DoorOpen,
+  KeyRound,
+  Lock,
+  RotateCcw,
+  ShieldAlert,
+} from 'lucide-react';
+import { useState } from 'react';
+import { MachineFooter, useStartMachine } from '../-components/shared';
+
+type Props = { service: DoorLockService };
+
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
+
+export const DoorLockPage: FC<Props> = ({ service }) => {
+  useStartMachine(service);
+  const hooks = useService(service);
+  const state = hooks.state({ selector: s => s.value as string });
+  const attempts = hooks.state({ selector: s => s.context.attempts });
+  const lastCode = hooks.state({ selector: s => s.context.lastCode });
+  const message = hooks.state({ selector: s => s.context.message });
+  const [code, setCode] = useState('');
+
+  const locked = state === 'locked';
+  const unlocked = state === 'unlocked';
+  const opened = state === 'opened';
+  const alarm = state === 'alarm';
+
+  const press = (key: string) => {
+    if (key === '*') return setCode('');
+    if (key === '#') {
+      if (code) service.send({ type: 'CODE', payload: code });
+      return setCode('');
+    }
+    if (code.length < 4) setCode(value => value + key);
+  };
+
+  return (
+    <>
+      <div className='relative overflow-hidden bg-[#1c1610] text-[#f7efe3]'>
+        <div
+          aria-hidden='true'
+          className='pointer-events-none absolute inset-0 opacity-25'
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(90deg, transparent 0 39px, rgba(230,219,116,0.12) 39px 40px), repeating-linear-gradient(0deg, transparent 0 39px, rgba(230,219,116,0.08) 39px 40px)',
+          }}
+        />
+        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Link
+              to='/machines'
+              className='inline-flex items-center gap-2 font-mono text-xs text-[#a2917c] transition-colors hover:text-[#e6db74]'
+            >
+              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            </Link>
+            <span className='text-2xs rounded-full border border-[#463b2a] bg-[#241d14] px-3 py-1 font-mono tracking-widest text-[#c9bba3] uppercase'>
+              deadbolt · local
+            </span>
+          </div>
+
+          <header className='mt-10 grid grid-cols-1 gap-5 sm:grid-cols-[1fr_auto] sm:items-end'>
+            <div>
+              <p className='font-mono text-xs tracking-[0.3em] text-[#e6db74] uppercase'>
+                // front door
+              </p>
+              <h1 className='mt-2 font-serif text-5xl font-bold tracking-tight sm:text-7xl'>
+                Locked, open,
+                <br />
+                or <span className='text-[#e6db74] italic'>alarm.</span>
+              </h1>
+              <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#c9bba3]'>
+                A code is payload data. The guard compares it with the secret, and
+                the third wrong attempt moves the door to a state that only a reset
+                can leave.
+              </p>
+            </div>
+            <div className='text-2xs font-mono text-[#a2917c]'>
+              <p>DEMO CODE</p>
+              <p className='mt-1 text-lg tracking-[0.4em] text-[#e6db74]'>1984</p>
+            </div>
+          </header>
+
+          <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[0.95fr_1.05fr]'>
+            <div className='relative flex min-h-[28rem] items-center justify-center rounded-3xl border border-[#463b2a] bg-[#241d14] p-6'>
+              <div
+                className={`relative h-72 w-44 rounded-md border-2 shadow-2xl shadow-black/50 transition-colors ${
+                  opened
+                    ? 'border-[#5a7a45] bg-[#2e3b24]'
+                    : alarm
+                      ? 'border-[#7a3a45] bg-[#3b1f24]'
+                      : 'border-[#5a4a32] bg-[#3a2d1e]'
+                }`}
+                style={{
+                  perspective: '900px',
+                  transform: opened ? 'rotateY(-18deg)' : 'rotateY(0deg)',
+                  transformOrigin: 'left center',
+                }}
+              >
+                <div className='absolute inset-3 rounded border border-[#59492f]' />
+                <div className='absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#8c764f] bg-[#241d14]'>
+                  <div className='absolute top-1/2 left-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e6db74]/60 bg-[#e6db74]/20' />
+                  <div className='absolute top-1/2 left-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 bg-[#8c764f]' />
+                </div>
+                <div className='absolute bottom-5 left-1/2 -translate-x-1/2 text-center'>
+                  <p className='text-3xs font-mono tracking-[0.3em] text-[#a2917c] uppercase'>
+                    {opened
+                      ? 'open'
+                      : alarm
+                        ? 'alarm'
+                        : unlocked
+                          ? 'unlocked'
+                          : 'locked'}
+                  </p>
+                </div>
+              </div>
+
+              <div className='absolute top-5 left-5 flex items-center gap-2'>
+                {alarm ? (
+                  <ShieldAlert className='h-4 w-4 text-[#ff7b9c]' />
+                ) : opened ? (
+                  <DoorOpen className='h-4 w-4 text-[#a6e22e]' />
+                ) : (
+                  <Lock className='h-4 w-4 text-[#e6db74]' />
+                )}
+                <span className='text-2xs font-mono tracking-widest text-[#c9bba3] uppercase'>
+                  {state}
+                </span>
+              </div>
+            </div>
+
+            <aside className='space-y-4'>
+              <div className='rounded-2xl border border-[#463b2a] bg-[#241d14] p-5'>
+                <div className='flex items-center justify-between'>
+                  <span className='text-2xs inline-flex items-center gap-2 font-mono tracking-widest text-[#a2917c] uppercase'>
+                    <KeyRound className='h-4 w-4' /> keypad
+                  </span>
+                  <span className='font-mono text-2xl tracking-[0.35em] text-[#e6db74]'>
+                    {code.padEnd(4, '·')}
+                  </span>
+                </div>
+                <div className='mt-4 grid grid-cols-3 gap-2'>
+                  {KEYS.map(key => (
+                    <button
+                      key={key}
+                      type='button'
+                      disabled={!locked && !alarm}
+                      onClick={() => press(key)}
+                      className='h-12 cursor-pointer rounded-xl border border-[#5a4a32] bg-[#1c1610] font-mono text-base text-[#f7efe3] transition hover:border-[#e6db74]/50 hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      {key === '*' ? '⌫' : key === '#' ? '↵' : key}
+                    </button>
+                  ))}
+                </div>
+                <div className='text-2xs mt-3 flex items-center justify-between font-mono text-[#a2917c]'>
+                  <span>attempts {attempts}/3</span>
+                  <span>last {lastCode || '—'}</span>
+                </div>
+              </div>
+
+              <div className='grid grid-cols-2 gap-2'>
+                <button
+                  type='button'
+                  onClick={() => service.send('OPEN')}
+                  disabled={!unlocked}
+                  className='cursor-pointer rounded-xl border border-[#5a7a45] bg-[#2e3b24] py-2.5 font-mono text-xs text-[#a6e22e] transition hover:bg-[#384a2c] disabled:cursor-not-allowed disabled:opacity-30'
+                >
+                  OPEN
+                </button>
+                <button
+                  type='button'
+                  onClick={() => service.send('CLOSE')}
+                  disabled={!opened}
+                  className='cursor-pointer rounded-xl border border-[#5a4a32] py-2.5 font-mono text-xs text-[#c9bba3] transition hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
+                >
+                  CLOSE
+                </button>
+                <button
+                  type='button'
+                  onClick={() => service.send('LOCK')}
+                  className='cursor-pointer rounded-xl border border-[#5a4a32] py-2.5 font-mono text-xs text-[#e6db74] transition hover:bg-[#2b2318]'
+                >
+                  LOCK
+                </button>
+                <button
+                  type='button'
+                  onClick={() => service.send('RESET')}
+                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a4a32] py-2.5 font-mono text-xs text-[#a2917c] transition hover:bg-[#2b2318]'
+                >
+                  <RotateCcw className='h-3.5 w-3.5' /> RESET
+                </button>
+              </div>
+
+              <div className='rounded-2xl border border-[#463b2a] bg-[#241d14] p-5'>
+                <p className='text-2xs font-mono tracking-widest text-[#a2917c] uppercase'>
+                  lock log
+                </p>
+                <p className='mt-2 min-h-10 font-sans text-sm leading-relaxed text-[#d8cbb8]'>
+                  {message}
+                </p>
+                {unlocked ? (
+                  <p className='text-2xs mt-2 inline-flex items-center gap-1.5 font-mono text-[#a6e22e]'>
+                    <Check className='h-3.5 w-3.5' /> deadbolt retracted
+                  </p>
+                ) : null}
+                {alarm ? (
+                  <p className='text-2xs mt-2 inline-flex items-center gap-1.5 font-mono text-[#ff7b9c]'>
+                    <DoorClosed className='h-3.5 w-3.5' /> keypad disabled until
+                    reset
+                  </p>
+                ) : null}
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <MachineFooter slug='door-lock' />
+    </>
+  );
+};

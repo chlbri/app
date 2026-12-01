@@ -1,0 +1,21 @@
+import { createVendingService } from './-service';
+import { createFileRoute } from '@tanstack/react-router';
+import { VendingPage } from './-page';
+
+export const Route = createFileRoute('/machines/vending/')({
+  context: () => ({ machineService: createVendingService() }),
+  head: () => ({
+    meta: [
+      { title: 'Vending machine — machine examples' },
+      {
+        name: 'description',
+        content:
+          'Credit, payload guards and a delayed dispense transition in a vending machine.',
+      },
+    ],
+  }),
+  component: function VendingRoute() {
+    const service = Route.useRouteContext({ select: s => s.machineService });
+    return <VendingPage service={service} />;
+  },
+});
