@@ -15,10 +15,21 @@ import { useRef, useState } from 'react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { DoorLockService } from './-service';
 
+/**
+ * Props accepted by {@linkcode DoorLockPage}: the shared door lock service of
+ * type {@linkcode DoorLockService}.
+ */
 type Props = { service: DoorLockService };
 
+/** Keys shown on the keypad, entered in row-major order. */
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 
+/**
+ * Keypad door page that renders the animated door, the digit keypad, attempt
+ * counters and the open, close, lock and reset controls.
+ *
+ * @param props - Page props; `props.service` is the door lock service to bind.
+ */
 export const DoorLockPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper: ServiceWrapper } = useService(service);
@@ -51,7 +62,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#a2917c] transition-colors hover:text-[#e6db74]'
+              className='hover:text-mono-yellow inline-flex items-center gap-2 font-mono text-xs text-[#a2917c] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -62,13 +73,13 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
 
           <header className='mt-10 grid grid-cols-1 gap-5 sm:grid-cols-[1fr_auto] sm:items-end'>
             <div>
-              <p className='font-mono text-xs tracking-[0.3em] text-[#e6db74] uppercase'>
+              <p className='text-mono-yellow font-mono text-xs tracking-[0.3em] uppercase'>
                 // front door
               </p>
               <h1 className='mt-2 font-serif text-5xl font-bold tracking-tight sm:text-7xl'>
                 Locked, open,
                 <br />
-                or <span className='text-[#e6db74] italic'>alarm.</span>
+                or <span className='text-mono-yellow italic'>alarm.</span>
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#c9bba3]'>
                 A code is payload data. The guard compares it with the secret, and
@@ -78,12 +89,12 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
             </div>
             <div className='text-2xs font-mono text-[#a2917c]'>
               <p>DEMO CODE</p>
-              <p className='mt-1 text-lg tracking-[0.4em] text-[#e6db74]'>1984</p>
+              <p className='text-mono-yellow mt-1 text-lg tracking-[0.4em]'>1984</p>
             </div>
           </header>
 
           <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[0.95fr_1.05fr]'>
-            <div className='relative flex min-h-[28rem] items-center justify-center rounded-3xl border border-[#463b2a] bg-[#241d14] p-6'>
+            <div className='relative flex min-h-112 items-center justify-center rounded-3xl border border-[#463b2a] bg-[#241d14] p-6'>
               <Wrapper
                 selector={({ value }) => {
                   const state = String(value);
@@ -107,7 +118,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                   >
                     <div className='absolute inset-3 rounded border border-[#59492f]' />
                     <div className='absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#8c764f] bg-[#241d14]'>
-                      <div className='absolute top-1/2 left-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e6db74]/60 bg-[#e6db74]/20' />
+                      <div className='border-mono-yellow/60 bg-mono-yellow/20 absolute top-1/2 left-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border' />
                       <div className='absolute top-1/2 left-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 bg-[#8c764f]' />
                     </div>
                     <div className='absolute bottom-5 left-1/2 -translate-x-1/2 text-center'>
@@ -151,11 +162,11 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                 {({ alarm, opened, state }) => (
                   <div className='absolute top-5 left-5 flex items-center gap-2'>
                     {alarm ? (
-                      <ShieldAlert className='h-4 w-4 text-[#ff7b9c]' />
+                      <ShieldAlert className='text-mono-red h-4 w-4' />
                     ) : opened ? (
-                      <DoorOpen className='h-4 w-4 text-[#a6e22e]' />
+                      <DoorOpen className='text-mono-green h-4 w-4' />
                     ) : (
-                      <Lock className='h-4 w-4 text-[#e6db74]' />
+                      <Lock className='text-mono-yellow h-4 w-4' />
                     )}
                     <span className='text-2xs font-mono tracking-widest text-[#c9bba3] uppercase'>
                       {state}
@@ -171,7 +182,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                   <span className='text-2xs inline-flex items-center gap-2 font-mono tracking-widest text-[#a2917c] uppercase'>
                     <KeyRound className='h-4 w-4' /> keypad
                   </span>
-                  <span className='font-mono text-2xl tracking-[0.35em] text-[#e6db74]'>
+                  <span className='text-mono-yellow font-mono text-2xl tracking-[0.35em]'>
                     {code.padEnd(4, '·')}
                   </span>
                 </div>
@@ -186,7 +197,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                           type='button'
                           disabled={disabled}
                           onClick={() => press(key)}
-                          className='h-12 cursor-pointer rounded-xl border border-[#5a4a32] bg-[#1c1610] font-mono text-base text-[#f7efe3] transition hover:border-[#e6db74]/50 hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
+                          className='hover:border-mono-yellow/50 h-12 cursor-pointer rounded-xl border border-[#5a4a32] bg-[#1c1610] font-mono text-base text-[#f7efe3] transition hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
                         >
                           {key === '*' ? '⌫' : key === '#' ? '↵' : key}
                         </button>
@@ -216,7 +227,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                       type='button'
                       onClick={() => service.send('OPEN')}
                       disabled={disabled}
-                      className='cursor-pointer rounded-xl border border-[#5a7a45] bg-[#2e3b24] py-2.5 font-mono text-xs text-[#a6e22e] transition hover:bg-[#384a2c] disabled:cursor-not-allowed disabled:opacity-30'
+                      className='text-mono-green cursor-pointer rounded-xl border border-[#5a7a45] bg-[#2e3b24] py-2.5 font-mono text-xs transition hover:bg-[#384a2c] disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       OPEN
                     </button>
@@ -237,7 +248,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                 <button
                   type='button'
                   onClick={() => service.send('LOCK')}
-                  className='cursor-pointer rounded-xl border border-[#5a4a32] py-2.5 font-mono text-xs text-[#e6db74] transition hover:bg-[#2b2318]'
+                  className='text-mono-yellow cursor-pointer rounded-xl border border-[#5a4a32] py-2.5 font-mono text-xs transition hover:bg-[#2b2318]'
                 >
                   LOCK
                 </button>
@@ -264,7 +275,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                 <Wrapper selector={s => String(s.value) === 'unlocked'}>
                   {unlocked =>
                     unlocked ? (
-                      <p className='text-2xs mt-2 inline-flex items-center gap-1.5 font-mono text-[#a6e22e]'>
+                      <p className='text-2xs text-mono-green mt-2 inline-flex items-center gap-1.5 font-mono'>
                         <Check className='h-3.5 w-3.5' /> deadbolt retracted
                       </p>
                     ) : null
@@ -273,7 +284,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                 <Wrapper selector={s => String(s.value) === 'alarm'}>
                   {alarm =>
                     alarm ? (
-                      <p className='text-2xs mt-2 inline-flex items-center gap-1.5 font-mono text-[#ff7b9c]'>
+                      <p className='text-2xs text-mono-red mt-2 inline-flex items-center gap-1.5 font-mono'>
                         <DoorClosed className='h-3.5 w-3.5' /> keypad disabled until
                         reset
                       </p>

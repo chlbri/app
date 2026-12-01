@@ -16,19 +16,41 @@ import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { MediaPlayerService } from './-service';
 import { trackAt } from './-tracks';
 
+/**
+ * Props for the {@linkcode MediaPlayerPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode MediaPlayerService} that drives the transport.
+ */
 type Props = { service: MediaPlayerService };
 
+/**
+ * Relative bar heights that shape the animated equalizer while playing.
+ */
 const BARS = [
   22, 40, 65, 34, 78, 52, 89, 46, 70, 31, 58, 84, 38, 62, 92, 47, 73, 29, 56, 80, 42,
   68, 95, 51, 77, 35, 61, 87, 44, 72, 33, 59, 82, 48, 69, 27, 54, 90, 39, 64,
 ] as const;
 
+/**
+ * Formats a duration in seconds as an `mm:ss` label, clamping negative values
+ * to zero.
+ *
+ * @param seconds - Elapsed or total time in seconds.
+ *
+ * @returns The zero-padded `mm:ss` string.
+ */
 const formatTime = (seconds: number) => {
   const safe = Math.max(0, Math.floor(seconds));
   const minutes = Math.floor(safe / 60);
   return `${String(minutes).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
 };
 
+/**
+ * Props for the {@linkcode TrackProgress} component.
+ *
+ * @property value - Current transport state as a string (`playing`, `paused` or `stopped`).
+ * @property track - The 1-based index of the selected track.
+ */
 type TrackProgressProps = { value: string; track: number };
 
 /**
@@ -90,6 +112,16 @@ const TrackProgress: FC<TrackProgressProps> = ({ value, track }) => {
   );
 };
 
+/**
+ * Renders the media player example page: a spinning artwork disc, an animated
+ * equalizer, the transport timeline and controls for play, pause, track and
+ * volume changes.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode MediaPlayerService} provided by the route.
+ *
+ * @returns The interactive media player page.
+ */
 export const MediaPlayerPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -101,7 +133,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
           {tone => (
             <div
               aria-hidden='true'
-              className={`pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-gradient-to-b ${tone} opacity-20 blur-3xl`}
+              className={`pointer-events-none absolute inset-x-0 top-0 h-112 bg-linear-to-b ${tone} opacity-20 blur-3xl`}
             />
           )}
         </Wrapper>
@@ -109,7 +141,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#8f82a3] transition-colors hover:text-[#ae81ff]'
+              className='hover:text-mono-purple inline-flex items-center gap-2 font-mono text-xs text-[#8f82a3] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -128,13 +160,13 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
           </div>
 
           <header className='mt-10'>
-            <p className='font-mono text-xs tracking-[0.3em] text-[#ae81ff] uppercase'>
+            <p className='text-mono-purple font-mono text-xs tracking-[0.3em] uppercase'>
               // now spinning
             </p>
             <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
               Music is context.
               <br />
-              <span className='text-[#ae81ff]'>Playing is a state.</span>
+              <span className='text-mono-purple'>Playing is a state.</span>
             </h1>
           </header>
 
@@ -148,7 +180,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
               >
                 {({ tone, playing }) => (
                   <div
-                    className={`relative aspect-square w-full max-w-sm overflow-hidden rounded-3xl bg-gradient-to-br ${tone} p-1 shadow-2xl shadow-black/60 transition-transform duration-700 ${
+                    className={`relative aspect-square w-full max-w-sm overflow-hidden rounded-3xl bg-linear-to-br ${tone} p-1 shadow-2xl shadow-black/60 transition-transform duration-700 ${
                       playing ? 'scale-[1.01]' : 'scale-100'
                     }`}
                   >
@@ -164,7 +196,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                             }`}
                           >
                             <div className='absolute top-1/2 left-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#14101c]' />
-                            <div className='absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ae81ff]' />
+                            <div className='bg-mono-purple absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full' />
                           </div>
                         )}
                       </Wrapper>
@@ -195,13 +227,13 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                   })}
                 >
                   {({ playing, volume }) => (
-                    <div className='flex h-28 items-end justify-between gap-[2px] px-1'>
+                    <div className='flex h-28 items-end justify-between gap-0.5 px-1'>
                       {BARS.map((height, index) => (
                         <span
                           key={index}
-                          className={`w-full rounded-t-full bg-gradient-to-t ${
+                          className={`w-full rounded-t-full bg-linear-to-t ${
                             playing
-                              ? 'from-[#ae81ff] to-[#e6db74] opacity-90 motion-safe:animate-pulse'
+                              ? 'from-mono-purple to-mono-yellow opacity-90 motion-safe:animate-pulse'
                               : 'from-[#4a3a60] to-[#6a5684] opacity-40'
                           }`}
                           style={{
@@ -244,7 +276,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                         type='button'
                         aria-label={playing ? 'Pause' : 'Play'}
                         onClick={() => service.send(playing ? 'PAUSE' : 'PLAY')}
-                        className='flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-[#ae81ff] text-[#0a0710] shadow-lg shadow-[#ae81ff]/30 transition hover:bg-[#c2a0ff]'
+                        className='bg-mono-purple shadow-mono-purple/30 flex h-16 w-16 cursor-pointer items-center justify-center rounded-full text-[#0a0710] shadow-lg transition hover:bg-[#c2a0ff]'
                       >
                         {playing ? (
                           <Pause className='h-7 w-7' />
@@ -288,7 +320,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                           <span
                             key={index}
                             className={`h-2 flex-1 rounded-full ${
-                              index < volume ? 'bg-[#ae81ff]' : 'bg-[#2a1f39]'
+                              index < volume ? 'bg-mono-purple' : 'bg-[#2a1f39]'
                             }`}
                           />
                         ))}
@@ -320,7 +352,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                   </p>
                   <Wrapper selector={s => s.context.plays}>
                     {plays => (
-                      <p className='mt-1 font-mono text-2xl font-bold text-[#a6e22e]'>
+                      <p className='text-mono-green mt-1 font-mono text-2xl font-bold'>
                         {plays}
                       </p>
                     )}

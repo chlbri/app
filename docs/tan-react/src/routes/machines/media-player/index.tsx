@@ -1,7 +1,11 @@
-import { createMediaPlayerService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { MediaPlayerPage } from './-page';
+import { createMediaPlayerService } from './-service';
 
+/**
+ * File-based route for the media player example, mounting {@linkcode MediaPlayerPage}
+ * with a dedicated machine service exposed through route context.
+ */
 export const Route = createFileRoute('/machines/media-player/')({
   context: () => ({ machineService: createMediaPlayerService() }),
   head: () => ({

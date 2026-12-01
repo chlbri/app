@@ -4,6 +4,12 @@ import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect } from 'react';
 
+/**
+ * Structural contract for a route-owned machine service.
+ *
+ * The gallery only needs the current status plus lifecycle methods to start
+ * and stop a session around the component lifetime.
+ */
 type ManagedService = { status: string; start: () => void; stop: () => void };
 
 // const RUNNING = new Set(['started', 'busy', 'working', 'paused', 'sending', 'idle']);
@@ -13,6 +19,10 @@ type ManagedService = { status: string; start: () => void; stop: () => void };
  *
  * The service is created by the route's `beforeLoad` and lives in the route
  * context, so navigation creates and destroys a complete machine session.
+ *
+ * @param service - Route-owned service to start on mount and stop on unmount.
+ *
+ * @see -- type {@linkcode ManagedService}
  */
 export const useStartMachine = (service: ManagedService) => {
   useEffect(() => {
@@ -24,6 +34,13 @@ export const useStartMachine = (service: ManagedService) => {
 /**
  * Neutral previous/next navigation shared by every machine page.
  * Placed after each themed page so the site-wide chrome stays consistent.
+ *
+ * @param props - Component props.
+ * @param props.slug - Machine slug used to resolve its gallery neighbours.
+ *
+ * @returns A navigation bar linking to the previous, next and index pages.
+ *
+ * @see {@linkcode getMachineNeighbours}
  */
 export const MachineFooter: FC<{ slug: string }> = ({ slug }) => {
   const { previous, next } = getMachineNeighbours(slug);
@@ -38,7 +55,7 @@ export const MachineFooter: FC<{ slug: string }> = ({ slug }) => {
           <Link
             to='/machines/$machineId'
             params={{ machineId: previous.slug }}
-            className='group hover:border-mono-orange-light/40 flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 transition hover:bg-white/[0.06]'
+            className='group hover:border-mono-orange-light/40 flex items-center gap-3 rounded-xl border border-white/10 bg-white/3 p-4 transition hover:bg-white/6'
           >
             <ArrowLeft className='text-mono-orange-light h-5 w-5 shrink-0 transition-transform group-hover:-translate-x-1' />
             <span className='min-w-0'>
@@ -58,7 +75,7 @@ export const MachineFooter: FC<{ slug: string }> = ({ slug }) => {
           <Link
             to='/machines/$machineId'
             params={{ machineId: next.slug }}
-            className='group hover:border-mono-orange-light/40 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-right transition hover:bg-white/[0.06]'
+            className='group hover:border-mono-orange-light/40 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/3 p-4 text-right transition hover:bg-white/6'
           >
             <span className='min-w-0'>
               <span className='text-mono-comment text-2xs block font-mono tracking-widest uppercase'>

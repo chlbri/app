@@ -13,8 +13,16 @@ import {
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { WizardService } from './-service';
 
+/**
+ * Props for the {@linkcode WizardPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode WizardService} that drives the form.
+ */
 type Props = { service: WizardService };
 
+/**
+ * Steps displayed in the progress rail, in the order the machine walks them.
+ */
 const STEPS = [
   { key: 'step1', label: 'Identity' },
   { key: 'step2', label: 'Contact' },
@@ -22,6 +30,15 @@ const STEPS = [
   { key: 'review', label: 'Review' },
 ] as const;
 
+/**
+ * Renders the wizard example page: a step progress rail, identity, contact and
+ * role inputs, a review summary and back, next, submit and reset controls.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode WizardService} provided by the route.
+ *
+ * @returns The interactive multi-step form page.
+ */
 export const WizardPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -42,7 +59,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#8097a3] transition-colors hover:text-[#66d9ef]'
+              className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#8097a3] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -52,13 +69,13 @@ export const WizardPage: FC<Props> = ({ service }) => {
           </div>
 
           <header className='mt-10 max-w-3xl'>
-            <p className='font-mono text-xs tracking-[0.3em] text-[#66d9ef] uppercase'>
+            <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
               // profile onboarding
             </p>
             <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
               A form that
               <br />
-              <span className='text-[#66d9ef]'>cannot skip</span> ahead.
+              <span className='text-mono-cyan'>cannot skip</span> ahead.
             </h1>
             <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#a9c0ca]'>
               Each step is a state, each validator is a guard. The machine refuses
@@ -94,16 +111,16 @@ export const WizardPage: FC<Props> = ({ service }) => {
                           key={step.key}
                           className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
                             active
-                              ? 'border-[#66d9ef]/50 bg-[#66d9ef]/10'
+                              ? 'border-mono-cyan/50 bg-mono-cyan/10'
                               : 'border-[#2b3a43] bg-[#141a1f]'
                           }`}
                         >
                           <span
                             className={`text-2xs flex h-6 w-6 items-center justify-center rounded-full border font-mono ${
                               done
-                                ? 'border-[#a6e22e] bg-[#a6e22e] text-[#141a1f]'
+                                ? 'border-mono-green bg-mono-green text-[#141a1f]'
                                 : active
-                                  ? 'border-[#66d9ef] text-[#66d9ef]'
+                                  ? 'border-mono-cyan text-mono-cyan'
                                   : 'border-[#3a4d57] text-[#66808b]'
                             }`}
                           >
@@ -123,7 +140,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                             {step.label}
                           </span>
                           {active ? (
-                            <span className='text-3xs ml-auto font-mono text-[#66d9ef]'>
+                            <span className='text-3xs text-mono-cyan ml-auto font-mono'>
                               current
                             </span>
                           ) : null}
@@ -136,7 +153,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
 
               <div className='mt-5 rounded-xl border border-[#2b3a43] bg-[#141a1f] p-4'>
                 <div className='text-2xs flex items-center gap-2 font-mono text-[#8097a3] uppercase'>
-                  <ShieldCheck className='h-4 w-4 text-[#a6e22e]' /> guards
+                  <ShieldCheck className='text-mono-green h-4 w-4' /> guards
                 </div>
                 <Wrapper
                   selector={({ context }) => ({
@@ -158,7 +175,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                         >
                           <span className='text-[#a9c0ca]'>{label as string}</span>
                           <span
-                            className={valid ? 'text-[#a6e22e]' : 'text-[#ff7b9c]'}
+                            className={valid ? 'text-mono-green' : 'text-mono-red'}
                           >
                             {valid ? 'pass' : 'block'}
                           </span>

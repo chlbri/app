@@ -14,10 +14,26 @@ import { useRef, useState } from 'react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { AtmService } from './-service';
 
+/**
+ * Props accepted by {@linkcode AtmPage}.
+ */
 type Props = { service: AtmService };
 
+/**
+ * Keypad layout: digits in reading order plus the `clear` and `enter`
+ * control keys.
+ */
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'enter'];
 
+/**
+ * Interactive ATM terminal demo.
+ *
+ * Renders the PIN pad, cash controls and a live guard map, all driven by the
+ * route-provided {@linkcode AtmService}.
+ *
+ * @param props - Component props.
+ * @param props.service - Synchronous interpreter supplied by the route.
+ */
 export const AtmPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper: ServiceWrapper } = useService(service);
@@ -53,7 +69,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#6f9a80] transition-colors hover:text-[#a6e22e]'
+              className='hover:text-mono-green inline-flex items-center gap-2 font-mono text-xs text-[#6f9a80] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -67,17 +83,17 @@ export const AtmPage: FC<Props> = ({ service }) => {
               // branch 0247
             </p>
             <h1 className='mt-2 font-mono text-4xl font-bold tracking-tight sm:text-6xl'>
-              AUTH <span className='text-[#a6e22e]'>→</span> CASH
+              AUTH <span className='text-mono-green'>→</span> CASH
             </h1>
             <p className='mt-3 max-w-2xl font-sans text-sm leading-relaxed text-[#8bb79b]'>
               The card reader, the PIN pad and the cash dispenser are one machine.
               Three wrong PINs do not show an error toast — they move the session to
-              a terminal <span className='text-[#ff7b9c]'>locked</span> state.
+              a terminal <span className='text-mono-red'>locked</span> state.
             </p>
           </header>
 
           <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_0.85fr]'>
-            <div className='rounded-[2rem] border border-[#2f4d3a] bg-[#0a1810] p-4 shadow-2xl shadow-black/60 sm:p-6'>
+            <div className='rounded-4xl border border-[#2f4d3a] bg-[#0a1810] p-4 shadow-2xl shadow-black/60 sm:p-6'>
               <div className='rounded-2xl border border-[#244330] bg-[#04100a] p-4'>
                 <div className='text-2xs flex items-center justify-between border-b border-[#1d3626] pb-3 font-mono tracking-widest text-[#5f8e70] uppercase'>
                   <span>monokai national bank</span>
@@ -96,10 +112,10 @@ export const AtmPage: FC<Props> = ({ service }) => {
                         <span
                           className={`h-2 w-2 rounded-full ${
                             locked
-                              ? 'bg-[#ff7b9c]'
+                              ? 'bg-mono-red'
                               : menu
-                                ? 'bg-[#a6e22e]'
-                                : 'bg-[#e6db74]'
+                                ? 'bg-mono-green'
+                                : 'bg-mono-yellow'
                           }`}
                         />
                         {state}
@@ -120,7 +136,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                     }}
                   >
                     {({ locked, menu, balance }) => (
-                      <p className='font-mono text-3xl font-bold text-[#a6e22e]'>
+                      <p className='text-mono-green font-mono text-3xl font-bold'>
                         {locked
                           ? 'CARD RETAINED'
                           : menu
@@ -142,7 +158,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                       <p className='text-[#5f8e70]'>attempts</p>
                       <Wrapper selector={s => s.context.attempts}>
                         {attempts => (
-                          <p className='text-lg text-[#e6db74]'>{attempts}/3</p>
+                          <p className='text-mono-yellow text-lg'>{attempts}/3</p>
                         )}
                       </Wrapper>
                     </div>
@@ -150,7 +166,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                       <p className='text-[#5f8e70]'>staged</p>
                       <Wrapper selector={s => s.context.amount}>
                         {amount => (
-                          <p className='text-lg text-[#66d9ef]'>€{amount}</p>
+                          <p className='text-mono-cyan text-lg'>€{amount}</p>
                         )}
                       </Wrapper>
                     </div>
@@ -160,7 +176,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                         selector={s => (String(s.value) === 'idle' ? '—' : 'open')}
                       >
                         {session => (
-                          <p className='text-lg text-[#ae81ff]'>{session}</p>
+                          <p className='text-mono-purple text-lg'>{session}</p>
                         )}
                       </Wrapper>
                     </div>
@@ -174,7 +190,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                   <button
                     type='button'
                     onClick={() => service.send('INSERT_CARD')}
-                    className='text-2xs inline-flex cursor-pointer items-center gap-2 rounded border border-[#3d6b4e] px-3 py-1.5 font-mono text-[#a6e22e] transition hover:bg-[#102a1b]'
+                    className='text-2xs text-mono-green inline-flex cursor-pointer items-center gap-2 rounded border border-[#3d6b4e] px-3 py-1.5 font-mono transition hover:bg-[#102a1b]'
                   >
                     <CreditCard className='h-3.5 w-3.5' /> INSERT CARD
                   </button>
@@ -195,7 +211,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                             type='button'
                             disabled={disabled}
                             onClick={() => press(key)}
-                            className='h-11 cursor-pointer rounded border border-[#2f4d3a] bg-[#0d2016] font-mono text-sm text-[#c8f0d6] transition hover:border-[#a6e22e]/60 hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                            className='hover:border-mono-green/60 h-11 cursor-pointer rounded border border-[#2f4d3a] bg-[#0d2016] font-mono text-sm text-[#c8f0d6] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
                           >
                             {key === 'clear' ? (
                               <Delete className='mx-auto h-4 w-4' />
@@ -226,7 +242,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                             onClick={() =>
                               service.send({ type: 'WITHDRAW', payload: value })
                             }
-                            className='cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs text-[#e6db74] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                            className='text-mono-yellow cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
                           >
                             €{value}
                           </button>
@@ -237,7 +253,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                           onClick={() =>
                             service.send({ type: 'DEPOSIT', payload: 50 })
                           }
-                          className='cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs text-[#66d9ef] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                          className='text-mono-cyan cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
                         >
                           +€50
                         </button>
@@ -247,7 +263,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                   <button
                     type='button'
                     onClick={() => service.send('EJECT')}
-                    className='mt-2 w-full cursor-pointer rounded border border-[#5a3340] bg-[#1c0d14] py-2 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a1420]'
+                    className='text-mono-red mt-2 w-full cursor-pointer rounded border border-[#5a3340] bg-[#1c0d14] py-2 font-mono text-xs transition hover:bg-[#2a1420]'
                   >
                     EJECT CARD
                   </button>
@@ -257,7 +273,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
 
             <aside className='space-y-4'>
               <div className='border border-[#2f4d3a] bg-[#0a1810] p-5'>
-                <div className='flex items-center gap-2 text-[#a6e22e]'>
+                <div className='text-mono-green flex items-center gap-2'>
                   <ShieldCheck className='h-4 w-4' />
                   <span className='text-2xs font-mono tracking-widest uppercase'>
                     guard map
@@ -266,25 +282,25 @@ export const AtmPage: FC<Props> = ({ service }) => {
                 <ul className='text-2xs mt-3 space-y-2 font-mono text-[#7bbf8d]'>
                   <li className='flex justify-between border-b border-[#1d3626] pb-2'>
                     <span>pinOk</span>
-                    <span className='text-[#e6db74]'>payload === 1984</span>
+                    <span className='text-mono-yellow'>payload === 1984</span>
                   </li>
                   <li className='flex justify-between border-b border-[#1d3626] pb-2'>
                     <span>willLock</span>
-                    <span className='text-[#ff7b9c]'>attempts ≥ 2</span>
+                    <span className='text-mono-red'>attempts ≥ 2</span>
                   </li>
                   <li className='flex justify-between pb-2'>
                     <span>canWithdraw</span>
-                    <span className='text-[#66d9ef]'>amount ≤ balance</span>
+                    <span className='text-mono-cyan'>amount ≤ balance</span>
                   </li>
                 </ul>
                 <p className='mt-3 font-sans text-xs leading-relaxed text-[#8bb79b]'>
-                  Demo PIN: <span className='font-mono text-[#e6db74]'>1984</span>.
+                  Demo PIN: <span className='text-mono-yellow font-mono'>1984</span>.
                   The balance starts at €240.
                 </p>
               </div>
 
               <div className='border border-[#2f4d3a] bg-[#0a1810] p-5'>
-                <div className='flex items-center gap-2 text-[#e6db74]'>
+                <div className='text-mono-yellow flex items-center gap-2'>
                   <Banknote className='h-4 w-4' />
                   <span className='text-2xs font-mono tracking-widest uppercase'>
                     dispense delay
@@ -292,14 +308,14 @@ export const AtmPage: FC<Props> = ({ service }) => {
                 </div>
                 <p className='mt-2 font-sans text-xs leading-relaxed text-[#8bb79d]'>
                   Withdrawals enter{' '}
-                  <span className='font-mono text-[#66d9ef]'>dispensing</span> for
+                  <span className='text-mono-cyan font-mono'>dispensing</span> for
                   1.1 seconds. The balance only changes when that delayed transition
                   fires.
                 </p>
                 <button
                   type='button'
                   onClick={() => service.send('CANCEL')}
-                  className='text-2xs mt-4 inline-flex cursor-pointer items-center gap-2 font-mono text-[#5f8e70] hover:text-[#a6e22e]'
+                  className='text-2xs hover:text-mono-green mt-4 inline-flex cursor-pointer items-center gap-2 font-mono text-[#5f8e70]'
                 >
                   <Lock className='h-3.5 w-3.5' /> cancel session
                 </button>
@@ -309,7 +325,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                 {locked =>
                   locked ? (
                     <div className='border border-[#5a3340] bg-[#1c0d14] p-5'>
-                      <div className='flex items-center gap-2 text-[#ff7b9c]'>
+                      <div className='text-mono-red flex items-center gap-2'>
                         <Lock className='h-4 w-4' />
                         <span className='text-2xs font-mono tracking-widest uppercase'>
                           terminal blocked
@@ -322,7 +338,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                       <button
                         type='button'
                         onClick={() => service.send('RESET')}
-                        className='mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded border border-[#7a3a4a] bg-[#2a1420] py-2.5 font-mono text-xs font-bold text-[#ff7b9c] transition hover:bg-[#3a1b2a]'
+                        className='text-mono-red mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded border border-[#7a3a4a] bg-[#2a1420] py-2.5 font-mono text-xs font-bold transition hover:bg-[#3a1b2a]'
                       >
                         <RotateCcw className='h-4 w-4' /> RESET TERMINAL
                       </button>

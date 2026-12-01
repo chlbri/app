@@ -2,6 +2,10 @@ import { createFileRoute } from '@tanstack/react-router';
 import { PomodoroPage } from './-page';
 import { createPomodoroService } from './-service';
 
+/**
+ * File-based route for the pomodoro example, mounting {@linkcode PomodoroPage}
+ * with a dedicated machine service exposed through route context.
+ */
 export const Route = createFileRoute('/machines/pomodoro/')({
   context: () => ({ machineService: createPomodoroService() }),
   head: () => ({

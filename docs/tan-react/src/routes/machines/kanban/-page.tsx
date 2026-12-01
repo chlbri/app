@@ -14,20 +14,42 @@ import {
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { KanbanService } from './-service';
 
+/**
+ * Props for the {@linkcode KanbanPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode KanbanService} that drives the board.
+ */
 type Props = { service: KanbanService };
 
+/**
+ * The five board columns in workflow order, each pairing a machine state key
+ * with its label and accent colors.
+ */
 const COLUMNS = [
   { key: 'backlog', label: 'Backlog', color: 'border-[#4a4a4a] text-[#b9b9b9]' },
   {
     key: 'inProgress',
     label: 'In progress',
-    color: 'border-[#66d9ef] text-[#66d9ef]',
+    color: 'border-mono-cyan text-mono-cyan',
   },
-  { key: 'blocked', label: 'Blocked', color: 'border-[#ff7b9c] text-[#ff7b9c]' },
-  { key: 'inReview', label: 'In review', color: 'border-[#e6db74] text-[#e6db74]' },
-  { key: 'done', label: 'Done', color: 'border-[#a6e22e] text-[#a6e22e]' },
+  { key: 'blocked', label: 'Blocked', color: 'border-mono-red text-mono-red' },
+  {
+    key: 'inReview',
+    label: 'In review',
+    color: 'border-mono-yellow text-mono-yellow',
+  },
+  { key: 'done', label: 'Done', color: 'border-mono-green text-mono-green' },
 ] as const;
 
+/**
+ * Renders the kanban example page: a five-column board, a summary of column
+ * moves and the ticket action buttons that send machine events.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode KanbanService} provided by the route.
+ *
+ * @returns The interactive kanban board page.
+ */
 export const KanbanPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -47,7 +69,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#8f8a7c] transition-colors hover:text-[#fd971f]'
+              className='hover:text-mono-orange inline-flex items-center gap-2 font-mono text-xs text-[#8f8a7c] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -58,13 +80,13 @@ export const KanbanPage: FC<Props> = ({ service }) => {
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <p className='font-mono text-xs tracking-[0.3em] text-[#fd971f] uppercase'>
+              <p className='text-mono-orange font-mono text-xs tracking-[0.3em] uppercase'>
                 // board · sprint 14
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
                 The board is
                 <br />
-                the <span className='text-[#fd971f]'>transition map.</span>
+                the <span className='text-mono-orange'>transition map.</span>
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#bdb5a0]'>
                 One ticket, five columns. The card cannot jump to done; blocking is a
@@ -77,7 +99,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
               </p>
               <Wrapper selector={s => s.context.moves}>
                 {moves => (
-                  <p className='font-mono text-4xl font-bold text-[#fd971f]'>
+                  <p className='text-mono-orange font-mono text-4xl font-bold'>
                     {moves}
                   </p>
                 )}
@@ -117,7 +139,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                           {isActive ? (
                             <div className='rounded-xl border border-[#4a4330] bg-[#262218] p-3 shadow-lg shadow-black/30'>
                               <div className='flex items-start justify-between gap-2'>
-                                <span className='text-3xs rounded bg-[#fd971f]/20 px-1.5 py-0.5 font-mono text-[#fd971f]'>
+                                <span className='text-3xs bg-mono-orange/20 text-mono-orange rounded px-1.5 py-0.5 font-mono'>
                                   FEAT
                                 </span>
                                 <Columns3 className='h-3.5 w-3.5 text-[#8f8a7c]' />
@@ -134,7 +156,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                               </p>
                               <div className='mt-3 h-1 overflow-hidden rounded-full bg-[#3a3426]'>
                                 <div
-                                  className='h-full rounded-full bg-[#fd971f] transition-all'
+                                  className='bg-mono-orange h-full rounded-full transition-all'
                                   style={{
                                     width: `${((columnIndex + 1) / 5) * 100}%`,
                                   }}
@@ -175,7 +197,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                       type='button'
                       onClick={() => service.send('START')}
                       disabled={disabled}
-                      className='inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#fd971f] px-4 py-2.5 font-mono text-xs font-bold text-[#11100d] transition hover:bg-[#ffad4d] disabled:cursor-not-allowed disabled:opacity-30'
+                      className='bg-mono-orange inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 font-mono text-xs font-bold text-[#11100d] transition hover:bg-[#ffad4d] disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       START <ArrowRight className='h-4 w-4' />
                     </button>
@@ -187,7 +209,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                       type='button'
                       onClick={() => service.send('BLOCK')}
                       disabled={disabled}
-                      className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] px-4 py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a161b] disabled:cursor-not-allowed disabled:opacity-30'
+                      className='text-mono-red inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] px-4 py-2.5 font-mono text-xs transition hover:bg-[#2a161b] disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       <AlertOctagon className='h-4 w-4' /> BLOCK
                     </button>
@@ -199,7 +221,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                       type='button'
                       onClick={() => service.send('UNBLOCK')}
                       disabled={disabled}
-                      className='cursor-pointer rounded-xl border border-[#66d9ef]/40 bg-[#66d9ef]/10 px-4 py-2.5 font-mono text-xs text-[#66d9ef] transition hover:bg-[#66d9ef]/20 disabled:cursor-not-allowed disabled:opacity-30'
+                      className='border-mono-cyan/40 bg-mono-cyan/10 text-mono-cyan hover:bg-mono-cyan/20 cursor-pointer rounded-xl border px-4 py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       UNBLOCK
                     </button>
@@ -211,7 +233,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                       type='button'
                       onClick={() => service.send('REVIEW')}
                       disabled={disabled}
-                      className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e6db74]/40 bg-[#e6db74]/10 px-4 py-2.5 font-mono text-xs text-[#e6db74] transition hover:bg-[#e6db74]/20 disabled:cursor-not-allowed disabled:opacity-30'
+                      className='border-mono-yellow/40 bg-mono-yellow/10 text-mono-yellow hover:bg-mono-yellow/20 inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       <Eye className='h-4 w-4' /> REVIEW
                     </button>
@@ -223,7 +245,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                       type='button'
                       onClick={() => service.send('APPROVE')}
                       disabled={disabled}
-                      className='inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#a6e22e] px-4 py-2.5 font-mono text-xs font-bold text-[#11100d] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
+                      className='bg-mono-green inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 font-mono text-xs font-bold text-[#11100d] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       <Check className='h-4 w-4' /> APPROVE
                     </button>
@@ -273,7 +295,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                           key={column}
                           className={`rounded border px-2 py-1 ${
                             column === state
-                              ? 'border-[#fd971f]/50 text-[#fd971f]'
+                              ? 'border-mono-orange/50 text-mono-orange'
                               : 'border-[#332f22]'
                           }`}
                         >

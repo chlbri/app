@@ -8,6 +8,37 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.1.0] - 01/12/2026** => _02:17_
+
+</summary>
+
+### Features
+
+- **Machine gallery**: Add twenty complete machine examples to the documentation
+  site, each with its own route-owned interpreter, page and visual language.
+
+### Documentation
+
+- **JSDoc**: Document the exported services, routes, page components, helpers and
+  shared components of the machine gallery.
+
+### Refactor
+
+- **Styling**: Replace arbitrary Tailwind values with canonical theme tokens,
+  `bg-linear-*` gradients and scale-based spacing across the machine pages.
+
+### Dependencies
+
+- **Workspace Dependencies**: Bump every workspace package to 4.1.0 to keep the
+  release aligned. No runtime change in `@bemedev/app`.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.0.2] - 30/11/2026** => _19:50_
 
 </summary>

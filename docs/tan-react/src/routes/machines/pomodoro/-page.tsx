@@ -13,10 +13,28 @@ import {
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { PomodoroService } from './-service';
 
+/**
+ * Props for the {@linkcode PomodoroPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode PomodoroService} that drives the timer.
+ */
 type Props = { service: PomodoroService };
 
+/**
+ * Total ticks each phase starts from, used as the denominator for the
+ * circular progress ring.
+ */
 const TOTAL = { focus: 25, short: 5, long: 15 };
 
+/**
+ * Renders the pomodoro example page: a circular countdown ring, session dots
+ * and controls to start, pause, resume, skip and reset the machine.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode PomodoroService} provided by the route.
+ *
+ * @returns The interactive pomodoro timer page.
+ */
 export const PomodoroPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -26,13 +44,13 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
       <div className='relative overflow-hidden bg-[#170b0d] text-[#fff1ed]'>
         <div
           aria-hidden='true'
-          className='pointer-events-none absolute top-16 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-[#ff7b9c]/10 blur-3xl'
+          className='bg-mono-red/10 pointer-events-none absolute top-16 left-1/2 h-136 w-136 -translate-x-1/2 rounded-full blur-3xl'
         />
         <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#a3797f] transition-colors hover:text-[#ff7b9c]'
+              className='hover:text-mono-red inline-flex items-center gap-2 font-mono text-xs text-[#a3797f] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -65,13 +83,13 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
           </div>
 
           <header className='mt-10 text-center'>
-            <p className='font-mono text-xs tracking-[0.3em] text-[#ff7b9c] uppercase'>
+            <p className='text-mono-red font-mono text-xs tracking-[0.3em] uppercase'>
               // kitchen timer
             </p>
             <h1 className='mt-2 font-serif text-5xl font-bold tracking-tight sm:text-7xl'>
               Twenty-five
               <br />
-              <span className='text-[#ff7b9c] italic'>honest</span> ticks.
+              <span className='text-mono-red italic'>honest</span> ticks.
             </h1>
             <p className='mx-auto mt-3 max-w-lg font-sans text-sm leading-relaxed text-[#c9a1a7]'>
               The clock is not an interval in the component. It is the machine
@@ -151,7 +169,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                           <span
                             key={index}
                             className={`h-2 w-2 rounded-full ${
-                              index < sessions % 4 ? 'bg-[#a6e22e]' : 'bg-white/15'
+                              index < sessions % 4 ? 'bg-mono-green' : 'bg-white/15'
                             }`}
                           />
                         ))}
@@ -175,7 +193,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                       <button
                         type='button'
                         onClick={() => service.send('START')}
-                        className='col-span-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#ff7b9c] py-4 font-sans text-base font-bold text-[#170b0d] transition hover:bg-[#ff9db5]'
+                        className='bg-mono-red col-span-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl py-4 font-sans text-base font-bold text-[#170b0d] transition hover:bg-[#ff9db5]'
                       >
                         <Play className='h-5 w-5' /> Start focus block
                       </button>
@@ -183,7 +201,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                       <button
                         type='button'
                         onClick={() => service.send('RESUME')}
-                        className='col-span-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#a6e22e] py-4 font-sans text-base font-bold text-[#170b0d] transition hover:bg-[#b9f054]'
+                        className='bg-mono-green col-span-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl py-4 font-sans text-base font-bold text-[#170b0d] transition hover:bg-[#b9f054]'
                       >
                         <Play className='h-5 w-5' /> Resume
                       </button>
@@ -191,7 +209,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                       <button
                         type='button'
                         onClick={() => service.send('PAUSE')}
-                        className='col-span-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[#ff7b9c]/40 bg-[#ff7b9c]/10 py-4 font-sans text-base font-bold text-[#ff7b9c] transition hover:bg-[#ff7b9c]/20'
+                        className='border-mono-red/40 bg-mono-red/10 text-mono-red hover:bg-mono-red/20 col-span-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border py-4 font-sans text-base font-bold transition'
                       >
                         <Pause className='h-5 w-5' /> Pause
                       </button>
@@ -221,7 +239,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                   </span>
                   <Wrapper selector={s => s.context.sessions}>
                     {sessions => (
-                      <span className='font-mono text-sm font-bold text-[#ff7b9c]'>
+                      <span className='text-mono-red font-mono text-sm font-bold'>
                         {sessions}
                       </span>
                     )}
@@ -233,14 +251,14 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                   </span>
                   <Wrapper selector={s => s.context.totalFocus}>
                     {totalFocus => (
-                      <span className='font-mono text-sm font-bold text-[#a6e22e]'>
+                      <span className='text-mono-green font-mono text-sm font-bold'>
                         {totalFocus}
                       </span>
                     )}
                   </Wrapper>
                 </div>
                 <div className='mt-4 flex items-start gap-2 rounded-xl border border-[#4a2a30] bg-[#170b0d] p-3'>
-                  <Coffee className='mt-0.5 h-4 w-4 shrink-0 text-[#e6db74]' />
+                  <Coffee className='text-mono-yellow mt-0.5 h-4 w-4 shrink-0' />
                   <Wrapper selector={s => s.context.message}>
                     {message => (
                       <p className='font-sans text-xs leading-relaxed text-[#c9a1a7]'>
@@ -256,7 +274,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                   why pause is not a boolean
                 </p>
                 <p className='mt-2 font-sans text-xs leading-relaxed text-[#c9a1a7]'>
-                  Leaving <code className='font-mono text-[#e6db74]'>focus</code>{' '}
+                  Leaving <code className='text-mono-yellow font-mono'>focus</code>{' '}
                   cancels the tick timer. The paused state holds the remaining ticks
                   until RESUME routes back to the right phase.
                 </p>
@@ -271,6 +289,14 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
   );
 };
 
+/**
+ * Resolves the denominator used for the ring progress in a given phase.
+ *
+ * @param phase - Current phase key (`focus`, `short` or `long`).
+ * @param remaining - Ticks left, used as a floor during break phases.
+ *
+ * @returns The total ticks the phase started from.
+ */
 function focusedTotal(phase: string, remaining: number) {
   if (phase === 'focus') return TOTAL.focus;
   if (phase === 'short') return Math.max(TOTAL.short, remaining);

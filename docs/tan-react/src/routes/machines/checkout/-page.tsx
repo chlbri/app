@@ -14,9 +14,20 @@ import {
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { CheckoutService } from './-service';
 
+/**
+ * Props accepted by {@linkcode CheckoutPage}.
+ */
 type Props = { service: CheckoutService };
 
+/**
+ * Ordered funnel steps rendered in the progress tracker.
+ */
 const STEPS = ['cart', 'shipping', 'payment', 'processing', 'success'] as const;
+
+/**
+ * Human-readable labels for each machine state, shown in the tracker and
+ * receipt.
+ */
 const LABELS: Record<string, string> = {
   cart: 'Basket',
   shipping: 'Shipping',
@@ -26,12 +37,25 @@ const LABELS: Record<string, string> = {
   failed: 'Declined',
 };
 
+/**
+ * Catalog shown on the shelf; each entry's `price` is sent with the `ADD`
+ * event.
+ */
 const PRODUCTS = [
   { name: 'Field notebook', price: 18 },
   { name: 'Mechanical pencil', price: 9 },
   { name: 'Desk lamp', price: 32 },
 ] as const;
 
+/**
+ * Interactive checkout funnel demo.
+ *
+ * Renders the product shelf, the step tracker, navigation controls and a live
+ * receipt, driven by the route-provided {@linkcode CheckoutService}.
+ *
+ * @param props - Component props.
+ * @param props.service - Synchronous interpreter supplied by the route.
+ */
 export const CheckoutPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -51,7 +75,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#8da08f] transition-colors hover:text-[#a6e22e]'
+              className='hover:text-mono-green inline-flex items-center gap-2 font-mono text-xs text-[#8da08f] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -62,13 +86,13 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <p className='font-mono text-xs tracking-[0.3em] text-[#a6e22e] uppercase'>
+              <p className='text-mono-green font-mono text-xs tracking-[0.3em] uppercase'>
                 // order desk
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
                 A purchase,
                 <br />
-                <span className='text-[#a6e22e]'>in order.</span>
+                <span className='text-mono-green'>in order.</span>
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#a8bda9]'>
                 Every step exists only after the previous one completed. The cart
@@ -81,7 +105,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
               </p>
               <Wrapper selector={s => s.context.total}>
                 {total => (
-                  <p className='font-mono text-4xl font-bold text-[#e6db74]'>
+                  <p className='text-mono-yellow font-mono text-4xl font-bold'>
                     €{total}
                   </p>
                 )}
@@ -115,7 +139,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                         <div
                           className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 py-2 ${
                             active
-                              ? 'border-[#a6e22e]/60 bg-[#a6e22e]/10'
+                              ? 'border-mono-green/60 bg-mono-green/10'
                               : done
                                 ? 'border-[#2e4433] bg-[#152119]'
                                 : 'border-[#223026] bg-[#0d1510]'
@@ -124,9 +148,9 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                           <span
                             className={`text-3xs flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono ${
                               done
-                                ? 'border-[#a6e22e] bg-[#a6e22e] text-[#101812]'
+                                ? 'border-mono-green bg-mono-green text-[#101812]'
                                 : active
-                                  ? 'border-[#a6e22e] text-[#a6e22e]'
+                                  ? 'border-mono-green text-mono-green'
                                   : 'border-[#3a5240] text-[#6d846f]'
                             }`}
                           >
@@ -160,7 +184,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                     onClick={() =>
                       service.send({ type: 'ADD', payload: product.price })
                     }
-                    className='group flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#2e4433] bg-[#101812] px-4 py-3 text-left transition hover:border-[#a6e22e]/40 hover:bg-[#17261b]'
+                    className='group hover:border-mono-green/40 flex w-full cursor-pointer items-center justify-between rounded-xl border border-[#2e4433] bg-[#101812] px-4 py-3 text-left transition hover:bg-[#17261b]'
                   >
                     <span>
                       <span className='block font-sans text-sm font-semibold'>
@@ -170,7 +194,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                         add to basket
                       </span>
                     </span>
-                    <span className='font-mono text-sm text-[#e6db74]'>
+                    <span className='text-mono-yellow font-mono text-sm'>
                       €{product.price}
                     </span>
                   </button>
@@ -203,7 +227,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                       type='button'
                       onClick={() => service.send('NEXT')}
                       disabled={disabled}
-                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#a6e22e] py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
+                      className='bg-mono-green inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       NEXT <ArrowRight className='h-4 w-4' />
                     </button>
@@ -215,7 +239,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                       type='button'
                       onClick={() => service.send('PAY')}
                       disabled={disabled}
-                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e6db74] py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#f1e894] disabled:cursor-not-allowed disabled:opacity-30'
+                      className='bg-mono-yellow inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#f1e894] disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       <CreditCard className='h-4 w-4' /> PAY
                     </button>
@@ -235,7 +259,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                       type='button'
                       onClick={() => service.send(failed ? 'RETRY' : 'FAIL')}
                       disabled={disabled}
-                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5c3038] py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a151a] disabled:cursor-not-allowed disabled:opacity-30'
+                      className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5c3038] py-2.5 font-mono text-xs transition hover:bg-[#2a151a] disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       <X className='h-4 w-4' /> {failed ? 'RETRY' : 'FAIL'}
                     </button>

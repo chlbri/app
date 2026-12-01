@@ -8,6 +8,22 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.1.0] - 01/12/2026** => _02:17_
+
+</summary>
+
+### Dependencies
+
+- **Workspace Dependencies**: Bump version to 4.1.0 to align with the workspace
+  release of `@bemedev/app`. No runtime change.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.0.2] - 30/11/2026** => _19:50_
 
 </summary>

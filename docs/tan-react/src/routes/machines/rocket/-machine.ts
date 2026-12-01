@@ -1,6 +1,11 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
 
+/**
+ * Fuel consumed at ignition, in percentage points.
+ *
+ * Also the minimum fuel required by the {@linkcode rocketMachine} launch guard.
+ */
 export const CONSO = 30;
 
 /**

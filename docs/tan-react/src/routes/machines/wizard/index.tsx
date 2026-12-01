@@ -1,7 +1,11 @@
-import { createWizardService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { WizardPage } from './-page';
+import { createWizardService } from './-service';
 
+/**
+ * File-based route for the wizard example, mounting {@linkcode WizardPage}
+ * with a dedicated machine service exposed through route context.
+ */
 export const Route = createFileRoute('/machines/wizard/')({
   context: () => ({ machineService: createWizardService() }),
   head: () => ({

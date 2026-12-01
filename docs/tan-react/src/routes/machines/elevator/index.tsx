@@ -2,6 +2,11 @@ import { createElevatorService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { ElevatorPage } from './-page';
 
+/**
+ * File route for `/machines/elevator`, seeding the route context with a fresh
+ * service from {@linkcode createElevatorService} and rendering
+ * {@linkcode ElevatorPage}.
+ */
 export const Route = createFileRoute('/machines/elevator/')({
   context: () => ({ machineService: createElevatorService() }),
   head: () => ({

@@ -2,6 +2,11 @@ import { createCoffeeService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { CoffeePage } from './-page';
 
+/**
+ * File route for `/machines/coffee`, seeding the route context with a fresh
+ * service from {@linkcode createCoffeeService} and rendering
+ * {@linkcode CoffeePage}.
+ */
 export const Route = createFileRoute('/machines/coffee/')({
   context: () => ({ machineService: createCoffeeService() }),
   head: () => ({

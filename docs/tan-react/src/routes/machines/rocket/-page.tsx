@@ -14,12 +14,43 @@ import { MachineFooter, useStartMachine } from '../-components/shared';
 import { CONSO } from './-machine';
 import type { RocketService } from './-service';
 
+/**
+ * Props for the {@linkcode RocketPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode RocketService} that drives the sequence.
+ */
 type Props = { service: RocketService };
 
+/**
+ * Returns `true` when the machine is in its countdown phase.
+ *
+ * @param state - Current machine state value.
+ */
 const isCounting = (state: string) => state === 'countdown';
+
+/**
+ * Returns `true` when the vehicle is airborne (`launched` or `orbit`).
+ *
+ * @param state - Current machine state value.
+ */
 const isFlying = (state: string) => state === 'launched' || state === 'orbit';
+
+/**
+ * Returns `true` when the launch was aborted.
+ *
+ * @param state - Current machine state value.
+ */
 const isAborted = (state: string) => state === 'aborted';
 
+/**
+ * Renders the rocket example page: a live countdown, fuel gauge and controls
+ * to run preflight, launch, abort, separate stages and reset the sequence.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode RocketService} provided by the route.
+ *
+ * @returns The interactive launch-sequence page.
+ */
 export const RocketPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -157,7 +188,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('LAUNCH')}
                         disabled={disabled}
-                        className='text-mono-orange hover:bg-mono-orange/20 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#fd971f]/40 bg-[#fd971f]/10 px-4 py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
+                        className='text-mono-orange hover:bg-mono-orange/20 border-mono-orange/40 bg-mono-orange/10 inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Flame className='h-4 w-4' /> LAUNCH
                       </button>
@@ -173,7 +204,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('ABORT')}
                         disabled={disabled}
-                        className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#5a2d3a] bg-[#1c0f17] px-4 py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a1620] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='text-mono-red inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#5a2d3a] bg-[#1c0f17] px-4 py-2.5 font-mono text-xs transition hover:bg-[#2a1620] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <ShieldAlert className='h-4 w-4' /> ABORT
                       </button>
@@ -185,7 +216,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('SEPARATE')}
                         disabled={disabled}
-                        className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#66d9ef]/40 bg-[#66d9ef]/10 px-4 py-2.5 font-mono text-xs text-[#66d9ef] transition hover:bg-[#66d9ef]/20 disabled:cursor-not-allowed disabled:opacity-30'
+                        className='border-mono-cyan/40 bg-mono-cyan/10 text-mono-cyan hover:bg-mono-cyan/20 inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Orbit className='h-4 w-4' /> SEPARATE
                       </button>
@@ -202,7 +233,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
               </div>
             </div>
 
-            <div className='relative flex min-h-120 items-end justify-center overflow-hidden rounded-3xl border border-[#2d354a] bg-gradient-to-b from-[#0b1120] via-[#0a0f1c] to-[#151017] p-6'>
+            <div className='relative flex min-h-120 items-end justify-center overflow-hidden rounded-3xl border border-[#2d354a] bg-linear-to-b from-[#0b1120] via-[#0a0f1c] to-[#151017] p-6'>
               <div className='absolute bottom-0 h-12 w-full border-t border-[#2d354a] bg-[#0e1422]' />
               <div
                 aria-hidden='true'
@@ -225,14 +256,14 @@ export const RocketPage: FC<Props> = ({ service }) => {
                       }`}
                     >
                       <div className='relative mx-auto h-56 w-20'>
-                        <div className='absolute top-0 left-1/2 h-20 w-10 -translate-x-1/2 rounded-t-full border border-[#4a5570] bg-gradient-to-b from-[#d9e2f5] to-[#8b97b3]' />
-                        <div className='absolute top-16 left-1/2 h-28 w-16 -translate-x-1/2 rounded-t-lg border border-[#4a5570] bg-gradient-to-b from-[#eef2ff] to-[#9aa6c4]' />
-                        <div className='absolute top-24 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full border-2 border-[#66d9ef] bg-[#0a0f1c]' />
-                        <div className='absolute top-24 left-0 h-16 w-7 rounded-bl-2xl border border-[#fd971f]/60 bg-[#b55f17]' />
-                        <div className='absolute top-24 right-0 h-16 w-7 rounded-br-2xl border border-[#fd971f]/60 bg-[#b55f17]' />
+                        <div className='absolute top-0 left-1/2 h-20 w-10 -translate-x-1/2 rounded-t-full border border-[#4a5570] bg-linear-to-b from-[#d9e2f5] to-[#8b97b3]' />
+                        <div className='absolute top-16 left-1/2 h-28 w-16 -translate-x-1/2 rounded-t-lg border border-[#4a5570] bg-linear-to-b from-[#eef2ff] to-[#9aa6c4]' />
+                        <div className='border-mono-cyan absolute top-24 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full border-2 bg-[#0a0f1c]' />
+                        <div className='border-mono-orange/60 absolute top-24 left-0 h-16 w-7 rounded-bl-2xl border bg-[#b55f17]' />
+                        <div className='border-mono-orange/60 absolute top-24 right-0 h-16 w-7 rounded-br-2xl border bg-[#b55f17]' />
                         <div className='absolute top-40 left-1/2 h-10 w-10 -translate-x-1/2 rounded-b-full bg-[#3a4258]' />
                         {counting || flying ? (
-                          <div className='absolute top-48 left-1/2 h-16 w-8 -translate-x-1/2 rounded-b-full bg-gradient-to-b from-[#fd971f] via-[#e6db74] to-transparent blur-[1px] motion-safe:animate-pulse' />
+                          <div className='from-mono-orange via-mono-yellow absolute top-48 left-1/2 h-16 w-8 -translate-x-1/2 rounded-b-full bg-linear-to-b to-transparent blur-[1px] motion-safe:animate-pulse' />
                         ) : null}
                       </div>
                       <p className='text-2xs mt-6 text-center font-mono tracking-[0.3em] text-[#7c86a3] uppercase'>
@@ -255,10 +286,10 @@ export const RocketPage: FC<Props> = ({ service }) => {
                   return (
                     <div className='text-2xs absolute top-5 left-5 space-y-1 font-mono text-[#7c86a3]'>
                       <p>PAD 07 · 28.6°N</p>
-                      <p className={counting ? 'text-[#e6db74]' : ''}>
+                      <p className={counting ? 'text-mono-yellow' : ''}>
                         COUNTDOWN {counting ? 'ACTIVE' : 'IDLE'}
                       </p>
-                      <p className={flying ? 'text-[#66d9ef]' : ''}>
+                      <p className={flying ? 'text-mono-cyan' : ''}>
                         TELEMETRY {flying ? 'LIVE' : 'STANDBY'}
                       </p>
                     </div>
@@ -267,7 +298,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
               </Wrapper>
 
               <div className='text-2xs absolute top-5 right-5 flex items-center gap-2 font-mono text-[#7c86a3]'>
-                <Rocket className='h-4 w-4 text-[#fd971f]' /> A-07
+                <Rocket className='text-mono-orange h-4 w-4' /> A-07
               </div>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
 
+/** Demo keypad code compared against incoming `CODE` payloads. */
 const SECRET = '1984';
 
 /**

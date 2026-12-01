@@ -8,6 +8,7 @@ import { createCoffeeService } from '../routes/machines/coffee/-service';
 import { createDeskLampService } from '../routes/machines/desk-lamp/-service';
 import { createDoorLockService } from '../routes/machines/door-lock/-service';
 import { createElevatorService } from '../routes/machines/elevator/-service';
+import { createGarageDoorService } from '../routes/machines/garage-door/-service';
 import { createKanbanService } from '../routes/machines/kanban/-service';
 import { createMediaPlayerService } from '../routes/machines/media-player/-service';
 import { createNetworkService } from '../routes/machines/network/-service';
@@ -17,7 +18,6 @@ import { createPomodoroService } from '../routes/machines/pomodoro/-service';
 import { createRocketService } from '../routes/machines/rocket/-service';
 import { createThermostatService } from '../routes/machines/thermostat/-service';
 import { createTrafficLightService } from '../routes/machines/traffic-light/-service';
-import { createTurnstileService } from '../routes/machines/turnstile/-service';
 import { createVendingService } from '../routes/machines/vending/-service';
 import { createWashingService } from '../routes/machines/washing/-service';
 import { createWizardService } from '../routes/machines/wizard/-service';
@@ -125,14 +125,19 @@ describe('#06 => thermostat', () => {
   });
 });
 
-describe('#07 => turnstile', () => {
-  test('unlocks on tap and records the passage', () => {
-    const service = start(createTurnstileService());
-    service.send('TAP');
-    expect(service.value).toBe('unlocked');
-    service.send('PUSH');
-    expect(service.value).toBe('locked');
-    expect(service.context.entries).toBe(1);
+describe('#07 => garage door', () => {
+  test('reverses mid-flight and arrives after the delay', async () => {
+    const service = start(createGarageDoorService());
+    expect(service.value).toBe('closed');
+    service.send('OPEN');
+    expect(service.value).toBe('opening');
+    service.send('CLOSE');
+    expect(service.value).toBe('closing');
+    service.send('OPEN');
+    expect(service.value).toBe('opening');
+    await wait(1_700);
+    expect(service.value).toBe('opened');
+    expect(service.context.opens).toBe(1);
     service.stop();
   });
 });

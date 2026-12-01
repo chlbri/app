@@ -15,14 +15,33 @@ import {
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { WashingService } from './-service';
 
+/**
+ * Props for the {@linkcode WashingPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode WashingService} that drives the drum.
+ */
 type Props = { service: WashingService };
 
+/**
+ * Ordered cycle phases, each with the label, icon and accent colour used by
+ * the progress dots and phase cards.
+ */
 const PHASES = [
-  { key: 'washing', label: 'Wash', icon: Droplets, color: 'text-[#66d9ef]' },
-  { key: 'rinsing', label: 'Rinse', icon: Waves, color: 'text-[#ae81ff]' },
-  { key: 'spinning', label: 'Spin', icon: Wind, color: 'text-[#a6e22e]' },
+  { key: 'washing', label: 'Wash', icon: Droplets, color: 'text-mono-cyan' },
+  { key: 'rinsing', label: 'Rinse', icon: Waves, color: 'text-mono-purple' },
+  { key: 'spinning', label: 'Spin', icon: Wind, color: 'text-mono-green' },
 ] as const;
 
+/**
+ * Renders the washing example page: a spinning drum that answers to the active
+ * phase, a wash/rinse/spin indicator, and controls for start, stop, door and
+ * reset.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode WashingService} provided by the route.
+ *
+ * @returns The interactive washing machine page.
+ */
 export const WashingPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -38,7 +57,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#78989c] transition-colors hover:text-[#66d9ef]'
+              className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#78989c] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -49,13 +68,13 @@ export const WashingPage: FC<Props> = ({ service }) => {
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <p className='font-mono text-xs tracking-[0.3em] text-[#66d9ef] uppercase'>
+              <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
                 // laundry 6 kg
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
                 Wash. Rinse.
                 <br />
-                <span className='text-[#66d9ef]'>Spin.</span>
+                <span className='text-mono-cyan'>Spin.</span>
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#a6c9ce]'>
                 The drum cannot skip a phase. A door guard turns a physical condition
@@ -69,7 +88,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
               </p>
               <Wrapper selector={s => s.context.cycles}>
                 {cycles => (
-                  <p className='font-mono text-4xl font-bold text-[#a6e22e]'>
+                  <p className='text-mono-green font-mono text-4xl font-bold'>
                     {cycles}
                   </p>
                 )}
@@ -78,7 +97,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
           </header>
 
           <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_0.95fr]'>
-            <div className='rounded-[2rem] border border-[#2c4b51] bg-gradient-to-b from-[#16282c] to-[#0c171a] p-6 shadow-2xl shadow-black/50'>
+            <div className='rounded-4xl border border-[#2c4b51] bg-linear-to-b from-[#16282c] to-[#0c171a] p-6 shadow-2xl shadow-black/50'>
               <div className='flex items-center justify-between'>
                 <span className='font-mono text-xs tracking-[0.25em] text-[#a6c9ce] uppercase'>
                   monokai washer
@@ -111,7 +130,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                             title={phase.label}
                             className={`h-2.5 w-2.5 rounded-full transition-colors ${
                               active
-                                ? 'bg-[#66d9ef] shadow-[0_0_10px_#66d9ef]'
+                                ? 'bg-mono-cyan shadow-[0_0_10px_#66d9ef]'
                                 : 'bg-[#274247]'
                             }`}
                           />
@@ -122,7 +141,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                 </Wrapper>
               </div>
 
-              <div className='relative mx-auto mt-7 flex aspect-square w-full max-w-sm items-center justify-center rounded-full border-[10px] border-[#395d63] bg-[#081114] shadow-inner'>
+              <div className='relative mx-auto mt-7 flex aspect-square w-full max-w-sm items-center justify-center rounded-full border-10 border-[#395d63] bg-[#081114] shadow-inner'>
                 <div className='absolute inset-5 overflow-hidden rounded-full border border-[#274247] bg-[radial-gradient(circle_at_50%_45%,#14383f,#071013_70%)]'>
                   <Wrapper
                     selector={({ value }) => {
@@ -142,14 +161,14 @@ export const WashingPage: FC<Props> = ({ service }) => {
                             : ''
                         }`}
                       >
-                        <span className='absolute top-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full bg-[#a6e22e]/50' />
-                        <span className='absolute bottom-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full bg-[#66d9ef]/50' />
-                        <span className='absolute top-1/2 left-2 h-3 w-8 -translate-y-1/2 rounded-full bg-[#ae81ff]/40' />
-                        <span className='absolute top-1/2 right-2 h-3 w-8 -translate-y-1/2 rounded-full bg-[#e6db74]/40' />
+                        <span className='bg-mono-green/50 absolute top-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full' />
+                        <span className='bg-mono-cyan/50 absolute bottom-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full' />
+                        <span className='bg-mono-purple/40 absolute top-1/2 left-2 h-3 w-8 -translate-y-1/2 rounded-full' />
+                        <span className='bg-mono-yellow/40 absolute top-1/2 right-2 h-3 w-8 -translate-y-1/2 rounded-full' />
                       </div>
                     )}
                   </Wrapper>
-                  <div className='absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0c2830] to-transparent' />
+                  <div className='absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-[#0c2830] to-transparent' />
                 </div>
                 <div className='relative text-center'>
                   <Wrapper
@@ -205,7 +224,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                           key={phase.key}
                           className={`rounded-xl border px-3 py-2 text-center transition-colors ${
                             active
-                              ? 'border-[#66d9ef]/50 bg-[#0f2c31]'
+                              ? 'border-mono-cyan/50 bg-[#0f2c31]'
                               : 'border-[#274247] bg-[#0c171a]'
                           }`}
                         >
@@ -246,7 +265,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('START')}
                         disabled={busy}
-                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#66d9ef] py-3 font-mono text-xs font-bold text-[#0b1315] transition hover:bg-[#8be4f4] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='bg-mono-cyan inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-3 font-mono text-xs font-bold text-[#0b1315] transition hover:bg-[#8be4f4] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Play className='h-4 w-4' /> START
                       </button>
@@ -290,7 +309,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('TOGGLE_DOOR')}
                         disabled={busy}
-                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#274247] py-3 font-mono text-xs text-[#e6db74] transition hover:bg-[#13282c] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='text-mono-yellow inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#274247] py-3 font-mono text-xs transition hover:bg-[#13282c] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         {doorOpen ? (
                           <DoorOpen className='h-4 w-4' />
@@ -319,7 +338,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                   <Wrapper selector={s => s.context.doorOpen}>
                     {doorOpen => (
                       <span
-                        className={`text-2xs font-mono ${doorOpen ? 'text-[#ff7b9c]' : 'text-[#a6e22e]'}`}
+                        className={`text-2xs font-mono ${doorOpen ? 'text-mono-red' : 'text-mono-green'}`}
                       >
                         {doorOpen ? 'open' : 'closed'}
                       </span>
@@ -344,7 +363,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                 </p>
                 <p className='mt-2 font-sans text-xs leading-relaxed text-[#78989c]'>
                   Every arrow is declared with an{' '}
-                  <code className='text-[#e6db74]'>after</code> delay. There is no
+                  <code className='text-mono-yellow'>after</code> delay. There is no
                   timer variable in this component.
                 </p>
               </div>

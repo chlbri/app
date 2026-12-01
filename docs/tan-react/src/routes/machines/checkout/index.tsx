@@ -1,7 +1,13 @@
-import { createCheckoutService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { CheckoutPage } from './-page';
+import { createCheckoutService } from './-service';
 
+/**
+ * File route for the checkout example.
+ *
+ * Exposes a fresh type {@linkcode CheckoutService} through route context and
+ * renders {@linkcode CheckoutPage} with it.
+ */
 export const Route = createFileRoute('/machines/checkout/')({
   context: () => ({ machineService: createCheckoutService() }),
   head: () => ({

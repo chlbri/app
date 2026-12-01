@@ -2,6 +2,11 @@ import { createDoorLockService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { DoorLockPage } from './-page';
 
+/**
+ * File route for `/machines/door-lock`, seeding the route context with a fresh
+ * service from {@linkcode createDoorLockService} and rendering
+ * {@linkcode DoorLockPage}.
+ */
 export const Route = createFileRoute('/machines/door-lock/')({
   context: () => ({ machineService: createDoorLockService() }),
   head: () => ({

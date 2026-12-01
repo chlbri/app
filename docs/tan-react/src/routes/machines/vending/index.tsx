@@ -1,7 +1,11 @@
-import { createVendingService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { VendingPage } from './-page';
+import { createVendingService } from './-service';
 
+/**
+ * File-based route for the vending example, mounting {@linkcode VendingPage}
+ * with a dedicated machine service exposed through route context.
+ */
 export const Route = createFileRoute('/machines/vending/')({
   context: () => ({ machineService: createVendingService() }),
   head: () => ({

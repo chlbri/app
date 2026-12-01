@@ -11,6 +11,14 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowUpRight, Boxes, Layers3, MousePointerClick } from 'lucide-react';
 import { useState } from 'react';
 
+/**
+ * Gallery index route at `/machines/`.
+ *
+ * Renders every example machine grouped by family, with filtering by family and
+ * aggregate state and event counts in the header.
+ *
+ * @see -- type {@linkcode MachineFamily}
+ */
 export const Route = createFileRoute('/machines/')({
   head: () => ({
     meta: [
@@ -162,18 +170,37 @@ export const Route = createFileRoute('/machines/')({
   },
 });
 
+/**
+ * Selected family filter, or `all` when the gallery is unfiltered.
+ */
 type Filter = MachineFamily | 'all';
 
+/**
+ * Total number of states across every machine in the gallery.
+ */
 const STATE_COUNT = MACHINES.reduce(
   (total, machine) => total + machine.states.length,
   0,
 );
 
+/**
+ * Total number of typed events across every machine in the gallery.
+ */
 const EVENT_COUNT = MACHINES.reduce(
   (total, machine) => total + machine.events.length,
   0,
 );
 
+/**
+ * Pill-shaped toggle used to filter the gallery by machine family.
+ *
+ * @param props - Component props.
+ * @param props.active - Whether the chip represents the currently active filter.
+ * @param props.children - Chip label content.
+ * @param props.onClick - Callback invoked when the chip is activated.
+ *
+ * @returns A button exposing its pressed state through `aria-pressed`.
+ */
 function FilterChip({
   active,
   children,
@@ -200,6 +227,17 @@ function FilterChip({
   );
 }
 
+/**
+ * Catalog card linking to a single machine page.
+ *
+ * @param props - Component props.
+ * @param props.index - Zero-based position used for the numbered badge.
+ * @param props.machine - Machine metadata rendered in the card.
+ *
+ * @returns An accent-tinted link card summarising the machine.
+ *
+ * @see {@linkcode MACHINES}
+ */
 function MachineCard({
   index,
   machine,

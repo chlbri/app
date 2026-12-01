@@ -1,7 +1,12 @@
-import { createThermostatService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { ThermostatPage } from './-page';
+import { createThermostatService } from './-service';
 
+/**
+ * File-based route for the thermostat example, mounting
+ * {@linkcode ThermostatPage} with a dedicated machine service exposed through
+ * route context.
+ */
 export const Route = createFileRoute('/machines/thermostat/')({
   context: () => ({ machineService: createThermostatService() }),
   head: () => ({

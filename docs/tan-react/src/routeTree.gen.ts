@@ -23,6 +23,7 @@ import { Route as MachinesCoffeeIndexRouteImport } from './routes/machines/coffe
 import { Route as MachinesDeskLampIndexRouteImport } from './routes/machines/desk-lamp/index'
 import { Route as MachinesDoorLockIndexRouteImport } from './routes/machines/door-lock/index'
 import { Route as MachinesElevatorIndexRouteImport } from './routes/machines/elevator/index'
+import { Route as MachinesGarageDoorIndexRouteImport } from './routes/machines/garage-door/index'
 import { Route as MachinesKanbanIndexRouteImport } from './routes/machines/kanban/index'
 import { Route as MachinesMediaPlayerIndexRouteImport } from './routes/machines/media-player/index'
 import { Route as MachinesNetworkIndexRouteImport } from './routes/machines/network/index'
@@ -31,7 +32,6 @@ import { Route as MachinesPomodoroIndexRouteImport } from './routes/machines/pom
 import { Route as MachinesRocketIndexRouteImport } from './routes/machines/rocket/index'
 import { Route as MachinesThermostatIndexRouteImport } from './routes/machines/thermostat/index'
 import { Route as MachinesTrafficLightIndexRouteImport } from './routes/machines/traffic-light/index'
-import { Route as MachinesTurnstileIndexRouteImport } from './routes/machines/turnstile/index'
 import { Route as MachinesVendingIndexRouteImport } from './routes/machines/vending/index'
 import { Route as MachinesWashingIndexRouteImport } from './routes/machines/washing/index'
 import { Route as MachinesWizardIndexRouteImport } from './routes/machines/wizard/index'
@@ -106,6 +106,11 @@ const MachinesElevatorIndexRoute = MachinesElevatorIndexRouteImport.update({
   path: '/machines/elevator/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MachinesGarageDoorIndexRoute = MachinesGarageDoorIndexRouteImport.update({
+  id: '/machines/garage-door/',
+  path: '/machines/garage-door/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MachinesKanbanIndexRoute = MachinesKanbanIndexRouteImport.update({
   id: '/machines/kanban/',
   path: '/machines/kanban/',
@@ -148,11 +153,6 @@ const MachinesTrafficLightIndexRoute =
     path: '/machines/traffic-light/',
     getParentRoute: () => rootRouteImport,
   } as any)
-const MachinesTurnstileIndexRoute = MachinesTurnstileIndexRouteImport.update({
-  id: '/machines/turnstile/',
-  path: '/machines/turnstile/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MachinesVendingIndexRoute = MachinesVendingIndexRouteImport.update({
   id: '/machines/vending/',
   path: '/machines/vending/',
@@ -184,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/machines/desk-lamp/': typeof MachinesDeskLampIndexRoute
   '/machines/door-lock/': typeof MachinesDoorLockIndexRoute
   '/machines/elevator/': typeof MachinesElevatorIndexRoute
+  '/machines/garage-door/': typeof MachinesGarageDoorIndexRoute
   '/machines/kanban/': typeof MachinesKanbanIndexRoute
   '/machines/media-player/': typeof MachinesMediaPlayerIndexRoute
   '/machines/network/': typeof MachinesNetworkIndexRoute
@@ -192,7 +193,6 @@ export interface FileRoutesByFullPath {
   '/machines/rocket/': typeof MachinesRocketIndexRoute
   '/machines/thermostat/': typeof MachinesThermostatIndexRoute
   '/machines/traffic-light/': typeof MachinesTrafficLightIndexRoute
-  '/machines/turnstile/': typeof MachinesTurnstileIndexRoute
   '/machines/vending/': typeof MachinesVendingIndexRoute
   '/machines/washing/': typeof MachinesWashingIndexRoute
   '/machines/wizard/': typeof MachinesWizardIndexRoute
@@ -212,6 +212,7 @@ export interface FileRoutesByTo {
   '/machines/desk-lamp': typeof MachinesDeskLampIndexRoute
   '/machines/door-lock': typeof MachinesDoorLockIndexRoute
   '/machines/elevator': typeof MachinesElevatorIndexRoute
+  '/machines/garage-door': typeof MachinesGarageDoorIndexRoute
   '/machines/kanban': typeof MachinesKanbanIndexRoute
   '/machines/media-player': typeof MachinesMediaPlayerIndexRoute
   '/machines/network': typeof MachinesNetworkIndexRoute
@@ -220,7 +221,6 @@ export interface FileRoutesByTo {
   '/machines/rocket': typeof MachinesRocketIndexRoute
   '/machines/thermostat': typeof MachinesThermostatIndexRoute
   '/machines/traffic-light': typeof MachinesTrafficLightIndexRoute
-  '/machines/turnstile': typeof MachinesTurnstileIndexRoute
   '/machines/vending': typeof MachinesVendingIndexRoute
   '/machines/washing': typeof MachinesWashingIndexRoute
   '/machines/wizard': typeof MachinesWizardIndexRoute
@@ -241,6 +241,7 @@ export interface FileRoutesById {
   '/machines/desk-lamp/': typeof MachinesDeskLampIndexRoute
   '/machines/door-lock/': typeof MachinesDoorLockIndexRoute
   '/machines/elevator/': typeof MachinesElevatorIndexRoute
+  '/machines/garage-door/': typeof MachinesGarageDoorIndexRoute
   '/machines/kanban/': typeof MachinesKanbanIndexRoute
   '/machines/media-player/': typeof MachinesMediaPlayerIndexRoute
   '/machines/network/': typeof MachinesNetworkIndexRoute
@@ -249,7 +250,6 @@ export interface FileRoutesById {
   '/machines/rocket/': typeof MachinesRocketIndexRoute
   '/machines/thermostat/': typeof MachinesThermostatIndexRoute
   '/machines/traffic-light/': typeof MachinesTrafficLightIndexRoute
-  '/machines/turnstile/': typeof MachinesTurnstileIndexRoute
   '/machines/vending/': typeof MachinesVendingIndexRoute
   '/machines/washing/': typeof MachinesWashingIndexRoute
   '/machines/wizard/': typeof MachinesWizardIndexRoute
@@ -271,6 +271,7 @@ export interface FileRouteTypes {
     | '/machines/desk-lamp/'
     | '/machines/door-lock/'
     | '/machines/elevator/'
+    | '/machines/garage-door/'
     | '/machines/kanban/'
     | '/machines/media-player/'
     | '/machines/network/'
@@ -279,7 +280,6 @@ export interface FileRouteTypes {
     | '/machines/rocket/'
     | '/machines/thermostat/'
     | '/machines/traffic-light/'
-    | '/machines/turnstile/'
     | '/machines/vending/'
     | '/machines/washing/'
     | '/machines/wizard/'
@@ -299,6 +299,7 @@ export interface FileRouteTypes {
     | '/machines/desk-lamp'
     | '/machines/door-lock'
     | '/machines/elevator'
+    | '/machines/garage-door'
     | '/machines/kanban'
     | '/machines/media-player'
     | '/machines/network'
@@ -307,7 +308,6 @@ export interface FileRouteTypes {
     | '/machines/rocket'
     | '/machines/thermostat'
     | '/machines/traffic-light'
-    | '/machines/turnstile'
     | '/machines/vending'
     | '/machines/washing'
     | '/machines/wizard'
@@ -327,6 +327,7 @@ export interface FileRouteTypes {
     | '/machines/desk-lamp/'
     | '/machines/door-lock/'
     | '/machines/elevator/'
+    | '/machines/garage-door/'
     | '/machines/kanban/'
     | '/machines/media-player/'
     | '/machines/network/'
@@ -335,7 +336,6 @@ export interface FileRouteTypes {
     | '/machines/rocket/'
     | '/machines/thermostat/'
     | '/machines/traffic-light/'
-    | '/machines/turnstile/'
     | '/machines/vending/'
     | '/machines/washing/'
     | '/machines/wizard/'
@@ -356,6 +356,7 @@ export interface RootRouteChildren {
   MachinesDeskLampIndexRoute: typeof MachinesDeskLampIndexRoute
   MachinesDoorLockIndexRoute: typeof MachinesDoorLockIndexRoute
   MachinesElevatorIndexRoute: typeof MachinesElevatorIndexRoute
+  MachinesGarageDoorIndexRoute: typeof MachinesGarageDoorIndexRoute
   MachinesKanbanIndexRoute: typeof MachinesKanbanIndexRoute
   MachinesMediaPlayerIndexRoute: typeof MachinesMediaPlayerIndexRoute
   MachinesNetworkIndexRoute: typeof MachinesNetworkIndexRoute
@@ -364,7 +365,6 @@ export interface RootRouteChildren {
   MachinesRocketIndexRoute: typeof MachinesRocketIndexRoute
   MachinesThermostatIndexRoute: typeof MachinesThermostatIndexRoute
   MachinesTrafficLightIndexRoute: typeof MachinesTrafficLightIndexRoute
-  MachinesTurnstileIndexRoute: typeof MachinesTurnstileIndexRoute
   MachinesVendingIndexRoute: typeof MachinesVendingIndexRoute
   MachinesWashingIndexRoute: typeof MachinesWashingIndexRoute
   MachinesWizardIndexRoute: typeof MachinesWizardIndexRoute
@@ -470,6 +470,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MachinesElevatorIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/machines/garage-door/': {
+      id: '/machines/garage-door/'
+      path: '/machines/garage-door'
+      fullPath: '/machines/garage-door/'
+      preLoaderRoute: typeof MachinesGarageDoorIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/machines/kanban/': {
       id: '/machines/kanban/'
       path: '/machines/kanban'
@@ -526,13 +533,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MachinesTrafficLightIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/machines/turnstile/': {
-      id: '/machines/turnstile/'
-      path: '/machines/turnstile'
-      fullPath: '/machines/turnstile/'
-      preLoaderRoute: typeof MachinesTurnstileIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/machines/vending/': {
       id: '/machines/vending/'
       path: '/machines/vending'
@@ -572,6 +572,7 @@ const rootRouteChildren: RootRouteChildren = {
   MachinesDeskLampIndexRoute: MachinesDeskLampIndexRoute,
   MachinesDoorLockIndexRoute: MachinesDoorLockIndexRoute,
   MachinesElevatorIndexRoute: MachinesElevatorIndexRoute,
+  MachinesGarageDoorIndexRoute: MachinesGarageDoorIndexRoute,
   MachinesKanbanIndexRoute: MachinesKanbanIndexRoute,
   MachinesMediaPlayerIndexRoute: MachinesMediaPlayerIndexRoute,
   MachinesNetworkIndexRoute: MachinesNetworkIndexRoute,
@@ -580,7 +581,6 @@ const rootRouteChildren: RootRouteChildren = {
   MachinesRocketIndexRoute: MachinesRocketIndexRoute,
   MachinesThermostatIndexRoute: MachinesThermostatIndexRoute,
   MachinesTrafficLightIndexRoute: MachinesTrafficLightIndexRoute,
-  MachinesTurnstileIndexRoute: MachinesTurnstileIndexRoute,
   MachinesVendingIndexRoute: MachinesVendingIndexRoute,
   MachinesWashingIndexRoute: MachinesWashingIndexRoute,
   MachinesWizardIndexRoute: MachinesWizardIndexRoute,

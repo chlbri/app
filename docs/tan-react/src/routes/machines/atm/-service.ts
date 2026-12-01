@@ -2,8 +2,21 @@ import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
 import { atmMachine } from './-machine';
 
+/**
+ * Interpreter handle for the ATM machine, carrying its full state and
+ * context typing.
+ *
+ * Derived with type {@linkcode SyncInterpreterFrom} from
+ * {@linkcode atmMachine}.
+ */
 export type AtmService = SyncInterpreterFrom<typeof atmMachine>;
 
+/**
+ * Creates a fresh ATM interpreter seeded with a €240 balance and an empty
+ * session.
+ *
+ * @returns A new type {@linkcode AtmService} ready to be started by the page.
+ */
 export const createAtmService = () =>
   interpret(atmMachine, {
     context: {

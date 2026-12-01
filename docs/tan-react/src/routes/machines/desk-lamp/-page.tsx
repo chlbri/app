@@ -5,8 +5,13 @@ import { ArrowLeft, Lightbulb, Power, RotateCcw } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { DeskLampService } from './-service';
 
+/**
+ * Props accepted by {@linkcode DeskLampPage}: the shared desk lamp service of
+ * type {@linkcode DeskLampService}.
+ */
 type Props = { service: DeskLampService };
 
+/** Human-readable label for each brightness level index. */
 const LEVEL_LABEL: Record<number, string> = {
   0: 'off',
   1: 'low',
@@ -15,10 +20,21 @@ const LEVEL_LABEL: Record<number, string> = {
   4: 'max',
 };
 
+/** Background glow opacity indexed by brightness level. */
 const GLOW_OPACITY = [0, 0.2, 0.4, 0.6, 0.85];
+
+/** Bulb colour for each brightness level index. */
 const LEVEL_COLOR = ['#3b4034', '#c9c17a', '#e6db74', '#f2e05a', '#f8e71c'];
+
+/** Step markers drawn along the brightness meter. */
 const METER_STEPS = [1, 2, 3, 4];
 
+/**
+ * Desk lamp page that renders the glow, bulb colour, brightness meter and
+ * switch controls driven by the lamp state machine.
+ *
+ * @param props - Page props; `props.service` is the desk lamp service to bind.
+ */
 export const DeskLampPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -30,7 +46,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#8e9585] transition-colors hover:text-[#e6db74]'
+              className='hover:text-mono-yellow inline-flex items-center gap-2 font-mono text-xs text-[#8e9585] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -45,7 +61,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <p className='font-mono text-xs tracking-[0.3em] text-[#e6db74] uppercase'>
+              <p className='text-mono-yellow font-mono text-xs tracking-[0.3em] uppercase'>
                 // one switch, five states
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
@@ -65,7 +81,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
               </p>
               <Wrapper selector={s => s.context.switches}>
                 {switches => (
-                  <p className='mt-1 font-mono text-2xl font-bold text-[#e6db74]'>
+                  <p className='text-mono-yellow mt-1 font-mono text-2xl font-bold'>
                     {switches}
                   </p>
                 )}
@@ -74,7 +90,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
           </header>
 
           <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
-            <div className='relative flex min-h-[26rem] items-center justify-center overflow-hidden rounded-3xl border border-[#3b4034] bg-gradient-to-b from-[#191c13] to-[#0d0f0a]'>
+            <div className='relative flex min-h-104 items-center justify-center overflow-hidden rounded-3xl border border-[#3b4034] bg-linear-to-b from-[#191c13] to-[#0d0f0a]'>
               <Wrapper selector={s => GLOW_OPACITY[s.context.level] ?? 0}>
                 {glowOpacity => (
                   <div
@@ -87,7 +103,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
 
               <div className='relative flex flex-col items-center'>
                 <div className='h-16 w-1.5 bg-[#3b4034]' />
-                <div className='h-16 w-40 rounded-t-[5rem] border border-[#4a503e] bg-gradient-to-b from-[#343a2c] to-[#191c13] shadow-xl shadow-black/50' />
+                <div className='h-16 w-40 rounded-t-[5rem] border border-[#4a503e] bg-linear-to-b from-[#343a2c] to-[#191c13] shadow-xl shadow-black/50' />
                 <Wrapper
                   selector={({ context }) => {
                     const level = context.level;
@@ -171,7 +187,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
                       <button
                         type='button'
                         onClick={() => service.send('TOGGLE')}
-                        className='inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e6db74] py-3 font-sans text-sm font-bold text-[#12140e] transition hover:bg-[#f0e78a]'
+                        className='bg-mono-yellow inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 font-sans text-sm font-bold text-[#12140e] transition hover:bg-[#f0e78a]'
                       >
                         {off ? (
                           <Lightbulb className='h-4 w-4' />
@@ -217,7 +233,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
                 <p className='mt-2 font-sans text-xs leading-relaxed text-[#aeb59f]'>
                   Five states, two events, zero delays. The whole behaviour fits in a
                   glance, and the glow you see is just a projection of{' '}
-                  <code className='font-mono text-[#e6db74]'>service.value</code>.
+                  <code className='text-mono-yellow font-mono'>service.value</code>.
                 </p>
               </div>
             </aside>

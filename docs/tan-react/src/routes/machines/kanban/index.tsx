@@ -1,7 +1,11 @@
-import { createKanbanService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { KanbanPage } from './-page';
+import { createKanbanService } from './-service';
 
+/**
+ * File-based route for the kanban example, mounting {@linkcode KanbanPage}
+ * with a dedicated machine service exposed through route context.
+ */
 export const Route = createFileRoute('/machines/kanban/')({
   context: () => ({ machineService: createKanbanService() }),
   head: () => ({

@@ -1,6 +1,9 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
 
+/**
+ * Demo PIN accepted by the `pinOk` guard.
+ */
 const PIN_CODE = 1984;
 
 /**

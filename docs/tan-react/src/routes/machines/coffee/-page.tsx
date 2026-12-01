@@ -5,8 +5,19 @@ import { ArrowLeft, Coffee, Droplets, Power, Sparkles, X } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { CoffeeService } from './-service';
 
+/**
+ * Props accepted by {@linkcode CoffeePage}: the shared coffee machine service
+ * of type {@linkcode CoffeeService}.
+ */
 type Props = { service: CoffeeService };
 
+/**
+ * Barista station page that renders the espresso machine, water and bean
+ * gauges, recipe controls and the live brewing pipeline.
+ *
+ * @param props - Page props; `props.service` is the coffee machine service
+ * to bind.
+ */
 export const CoffeePage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -62,7 +73,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
           </header>
 
           <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]'>
-            <div className='relative rounded-[2.5rem] border border-[#c8ad8e] bg-gradient-to-b from-[#e7d5bd] to-[#d8c1a2] p-5 shadow-2xl shadow-[#6b4a2a]/20 sm:p-8'>
+            <div className='relative rounded-[2.5rem] border border-[#c8ad8e] bg-linear-to-b from-[#e7d5bd] to-[#d8c1a2] p-5 shadow-2xl shadow-[#6b4a2a]/20 sm:p-8'>
               <Wrapper
                 selector={({ value }) => {
                   const state = String(value);
@@ -118,7 +129,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                 </div>
 
                 <div className='h-7 w-10 bg-[#4b3526]' />
-                <div className='relative h-24 w-44 overflow-hidden rounded-b-[2rem] border-4 border-[#4b3526] bg-[#f4eadc]'>
+                <div className='relative h-24 w-44 overflow-hidden rounded-b-4xl border-4 border-[#4b3526] bg-[#f4eadc]'>
                   <Wrapper
                     selector={({ value, context }) => {
                       const state = String(value);
@@ -130,7 +141,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                   >
                     {fill => (
                       <div
-                        className='absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#4a2a16] to-[#8a4b2a] transition-all duration-700'
+                        className='absolute inset-x-0 bottom-0 bg-linear-to-t from-[#4a2a16] to-[#8a4b2a] transition-all duration-700'
                         style={{ height: `${fill}%` }}
                       />
                     )}

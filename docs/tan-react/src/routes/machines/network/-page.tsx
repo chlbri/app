@@ -14,10 +14,27 @@ import {
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { NetworkService } from './-service';
 
+/**
+ * Props for the {@linkcode NetworkPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode NetworkService} that drives the handshake.
+ */
 type Props = { service: NetworkService };
 
+/**
+ * Signal-bar heights used to render the handshake strength indicator.
+ */
 const SIGNAL = [26, 40, 54, 68, 82, 96];
 
+/**
+ * Renders the network example page: a topology diagram, a signal-strength
+ * meter, socket controls and live attempt, packet and latency counters.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode NetworkService} provided by the route.
+ *
+ * @returns The interactive network handshake page.
+ */
 export const NetworkPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -38,7 +55,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#6f958f] transition-colors hover:text-[#66d9ef]'
+              className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#6f958f] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -53,13 +70,13 @@ export const NetworkPage: FC<Props> = ({ service }) => {
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <p className='font-mono text-xs tracking-[0.3em] text-[#66d9ef] uppercase'>
+              <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
                 // uplink 42
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
                 Success
                 <br />
-                or <span className='text-[#66d9ef]'>timeout.</span>
+                or <span className='text-mono-cyan'>timeout.</span>
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#8fbdb5]'>
                 The handshake is a race. Either an event arrives before the deadline,
@@ -88,7 +105,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                       <span
                         key={index}
                         className={`w-2 rounded-sm transition-all ${
-                          active ? 'bg-[#a6e22e]' : 'bg-[#243d3b]'
+                          active ? 'bg-mono-green' : 'bg-[#243d3b]'
                         }`}
                         style={{ height: `${height * 0.4}px` }}
                       />
@@ -103,7 +120,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
           </header>
 
           <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
-            <div className='relative flex min-h-[27rem] items-center justify-center overflow-hidden rounded-3xl border border-[#243d3b] bg-[#0a1716] p-6'>
+            <div className='relative flex min-h-108 items-center justify-center overflow-hidden rounded-3xl border border-[#243d3b] bg-[#0a1716] p-6'>
               <svg
                 aria-hidden='true'
                 viewBox='0 0 400 240'
@@ -165,7 +182,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                       <div
                         className={`flex h-16 w-16 items-center justify-center rounded-2xl border transition-all duration-500 ${
                           node.on
-                            ? 'border-[#66d9ef]/50 bg-[#0f2726] text-[#66d9ef] shadow-lg shadow-[#66d9ef]/10'
+                            ? 'border-mono-cyan/50 text-mono-cyan shadow-mono-cyan/10 bg-[#0f2726] shadow-lg'
                             : 'border-[#243d3b] bg-[#0a1716] text-[#46635f]'
                         }`}
                       >
@@ -183,7 +200,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                 {error =>
                   error ? (
                     <div className='absolute inset-x-5 bottom-5 flex items-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] p-3'>
-                      <TimerOff className='h-4 w-4 text-[#ff7b9c]' />
+                      <TimerOff className='text-mono-red h-4 w-4' />
                       <p className='text-2xs font-mono text-[#ff9db5]'>
                         handshake deadline exceeded · error
                       </p>
@@ -210,7 +227,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('CONNECT')}
                         disabled={disabled}
-                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#66d9ef] py-2.5 font-mono text-xs font-bold text-[#071110] transition hover:bg-[#8be4f4] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='bg-mono-cyan inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#071110] transition hover:bg-[#8be4f4] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Wifi className='h-4 w-4' /> CONNECT
                       </button>
@@ -222,7 +239,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('SUCCESS')}
                         disabled={disabled}
-                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#a6e22e]/40 bg-[#a6e22e]/10 py-2.5 font-mono text-xs text-[#a6e22e] transition hover:bg-[#a6e22e]/20 disabled:cursor-not-allowed disabled:opacity-30'
+                        className='border-mono-green/40 bg-mono-green/10 text-mono-green hover:bg-mono-green/20 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Radio className='h-4 w-4' /> SUCCESS
                       </button>
@@ -234,7 +251,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('TIMEOUT')}
                         disabled={disabled}
-                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a161b] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] py-2.5 font-mono text-xs transition hover:bg-[#2a161b] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <TimerOff className='h-4 w-4' /> TIMEOUT
                       </button>
@@ -258,7 +275,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('PING')}
                         disabled={disabled}
-                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#243d3b] py-2.5 font-mono text-xs text-[#e6db74] transition hover:bg-[#102423] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='text-mono-yellow inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#243d3b] py-2.5 font-mono text-xs transition hover:bg-[#102423] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Activity className='h-4 w-4' /> PING
                       </button>
@@ -284,7 +301,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                   <p className='text-2xs text-[#6f958f] uppercase'>attempts</p>
                   <Wrapper selector={s => s.context.attempts}>
                     {attempts => (
-                      <p className='mt-1 text-xl font-bold text-[#e6db74]'>
+                      <p className='text-mono-yellow mt-1 text-xl font-bold'>
                         {attempts}
                       </p>
                     )}
@@ -294,7 +311,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                   <p className='text-2xs text-[#6f958f] uppercase'>packets</p>
                   <Wrapper selector={s => s.context.packets}>
                     {packets => (
-                      <p className='mt-1 text-xl font-bold text-[#a6e22e]'>
+                      <p className='text-mono-green mt-1 text-xl font-bold'>
                         {packets}
                       </p>
                     )}
@@ -304,7 +321,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                   <p className='text-2xs text-[#6f958f] uppercase'>latency</p>
                   <Wrapper selector={s => s.context.latency}>
                     {latency => (
-                      <p className='mt-1 text-xl font-bold text-[#66d9ef]'>
+                      <p className='text-mono-cyan mt-1 text-xl font-bold'>
                         {latency ? `${latency}ms` : '—'}
                       </p>
                     )}

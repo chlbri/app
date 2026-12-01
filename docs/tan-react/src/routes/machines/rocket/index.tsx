@@ -1,7 +1,11 @@
-import { createRocketService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { RocketPage } from './-page';
+import { createRocketService } from './-service';
 
+/**
+ * File-based route for the rocket example, mounting {@linkcode RocketPage}
+ * with a dedicated machine service exposed through route context.
+ */
 export const Route = createFileRoute('/machines/rocket/')({
   context: () => ({ machineService: createRocketService() }),
   head: () => ({

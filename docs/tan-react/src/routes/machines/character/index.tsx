@@ -1,7 +1,13 @@
-import { createCharacterService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { CharacterPage } from './-page';
+import { createCharacterService } from './-service';
 
+/**
+ * File route for the game character example.
+ *
+ * Exposes a fresh type {@linkcode CharacterService} through route context
+ * and renders {@linkcode CharacterPage} with it.
+ */
 export const Route = createFileRoute('/machines/character/')({
   context: () => ({ machineService: createCharacterService() }),
   head: () => ({

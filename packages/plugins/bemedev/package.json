@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-bemedev-plugins",
-  "version": "4.0.2",
+  "version": "4.1.0",
   "description": "Optional composable utilities for @bemedev/app, delivered as options plugins",
   "keywords": [
     "state machines",

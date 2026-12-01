@@ -1,4 +1,5 @@
 import type { FC } from '#types';
+import { decomposeSV, type StateValue } from '@bemedev/app';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import {
@@ -14,10 +15,41 @@ import {
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { CharacterService } from './-service';
 
+/**
+ * Props accepted by {@linkcode CharacterPage}.
+ */
 type Props = { service: CharacterService };
 
-const poseOf = (state: string) =>
-  state === 'dead'
+/**
+ * Resolves the deepest dotted state path of a state value.
+ *
+ * Compound states produce an object value such as `{ alive: 'moving' }`, so
+ * `String(value)` would yield `[object Object]`. `decomposeSV` expands it into
+ * every active path (`alive`, `alive.moving`); the deepest one names the leaf.
+ *
+ * @param value - Current machine state value.
+ *
+ * @returns A dotted path such as `alive.moving` or `dead`.
+ */
+const statePathOf = (value: StateValue) => {
+  const paths = decomposeSV(value);
+  return paths.reduce(
+    (deepest, path) => (path.length > deepest.length ? path : deepest),
+    '',
+  );
+};
+
+/**
+ * Maps a machine state value to the sprite pose label.
+ *
+ * @param value - Current machine state value.
+ *
+ * @returns The pose name: `defeated`, `attacking`, `airborne`, `moving` or
+ * `idle`.
+ */
+const poseOf = (value: StateValue) => {
+  const state = statePathOf(value);
+  return state === 'dead'
     ? 'defeated'
     : state === 'alive.attacking'
       ? 'attacking'
@@ -26,7 +58,18 @@ const poseOf = (state: string) =>
         : state === 'alive.moving'
           ? 'moving'
           : 'idle';
+};
 
+/**
+ * Interactive RPG combat demo.
+ *
+ * Renders the animated character, its stats and the action controls, showing
+ * how inherited parent-state transitions drive the sprite, all powered by the
+ * route-provided {@linkcode CharacterService}.
+ *
+ * @param props - Component props.
+ * @param props.service - Synchronous interpreter supplied by the route.
+ */
 export const CharacterPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -47,7 +90,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#8b8197] transition-colors hover:text-[#a6e22e]'
+              className='hover:text-mono-green inline-flex items-center gap-2 font-mono text-xs text-[#8b8197] transition-colors'
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
@@ -58,32 +101,32 @@ export const CharacterPage: FC<Props> = ({ service }) => {
 
           <header className='mt-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <p className='font-mono text-xs tracking-[0.3em] text-[#a6e22e] uppercase'>
+              <p className='text-mono-green font-mono text-xs tracking-[0.3em] uppercase'>
                 // training grounds
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-6xl'>
                 The hero is a
                 <br />
-                <span className='text-[#a6e22e]'>tree.</span>
+                <span className='text-mono-green'>tree.</span>
               </h1>
             </div>
             <div className='grid grid-cols-3 gap-2 text-center font-mono'>
               <div className='rounded-lg border border-[#3a2f48] bg-[#171120] px-3 py-2'>
-                <Heart className='mx-auto h-3.5 w-3.5 text-[#ff7b9c]' />
+                <Heart className='text-mono-red mx-auto h-3.5 w-3.5' />
                 <Wrapper selector={s => s.context.hp}>
                   {hp => <p className='mt-1 text-lg font-bold'>{hp}</p>}
                 </Wrapper>
                 <p className='text-3xs text-[#8b8197] uppercase'>hp</p>
               </div>
               <div className='rounded-lg border border-[#3a2f48] bg-[#171120] px-3 py-2'>
-                <Zap className='mx-auto h-3.5 w-3.5 text-[#e6db74]' />
+                <Zap className='text-mono-yellow mx-auto h-3.5 w-3.5' />
                 <Wrapper selector={s => s.context.stamina}>
                   {stamina => <p className='mt-1 text-lg font-bold'>{stamina}</p>}
                 </Wrapper>
                 <p className='text-3xs text-[#8b8197] uppercase'>stamina</p>
               </div>
               <div className='rounded-lg border border-[#3a2f48] bg-[#171120] px-3 py-2'>
-                <Sparkles className='mx-auto h-3.5 w-3.5 text-[#ae81ff]' />
+                <Sparkles className='text-mono-purple mx-auto h-3.5 w-3.5' />
                 <Wrapper selector={s => s.context.xp}>
                   {xp => <p className='mt-1 text-lg font-bold'>{xp}</p>}
                 </Wrapper>
@@ -93,17 +136,17 @@ export const CharacterPage: FC<Props> = ({ service }) => {
           </header>
 
           <div className='mt-9 grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]'>
-            <div className='relative flex min-h-[30rem] flex-col justify-between overflow-hidden rounded-3xl border border-[#3a2f48] bg-[#110d18] p-5'>
+            <div className='relative flex min-h-120 flex-col justify-between overflow-hidden rounded-3xl border border-[#3a2f48] bg-[#110d18] p-5'>
               <div className='text-2xs flex items-center justify-between font-mono text-[#8b8197]'>
                 <span>LV 07 · swordsman</span>
                 <Wrapper
                   selector={({ value }) => ({
-                    pose: poseOf(String(value)),
-                    dead: String(value) === 'dead',
+                    pose: poseOf(value),
+                    dead: statePathOf(value) === 'dead',
                   })}
                 >
                   {({ pose, dead }) => (
-                    <span className={dead ? 'text-[#ff7b9c]' : 'text-[#a6e22e]'}>
+                    <span className={dead ? 'text-mono-red' : 'text-mono-green'}>
                       {pose}
                     </span>
                   )}
@@ -113,7 +156,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
               <div className='relative flex flex-1 items-center justify-center'>
                 <Wrapper
                   selector={({ value }) => {
-                    const state = String(value);
+                    const state = statePathOf(value);
                     return {
                       dead: state === 'dead',
                       attacking: state === 'alive.attacking',
@@ -125,17 +168,17 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       aria-hidden='true'
                       className={`absolute h-56 w-56 rounded-full blur-2xl transition-colors ${
                         dead
-                          ? 'bg-[#ff7b9c]/10'
+                          ? 'bg-mono-red/10'
                           : attacking
-                            ? 'bg-[#e6db74]/15'
-                            : 'bg-[#a6e22e]/10'
+                            ? 'bg-mono-yellow/15'
+                            : 'bg-mono-green/10'
                       }`}
                     />
                   )}
                 </Wrapper>
                 <Wrapper
                   selector={({ value }) => {
-                    const state = String(value);
+                    const state = statePathOf(value);
                     return {
                       jumping: state === 'alive.jumping',
                       moving: state === 'alive.moving',
@@ -149,18 +192,20 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                         jumping ? '-translate-y-8' : moving ? 'translate-x-6' : ''
                       } ${dead ? 'rotate-90 opacity-50 grayscale' : ''}`}
                     >
-                      <div className='mx-auto h-6 w-6 rounded-full border-2 border-[#e6db74] bg-[#2a2038]' />
-                      <div className='mx-auto mt-1 h-20 w-16 rounded-lg border-2 border-[#a6e22e]/70 bg-gradient-to-b from-[#2f4b24] to-[#1d2e17]' />
+                      <div className='border-mono-yellow mx-auto h-6 w-6 rounded-full border-2 bg-[#2a2038]' />
+                      <div className='border-mono-green/70 mx-auto mt-1 h-20 w-16 rounded-lg border-2 bg-linear-to-b from-[#2f4b24] to-[#1d2e17]' />
                       <div className='mx-auto mt-1 flex w-16 justify-between'>
                         <span className='h-14 w-4 rounded-b bg-[#2a2038]' />
                         <span className='h-14 w-4 rounded-b bg-[#2a2038]' />
                       </div>
-                      <Wrapper selector={s => String(s.value) === 'alive.attacking'}>
+                      <Wrapper
+                        selector={s => statePathOf(s.value) === 'alive.attacking'}
+                      >
                         {attacking => (
                           <Swords
                             className={`absolute top-8 -right-9 h-10 w-10 transition-transform ${
                               attacking
-                                ? 'rotate-45 text-[#e6db74]'
+                                ? 'text-mono-yellow rotate-45'
                                 : 'rotate-0 text-[#6b6178]'
                             }`}
                           />
@@ -181,7 +226,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       </div>
                       <div className='mt-1 h-2.5 overflow-hidden rounded-full bg-[#2a2038]'>
                         <div
-                          className='h-full rounded-full bg-gradient-to-r from-[#ff7b9c] to-[#fd971f] transition-all'
+                          className='from-mono-red to-mono-orange h-full rounded-full bg-linear-to-r transition-all'
                           style={{ width: `${hp}%` }}
                         />
                       </div>
@@ -197,7 +242,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       </div>
                       <div className='mt-1 h-2 overflow-hidden rounded-full bg-[#2a2038]'>
                         <div
-                          className='h-full rounded-full bg-gradient-to-r from-[#e6db74] to-[#a6e22e] transition-all'
+                          className='from-mono-yellow to-mono-green h-full rounded-full bg-linear-to-r transition-all'
                           style={{ width: `${stamina}%` }}
                         />
                       </div>
@@ -213,7 +258,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                   actions
                 </p>
                 <div className='mt-3 grid grid-cols-2 gap-2'>
-                  <Wrapper selector={s => String(s.value) !== 'alive.idle'}>
+                  <Wrapper selector={s => statePathOf(s.value) !== 'alive.idle'}>
                     {disabled => (
                       <button
                         type='button'
@@ -221,11 +266,11 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                         disabled={disabled}
                         className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3a2f48] py-2.5 font-mono text-xs transition hover:bg-[#22182f] disabled:cursor-not-allowed disabled:opacity-30'
                       >
-                        <Footprints className='h-4 w-4 text-[#66d9ef]' /> MOVE
+                        <Footprints className='text-mono-cyan h-4 w-4' /> MOVE
                       </button>
                     )}
                   </Wrapper>
-                  <Wrapper selector={s => String(s.value) !== 'alive.moving'}>
+                  <Wrapper selector={s => statePathOf(s.value) !== 'alive.moving'}>
                     {disabled => (
                       <button
                         type='button'
@@ -239,7 +284,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                   </Wrapper>
                   <Wrapper
                     selector={s => {
-                      const state = String(s.value);
+                      const state = statePathOf(s.value);
                       return state === 'dead' || state === 'alive.jumping';
                     }}
                   >
@@ -254,7 +299,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       </button>
                     )}
                   </Wrapper>
-                  <Wrapper selector={s => String(s.value) !== 'alive.jumping'}>
+                  <Wrapper selector={s => statePathOf(s.value) !== 'alive.jumping'}>
                     {disabled => (
                       <button
                         type='button'
@@ -268,7 +313,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                   </Wrapper>
                   <Wrapper
                     selector={({ value, context }) => {
-                      const state = String(value);
+                      const state = statePathOf(value);
                       return (
                         state === 'dead' ||
                         state === 'alive.attacking' ||
@@ -281,43 +326,43 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                         type='button'
                         onClick={() => service.send('ATTACK')}
                         disabled={disabled}
-                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#a6e22e] py-2.5 font-mono text-xs font-bold text-[#0d0a12] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='bg-mono-green inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#0d0a12] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Swords className='h-4 w-4' /> ATTACK
                       </button>
                     )}
                   </Wrapper>
-                  <Wrapper selector={s => String(s.value) === 'dead'}>
+                  <Wrapper selector={s => statePathOf(s.value) === 'dead'}>
                     {disabled => (
                       <button
                         type='button'
                         onClick={() => service.send('HIT')}
                         disabled={disabled}
-                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a2d3a] bg-[#1c0f17] py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a1620] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a2d3a] bg-[#1c0f17] py-2.5 font-mono text-xs transition hover:bg-[#2a1620] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Shield className='h-4 w-4' /> TAKE HIT
                       </button>
                     )}
                   </Wrapper>
-                  <Wrapper selector={s => String(s.value) === 'dead'}>
+                  <Wrapper selector={s => statePathOf(s.value) === 'dead'}>
                     {disabled => (
                       <button
                         type='button'
                         onClick={() => service.send('HEAL')}
                         disabled={disabled}
-                        className='cursor-pointer rounded-xl border border-[#4c6b2a] bg-[#1c2a12] py-2.5 font-mono text-xs text-[#a6e22e] transition hover:bg-[#263a19] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='text-mono-green cursor-pointer rounded-xl border border-[#4c6b2a] bg-[#1c2a12] py-2.5 font-mono text-xs transition hover:bg-[#263a19] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         HEAL +30
                       </button>
                     )}
                   </Wrapper>
-                  <Wrapper selector={s => String(s.value) !== 'dead'}>
+                  <Wrapper selector={s => statePathOf(s.value) !== 'dead'}>
                     {disabled => (
                       <button
                         type='button'
                         onClick={() => service.send('REVIVE')}
                         disabled={disabled}
-                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a2d3a] bg-[#1c0f17] py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a1620] disabled:cursor-not-allowed disabled:opacity-30'
+                        className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a2d3a] bg-[#1c0f17] py-2.5 font-mono text-xs transition hover:bg-[#2a1620] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Skull className='h-4 w-4' /> REVIVE
                       </button>
@@ -338,9 +383,9 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                   )}
                 </Wrapper>
                 <div className='text-3xs mt-3 flex flex-wrap gap-1.5 font-mono'>
-                  <Wrapper selector={s => poseOf(String(s.value))}>
+                  <Wrapper selector={s => poseOf(s.value)}>
                     {pose => (
-                      <span className='rounded border border-[#3a2f48] px-2 py-1 text-[#a6e22e]'>
+                      <span className='text-mono-green rounded border border-[#3a2f48] px-2 py-1'>
                         alive.{pose === 'defeated' ? '—' : pose}
                       </span>
                     )}

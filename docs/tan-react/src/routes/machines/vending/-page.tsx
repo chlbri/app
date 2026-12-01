@@ -5,8 +5,17 @@ import { ArrowLeft, Banknote, Coins, PackageCheck, RotateCcw } from 'lucide-reac
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { VendingService } from './-service';
 
+/**
+ * Props for the {@linkcode VendingPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode VendingService} that drives the slot.
+ */
 type Props = { service: VendingService };
 
+/**
+ * Product catalogue shown in the machine grid, pairing each item with its
+ * price, glyph and accent colour.
+ */
 const PRODUCTS = [
   {
     name: 'Neon Cola',
@@ -34,16 +43,26 @@ const PRODUCTS = [
   },
 ] as const;
 
+/**
+ * Renders the vending example page: a product grid priced against the current
+ * credit, coin buttons, and the live selection, transaction and purchase
+ * readouts.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode VendingService} provided by the route.
+ *
+ * @returns The interactive vending machine page.
+ */
 export const VendingPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#120f1a] text-[#f8f8f2]'>
+      <div className='text-mono-fg relative overflow-hidden bg-[#120f1a]'>
         <div
           aria-hidden='true'
-          className='bg-mono-purple/20 pointer-events-none absolute -top-32 left-1/2 h-96 w-[42rem] -translate-x-1/2 rounded-full blur-3xl'
+          className='bg-mono-purple/20 pointer-events-none absolute -top-32 left-1/2 h-96 w-2xl -translate-x-1/2 rounded-full blur-3xl'
         />
 
         <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
@@ -88,7 +107,7 @@ export const VendingPage: FC<Props> = ({ service }) => {
           </header>
 
           <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]'>
-            <div className='shadow-mono-purple/10 rounded-[2rem] border-2 border-[#3a2d52] bg-gradient-to-b from-[#241a34] to-[#171020] p-4 shadow-2xl sm:p-6'>
+            <div className='shadow-mono-purple/10 rounded-4xl border-2 border-[#3a2d52] bg-linear-to-b from-[#241a34] to-[#171020] p-4 shadow-2xl sm:p-6'>
               <div className='flex items-center justify-between border-b border-[#3a2d52] pb-3'>
                 <span className='text-mono-purple font-mono text-sm font-bold tracking-[0.2em] uppercase'>
                   Monokai Snacks
@@ -141,7 +160,7 @@ export const VendingPage: FC<Props> = ({ service }) => {
                             className={`group relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-[#171020] p-4 transition-all ${
                               active
                                 ? 'border-mono-yellow bg-mono-yellow/10'
-                                : `${item.tone} hover:bg-white/[0.04]`
+                                : `${item.tone} hover:bg-white/4`
                             } ${credited && affordable ? 'opacity-100' : 'opacity-80'}`}
                           >
                             <span className={`text-4xl ${item.tone.split(' ')[0]}`}>

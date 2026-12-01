@@ -1,7 +1,13 @@
-import { createAtmService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { AtmPage } from './-page';
+import { createAtmService } from './-service';
 
+/**
+ * File route for the ATM example.
+ *
+ * Exposes a fresh type {@linkcode AtmService} through route context and
+ * renders {@linkcode AtmPage} with it.
+ */
 export const Route = createFileRoute('/machines/atm/')({
   context: () => ({ machineService: createAtmService() }),
   head: () => ({

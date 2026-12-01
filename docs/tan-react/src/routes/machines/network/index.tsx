@@ -1,7 +1,11 @@
-import { createNetworkService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { NetworkPage } from './-page';
+import { createNetworkService } from './-service';
 
+/**
+ * File-based route for the network example, mounting {@linkcode NetworkPage}
+ * with a dedicated machine service exposed through route context.
+ */
 export const Route = createFileRoute('/machines/network/')({
   context: () => ({ machineService: createNetworkService() }),
   head: () => ({

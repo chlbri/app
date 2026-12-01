@@ -1,7 +1,12 @@
-import { createTrafficLightService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { TrafficLightPage } from './-page';
+import { createTrafficLightService } from './-service';
 
+/**
+ * File-based route for the traffic-light example, mounting
+ * {@linkcode TrafficLightPage} with a dedicated machine service exposed through
+ * route context.
+ */
 export const Route = createFileRoute('/machines/traffic-light/')({
   context: () => ({ machineService: createTrafficLightService() }),
   head: () => ({

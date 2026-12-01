@@ -5,8 +5,23 @@ import { ArrowLeft, Fan, Flame, Minus, Plus, Power, Snowflake } from 'lucide-rea
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { ThermostatService } from './-service';
 
+/**
+ * Props for the {@linkcode ThermostatPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode ThermostatService} that drives the thermostat.
+ */
 type Props = { service: ThermostatService };
 
+/**
+ * Renders the thermostat example page: a target-temperature dial, current room
+ * readout and controls to heat, cool, raise/lower the target, run the fan or
+ * power off.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode ThermostatService} provided by the route.
+ *
+ * @returns The interactive thermostat page.
+ */
 export const ThermostatPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
@@ -29,7 +44,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
           {accent => (
             <div
               aria-hidden='true'
-              className='pointer-events-none absolute top-24 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full blur-3xl transition-colors duration-700'
+              className='pointer-events-none absolute top-24 left-1/2 h-120 w-120 -translate-x-1/2 rounded-full blur-3xl transition-colors duration-700'
               style={{ backgroundColor: `${accent}14` }}
             />
           )}
@@ -167,7 +182,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                       type='button'
                       aria-label='Lower target'
                       onClick={() => service.send('COOLER')}
-                      className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/[0.04] transition hover:bg-white/[0.1]'
+                      className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
                     >
                       <Minus className='h-5 w-5' />
                     </button>
@@ -175,7 +190,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                       type='button'
                       aria-label='Raise target'
                       onClick={() => service.send('WARMER')}
-                      className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/[0.04] transition hover:bg-white/[0.1]'
+                      className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
                     >
                       <Plus className='h-5 w-5' />
                     </button>
@@ -193,11 +208,11 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                       onClick={() => service.send('HEAT')}
                       className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
                         heating
-                          ? 'border-[#ff7b9c]/60 bg-[#ff7b9c]/10'
-                          : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
+                          ? 'border-mono-red/60 bg-mono-red/10'
+                          : 'border-white/10 bg-white/3 hover:bg-white/6'
                       }`}
                     >
-                      <Flame className='h-5 w-5 text-[#ff7b9c]' />
+                      <Flame className='text-mono-red h-5 w-5' />
                       <p className='mt-8 font-sans text-lg font-semibold'>Heat</p>
                       <p className='text-2xs font-mono text-[#7f8b93]'>to target</p>
                     </button>
@@ -210,11 +225,11 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                       onClick={() => service.send('COOL')}
                       className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
                         cooling
-                          ? 'border-[#66d9ef]/60 bg-[#66d9ef]/10'
-                          : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
+                          ? 'border-mono-cyan/60 bg-mono-cyan/10'
+                          : 'border-white/10 bg-white/3 hover:bg-white/6'
                       }`}
                     >
-                      <Snowflake className='h-5 w-5 text-[#66d9ef]' />
+                      <Snowflake className='text-mono-cyan h-5 w-5' />
                       <p className='mt-8 font-sans text-lg font-semibold'>Cool</p>
                       <p className='text-2xs font-mono text-[#7f8b93]'>to target</p>
                     </button>
@@ -226,16 +241,16 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                 <button
                   type='button'
                   onClick={() => service.send('FAN')}
-                  className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 font-mono text-xs transition hover:bg-white/[0.06]'
+                  className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-3 font-mono text-xs transition hover:bg-white/6'
                 >
-                  <Fan className='h-4 w-4 text-[#ae81ff]' /> FAN
+                  <Fan className='text-mono-purple h-4 w-4' /> FAN
                 </button>
                 <button
                   type='button'
                   onClick={() => service.send('POWER')}
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 font-mono text-xs transition hover:bg-white/[0.06]'
+                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-3 font-mono text-xs transition hover:bg-white/6'
                 >
-                  <Power className='h-4 w-4 text-[#e6db74]' /> POWER
+                  <Power className='text-mono-yellow h-4 w-4' /> POWER
                 </button>
               </div>
 

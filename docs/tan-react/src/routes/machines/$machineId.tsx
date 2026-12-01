@@ -2,6 +2,14 @@ import { getMachineMeta } from '#/machines/catalog';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowLeft, Boxes } from 'lucide-react';
 
+/**
+ * Dynamic fallback route for `/machines/$machineId`.
+ *
+ * Static routes exist for all twenty known machines, so this entry renders the
+ * "unknown machine" 404 page and derives its document title from the catalog.
+ *
+ * @see {@linkcode getMachineMeta}
+ */
 export const Route = createFileRoute('/machines/$machineId')({
   head: ({ params }) => {
     const meta = getMachineMeta(params.machineId);

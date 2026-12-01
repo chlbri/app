@@ -5,8 +5,17 @@ import { AlertTriangle, ArrowLeft, RotateCcw } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { TrafficLightService } from './-service';
 
+/**
+ * Props for the {@linkcode TrafficLightPage} component.
+ *
+ * @property service - Interpreter of type {@linkcode TrafficLightService} that drives the lights.
+ */
 type Props = { service: TrafficLightService };
 
+/**
+ * Visual descriptor for each traffic-light bulb: its active and idle Tailwind
+ * classes plus the glow color used when the bulb is on.
+ */
 const LIGHTS = [
   { key: 'red', on: 'bg-mono-red', idle: 'bg-mono-red/10', shadow: '#ff7b9c' },
   {
@@ -18,6 +27,16 @@ const LIGHTS = [
   { key: 'green', on: 'bg-mono-green', idle: 'bg-mono-green/10', shadow: '#a6e22e' },
 ] as const;
 
+/**
+ * Renders the traffic-light example page: the three-bulb signal, the current
+ * instruction, switch/emergency counters and controls to advance the phase,
+ * trigger an emergency or recover.
+ *
+ * @param props - Component props of type {@linkcode Props}.
+ * @param props.service - Interpreter of type {@linkcode TrafficLightService} provided by the route.
+ *
+ * @returns The interactive traffic-light page.
+ */
 export const TrafficLightPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);

@@ -2,8 +2,21 @@ import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
 import { authMachine } from './-machine';
 
+/**
+ * Interpreter handle for the authentication machine, carrying its full
+ * state and context typing.
+ *
+ * Derived with type {@linkcode SyncInterpreterFrom} from
+ * {@linkcode authMachine}.
+ */
 export type AuthService = SyncInterpreterFrom<typeof authMachine>;
 
+/**
+ * Creates a fresh authentication interpreter with no session and an empty
+ * email.
+ *
+ * @returns A new type {@linkcode AuthService} ready to be started by the page.
+ */
 export const createAuthService = () =>
   interpret(authMachine, {
     context: {

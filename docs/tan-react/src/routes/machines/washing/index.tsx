@@ -1,7 +1,11 @@
-import { createWashingService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { WashingPage } from './-page';
+import { createWashingService } from './-service';
 
+/**
+ * File-based route for the washing example, mounting {@linkcode WashingPage}
+ * with a dedicated machine service exposed through route context.
+ */
 export const Route = createFileRoute('/machines/washing/')({
   context: () => ({ machineService: createWashingService() }),
   head: () => ({
