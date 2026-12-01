@@ -4,8 +4,8 @@ import { createAuthService } from '../routes/machines/auth/-service';
 import { createCharacterService } from '../routes/machines/character/-service';
 import { createCheckoutService } from '../routes/machines/checkout/-service';
 import { createCoffeeService } from '../routes/machines/coffee/-service';
+import { createDeskLampService } from '../routes/machines/desk-lamp/-service';
 import { createDoorLockService } from '../routes/machines/door-lock/-service';
-import { createDroneService } from '../routes/machines/drone/-service';
 import { createElevatorService } from '../routes/machines/elevator/-service';
 import { createKanbanService } from '../routes/machines/kanban/-service';
 import { createMediaPlayerService } from '../routes/machines/media-player/-service';
@@ -306,21 +306,35 @@ describe('#18 => form wizard', () => {
   });
 });
 
-describe('#19 => drone', () => {
-  test('takes off, hovers and lands', async () => {
-    const service = start(createDroneService());
-    service.send('TAKEOFF');
-    expect(service.value).toBe('takingOff');
-    await wait(1_400);
-    expect(service.value).toBe('hovering');
-    expect(service.context.altitude).toBe(30);
-    service.send('RETURN');
-    expect(service.value).toBe('returning');
-    await wait(1_900);
-    expect(service.value).toBe('landing');
-    await wait(1_300);
-    expect(service.value).toBe('grounded');
-    expect(service.context.missions).toBe(1);
+describe('#19 => desk lamp', () => {
+  test('cycles through all five brightness states with one event', () => {
+    const service = start(createDeskLampService());
+    expect(service.value).toBe('off');
+    service.send('TOGGLE');
+    expect(service.value).toBe('low');
+    expect(service.context.level).toBe(1);
+    service.send('TOGGLE');
+    expect(service.value).toBe('medium');
+    expect(service.context.level).toBe(2);
+    service.send('TOGGLE');
+    expect(service.value).toBe('high');
+    expect(service.context.level).toBe(3);
+    service.send('TOGGLE');
+    expect(service.value).toBe('max');
+    expect(service.context.level).toBe(4);
+    service.send('TOGGLE');
+    expect(service.value).toBe('off');
+    expect(service.context.level).toBe(0);
+    expect(service.context.switches).toBe(5);
+    service.stop();
+  });
+
+  test('turns off directly from a lit position', () => {
+    const service = start(createDeskLampService());
+    service.send('TOGGLE');
+    expect(service.value).toBe('low');
+    service.send('OFF');
+    expect(service.value).toBe('off');
     service.stop();
   });
 });

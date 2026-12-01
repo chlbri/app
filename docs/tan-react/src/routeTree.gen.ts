@@ -20,8 +20,8 @@ import { Route as MachinesAuthIndexRouteImport } from './routes/machines/auth/in
 import { Route as MachinesCharacterIndexRouteImport } from './routes/machines/character/index'
 import { Route as MachinesCheckoutIndexRouteImport } from './routes/machines/checkout/index'
 import { Route as MachinesCoffeeIndexRouteImport } from './routes/machines/coffee/index'
+import { Route as MachinesDeskLampIndexRouteImport } from './routes/machines/desk-lamp/index'
 import { Route as MachinesDoorLockIndexRouteImport } from './routes/machines/door-lock/index'
-import { Route as MachinesDroneIndexRouteImport } from './routes/machines/drone/index'
 import { Route as MachinesElevatorIndexRouteImport } from './routes/machines/elevator/index'
 import { Route as MachinesKanbanIndexRouteImport } from './routes/machines/kanban/index'
 import { Route as MachinesMediaPlayerIndexRouteImport } from './routes/machines/media-player/index'
@@ -91,14 +91,14 @@ const MachinesCoffeeIndexRoute = MachinesCoffeeIndexRouteImport.update({
   path: '/machines/coffee/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MachinesDeskLampIndexRoute = MachinesDeskLampIndexRouteImport.update({
+  id: '/machines/desk-lamp/',
+  path: '/machines/desk-lamp/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MachinesDoorLockIndexRoute = MachinesDoorLockIndexRouteImport.update({
   id: '/machines/door-lock/',
   path: '/machines/door-lock/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MachinesDroneIndexRoute = MachinesDroneIndexRouteImport.update({
-  id: '/machines/drone/',
-  path: '/machines/drone/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MachinesElevatorIndexRoute = MachinesElevatorIndexRouteImport.update({
@@ -181,8 +181,8 @@ export interface FileRoutesByFullPath {
   '/machines/character/': typeof MachinesCharacterIndexRoute
   '/machines/checkout/': typeof MachinesCheckoutIndexRoute
   '/machines/coffee/': typeof MachinesCoffeeIndexRoute
+  '/machines/desk-lamp/': typeof MachinesDeskLampIndexRoute
   '/machines/door-lock/': typeof MachinesDoorLockIndexRoute
-  '/machines/drone/': typeof MachinesDroneIndexRoute
   '/machines/elevator/': typeof MachinesElevatorIndexRoute
   '/machines/kanban/': typeof MachinesKanbanIndexRoute
   '/machines/media-player/': typeof MachinesMediaPlayerIndexRoute
@@ -209,8 +209,8 @@ export interface FileRoutesByTo {
   '/machines/character': typeof MachinesCharacterIndexRoute
   '/machines/checkout': typeof MachinesCheckoutIndexRoute
   '/machines/coffee': typeof MachinesCoffeeIndexRoute
+  '/machines/desk-lamp': typeof MachinesDeskLampIndexRoute
   '/machines/door-lock': typeof MachinesDoorLockIndexRoute
-  '/machines/drone': typeof MachinesDroneIndexRoute
   '/machines/elevator': typeof MachinesElevatorIndexRoute
   '/machines/kanban': typeof MachinesKanbanIndexRoute
   '/machines/media-player': typeof MachinesMediaPlayerIndexRoute
@@ -238,8 +238,8 @@ export interface FileRoutesById {
   '/machines/character/': typeof MachinesCharacterIndexRoute
   '/machines/checkout/': typeof MachinesCheckoutIndexRoute
   '/machines/coffee/': typeof MachinesCoffeeIndexRoute
+  '/machines/desk-lamp/': typeof MachinesDeskLampIndexRoute
   '/machines/door-lock/': typeof MachinesDoorLockIndexRoute
-  '/machines/drone/': typeof MachinesDroneIndexRoute
   '/machines/elevator/': typeof MachinesElevatorIndexRoute
   '/machines/kanban/': typeof MachinesKanbanIndexRoute
   '/machines/media-player/': typeof MachinesMediaPlayerIndexRoute
@@ -268,8 +268,8 @@ export interface FileRouteTypes {
     | '/machines/character/'
     | '/machines/checkout/'
     | '/machines/coffee/'
+    | '/machines/desk-lamp/'
     | '/machines/door-lock/'
-    | '/machines/drone/'
     | '/machines/elevator/'
     | '/machines/kanban/'
     | '/machines/media-player/'
@@ -296,8 +296,8 @@ export interface FileRouteTypes {
     | '/machines/character'
     | '/machines/checkout'
     | '/machines/coffee'
+    | '/machines/desk-lamp'
     | '/machines/door-lock'
-    | '/machines/drone'
     | '/machines/elevator'
     | '/machines/kanban'
     | '/machines/media-player'
@@ -324,8 +324,8 @@ export interface FileRouteTypes {
     | '/machines/character/'
     | '/machines/checkout/'
     | '/machines/coffee/'
+    | '/machines/desk-lamp/'
     | '/machines/door-lock/'
-    | '/machines/drone/'
     | '/machines/elevator/'
     | '/machines/kanban/'
     | '/machines/media-player/'
@@ -353,8 +353,8 @@ export interface RootRouteChildren {
   MachinesCharacterIndexRoute: typeof MachinesCharacterIndexRoute
   MachinesCheckoutIndexRoute: typeof MachinesCheckoutIndexRoute
   MachinesCoffeeIndexRoute: typeof MachinesCoffeeIndexRoute
+  MachinesDeskLampIndexRoute: typeof MachinesDeskLampIndexRoute
   MachinesDoorLockIndexRoute: typeof MachinesDoorLockIndexRoute
-  MachinesDroneIndexRoute: typeof MachinesDroneIndexRoute
   MachinesElevatorIndexRoute: typeof MachinesElevatorIndexRoute
   MachinesKanbanIndexRoute: typeof MachinesKanbanIndexRoute
   MachinesMediaPlayerIndexRoute: typeof MachinesMediaPlayerIndexRoute
@@ -449,18 +449,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MachinesCoffeeIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/machines/desk-lamp/': {
+      id: '/machines/desk-lamp/'
+      path: '/machines/desk-lamp'
+      fullPath: '/machines/desk-lamp/'
+      preLoaderRoute: typeof MachinesDeskLampIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/machines/door-lock/': {
       id: '/machines/door-lock/'
       path: '/machines/door-lock'
       fullPath: '/machines/door-lock/'
       preLoaderRoute: typeof MachinesDoorLockIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/machines/drone/': {
-      id: '/machines/drone/'
-      path: '/machines/drone'
-      fullPath: '/machines/drone/'
-      preLoaderRoute: typeof MachinesDroneIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/machines/elevator/': {
@@ -569,8 +569,8 @@ const rootRouteChildren: RootRouteChildren = {
   MachinesCharacterIndexRoute: MachinesCharacterIndexRoute,
   MachinesCheckoutIndexRoute: MachinesCheckoutIndexRoute,
   MachinesCoffeeIndexRoute: MachinesCoffeeIndexRoute,
+  MachinesDeskLampIndexRoute: MachinesDeskLampIndexRoute,
   MachinesDoorLockIndexRoute: MachinesDoorLockIndexRoute,
-  MachinesDroneIndexRoute: MachinesDroneIndexRoute,
   MachinesElevatorIndexRoute: MachinesElevatorIndexRoute,
   MachinesKanbanIndexRoute: MachinesKanbanIndexRoute,
   MachinesMediaPlayerIndexRoute: MachinesMediaPlayerIndexRoute,
