@@ -349,13 +349,13 @@ export const MACHINES: readonly MachineMeta[] = [
     title: 'Pomodoro',
     tagline: 'Time is data in motion.',
     description:
-      'A real countdown through delayed self-transitions, an always phase switch, and pause as a state rather than a boolean.',
+      'A real countdown through delayed transitions that re-enter the phase, an always phase switch, and pause as a state rather than a boolean.',
     family: 'play',
     accent: 'red',
     icon: Timer,
     states: ['idle', 'focus', 'shortBreak', 'longBreak', 'paused'],
     events: ['START', 'PAUSE', 'RESUME', 'SKIP', 'RESET'],
-    concepts: ['self transitions', 'always', 'pause state'],
+    concepts: ['delayed transitions', 'always', 'pause state'],
   },
   {
     slug: 'door-lock',

@@ -67,7 +67,7 @@ should teach. Good examples:
 - traffic light → `after`, tags, emergency branch
 - vending → payload guards, credit context, delayed drop
 - coffee → compound `brewing` with ordered children
-- rocket → delayed self-transition plus an `always` guard
+- rocket → countdown activity plus a delayed launch transition
 - character → parent `alive` state with inherited `HIT`
 - wizard → guards on validation, one state per step
 
@@ -151,9 +151,14 @@ service.send({ type: 'SELECT', payload: { name: 'Cola', price: 1.5 } });
 - A **keyless** `assign(fn)` must return the **whole context object**. Spread the
   current context: `assign(({ context }) => ({ ...context, ... }))`.
 - A plain object as the first argument (`assign({ a: 1 })`) is not a valid overload.
-- Delayed self-transitions do re-arm, and `always` is re-evaluated after the
-  self-transition settles. This is how the rocket countdown and pomodoro timer work;
-  both are covered by tests.
+- Delayed self-transitions do **not** re-arm: a transition targeting its own state is
+  internal, so the state is never re-entered, the cached `after` timer fires once and
+  `always` is only evaluated on entry. Repeatable ticks need an external hop through
+  a twin state (for example `focus` → `checkFocus` → `focus`), so each tick re-enters
+  the phase and re-runs its guards. Twin names must not start with the phase path,
+  because the library resolves hierarchy by path prefix. The pomodoro machine uses
+  this pattern and is covered by a test. Activities tick repeatedly but never
+  re-evaluate `always`.
 - Nested targets use full paths: `/brewing/extracting`, `/alive/attacking`.
 
 ## Step 3 — create the service file

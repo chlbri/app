@@ -1,4 +1,3 @@
-import type { WashingService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -14,6 +13,7 @@ import {
   Wind,
 } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { WashingService } from './-service';
 
 type Props = { service: WashingService };
 
@@ -25,24 +25,7 @@ const PHASES = [
 
 export const WashingPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const program = hooks.state({ selector: s => s.context.program });
-  const cycles = hooks.state({ selector: s => s.context.cycles });
-  const doorOpen = hooks.state({ selector: s => s.context.doorOpen });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const washing = hooks.isInside('washing');
-  const rinsing = hooks.isInside('rinsing');
-  const spinning = hooks.isInside('spinning');
-  const done = hooks.isInside('done');
-  const busy = washing || rinsing || spinning;
-  const activePhase = washing
-    ? 'washing'
-    : rinsing
-      ? 'rinsing'
-      : spinning
-        ? 'spinning'
-        : null;
+  const { Wrapper } = useService(service);
 
   return (
     <>
@@ -84,7 +67,13 @@ export const WashingPage: FC<Props> = ({ service }) => {
               <p className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
                 completed cycles
               </p>
-              <p className='font-mono text-4xl font-bold text-[#a6e22e]'>{cycles}</p>
+              <Wrapper selector={s => s.context.cycles}>
+                {cycles => (
+                  <p className='font-mono text-4xl font-bold text-[#a6e22e]'>
+                    {cycles}
+                  </p>
+                )}
+              </Wrapper>
             </div>
           </header>
 
@@ -94,78 +83,146 @@ export const WashingPage: FC<Props> = ({ service }) => {
                 <span className='font-mono text-xs tracking-[0.25em] text-[#a6c9ce] uppercase'>
                   monokai washer
                 </span>
-                <div className='flex gap-1.5'>
-                  {PHASES.map(phase => {
-                    const active =
-                      activePhase === phase.key ||
-                      (done && phase.key === 'spinning');
-                    return (
-                      <span
-                        key={phase.key}
-                        title={phase.label}
-                        className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                          active
-                            ? 'bg-[#66d9ef] shadow-[0_0_10px_#66d9ef]'
-                            : 'bg-[#274247]'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
+                <Wrapper
+                  selector={({ value }) => {
+                    const state = String(value);
+                    return {
+                      activePhase:
+                        state === 'washing'
+                          ? 'washing'
+                          : state === 'rinsing'
+                            ? 'rinsing'
+                            : state === 'spinning'
+                              ? 'spinning'
+                              : null,
+                      done: state === 'done',
+                    };
+                  }}
+                >
+                  {({ activePhase, done }) => (
+                    <div className='flex gap-1.5'>
+                      {PHASES.map(phase => {
+                        const active =
+                          activePhase === phase.key ||
+                          (done && phase.key === 'spinning');
+                        return (
+                          <span
+                            key={phase.key}
+                            title={phase.label}
+                            className={`h-2.5 w-2.5 rounded-full transition-colors ${
+                              active
+                                ? 'bg-[#66d9ef] shadow-[0_0_10px_#66d9ef]'
+                                : 'bg-[#274247]'
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='relative mx-auto mt-7 flex aspect-square w-full max-w-sm items-center justify-center rounded-full border-[10px] border-[#395d63] bg-[#081114] shadow-inner'>
                 <div className='absolute inset-5 overflow-hidden rounded-full border border-[#274247] bg-[radial-gradient(circle_at_50%_45%,#14383f,#071013_70%)]'>
-                  <div
-                    className={`absolute inset-4 rounded-full border border-[#2c4b51] ${
-                      busy
-                        ? '[animation-duration:2.4s] motion-safe:animate-spin'
-                        : ''
-                    }`}
+                  <Wrapper
+                    selector={({ value }) => {
+                      const state = String(value);
+                      return (
+                        state === 'washing' ||
+                        state === 'rinsing' ||
+                        state === 'spinning'
+                      );
+                    }}
                   >
-                    <span className='absolute top-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full bg-[#a6e22e]/50' />
-                    <span className='absolute bottom-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full bg-[#66d9ef]/50' />
-                    <span className='absolute top-1/2 left-2 h-3 w-8 -translate-y-1/2 rounded-full bg-[#ae81ff]/40' />
-                    <span className='absolute top-1/2 right-2 h-3 w-8 -translate-y-1/2 rounded-full bg-[#e6db74]/40' />
-                  </div>
+                    {busy => (
+                      <div
+                        className={`absolute inset-4 rounded-full border border-[#2c4b51] ${
+                          busy
+                            ? '[animation-duration:2.4s] motion-safe:animate-spin'
+                            : ''
+                        }`}
+                      >
+                        <span className='absolute top-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full bg-[#a6e22e]/50' />
+                        <span className='absolute bottom-2 left-1/2 h-8 w-3 -translate-x-1/2 rounded-full bg-[#66d9ef]/50' />
+                        <span className='absolute top-1/2 left-2 h-3 w-8 -translate-y-1/2 rounded-full bg-[#ae81ff]/40' />
+                        <span className='absolute top-1/2 right-2 h-3 w-8 -translate-y-1/2 rounded-full bg-[#e6db74]/40' />
+                      </div>
+                    )}
+                  </Wrapper>
                   <div className='absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0c2830] to-transparent' />
                 </div>
                 <div className='relative text-center'>
-                  <p className='font-mono text-4xl font-bold text-[#e5f7f8]'>
-                    {done ? 'done' : (activePhase ?? 'idle')}
-                  </p>
-                  <p className='text-2xs mt-1 font-mono tracking-widest text-[#78989c] uppercase'>
-                    {program}
-                  </p>
+                  <Wrapper
+                    selector={({ value }) => {
+                      const state = String(value);
+                      return state === 'done'
+                        ? 'done'
+                        : state === 'washing'
+                          ? 'washing'
+                          : state === 'rinsing'
+                            ? 'rinsing'
+                            : state === 'spinning'
+                              ? 'spinning'
+                              : 'idle';
+                    }}
+                  >
+                    {label => (
+                      <p className='font-mono text-4xl font-bold text-[#e5f7f8]'>
+                        {label}
+                      </p>
+                    )}
+                  </Wrapper>
+                  <Wrapper selector={s => s.context.program}>
+                    {program => (
+                      <p className='text-2xs mt-1 font-mono tracking-widest text-[#78989c] uppercase'>
+                        {program}
+                      </p>
+                    )}
+                  </Wrapper>
                 </div>
                 <span className='absolute top-5 right-5 h-3 w-3 rounded-full border border-[#395d63] bg-[#16282c]' />
               </div>
 
-              <div className='mt-6 grid grid-cols-3 gap-2'>
-                {PHASES.map(phase => {
-                  const Icon = phase.icon;
-                  const active = activePhase === phase.key;
-                  return (
-                    <div
-                      key={phase.key}
-                      className={`rounded-xl border px-3 py-2 text-center transition-colors ${
-                        active
-                          ? 'border-[#66d9ef]/50 bg-[#0f2c31]'
-                          : 'border-[#274247] bg-[#0c171a]'
-                      }`}
-                    >
-                      <Icon
-                        className={`mx-auto h-4 w-4 ${active ? phase.color : 'text-[#4f7176]'}`}
-                      />
-                      <p
-                        className={`text-2xs mt-1 font-mono ${active ? 'text-[#e5f7f8]' : 'text-[#78989c]'}`}
-                      >
-                        {phase.label}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
+              <Wrapper
+                selector={({ value }) => {
+                  const state = String(value);
+                  return state === 'washing'
+                    ? 'washing'
+                    : state === 'rinsing'
+                      ? 'rinsing'
+                      : state === 'spinning'
+                        ? 'spinning'
+                        : null;
+                }}
+              >
+                {activePhase => (
+                  <div className='mt-6 grid grid-cols-3 gap-2'>
+                    {PHASES.map(phase => {
+                      const Icon = phase.icon;
+                      const active = activePhase === phase.key;
+                      return (
+                        <div
+                          key={phase.key}
+                          className={`rounded-xl border px-3 py-2 text-center transition-colors ${
+                            active
+                              ? 'border-[#66d9ef]/50 bg-[#0f2c31]'
+                              : 'border-[#274247] bg-[#0c171a]'
+                          }`}
+                        >
+                          <Icon
+                            className={`mx-auto h-4 w-4 ${active ? phase.color : 'text-[#4f7176]'}`}
+                          />
+                          <p
+                            className={`text-2xs mt-1 font-mono ${active ? 'text-[#e5f7f8]' : 'text-[#78989c]'}`}
+                          >
+                            {phase.label}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </Wrapper>
             </div>
 
             <aside className='space-y-4'>
@@ -174,35 +231,76 @@ export const WashingPage: FC<Props> = ({ service }) => {
                   cycle controls
                 </p>
                 <div className='mt-3 grid grid-cols-2 gap-2'>
-                  <button
-                    type='button'
-                    onClick={() => service.send('START')}
-                    disabled={busy}
-                    className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#66d9ef] py-3 font-mono text-xs font-bold text-[#0b1315] transition hover:bg-[#8be4f4] disabled:cursor-not-allowed disabled:opacity-30'
+                  <Wrapper
+                    selector={({ value }) => {
+                      const state = String(value);
+                      return (
+                        state === 'washing' ||
+                        state === 'rinsing' ||
+                        state === 'spinning'
+                      );
+                    }}
                   >
-                    <Play className='h-4 w-4' /> START
-                  </button>
-                  <button
-                    type='button'
-                    onClick={() => service.send('STOP')}
-                    disabled={!busy}
-                    className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#274247] py-3 font-mono text-xs text-[#a6c9ce] transition hover:bg-[#13282c] disabled:cursor-not-allowed disabled:opacity-30'
-                  >
-                    <Square className='h-4 w-4' /> STOP
-                  </button>
-                  <button
-                    type='button'
-                    onClick={() => service.send('TOGGLE_DOOR')}
-                    disabled={busy}
-                    className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#274247] py-3 font-mono text-xs text-[#e6db74] transition hover:bg-[#13282c] disabled:cursor-not-allowed disabled:opacity-30'
-                  >
-                    {doorOpen ? (
-                      <DoorOpen className='h-4 w-4' />
-                    ) : (
-                      <DoorClosed className='h-4 w-4' />
+                    {busy => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('START')}
+                        disabled={busy}
+                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#66d9ef] py-3 font-mono text-xs font-bold text-[#0b1315] transition hover:bg-[#8be4f4] disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        <Play className='h-4 w-4' /> START
+                      </button>
                     )}
-                    {doorOpen ? 'CLOSE DOOR' : 'OPEN DOOR'}
-                  </button>
+                  </Wrapper>
+                  <Wrapper
+                    selector={({ value }) => {
+                      const state = String(value);
+                      return (
+                        state === 'washing' ||
+                        state === 'rinsing' ||
+                        state === 'spinning'
+                      );
+                    }}
+                  >
+                    {busy => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('STOP')}
+                        disabled={!busy}
+                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#274247] py-3 font-mono text-xs text-[#a6c9ce] transition hover:bg-[#13282c] disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        <Square className='h-4 w-4' /> STOP
+                      </button>
+                    )}
+                  </Wrapper>
+                  <Wrapper
+                    selector={({ value, context }) => {
+                      const state = String(value);
+                      return {
+                        busy:
+                          state === 'washing' ||
+                          state === 'rinsing' ||
+                          state === 'spinning',
+                        doorOpen: context.doorOpen,
+                      };
+                    }}
+                  >
+                    {({ busy, doorOpen }) => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('TOGGLE_DOOR')}
+                        disabled={busy}
+                        className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#274247] py-3 font-mono text-xs text-[#e6db74] transition hover:bg-[#13282c] disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        {doorOpen ? (
+                          <DoorOpen className='h-4 w-4' />
+                        ) : (
+                          <DoorClosed className='h-4 w-4' />
+                        )}
+                        {doorOpen ? 'CLOSE DOOR' : 'OPEN DOOR'}
+                      </button>
+                    )}
+                  </Wrapper>
                   <button
                     type='button'
                     onClick={() => service.send('RESET')}
@@ -218,15 +316,23 @@ export const WashingPage: FC<Props> = ({ service }) => {
                   <span className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
                     door
                   </span>
-                  <span
-                    className={`text-2xs font-mono ${doorOpen ? 'text-[#ff7b9c]' : 'text-[#a6e22e]'}`}
-                  >
-                    {doorOpen ? 'open' : 'closed'}
-                  </span>
+                  <Wrapper selector={s => s.context.doorOpen}>
+                    {doorOpen => (
+                      <span
+                        className={`text-2xs font-mono ${doorOpen ? 'text-[#ff7b9c]' : 'text-[#a6e22e]'}`}
+                      >
+                        {doorOpen ? 'open' : 'closed'}
+                      </span>
+                    )}
+                  </Wrapper>
                 </div>
-                <p className='mt-2 min-h-12 font-sans text-sm leading-relaxed text-[#c4e3e7]'>
-                  {message}
-                </p>
+                <Wrapper selector={s => s.context.message}>
+                  {message => (
+                    <p className='mt-2 min-h-12 font-sans text-sm leading-relaxed text-[#c4e3e7]'>
+                      {message}
+                    </p>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='rounded-2xl border border-[#274247] bg-[#0f1d20]/60 p-5'>

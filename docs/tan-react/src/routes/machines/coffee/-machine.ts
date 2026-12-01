@@ -27,6 +27,7 @@ export const coffeeMachine = createMachine(
             { target: '/maintenance', actions: 'needStock' },
           ],
           CLEAN: '/cleaning',
+          RESTOCK: { actions: 'restock' },
         },
       },
       brewing: {

@@ -21,17 +21,7 @@ const METER_STEPS = [1, 2, 3, 4];
 
 export const DeskLampPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const level = hooks.state({ selector: s => s.context.level });
-  const switches = hooks.state({ selector: s => s.context.switches });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const lit = level > 0;
-  const glowOpacity = GLOW_OPACITY[level] ?? 0;
-  const bulbColor = LEVEL_COLOR[level] ?? LEVEL_COLOR[0];
-  const toggleLabel =
-    level === 0 ? 'TURN ON' : level === 4 ? 'TURN OFF' : 'BRIGHTER';
+  const { Wrapper } = useService(service);
 
   return (
     <>
@@ -44,9 +34,13 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
-            <span className='text-2xs rounded-full border border-[#3b4034] bg-[#171a12] px-3 py-1 font-mono tracking-widest text-[#aeb59f] uppercase'>
-              switch · {state}
-            </span>
+            <Wrapper selector={s => String(s.value)}>
+              {state => (
+                <span className='text-2xs rounded-full border border-[#3b4034] bg-[#171a12] px-3 py-1 font-mono tracking-widest text-[#aeb59f] uppercase'>
+                  switch · {state}
+                </span>
+              )}
+            </Wrapper>
           </div>
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
@@ -69,57 +63,88 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
               <p className='text-2xs font-mono tracking-widest text-[#8e9585] uppercase'>
                 switches
               </p>
-              <p className='mt-1 font-mono text-2xl font-bold text-[#e6db74]'>
-                {switches}
-              </p>
+              <Wrapper selector={s => s.context.switches}>
+                {switches => (
+                  <p className='mt-1 font-mono text-2xl font-bold text-[#e6db74]'>
+                    {switches}
+                  </p>
+                )}
+              </Wrapper>
             </div>
           </header>
 
           <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
             <div className='relative flex min-h-[26rem] items-center justify-center overflow-hidden rounded-3xl border border-[#3b4034] bg-gradient-to-b from-[#191c13] to-[#0d0f0a]'>
-              <div
-                aria-hidden='true'
-                style={{ opacity: glowOpacity }}
-                className='pointer-events-none absolute h-72 w-72 rounded-full bg-[#f8e71c] blur-3xl transition-opacity duration-700 motion-reduce:transition-none'
-              />
+              <Wrapper selector={s => GLOW_OPACITY[s.context.level] ?? 0}>
+                {glowOpacity => (
+                  <div
+                    aria-hidden='true'
+                    style={{ opacity: glowOpacity }}
+                    className='pointer-events-none absolute h-72 w-72 rounded-full bg-[#f8e71c] blur-3xl transition-opacity duration-700 motion-reduce:transition-none'
+                  />
+                )}
+              </Wrapper>
 
               <div className='relative flex flex-col items-center'>
                 <div className='h-16 w-1.5 bg-[#3b4034]' />
                 <div className='h-16 w-40 rounded-t-[5rem] border border-[#4a503e] bg-gradient-to-b from-[#343a2c] to-[#191c13] shadow-xl shadow-black/50' />
-                <div
-                  className='-mt-3 h-9 w-9 rounded-full border border-[#4a503e] transition-colors duration-500 motion-reduce:transition-none'
-                  style={{
-                    backgroundColor: bulbColor,
-                    boxShadow: lit ? `0 0 36px ${bulbColor}` : 'none',
+                <Wrapper
+                  selector={({ context }) => {
+                    const level = context.level;
+                    const bulbColor = LEVEL_COLOR[level] ?? LEVEL_COLOR[0];
+                    return { bulbColor, lit: level > 0 };
                   }}
-                />
-
-                <div className='mt-8 flex items-end gap-1.5'>
-                  {METER_STEPS.map(step => (
-                    <span
-                      key={step}
-                      className='w-3 rounded-sm transition-colors duration-500 motion-reduce:transition-none'
+                >
+                  {({ bulbColor, lit }) => (
+                    <div
+                      className='-mt-3 h-9 w-9 rounded-full border border-[#4a503e] transition-colors duration-500 motion-reduce:transition-none'
                       style={{
-                        height: `${step * 10}px`,
-                        backgroundColor: level >= step ? '#e6db74' : '#2b3024',
+                        backgroundColor: bulbColor,
+                        boxShadow: lit ? `0 0 36px ${bulbColor}` : 'none',
                       }}
                     />
-                  ))}
-                  <span className='ml-2 font-mono text-xs tracking-widest text-[#8e9585] uppercase'>
-                    {LEVEL_LABEL[level]}
-                  </span>
-                </div>
+                  )}
+                </Wrapper>
+
+                <Wrapper selector={s => s.context.level}>
+                  {level => (
+                    <div className='mt-8 flex items-end gap-1.5'>
+                      {METER_STEPS.map(step => (
+                        <span
+                          key={step}
+                          className='w-3 rounded-sm transition-colors duration-500 motion-reduce:transition-none'
+                          style={{
+                            height: `${step * 10}px`,
+                            backgroundColor: level >= step ? '#e6db74' : '#2b3024',
+                          }}
+                        />
+                      ))}
+                      <span className='ml-2 font-mono text-xs tracking-widest text-[#8e9585] uppercase'>
+                        {LEVEL_LABEL[level]}
+                      </span>
+                    </div>
+                  )}
+                </Wrapper>
               </div>
 
-              <div className='absolute top-5 left-5 flex items-center gap-2'>
-                <span
-                  className='h-2.5 w-2.5 rounded-full transition-colors duration-500 motion-reduce:transition-none'
-                  style={{ backgroundColor: lit ? '#f8e71c' : '#3b4034' }}
-                />
-                <span className='text-2xs font-mono tracking-widest text-[#aeb59f] uppercase'>
-                  {state}
-                </span>
-              </div>
+              <Wrapper
+                selector={({ value, context }) => ({
+                  lit: context.level > 0,
+                  state: String(value),
+                })}
+              >
+                {({ lit, state }) => (
+                  <div className='absolute top-5 left-5 flex items-center gap-2'>
+                    <span
+                      className='h-2.5 w-2.5 rounded-full transition-colors duration-500 motion-reduce:transition-none'
+                      style={{ backgroundColor: lit ? '#f8e71c' : '#3b4034' }}
+                    />
+                    <span className='text-2xs font-mono tracking-widest text-[#aeb59f] uppercase'>
+                      {state}
+                    </span>
+                  </div>
+                )}
+              </Wrapper>
             </div>
 
             <aside className='space-y-4'>
@@ -128,26 +153,47 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
                   switch
                 </p>
                 <div className='mt-3 space-y-2'>
-                  <button
-                    type='button'
-                    onClick={() => service.send('TOGGLE')}
-                    className='inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e6db74] py-3 font-sans text-sm font-bold text-[#12140e] transition hover:bg-[#f0e78a]'
+                  <Wrapper
+                    selector={({ context }) => {
+                      const level = context.level;
+                      return {
+                        off: level === 0,
+                        label:
+                          level === 0
+                            ? 'TURN ON'
+                            : level === 4
+                              ? 'TURN OFF'
+                              : 'BRIGHTER',
+                      };
+                    }}
                   >
-                    {level === 0 ? (
-                      <Lightbulb className='h-4 w-4' />
-                    ) : (
-                      <Power className='h-4 w-4' />
+                    {({ off, label }) => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('TOGGLE')}
+                        className='inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e6db74] py-3 font-sans text-sm font-bold text-[#12140e] transition hover:bg-[#f0e78a]'
+                      >
+                        {off ? (
+                          <Lightbulb className='h-4 w-4' />
+                        ) : (
+                          <Power className='h-4 w-4' />
+                        )}
+                        {label}
+                      </button>
                     )}
-                    {toggleLabel}
-                  </button>
-                  <button
-                    type='button'
-                    onClick={() => service.send('OFF')}
-                    disabled={!lit}
-                    className='inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b4034] py-2.5 font-mono text-xs text-[#aeb59f] transition hover:bg-[#20251a] disabled:cursor-not-allowed disabled:opacity-30'
-                  >
-                    <RotateCcw className='h-4 w-4' /> TURN OFF
-                  </button>
+                  </Wrapper>
+                  <Wrapper selector={s => s.context.level === 0}>
+                    {off => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('OFF')}
+                        disabled={off}
+                        className='inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b4034] py-2.5 font-mono text-xs text-[#aeb59f] transition hover:bg-[#20251a] disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        <RotateCcw className='h-4 w-4' /> TURN OFF
+                      </button>
+                    )}
+                  </Wrapper>
                 </div>
               </div>
 
@@ -155,9 +201,13 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
                 <p className='text-2xs font-mono tracking-widest text-[#8e9585] uppercase'>
                   current message
                 </p>
-                <p className='mt-2 min-h-12 font-sans text-sm leading-relaxed text-[#c3c9b7]'>
-                  {message}
-                </p>
+                <Wrapper selector={s => s.context.message}>
+                  {message => (
+                    <p className='mt-2 min-h-12 font-sans text-sm leading-relaxed text-[#c3c9b7]'>
+                      {message}
+                    </p>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='rounded-2xl border border-[#3b4034] bg-[#171a12]/60 p-5'>

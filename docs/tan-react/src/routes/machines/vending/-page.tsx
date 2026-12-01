@@ -1,9 +1,9 @@
-import type { VendingService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Banknote, Coins, PackageCheck, RotateCcw } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { VendingService } from './-service';
 
 type Props = { service: VendingService };
 
@@ -36,14 +36,7 @@ const PRODUCTS = [
 
 export const VendingPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const credit = hooks.state({ selector: s => s.context.credit });
-  const product = hooks.state({ selector: s => s.context.product });
-  const purchases = hooks.state({ selector: s => s.context.purchases });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const credited = state === 'credited';
+  const { Wrapper } = useService(service);
 
   return (
     <>
@@ -84,9 +77,13 @@ export const VendingPage: FC<Props> = ({ service }) => {
               <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
                 credit
               </p>
-              <p className='text-mono-yellow font-mono text-3xl font-bold'>
-                € {credit.toFixed(2)}
-              </p>
+              <Wrapper selector={s => s.context.credit}>
+                {credit => (
+                  <p className='text-mono-yellow font-mono text-3xl font-bold'>
+                    € {credit.toFixed(2)}
+                  </p>
+                )}
+              </Wrapper>
             </div>
           </header>
 
@@ -96,58 +93,77 @@ export const VendingPage: FC<Props> = ({ service }) => {
                 <span className='text-mono-purple font-mono text-sm font-bold tracking-[0.2em] uppercase'>
                   Monokai Snacks
                 </span>
-                <span className='text-2xs text-mono-comment flex items-center gap-1.5 font-mono'>
-                  <span
-                    className={`h-2 w-2 rounded-full ${
-                      state === 'dispensing'
-                        ? 'bg-mono-yellow animate-pulse'
-                        : 'bg-mono-green'
-                    }`}
-                  />
-                  {state}
-                </span>
+                <Wrapper
+                  selector={({ value }) => {
+                    const state = String(value);
+                    return { dispensing: state === 'dispensing', state };
+                  }}
+                >
+                  {({ dispensing, state }) => (
+                    <span className='text-2xs text-mono-comment flex items-center gap-1.5 font-mono'>
+                      <span
+                        className={`h-2 w-2 rounded-full ${
+                          dispensing
+                            ? 'bg-mono-yellow animate-pulse'
+                            : 'bg-mono-green'
+                        }`}
+                      />
+                      {state}
+                    </span>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='mt-4 rounded-2xl border border-[#4a3a68] bg-[#0f0b16] p-3 shadow-inner'>
-                <div className='grid grid-cols-2 gap-3'>
-                  {PRODUCTS.map(item => {
-                    const affordable = credit >= item.price;
-                    const active = product === item.name;
-
-                    return (
-                      <button
-                        key={item.name}
-                        type='button'
-                        onClick={() =>
-                          service.send({
-                            type: 'SELECT',
-                            payload: { name: item.name, price: item.price },
-                          })
-                        }
-                        className={`group relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-[#171020] p-4 transition-all ${
-                          active
-                            ? 'border-mono-yellow bg-mono-yellow/10'
-                            : `${item.tone} hover:bg-white/[0.04]`
-                        } ${credited && affordable ? 'opacity-100' : 'opacity-80'}`}
-                      >
-                        <span className={`text-4xl ${item.tone.split(' ')[0]}`}>
-                          {item.art}
-                        </span>
-                        <span className='text-mono-fg font-mono text-xs font-semibold'>
-                          {item.name}
-                        </span>
-                        <span className='text-2xs text-mono-comment font-mono'>
-                          € {item.price.toFixed(2)}
-                        </span>
-                        <span
-                          className={`absolute top-2 right-2 h-1.5 w-1.5 rounded-full ${
-                            affordable ? 'bg-mono-green' : 'bg-mono-red'
-                          }`}
-                        />
-                      </button>
-                    );
+                <Wrapper
+                  selector={({ value, context }) => ({
+                    credit: context.credit,
+                    product: context.product,
+                    credited: String(value) === 'credited',
                   })}
-                </div>
+                >
+                  {({ credit, product, credited }) => (
+                    <div className='grid grid-cols-2 gap-3'>
+                      {PRODUCTS.map(item => {
+                        const affordable = credit >= item.price;
+                        const active = product === item.name;
+
+                        return (
+                          <button
+                            key={item.name}
+                            type='button'
+                            onClick={() =>
+                              service.send({
+                                type: 'SELECT',
+                                payload: { name: item.name, price: item.price },
+                              })
+                            }
+                            className={`group relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-[#171020] p-4 transition-all ${
+                              active
+                                ? 'border-mono-yellow bg-mono-yellow/10'
+                                : `${item.tone} hover:bg-white/[0.04]`
+                            } ${credited && affordable ? 'opacity-100' : 'opacity-80'}`}
+                          >
+                            <span className={`text-4xl ${item.tone.split(' ')[0]}`}>
+                              {item.art}
+                            </span>
+                            <span className='text-mono-fg font-mono text-xs font-semibold'>
+                              {item.name}
+                            </span>
+                            <span className='text-2xs text-mono-comment font-mono'>
+                              € {item.price.toFixed(2)}
+                            </span>
+                            <span
+                              className={`absolute top-2 right-2 h-1.5 w-1.5 rounded-full ${
+                                affordable ? 'bg-mono-green' : 'bg-mono-red'
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='mt-4 flex items-center justify-between rounded-xl border border-[#3a2d52] bg-[#0f0b16] px-4 py-3'>
@@ -155,7 +171,13 @@ export const VendingPage: FC<Props> = ({ service }) => {
                   <p className='text-mono-comment text-2xs font-mono uppercase'>
                     selection
                   </p>
-                  <p className='text-mono-fg font-mono text-sm'>{product || '—'}</p>
+                  <Wrapper selector={s => s.context.product}>
+                    {product => (
+                      <p className='text-mono-fg font-mono text-sm'>
+                        {product || '—'}
+                      </p>
+                    )}
+                  </Wrapper>
                 </div>
                 <div className='flex items-center gap-2'>
                   {[2, 1, 0.5].map(coin => (
@@ -180,14 +202,22 @@ export const VendingPage: FC<Props> = ({ service }) => {
                     transaction
                   </span>
                 </div>
-                <p className='text-mono-dim mt-3 min-h-16 font-sans text-sm leading-relaxed'>
-                  {message}
-                </p>
+                <Wrapper selector={s => s.context.message}>
+                  {message => (
+                    <p className='text-mono-dim mt-3 min-h-16 font-sans text-sm leading-relaxed'>
+                      {message}
+                    </p>
+                  )}
+                </Wrapper>
                 <div className='mt-4 flex items-center justify-between border-t border-[#3a2d52] pt-3 font-mono text-xs'>
                   <span className='text-mono-comment'>purchases</span>
-                  <span className='text-mono-green inline-flex items-center gap-1.5'>
-                    <PackageCheck className='h-4 w-4' /> {purchases}
-                  </span>
+                  <Wrapper selector={s => s.context.purchases}>
+                    {purchases => (
+                      <span className='text-mono-green inline-flex items-center gap-1.5'>
+                        <PackageCheck className='h-4 w-4' /> {purchases}
+                      </span>
+                    )}
+                  </Wrapper>
                 </div>
               </div>
 

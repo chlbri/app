@@ -1,51 +1,39 @@
-import type { ThermostatService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, Fan, Flame, Minus, Power, Snowflake, Plus } from 'lucide-react';
+import { ArrowLeft, Fan, Flame, Minus, Plus, Power, Snowflake } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { ThermostatService } from './-service';
 
 type Props = { service: ThermostatService };
 
 export const ThermostatPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const current = hooks.state({ selector: s => s.context.current });
-  const target = hooks.state({ selector: s => s.context.target });
-  const cycles = hooks.state({ selector: s => s.context.cycles });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const heating = hooks.isInside('heating');
-  const cooling = hooks.isInside('cooling');
-  const fan = hooks.isInside('fan');
-  const off = hooks.isInside('off');
-
-  const accent = heating
-    ? '#ff7b9c'
-    : cooling
-      ? '#66d9ef'
-      : fan
-        ? '#ae81ff'
-        : '#a6e22e';
-  const percentage = Math.min(100, Math.max(0, ((target - 16) / 12) * 100));
-  const mode = off
-    ? 'off'
-    : heating
-      ? 'heating'
-      : cooling
-        ? 'cooling'
-        : fan
-          ? 'fan'
-          : 'idle';
+  const { Wrapper } = useService(service);
 
   return (
     <>
       <div className='relative overflow-hidden bg-[#0c0f12] text-[#f3f6f8]'>
-        <div
-          aria-hidden='true'
-          className='pointer-events-none absolute top-24 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full blur-3xl transition-colors duration-700'
-          style={{ backgroundColor: `${accent}14` }}
-        />
+        <Wrapper
+          selector={({ value }) => {
+            const state = String(value);
+            return state === 'heating'
+              ? '#ff7b9c'
+              : state === 'cooling'
+                ? '#66d9ef'
+                : state === 'fan'
+                  ? '#ae81ff'
+                  : '#a6e22e';
+          }}
+        >
+          {accent => (
+            <div
+              aria-hidden='true'
+              className='pointer-events-none absolute top-24 left-1/2 h-[30rem] w-[30rem] -translate-x-1/2 rounded-full blur-3xl transition-colors duration-700'
+              style={{ backgroundColor: `${accent}14` }}
+            />
+          )}
+        </Wrapper>
         <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
@@ -54,12 +42,41 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
-            <span
-              className='text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'
-              style={{ borderColor: `${accent}44`, color: accent }}
+            <Wrapper
+              selector={({ value }) => {
+                const state = String(value);
+                const heating = state === 'heating';
+                const cooling = state === 'cooling';
+                const fan = state === 'fan';
+                const off = state === 'off';
+                const accent = heating
+                  ? '#ff7b9c'
+                  : cooling
+                    ? '#66d9ef'
+                    : fan
+                      ? '#ae81ff'
+                      : '#a6e22e';
+                const mode = off
+                  ? 'off'
+                  : heating
+                    ? 'heating'
+                    : cooling
+                      ? 'cooling'
+                      : fan
+                        ? 'fan'
+                        : 'idle';
+                return { accent, mode };
+              }}
             >
-              mode · {mode}
-            </span>
+              {({ accent, mode }) => (
+                <span
+                  className='text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'
+                  style={{ borderColor: `${accent}44`, color: accent }}
+                >
+                  mode · {mode}
+                </span>
+              )}
+            </Wrapper>
           </div>
 
           <header className='mt-10 text-center'>
@@ -67,7 +84,22 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
               // climate control
             </p>
             <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
-              The room is a <span style={{ color: accent }}>state</span>.
+              The room is a{' '}
+              <Wrapper
+                selector={({ value }) => {
+                  const state = String(value);
+                  return state === 'heating'
+                    ? '#ff7b9c'
+                    : state === 'cooling'
+                      ? '#66d9ef'
+                      : state === 'fan'
+                        ? '#ae81ff'
+                        : '#a6e22e';
+                }}
+              >
+                {accent => <span style={{ color: accent }}>state</span>}
+              </Wrapper>
+              .
             </h1>
             <p className='mx-auto mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#9aa6ad]'>
               Target and reality are separate. Heating and cooling live in different
@@ -79,28 +111,57 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
           <div className='mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_0.9fr]'>
             <div className='flex justify-center'>
               <div className='relative flex h-80 w-80 items-center justify-center sm:h-96 sm:w-96'>
-                <div
-                  className='absolute inset-0 rounded-full'
-                  style={{
-                    background: `conic-gradient(from 220deg, ${accent} 0deg, ${accent} ${
-                      percentage * 2.8
-                    }deg, rgba(255,255,255,0.08) ${percentage * 2.8}deg 280deg, transparent 280deg)`,
-                    maskImage:
-                      'radial-gradient(farthest-side, transparent calc(100% - 22px), black calc(100% - 21px))',
+                <Wrapper
+                  selector={({ value, context }) => {
+                    const state = String(value);
+                    const accent =
+                      state === 'heating'
+                        ? '#ff7b9c'
+                        : state === 'cooling'
+                          ? '#66d9ef'
+                          : state === 'fan'
+                            ? '#ae81ff'
+                            : '#a6e22e';
+                    const percentage = Math.min(
+                      100,
+                      Math.max(0, ((context.target - 16) / 12) * 100),
+                    );
+                    return { accent, percentage };
                   }}
-                />
+                >
+                  {({ accent, percentage }) => (
+                    <div
+                      className='absolute inset-0 rounded-full'
+                      style={{
+                        background: `conic-gradient(from 220deg, ${accent} 0deg, ${accent} ${
+                          percentage * 2.8
+                        }deg, rgba(255,255,255,0.08) ${percentage * 2.8}deg 280deg, transparent 280deg)`,
+                        maskImage:
+                          'radial-gradient(farthest-side, transparent calc(100% - 22px), black calc(100% - 21px))',
+                      }}
+                    />
+                  )}
+                </Wrapper>
                 <div className='absolute inset-8 rounded-full border border-white/10 bg-[#11161a] shadow-2xl shadow-black/60' />
                 <div className='relative text-center'>
                   <p className='text-2xs font-mono tracking-[0.3em] text-[#7f8b93] uppercase'>
                     target
                   </p>
-                  <p className='mt-1 font-sans text-7xl font-extrabold tracking-tighter'>
-                    {target.toFixed(1)}
-                    <span className='text-3xl text-[#9aa6ad]'>°</span>
-                  </p>
-                  <p className='mt-1 font-mono text-xs text-[#7f8b93]'>
-                    room {current.toFixed(1)} °C
-                  </p>
+                  <Wrapper selector={s => s.context.target}>
+                    {target => (
+                      <p className='mt-1 font-sans text-7xl font-extrabold tracking-tighter'>
+                        {target.toFixed(1)}
+                        <span className='text-3xl text-[#9aa6ad]'>°</span>
+                      </p>
+                    )}
+                  </Wrapper>
+                  <Wrapper selector={s => s.context.current}>
+                    {current => (
+                      <p className='mt-1 font-mono text-xs text-[#7f8b93]'>
+                        room {current.toFixed(1)} °C
+                      </p>
+                    )}
+                  </Wrapper>
                   <div className='mt-5 flex items-center justify-center gap-3'>
                     <button
                       type='button'
@@ -125,32 +186,40 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
 
             <div className='space-y-4'>
               <div className='grid grid-cols-2 gap-3'>
-                <button
-                  type='button'
-                  onClick={() => service.send('HEAT')}
-                  className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
-                    heating
-                      ? 'border-[#ff7b9c]/60 bg-[#ff7b9c]/10'
-                      : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
-                  }`}
-                >
-                  <Flame className='h-5 w-5 text-[#ff7b9c]' />
-                  <p className='mt-8 font-sans text-lg font-semibold'>Heat</p>
-                  <p className='text-2xs font-mono text-[#7f8b93]'>to target</p>
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('COOL')}
-                  className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
-                    cooling
-                      ? 'border-[#66d9ef]/60 bg-[#66d9ef]/10'
-                      : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
-                  }`}
-                >
-                  <Snowflake className='h-5 w-5 text-[#66d9ef]' />
-                  <p className='mt-8 font-sans text-lg font-semibold'>Cool</p>
-                  <p className='text-2xs font-mono text-[#7f8b93]'>to target</p>
-                </button>
+                <Wrapper selector={s => String(s.value) === 'heating'}>
+                  {heating => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('HEAT')}
+                      className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
+                        heating
+                          ? 'border-[#ff7b9c]/60 bg-[#ff7b9c]/10'
+                          : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      <Flame className='h-5 w-5 text-[#ff7b9c]' />
+                      <p className='mt-8 font-sans text-lg font-semibold'>Heat</p>
+                      <p className='text-2xs font-mono text-[#7f8b93]'>to target</p>
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) === 'cooling'}>
+                  {cooling => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('COOL')}
+                      className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
+                        cooling
+                          ? 'border-[#66d9ef]/60 bg-[#66d9ef]/10'
+                          : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.06]'
+                      }`}
+                    >
+                      <Snowflake className='h-5 w-5 text-[#66d9ef]' />
+                      <p className='mt-8 font-sans text-lg font-semibold'>Cool</p>
+                      <p className='text-2xs font-mono text-[#7f8b93]'>to target</p>
+                    </button>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='flex gap-3'>
@@ -175,16 +244,37 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                   <span className='text-2xs font-mono tracking-widest text-[#7f8b93] uppercase'>
                     cycles settled
                   </span>
-                  <span
-                    className='font-mono text-sm font-bold'
-                    style={{ color: accent }}
+                  <Wrapper
+                    selector={({ value, context }) => {
+                      const state = String(value);
+                      const accent =
+                        state === 'heating'
+                          ? '#ff7b9c'
+                          : state === 'cooling'
+                            ? '#66d9ef'
+                            : state === 'fan'
+                              ? '#ae81ff'
+                              : '#a6e22e';
+                      return { cycles: context.cycles, accent };
+                    }}
                   >
-                    {cycles}
-                  </span>
+                    {({ cycles, accent }) => (
+                      <span
+                        className='font-mono text-sm font-bold'
+                        style={{ color: accent }}
+                      >
+                        {cycles}
+                      </span>
+                    )}
+                  </Wrapper>
                 </div>
-                <p className='mt-3 min-h-10 font-sans text-sm leading-relaxed text-[#9aa6ad]'>
-                  {message}
-                </p>
+                <Wrapper selector={s => s.context.message}>
+                  {message => (
+                    <p className='mt-3 min-h-10 font-sans text-sm leading-relaxed text-[#9aa6ad]'>
+                      {message}
+                    </p>
+                  )}
+                </Wrapper>
                 <div className='text-3xs mt-3 flex flex-wrap gap-1.5 font-mono'>
                   {['needsHeat', 'needsCool', 'after REACHED'].map(item => (
                     <span

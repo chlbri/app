@@ -1,4 +1,3 @@
-import type { AuthService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -12,22 +11,19 @@ import {
   Terminal,
   XCircle,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { AuthService } from './-service';
 
 type Props = { service: AuthService };
 
 export const AuthPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const email = hooks.state({ selector: s => s.context.email });
-  const attempts = hooks.state({ selector: s => s.context.attempts });
-  const message = hooks.state({ selector: s => s.context.message });
+  const { Wrapper: ServiceWrapper } = useService(service);
+  // `useService` builds a new `Wrapper` component on each render ; keeping one
+  // identity alive lets the email input hold focus while it is being typed in.
+  const Wrapper = useRef(ServiceWrapper).current;
   const [input, setInput] = useState('bri@beme.dev');
-
-  const canLogin = state === 'signedOut';
-  const canRetry = state === 'error' && attempts > 0 && attempts < 3;
 
   return (
     <>
@@ -83,22 +79,30 @@ export const AuthPage: FC<Props> = ({ service }) => {
                 >
                   email
                 </label>
-                <input
-                  id='auth-email'
-                  type='email'
-                  value={input}
-                  onChange={event => setInput(event.target.value)}
-                  disabled={!canLogin}
-                  className='mt-2 w-full rounded-xl border border-[#3b2e55] bg-[#130f1e] px-4 py-3 font-mono text-sm text-[#f0ecfa] transition outline-none focus:border-[#ae81ff]/70 focus:ring-2 focus:ring-[#ae81ff]/20 disabled:opacity-50'
-                  placeholder='you@example.dev'
-                />
-                <button
-                  type='submit'
-                  disabled={!canLogin || input.trim() === ''}
-                  className='mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#ae81ff] py-3 font-sans text-sm font-bold text-[#0b0912] transition hover:bg-[#c2a0ff] disabled:cursor-not-allowed disabled:opacity-40'
-                >
-                  <KeyRound className='h-4 w-4' /> Start login
-                </button>
+                <Wrapper selector={s => String(s.value) !== 'signedOut'}>
+                  {disabled => (
+                    <input
+                      id='auth-email'
+                      type='email'
+                      value={input}
+                      onChange={event => setInput(event.target.value)}
+                      disabled={disabled}
+                      className='mt-2 w-full rounded-xl border border-[#3b2e55] bg-[#130f1e] px-4 py-3 font-mono text-sm text-[#f0ecfa] transition outline-none focus:border-[#ae81ff]/70 focus:ring-2 focus:ring-[#ae81ff]/20 disabled:opacity-50'
+                      placeholder='you@example.dev'
+                    />
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) !== 'signedOut'}>
+                  {disabled => (
+                    <button
+                      type='submit'
+                      disabled={disabled || input.trim() === ''}
+                      className='mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#ae81ff] py-3 font-sans text-sm font-bold text-[#0b0912] transition hover:bg-[#c2a0ff] disabled:cursor-not-allowed disabled:opacity-40'
+                    >
+                      <KeyRound className='h-4 w-4' /> Start login
+                    </button>
+                  )}
+                </Wrapper>
               </form>
             </div>
 
@@ -107,67 +111,114 @@ export const AuthPage: FC<Props> = ({ service }) => {
                 <span className='text-2xs inline-flex items-center gap-2 font-mono tracking-widest text-[#8b83a3] uppercase'>
                   <Terminal className='h-4 w-4' /> auth.session
                 </span>
-                <span
-                  className={`text-2xs rounded-full border px-2.5 py-0.5 font-mono ${
-                    state === 'signedIn'
-                      ? 'border-[#a6e22e]/40 bg-[#a6e22e]/10 text-[#a6e22e]'
-                      : state === 'error'
-                        ? 'border-[#ff7b9c]/40 bg-[#ff7b9c]/10 text-[#ff7b9c]'
-                        : 'border-[#3b2e55] text-[#b9a8e6]'
-                  }`}
-                >
-                  {state}
-                </span>
+                <Wrapper selector={s => String(s.value)}>
+                  {state => (
+                    <span
+                      className={`text-2xs rounded-full border px-2.5 py-0.5 font-mono ${
+                        state === 'signedIn'
+                          ? 'border-[#a6e22e]/40 bg-[#a6e22e]/10 text-[#a6e22e]'
+                          : state === 'error'
+                            ? 'border-[#ff7b9c]/40 bg-[#ff7b9c]/10 text-[#ff7b9c]'
+                            : 'border-[#3b2e55] text-[#b9a8e6]'
+                      }`}
+                    >
+                      {state}
+                    </span>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='mt-4 min-h-40 rounded-xl border border-[#2c2240] bg-[#0b0912] p-4 font-mono text-xs leading-relaxed'>
-                <p className='text-[#6d6385]'>$ session --email {email || '∅'}</p>
-                <p className='mt-3 text-[#c9c0e0]'>{message}</p>
-                {state === 'signedIn' ? (
-                  <p className='mt-3 text-[#a6e22e]'>
-                    token: 4f1c…9a2e · expires in 3600s
-                  </p>
-                ) : null}
-                {state === 'error' ? (
-                  <p className='mt-3 text-[#ff7b9c]'>attempt {attempts}/3</p>
-                ) : null}
+                <Wrapper selector={s => s.context.email}>
+                  {email => (
+                    <p className='text-[#6d6385]'>
+                      $ session --email {email || '∅'}
+                    </p>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => s.context.message}>
+                  {message => <p className='mt-3 text-[#c9c0e0]'>{message}</p>}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) === 'signedIn'}>
+                  {signedIn =>
+                    signedIn ? (
+                      <p className='mt-3 text-[#a6e22e]'>
+                        token: 4f1c…9a2e · expires in 3600s
+                      </p>
+                    ) : null
+                  }
+                </Wrapper>
+                <Wrapper
+                  selector={({ value, context }) => ({
+                    error: String(value) === 'error',
+                    attempts: context.attempts,
+                  })}
+                >
+                  {({ error, attempts }) =>
+                    error ? (
+                      <p className='mt-3 text-[#ff7b9c]'>attempt {attempts}/3</p>
+                    ) : null
+                  }
+                </Wrapper>
               </div>
 
               <div className='mt-4 grid grid-cols-2 gap-2'>
-                <button
-                  type='button'
-                  disabled={state !== 'signingIn'}
-                  onClick={() => service.send('SUCCESS')}
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#a6e22e]/40 bg-[#a6e22e]/10 py-2.5 font-mono text-xs text-[#a6e22e] transition hover:bg-[#a6e22e]/20 disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  <CheckCircle2 className='h-4 w-4' /> SUCCESS
-                </button>
-                <button
-                  type='button'
-                  disabled={state !== 'signingIn'}
-                  onClick={() => service.send('FAILURE')}
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#ff7b9c]/40 bg-[#ff7b9c]/10 py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#ff7b9c]/20 disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  <XCircle className='h-4 w-4' /> FAILURE
-                </button>
-                <button
-                  type='button'
-                  disabled={!canRetry}
-                  onClick={() => service.send('RETRY')}
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b2e55] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428] disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  <RotateCcw className='h-4 w-4' /> RETRY
-                </button>
-                <button
-                  type='button'
-                  onClick={() =>
-                    service.send(state === 'signedIn' ? 'LOGOUT' : 'CANCEL')
+                <Wrapper selector={s => String(s.value) !== 'signingIn'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      disabled={disabled}
+                      onClick={() => service.send('SUCCESS')}
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#a6e22e]/40 bg-[#a6e22e]/10 py-2.5 font-mono text-xs text-[#a6e22e] transition hover:bg-[#a6e22e]/20 disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <CheckCircle2 className='h-4 w-4' /> SUCCESS
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) !== 'signingIn'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      disabled={disabled}
+                      onClick={() => service.send('FAILURE')}
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#ff7b9c]/40 bg-[#ff7b9c]/10 py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#ff7b9c]/20 disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <XCircle className='h-4 w-4' /> FAILURE
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper
+                  selector={({ value, context }) =>
+                    !(
+                      String(value) === 'error' &&
+                      context.attempts > 0 &&
+                      context.attempts < 3
+                    )
                   }
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b2e55] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428]'
                 >
-                  <LogOut className='h-4 w-4' />
-                  {state === 'signedIn' ? 'LOGOUT' : 'CANCEL'}
-                </button>
+                  {disabled => (
+                    <button
+                      type='button'
+                      disabled={disabled}
+                      onClick={() => service.send('RETRY')}
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b2e55] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <RotateCcw className='h-4 w-4' /> RETRY
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) === 'signedIn'}>
+                  {signedIn => (
+                    <button
+                      type='button'
+                      onClick={() => service.send(signedIn ? 'LOGOUT' : 'CANCEL')}
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b2e55] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428]'
+                    >
+                      <LogOut className='h-4 w-4' />
+                      {signedIn ? 'LOGOUT' : 'CANCEL'}
+                    </button>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='mt-4 flex items-start gap-2 rounded-xl border border-[#3b2e55] bg-[#171225] p-3'>

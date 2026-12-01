@@ -1,4 +1,3 @@
-import type { AtmService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -11,8 +10,9 @@ import {
   RotateCcw,
   ShieldCheck,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { AtmService } from './-service';
 
 type Props = { service: AtmService };
 
@@ -20,17 +20,11 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'enter'
 
 export const AtmPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const attempts = hooks.state({ selector: s => s.context.attempts });
-  const balance = hooks.state({ selector: s => s.context.balance });
-  const amount = hooks.state({ selector: s => s.context.amount });
-  const message = hooks.state({ selector: s => s.context.message });
+  const { Wrapper: ServiceWrapper } = useService(service);
+  // `useService` builds a new `Wrapper` component on each render ; keeping one
+  // identity alive prevents a PIN key press from remounting every subscription.
+  const Wrapper = useRef(ServiceWrapper).current;
   const [pin, setPin] = useState('');
-
-  const auth = state === 'authenticating';
-  const menu = state === 'menu';
-  const locked = state === 'locked';
 
   const submitPin = () => {
     if (pin.length !== 4) return;
@@ -87,46 +81,88 @@ export const AtmPage: FC<Props> = ({ service }) => {
               <div className='rounded-2xl border border-[#244330] bg-[#04100a] p-4'>
                 <div className='text-2xs flex items-center justify-between border-b border-[#1d3626] pb-3 font-mono tracking-widest text-[#5f8e70] uppercase'>
                   <span>monokai national bank</span>
-                  <span className='flex items-center gap-1.5'>
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        locked
-                          ? 'bg-[#ff7b9c]'
-                          : menu
-                            ? 'bg-[#a6e22e]'
-                            : 'bg-[#e6db74]'
-                      }`}
-                    />
-                    {state}
-                  </span>
+                  <Wrapper
+                    selector={({ value }) => {
+                      const state = String(value);
+                      return {
+                        state,
+                        locked: state === 'locked',
+                        menu: state === 'menu',
+                      };
+                    }}
+                  >
+                    {({ state, locked, menu }) => (
+                      <span className='flex items-center gap-1.5'>
+                        <span
+                          className={`h-2 w-2 rounded-full ${
+                            locked
+                              ? 'bg-[#ff7b9c]'
+                              : menu
+                                ? 'bg-[#a6e22e]'
+                                : 'bg-[#e6db74]'
+                          }`}
+                        />
+                        {state}
+                      </span>
+                    )}
+                  </Wrapper>
                 </div>
 
                 <div className='mt-5 min-h-40'>
-                  <p className='font-mono text-3xl font-bold text-[#a6e22e]'>
-                    {locked
-                      ? 'CARD RETAINED'
-                      : menu
-                        ? `€ ${balance.toFixed(2)}`
-                        : 'WELCOME'}
-                  </p>
-                  <p className='mt-2 font-mono text-xs leading-relaxed text-[#7bbf8d]'>
-                    {message}
-                  </p>
+                  <Wrapper
+                    selector={({ value, context }) => {
+                      const state = String(value);
+                      return {
+                        locked: state === 'locked',
+                        menu: state === 'menu',
+                        balance: context.balance,
+                      };
+                    }}
+                  >
+                    {({ locked, menu, balance }) => (
+                      <p className='font-mono text-3xl font-bold text-[#a6e22e]'>
+                        {locked
+                          ? 'CARD RETAINED'
+                          : menu
+                            ? `€ ${balance.toFixed(2)}`
+                            : 'WELCOME'}
+                      </p>
+                    )}
+                  </Wrapper>
+                  <Wrapper selector={s => s.context.message}>
+                    {message => (
+                      <p className='mt-2 font-mono text-xs leading-relaxed text-[#7bbf8d]'>
+                        {message}
+                      </p>
+                    )}
+                  </Wrapper>
 
                   <div className='text-2xs mt-5 grid grid-cols-3 gap-2 font-mono'>
                     <div className='border border-[#244330] p-2'>
                       <p className='text-[#5f8e70]'>attempts</p>
-                      <p className='text-lg text-[#e6db74]'>{attempts}/3</p>
+                      <Wrapper selector={s => s.context.attempts}>
+                        {attempts => (
+                          <p className='text-lg text-[#e6db74]'>{attempts}/3</p>
+                        )}
+                      </Wrapper>
                     </div>
                     <div className='border border-[#244330] p-2'>
                       <p className='text-[#5f8e70]'>staged</p>
-                      <p className='text-lg text-[#66d9ef]'>€{amount}</p>
+                      <Wrapper selector={s => s.context.amount}>
+                        {amount => (
+                          <p className='text-lg text-[#66d9ef]'>€{amount}</p>
+                        )}
+                      </Wrapper>
                     </div>
                     <div className='border border-[#244330] p-2'>
                       <p className='text-[#5f8e70]'>session</p>
-                      <p className='text-lg text-[#ae81ff]'>
-                        {state === 'idle' ? '—' : 'open'}
-                      </p>
+                      <Wrapper
+                        selector={s => (String(s.value) === 'idle' ? '—' : 'open')}
+                      >
+                        {session => (
+                          <p className='text-lg text-[#ae81ff]'>{session}</p>
+                        )}
+                      </Wrapper>
                     </div>
                   </div>
                 </div>
@@ -150,54 +186,64 @@ export const AtmPage: FC<Props> = ({ service }) => {
                   <p className='text-2xs mb-2 font-mono tracking-widest text-[#5f8e70] uppercase'>
                     keypad
                   </p>
-                  <div className='grid grid-cols-3 gap-2'>
-                    {KEYS.map(key => (
-                      <button
-                        key={key}
-                        type='button'
-                        disabled={!auth}
-                        onClick={() => press(key)}
-                        className='h-11 cursor-pointer rounded border border-[#2f4d3a] bg-[#0d2016] font-mono text-sm text-[#c8f0d6] transition hover:border-[#a6e22e]/60 hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
-                      >
-                        {key === 'clear' ? (
-                          <Delete className='mx-auto h-4 w-4' />
-                        ) : key === 'enter' ? (
-                          '↵'
-                        ) : (
-                          key
-                        )}
-                      </button>
-                    ))}
-                  </div>
+                  <Wrapper selector={s => String(s.value) !== 'authenticating'}>
+                    {disabled => (
+                      <div className='grid grid-cols-3 gap-2'>
+                        {KEYS.map(key => (
+                          <button
+                            key={key}
+                            type='button'
+                            disabled={disabled}
+                            onClick={() => press(key)}
+                            className='h-11 cursor-pointer rounded border border-[#2f4d3a] bg-[#0d2016] font-mono text-sm text-[#c8f0d6] transition hover:border-[#a6e22e]/60 hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                          >
+                            {key === 'clear' ? (
+                              <Delete className='mx-auto h-4 w-4' />
+                            ) : key === 'enter' ? (
+                              '↵'
+                            ) : (
+                              key
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </Wrapper>
                 </div>
 
                 <div>
                   <p className='text-2xs mb-2 font-mono tracking-widest text-[#5f8e70] uppercase'>
                     cash
                   </p>
-                  <div className='grid grid-cols-2 gap-2'>
-                    {[20, 40, 100].map(value => (
-                      <button
-                        key={value}
-                        type='button'
-                        disabled={!menu}
-                        onClick={() =>
-                          service.send({ type: 'WITHDRAW', payload: value })
-                        }
-                        className='cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs text-[#e6db74] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
-                      >
-                        €{value}
-                      </button>
-                    ))}
-                    <button
-                      type='button'
-                      disabled={!menu}
-                      onClick={() => service.send({ type: 'DEPOSIT', payload: 50 })}
-                      className='cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs text-[#66d9ef] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
-                    >
-                      +€50
-                    </button>
-                  </div>
+                  <Wrapper selector={s => String(s.value) !== 'menu'}>
+                    {disabled => (
+                      <div className='grid grid-cols-2 gap-2'>
+                        {[20, 40, 100].map(value => (
+                          <button
+                            key={value}
+                            type='button'
+                            disabled={disabled}
+                            onClick={() =>
+                              service.send({ type: 'WITHDRAW', payload: value })
+                            }
+                            className='cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs text-[#e6db74] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                          >
+                            €{value}
+                          </button>
+                        ))}
+                        <button
+                          type='button'
+                          disabled={disabled}
+                          onClick={() =>
+                            service.send({ type: 'DEPOSIT', payload: 50 })
+                          }
+                          className='cursor-pointer rounded border border-[#3d6b4e] bg-[#0d2016] py-2 font-mono text-xs text-[#66d9ef] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                        >
+                          +€50
+                        </button>
+                      </div>
+                    )}
+                  </Wrapper>
                   <button
                     type='button'
                     onClick={() => service.send('EJECT')}
@@ -259,27 +305,31 @@ export const AtmPage: FC<Props> = ({ service }) => {
                 </button>
               </div>
 
-              {locked ? (
-                <div className='border border-[#5a3340] bg-[#1c0d14] p-5'>
-                  <div className='flex items-center gap-2 text-[#ff7b9c]'>
-                    <Lock className='h-4 w-4' />
-                    <span className='text-2xs font-mono tracking-widest uppercase'>
-                      terminal blocked
-                    </span>
-                  </div>
-                  <p className='mt-2 font-sans text-xs leading-relaxed text-[#c99aa4]'>
-                    Three wrong PINs retained the card. Reset the terminal to clear
-                    the session and start again.
-                  </p>
-                  <button
-                    type='button'
-                    onClick={() => service.send('RESET')}
-                    className='mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded border border-[#7a3a4a] bg-[#2a1420] py-2.5 font-mono text-xs font-bold text-[#ff7b9c] transition hover:bg-[#3a1b2a]'
-                  >
-                    <RotateCcw className='h-4 w-4' /> RESET TERMINAL
-                  </button>
-                </div>
-              ) : null}
+              <Wrapper selector={s => String(s.value) === 'locked'}>
+                {locked =>
+                  locked ? (
+                    <div className='border border-[#5a3340] bg-[#1c0d14] p-5'>
+                      <div className='flex items-center gap-2 text-[#ff7b9c]'>
+                        <Lock className='h-4 w-4' />
+                        <span className='text-2xs font-mono tracking-widest uppercase'>
+                          terminal blocked
+                        </span>
+                      </div>
+                      <p className='mt-2 font-sans text-xs leading-relaxed text-[#c99aa4]'>
+                        Three wrong PINs retained the card. Reset the terminal to
+                        clear the session and start again.
+                      </p>
+                      <button
+                        type='button'
+                        onClick={() => service.send('RESET')}
+                        className='mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded border border-[#7a3a4a] bg-[#2a1420] py-2.5 font-mono text-xs font-bold text-[#ff7b9c] transition hover:bg-[#3a1b2a]'
+                      >
+                        <RotateCcw className='h-4 w-4' /> RESET TERMINAL
+                      </button>
+                    </div>
+                  ) : null
+                }
+              </Wrapper>
             </aside>
           </div>
         </div>

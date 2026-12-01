@@ -1,4 +1,3 @@
-import type { DoorLockService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -12,8 +11,9 @@ import {
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { DoorLockService } from './-service';
 
 type Props = { service: DoorLockService };
 
@@ -21,17 +21,11 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 
 export const DoorLockPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const attempts = hooks.state({ selector: s => s.context.attempts });
-  const lastCode = hooks.state({ selector: s => s.context.lastCode });
-  const message = hooks.state({ selector: s => s.context.message });
+  const { Wrapper: ServiceWrapper } = useService(service);
+  // `useService` builds a new `Wrapper` component on each render ; keeping one
+  // identity alive keeps the keypad buttons focused while a code is typed.
+  const Wrapper = useRef(ServiceWrapper).current;
   const [code, setCode] = useState('');
-
-  const locked = state === 'locked';
-  const unlocked = state === 'unlocked';
-  const opened = state === 'opened';
-  const alarm = state === 'alarm';
 
   const press = (key: string) => {
     if (key === '*') return setCode('');
@@ -90,50 +84,85 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
 
           <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[0.95fr_1.05fr]'>
             <div className='relative flex min-h-[28rem] items-center justify-center rounded-3xl border border-[#463b2a] bg-[#241d14] p-6'>
-              <div
-                className={`relative h-72 w-44 rounded-md border-2 shadow-2xl shadow-black/50 transition-colors ${
-                  opened
-                    ? 'border-[#5a7a45] bg-[#2e3b24]'
-                    : alarm
-                      ? 'border-[#7a3a45] bg-[#3b1f24]'
-                      : 'border-[#5a4a32] bg-[#3a2d1e]'
-                }`}
-                style={{
-                  perspective: '900px',
-                  transform: opened ? 'rotateY(-18deg)' : 'rotateY(0deg)',
-                  transformOrigin: 'left center',
+              <Wrapper
+                selector={({ value }) => {
+                  const state = String(value);
+                  return { opened: state === 'opened', alarm: state === 'alarm' };
                 }}
               >
-                <div className='absolute inset-3 rounded border border-[#59492f]' />
-                <div className='absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#8c764f] bg-[#241d14]'>
-                  <div className='absolute top-1/2 left-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e6db74]/60 bg-[#e6db74]/20' />
-                  <div className='absolute top-1/2 left-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 bg-[#8c764f]' />
-                </div>
-                <div className='absolute bottom-5 left-1/2 -translate-x-1/2 text-center'>
-                  <p className='text-3xs font-mono tracking-[0.3em] text-[#a2917c] uppercase'>
-                    {opened
-                      ? 'open'
-                      : alarm
-                        ? 'alarm'
-                        : unlocked
-                          ? 'unlocked'
-                          : 'locked'}
-                  </p>
-                </div>
-              </div>
-
-              <div className='absolute top-5 left-5 flex items-center gap-2'>
-                {alarm ? (
-                  <ShieldAlert className='h-4 w-4 text-[#ff7b9c]' />
-                ) : opened ? (
-                  <DoorOpen className='h-4 w-4 text-[#a6e22e]' />
-                ) : (
-                  <Lock className='h-4 w-4 text-[#e6db74]' />
+                {({ opened, alarm }) => (
+                  <div
+                    className={`relative h-72 w-44 rounded-md border-2 shadow-2xl shadow-black/50 transition-colors ${
+                      opened
+                        ? 'border-[#5a7a45] bg-[#2e3b24]'
+                        : alarm
+                          ? 'border-[#7a3a45] bg-[#3b1f24]'
+                          : 'border-[#5a4a32] bg-[#3a2d1e]'
+                    }`}
+                    style={{
+                      perspective: '900px',
+                      transform: opened ? 'rotateY(-18deg)' : 'rotateY(0deg)',
+                      transformOrigin: 'left center',
+                    }}
+                  >
+                    <div className='absolute inset-3 rounded border border-[#59492f]' />
+                    <div className='absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#8c764f] bg-[#241d14]'>
+                      <div className='absolute top-1/2 left-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#e6db74]/60 bg-[#e6db74]/20' />
+                      <div className='absolute top-1/2 left-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 bg-[#8c764f]' />
+                    </div>
+                    <div className='absolute bottom-5 left-1/2 -translate-x-1/2 text-center'>
+                      <Wrapper
+                        selector={({ value }) => {
+                          const state = String(value);
+                          return {
+                            opened: state === 'opened',
+                            alarm: state === 'alarm',
+                            unlocked: state === 'unlocked',
+                          };
+                        }}
+                      >
+                        {({ opened, alarm, unlocked }) => (
+                          <p className='text-3xs font-mono tracking-[0.3em] text-[#a2917c] uppercase'>
+                            {opened
+                              ? 'open'
+                              : alarm
+                                ? 'alarm'
+                                : unlocked
+                                  ? 'unlocked'
+                                  : 'locked'}
+                          </p>
+                        )}
+                      </Wrapper>
+                    </div>
+                  </div>
                 )}
-                <span className='text-2xs font-mono tracking-widest text-[#c9bba3] uppercase'>
-                  {state}
-                </span>
-              </div>
+              </Wrapper>
+
+              <Wrapper
+                selector={({ value }) => {
+                  const state = String(value);
+                  return {
+                    alarm: state === 'alarm',
+                    opened: state === 'opened',
+                    state,
+                  };
+                }}
+              >
+                {({ alarm, opened, state }) => (
+                  <div className='absolute top-5 left-5 flex items-center gap-2'>
+                    {alarm ? (
+                      <ShieldAlert className='h-4 w-4 text-[#ff7b9c]' />
+                    ) : opened ? (
+                      <DoorOpen className='h-4 w-4 text-[#a6e22e]' />
+                    ) : (
+                      <Lock className='h-4 w-4 text-[#e6db74]' />
+                    )}
+                    <span className='text-2xs font-mono tracking-widest text-[#c9bba3] uppercase'>
+                      {state}
+                    </span>
+                  </div>
+                )}
+              </Wrapper>
             </div>
 
             <aside className='space-y-4'>
@@ -146,42 +175,65 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                     {code.padEnd(4, '·')}
                   </span>
                 </div>
-                <div className='mt-4 grid grid-cols-3 gap-2'>
-                  {KEYS.map(key => (
-                    <button
-                      key={key}
-                      type='button'
-                      disabled={!locked && !alarm}
-                      onClick={() => press(key)}
-                      className='h-12 cursor-pointer rounded-xl border border-[#5a4a32] bg-[#1c1610] font-mono text-base text-[#f7efe3] transition hover:border-[#e6db74]/50 hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
-                    >
-                      {key === '*' ? '⌫' : key === '#' ? '↵' : key}
-                    </button>
-                  ))}
-                </div>
-                <div className='text-2xs mt-3 flex items-center justify-between font-mono text-[#a2917c]'>
-                  <span>attempts {attempts}/3</span>
-                  <span>last {lastCode || '—'}</span>
-                </div>
+                <Wrapper
+                  selector={s => !['locked', 'alarm'].includes(String(s.value))}
+                >
+                  {disabled => (
+                    <div className='mt-4 grid grid-cols-3 gap-2'>
+                      {KEYS.map(key => (
+                        <button
+                          key={key}
+                          type='button'
+                          disabled={disabled}
+                          onClick={() => press(key)}
+                          className='h-12 cursor-pointer rounded-xl border border-[#5a4a32] bg-[#1c1610] font-mono text-base text-[#f7efe3] transition hover:border-[#e6db74]/50 hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
+                        >
+                          {key === '*' ? '⌫' : key === '#' ? '↵' : key}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </Wrapper>
+                <Wrapper
+                  selector={({ context }) => ({
+                    attempts: context.attempts,
+                    lastCode: context.lastCode,
+                  })}
+                >
+                  {({ attempts, lastCode }) => (
+                    <div className='text-2xs mt-3 flex items-center justify-between font-mono text-[#a2917c]'>
+                      <span>attempts {attempts}/3</span>
+                      <span>last {lastCode || '—'}</span>
+                    </div>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='grid grid-cols-2 gap-2'>
-                <button
-                  type='button'
-                  onClick={() => service.send('OPEN')}
-                  disabled={!unlocked}
-                  className='cursor-pointer rounded-xl border border-[#5a7a45] bg-[#2e3b24] py-2.5 font-mono text-xs text-[#a6e22e] transition hover:bg-[#384a2c] disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  OPEN
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('CLOSE')}
-                  disabled={!opened}
-                  className='cursor-pointer rounded-xl border border-[#5a4a32] py-2.5 font-mono text-xs text-[#c9bba3] transition hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  CLOSE
-                </button>
+                <Wrapper selector={s => String(s.value) !== 'unlocked'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('OPEN')}
+                      disabled={disabled}
+                      className='cursor-pointer rounded-xl border border-[#5a7a45] bg-[#2e3b24] py-2.5 font-mono text-xs text-[#a6e22e] transition hover:bg-[#384a2c] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      OPEN
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) !== 'opened'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('CLOSE')}
+                      disabled={disabled}
+                      className='cursor-pointer rounded-xl border border-[#5a4a32] py-2.5 font-mono text-xs text-[#c9bba3] transition hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      CLOSE
+                    </button>
+                  )}
+                </Wrapper>
                 <button
                   type='button'
                   onClick={() => service.send('LOCK')}
@@ -202,20 +254,32 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                 <p className='text-2xs font-mono tracking-widest text-[#a2917c] uppercase'>
                   lock log
                 </p>
-                <p className='mt-2 min-h-10 font-sans text-sm leading-relaxed text-[#d8cbb8]'>
-                  {message}
-                </p>
-                {unlocked ? (
-                  <p className='text-2xs mt-2 inline-flex items-center gap-1.5 font-mono text-[#a6e22e]'>
-                    <Check className='h-3.5 w-3.5' /> deadbolt retracted
-                  </p>
-                ) : null}
-                {alarm ? (
-                  <p className='text-2xs mt-2 inline-flex items-center gap-1.5 font-mono text-[#ff7b9c]'>
-                    <DoorClosed className='h-3.5 w-3.5' /> keypad disabled until
-                    reset
-                  </p>
-                ) : null}
+                <Wrapper selector={s => s.context.message}>
+                  {message => (
+                    <p className='mt-2 min-h-10 font-sans text-sm leading-relaxed text-[#d8cbb8]'>
+                      {message}
+                    </p>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) === 'unlocked'}>
+                  {unlocked =>
+                    unlocked ? (
+                      <p className='text-2xs mt-2 inline-flex items-center gap-1.5 font-mono text-[#a6e22e]'>
+                        <Check className='h-3.5 w-3.5' /> deadbolt retracted
+                      </p>
+                    ) : null
+                  }
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) === 'alarm'}>
+                  {alarm =>
+                    alarm ? (
+                      <p className='text-2xs mt-2 inline-flex items-center gap-1.5 font-mono text-[#ff7b9c]'>
+                        <DoorClosed className='h-3.5 w-3.5' /> keypad disabled until
+                        reset
+                      </p>
+                    ) : null
+                  }
+                </Wrapper>
               </div>
             </aside>
           </div>

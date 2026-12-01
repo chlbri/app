@@ -1,3 +1,4 @@
+import { interpret } from '@bemedev/app';
 import { describe, expect, test } from 'vite-plus/test';
 import { createAtmService } from '../routes/machines/atm/-service';
 import { createAuthService } from '../routes/machines/auth/-service';
@@ -11,6 +12,7 @@ import { createKanbanService } from '../routes/machines/kanban/-service';
 import { createMediaPlayerService } from '../routes/machines/media-player/-service';
 import { createNetworkService } from '../routes/machines/network/-service';
 import { createOrderService } from '../routes/machines/order/-service';
+import { pomodoroMachine } from '../routes/machines/pomodoro/-machine';
 import { createPomodoroService } from '../routes/machines/pomodoro/-service';
 import { createRocketService } from '../routes/machines/rocket/-service';
 import { createThermostatService } from '../routes/machines/thermostat/-service';
@@ -242,6 +244,33 @@ describe('#14 => pomodoro', () => {
     expect(service.value).toBe('paused');
     service.send('RESUME');
     expect(service.value).toBe('focus');
+    service.stop();
+  });
+
+  test('re-arms each tick and switches phase through always', async () => {
+    const machine = pomodoroMachine.provideOptions(() => ({ delays: { TICK: 20 } }));
+    const service = start(
+      interpret(machine, {
+        context: {
+          remaining: 25,
+          sessions: 0,
+          totalFocus: 0,
+          phase: 'idle',
+          message: '',
+        },
+      }),
+    );
+
+    service.send('START');
+    expect(service.value).toBe('focus');
+
+    const deadline = Date.now() + 3_000;
+    while (service.context.sessions < 1 && Date.now() < deadline) {
+      await wait(10);
+    }
+
+    expect(service.context.sessions).toBe(1);
+    expect(service.context.totalFocus).toBe(25);
     service.stop();
   });
 });

@@ -1,6 +1,6 @@
-import { createPomodoroService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
 import { PomodoroPage } from './-page';
+import { createPomodoroService } from './-service';
 
 export const Route = createFileRoute('/machines/pomodoro/')({
   context: () => ({ machineService: createPomodoroService() }),
@@ -10,7 +10,7 @@ export const Route = createFileRoute('/machines/pomodoro/')({
       {
         name: 'description',
         content:
-          'A pomodoro timer with a real self-transition countdown and pause as a state.',
+          'A pomodoro timer with a real re-entering countdown and pause as a state.',
       },
     ],
   }),

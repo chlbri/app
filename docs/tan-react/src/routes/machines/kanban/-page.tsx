@@ -1,4 +1,3 @@
-import type { KanbanService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -13,6 +12,7 @@ import {
   Undo2,
 } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { KanbanService } from './-service';
 
 type Props = { service: KanbanService };
 
@@ -30,13 +30,7 @@ const COLUMNS = [
 
 export const KanbanPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const task = hooks.state({ selector: s => s.context.task });
-  const moves = hooks.state({ selector: s => s.context.moves });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const active = COLUMNS.findIndex(column => column.key === state);
+  const { Wrapper } = useService(service);
 
   return (
     <>
@@ -81,73 +75,93 @@ export const KanbanPage: FC<Props> = ({ service }) => {
               <p className='text-2xs font-mono tracking-widest text-[#8f8a7c] uppercase'>
                 column moves
               </p>
-              <p className='font-mono text-4xl font-bold text-[#fd971f]'>{moves}</p>
+              <Wrapper selector={s => s.context.moves}>
+                {moves => (
+                  <p className='font-mono text-4xl font-bold text-[#fd971f]'>
+                    {moves}
+                  </p>
+                )}
+              </Wrapper>
             </div>
           </header>
 
-          <div className='mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5'>
-            {COLUMNS.map((column, columnIndex) => {
-              const isActive = columnIndex === active;
-              const isDone = columnIndex < active;
+          <Wrapper selector={s => String(s.value)}>
+            {state => {
+              const active = COLUMNS.findIndex(column => column.key === state);
 
               return (
-                <div
-                  key={column.key}
-                  className={`min-h-64 rounded-2xl border bg-[#191710] p-3 transition-colors ${
-                    isActive ? column.color.split(' ')[0] : 'border-[#332f22]'
-                  }`}
-                >
-                  <div className='flex items-center justify-between px-1'>
-                    <span
-                      className={`text-2xs font-mono tracking-widest uppercase ${isActive ? column.color.split(' ')[1] : 'text-[#8f8a7c]'}`}
-                    >
-                      {column.label}
-                    </span>
-                    <span className='text-3xs font-mono text-[#6d6758]'>
-                      {columnIndex + 1}/5
-                    </span>
-                  </div>
+                <div className='mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5'>
+                  {COLUMNS.map((column, columnIndex) => {
+                    const isActive = columnIndex === active;
+                    const isDone = columnIndex < active;
 
-                  <div className='mt-3 space-y-2'>
-                    {isActive ? (
-                      <div className='rounded-xl border border-[#4a4330] bg-[#262218] p-3 shadow-lg shadow-black/30'>
-                        <div className='flex items-start justify-between gap-2'>
-                          <span className='text-3xs rounded bg-[#fd971f]/20 px-1.5 py-0.5 font-mono text-[#fd971f]'>
-                            FEAT
+                    return (
+                      <div
+                        key={column.key}
+                        className={`min-h-64 rounded-2xl border bg-[#191710] p-3 transition-colors ${
+                          isActive ? column.color.split(' ')[0] : 'border-[#332f22]'
+                        }`}
+                      >
+                        <div className='flex items-center justify-between px-1'>
+                          <span
+                            className={`text-2xs font-mono tracking-widest uppercase ${isActive ? column.color.split(' ')[1] : 'text-[#8f8a7c]'}`}
+                          >
+                            {column.label}
                           </span>
-                          <Columns3 className='h-3.5 w-3.5 text-[#8f8a7c]' />
+                          <span className='text-3xs font-mono text-[#6d6758]'>
+                            {columnIndex + 1}/5
+                          </span>
                         </div>
-                        <p className='mt-2 font-sans text-sm leading-snug font-semibold text-[#f4f2ea]'>
-                          {task}
-                        </p>
-                        <p className='text-3xs mt-1 font-mono text-[#8f8a7c]'>
-                          assigned · bri
-                        </p>
-                        <div className='mt-3 h-1 overflow-hidden rounded-full bg-[#3a3426]'>
-                          <div
-                            className='h-full rounded-full bg-[#fd971f] transition-all'
-                            style={{ width: `${((columnIndex + 1) / 5) * 100}%` }}
-                          />
+
+                        <div className='mt-3 space-y-2'>
+                          {isActive ? (
+                            <div className='rounded-xl border border-[#4a4330] bg-[#262218] p-3 shadow-lg shadow-black/30'>
+                              <div className='flex items-start justify-between gap-2'>
+                                <span className='text-3xs rounded bg-[#fd971f]/20 px-1.5 py-0.5 font-mono text-[#fd971f]'>
+                                  FEAT
+                                </span>
+                                <Columns3 className='h-3.5 w-3.5 text-[#8f8a7c]' />
+                              </div>
+                              <Wrapper selector={s => s.context.task}>
+                                {task => (
+                                  <p className='mt-2 font-sans text-sm leading-snug font-semibold text-[#f4f2ea]'>
+                                    {task}
+                                  </p>
+                                )}
+                              </Wrapper>
+                              <p className='text-3xs mt-1 font-mono text-[#8f8a7c]'>
+                                assigned · bri
+                              </p>
+                              <div className='mt-3 h-1 overflow-hidden rounded-full bg-[#3a3426]'>
+                                <div
+                                  className='h-full rounded-full bg-[#fd971f] transition-all'
+                                  style={{
+                                    width: `${((columnIndex + 1) / 5) * 100}%`,
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          ) : isDone ? (
+                            <div className='rounded-xl border border-dashed border-[#3a3426] p-3 opacity-40'>
+                              <p className='text-3xs font-mono text-[#6d6758]'>
+                                moved from this column
+                              </p>
+                            </div>
+                          ) : (
+                            <div className='rounded-xl border border-dashed border-[#332f22] p-3'>
+                              <p className='text-3xs font-mono text-[#5f594b]'>
+                                empty lane
+                              </p>
+                            </div>
+                          )}
                         </div>
                       </div>
-                    ) : isDone ? (
-                      <div className='rounded-xl border border-dashed border-[#3a3426] p-3 opacity-40'>
-                        <p className='text-3xs font-mono text-[#6d6758]'>
-                          moved from this column
-                        </p>
-                      </div>
-                    ) : (
-                      <div className='rounded-xl border border-dashed border-[#332f22] p-3'>
-                        <p className='text-3xs font-mono text-[#5f594b]'>
-                          empty lane
-                        </p>
-                      </div>
-                    )}
-                  </div>
+                    );
+                  })}
                 </div>
               );
-            })}
-          </div>
+            }}
+          </Wrapper>
 
           <div className='mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_0.8fr]'>
             <div className='rounded-2xl border border-[#403b2d] bg-[#1b1912] p-5'>
@@ -155,54 +169,80 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                 ticket actions
               </p>
               <div className='mt-3 flex flex-wrap gap-2'>
-                <button
-                  type='button'
-                  onClick={() => service.send('START')}
-                  disabled={state !== 'backlog'}
-                  className='inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#fd971f] px-4 py-2.5 font-mono text-xs font-bold text-[#11100d] transition hover:bg-[#ffad4d] disabled:cursor-not-allowed disabled:opacity-30'
+                <Wrapper selector={s => String(s.value) !== 'backlog'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('START')}
+                      disabled={disabled}
+                      className='inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#fd971f] px-4 py-2.5 font-mono text-xs font-bold text-[#11100d] transition hover:bg-[#ffad4d] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      START <ArrowRight className='h-4 w-4' />
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) !== 'inProgress'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('BLOCK')}
+                      disabled={disabled}
+                      className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] px-4 py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a161b] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <AlertOctagon className='h-4 w-4' /> BLOCK
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) !== 'blocked'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('UNBLOCK')}
+                      disabled={disabled}
+                      className='cursor-pointer rounded-xl border border-[#66d9ef]/40 bg-[#66d9ef]/10 px-4 py-2.5 font-mono text-xs text-[#66d9ef] transition hover:bg-[#66d9ef]/20 disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      UNBLOCK
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) !== 'inProgress'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('REVIEW')}
+                      disabled={disabled}
+                      className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e6db74]/40 bg-[#e6db74]/10 px-4 py-2.5 font-mono text-xs text-[#e6db74] transition hover:bg-[#e6db74]/20 disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <Eye className='h-4 w-4' /> REVIEW
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) !== 'inReview'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('APPROVE')}
+                      disabled={disabled}
+                      className='inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#a6e22e] px-4 py-2.5 font-mono text-xs font-bold text-[#11100d] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <Check className='h-4 w-4' /> APPROVE
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper
+                  selector={s => !['inReview', 'done'].includes(String(s.value))}
                 >
-                  START <ArrowRight className='h-4 w-4' />
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('BLOCK')}
-                  disabled={state !== 'inProgress'}
-                  className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] px-4 py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a161b] disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  <AlertOctagon className='h-4 w-4' /> BLOCK
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('UNBLOCK')}
-                  disabled={state !== 'blocked'}
-                  className='cursor-pointer rounded-xl border border-[#66d9ef]/40 bg-[#66d9ef]/10 px-4 py-2.5 font-mono text-xs text-[#66d9ef] transition hover:bg-[#66d9ef]/20 disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  UNBLOCK
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('REVIEW')}
-                  disabled={state !== 'inProgress'}
-                  className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#e6db74]/40 bg-[#e6db74]/10 px-4 py-2.5 font-mono text-xs text-[#e6db74] transition hover:bg-[#e6db74]/20 disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  <Eye className='h-4 w-4' /> REVIEW
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('APPROVE')}
-                  disabled={state !== 'inReview'}
-                  className='inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#a6e22e] px-4 py-2.5 font-mono text-xs font-bold text-[#11100d] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  <Check className='h-4 w-4' /> APPROVE
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('REOPEN')}
-                  disabled={!['inReview', 'done'].includes(state)}
-                  className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#403b2d] px-4 py-2.5 font-mono text-xs text-[#c9c1a9] transition hover:bg-[#262218] disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  <Undo2 className='h-4 w-4' /> REOPEN
-                </button>
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('REOPEN')}
+                      disabled={disabled}
+                      className='inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#403b2d] px-4 py-2.5 font-mono text-xs text-[#c9c1a9] transition hover:bg-[#262218] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <Undo2 className='h-4 w-4' /> REOPEN
+                    </button>
+                  )}
+                </Wrapper>
                 <button
                   type='button'
                   onClick={() => service.send('RESET')}
@@ -217,25 +257,33 @@ export const KanbanPage: FC<Props> = ({ service }) => {
               <p className='text-2xs font-mono tracking-widest text-[#8f8a7c] uppercase'>
                 card log
               </p>
-              <p className='mt-2 min-h-14 font-sans text-sm leading-relaxed text-[#d6cfba]'>
-                {message}
-              </p>
-              <div className='text-3xs mt-3 flex flex-wrap gap-1.5 font-mono text-[#8f8a7c]'>
-                {['backlog', 'inProgress', 'blocked', 'inReview', 'done'].map(
-                  column => (
-                    <span
-                      key={column}
-                      className={`rounded border px-2 py-1 ${
-                        column === state
-                          ? 'border-[#fd971f]/50 text-[#fd971f]'
-                          : 'border-[#332f22]'
-                      }`}
-                    >
-                      {column}
-                    </span>
-                  ),
+              <Wrapper selector={s => s.context.message}>
+                {message => (
+                  <p className='mt-2 min-h-14 font-sans text-sm leading-relaxed text-[#d6cfba]'>
+                    {message}
+                  </p>
                 )}
-              </div>
+              </Wrapper>
+              <Wrapper selector={s => String(s.value)}>
+                {state => (
+                  <div className='text-3xs mt-3 flex flex-wrap gap-1.5 font-mono text-[#8f8a7c]'>
+                    {['backlog', 'inProgress', 'blocked', 'inReview', 'done'].map(
+                      column => (
+                        <span
+                          key={column}
+                          className={`rounded border px-2 py-1 ${
+                            column === state
+                              ? 'border-[#fd971f]/50 text-[#fd971f]'
+                              : 'border-[#332f22]'
+                          }`}
+                        >
+                          {column}
+                        </span>
+                      ),
+                    )}
+                  </div>
+                )}
+              </Wrapper>
             </div>
           </div>
         </div>

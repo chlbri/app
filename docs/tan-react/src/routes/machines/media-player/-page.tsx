@@ -1,4 +1,3 @@
-import type { MediaPlayerService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -12,57 +11,100 @@ import {
   Volume1,
   Volume2,
 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { MediaPlayerService } from './-service';
+import { trackAt } from './-tracks';
 
 type Props = { service: MediaPlayerService };
-
-const TRACKS = [
-  {
-    title: 'Monokai Dreams',
-    artist: 'The Interpreters',
-    tone: 'from-[#ae81ff] via-[#fd971f] to-[#e6db74]',
-  },
-  {
-    title: 'Guarded Loop',
-    artist: 'Context Shift',
-    tone: 'from-[#66d9ef] via-[#a6e22e] to-[#e6db74]',
-  },
-  {
-    title: 'Delayed Transition',
-    artist: 'After Hours',
-    tone: 'from-[#ff7b9c] via-[#ae81ff] to-[#66d9ef]',
-  },
-  {
-    title: 'Terminal State',
-    artist: 'The Final Nodes',
-    tone: 'from-[#fd971f] via-[#ff7b9c] to-[#ae81ff]',
-  },
-] as const;
 
 const BARS = [
   22, 40, 65, 34, 78, 52, 89, 46, 70, 31, 58, 84, 38, 62, 92, 47, 73, 29, 56, 80, 42,
   68, 95, 51, 77, 35, 61, 87, 44, 72, 33, 59, 82, 48, 69, 27, 54, 90, 39, 64,
 ] as const;
 
+const formatTime = (seconds: number) => {
+  const safe = Math.max(0, Math.floor(seconds));
+  const minutes = Math.floor(safe / 60);
+  return `${String(minutes).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+};
+
+type TrackProgressProps = { value: string; track: number };
+
+/**
+ * Drives the transport timeline from the selected track's duration.
+ *
+ * Elapsed time advances only while `playing`, so pausing freezes the bar in
+ * place and resuming continues from the same spot. Changing track or stopping
+ * rewinds it.
+ */
+const TrackProgress: FC<TrackProgressProps> = ({ value, track }) => {
+  const duration = trackAt(track).duration;
+  const playing = value === 'playing';
+  const stopped = value === 'stopped';
+  const [elapsed, setElapsed] = useState(0);
+  const elapsedRef = useRef(0);
+
+  useEffect(() => {
+    elapsedRef.current = 0;
+    setElapsed(0);
+  }, [track, stopped]);
+
+  useEffect(() => {
+    if (!playing) return;
+
+    let frame = 0;
+    let last = performance.now();
+
+    const tick = (now: number) => {
+      const delta = (now - last) / 1000;
+      last = now;
+      elapsedRef.current = Math.min(elapsedRef.current + delta, duration);
+      setElapsed(elapsedRef.current);
+      if (elapsedRef.current < duration) frame = requestAnimationFrame(tick);
+    };
+
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, duration]);
+
+  const progress = duration > 0 ? (elapsed / duration) * 100 : 0;
+  const label =
+    value === 'playing' ? '›› rolling' : value === 'paused' ? '‖ held' : '■ stopped';
+
+  return (
+    <>
+      <div className='text-2xs mt-5 flex items-center justify-between font-mono text-[#8f82a3]'>
+        <span className='tabular-nums'>{formatTime(elapsed)}</span>
+        <span>{label}</span>
+        <span className='tabular-nums'>{formatTime(duration)}</span>
+      </div>
+
+      <div className='mt-4 h-1.5 overflow-hidden rounded-full bg-[#2a1f39]'>
+        <div
+          className='from-mono-purple to-mono-yellow h-full rounded-full bg-linear-to-r'
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+    </>
+  );
+};
+
 export const MediaPlayerPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const track = hooks.state({ selector: s => s.context.track });
-  const volume = hooks.state({ selector: s => s.context.volume });
-  const plays = hooks.state({ selector: s => s.context.plays });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const playing = hooks.isInside('playing');
-  const paused = hooks.isInside('paused');
-  const current = TRACKS[track - 1] ?? TRACKS[0];
+  const { Wrapper } = useService(service);
 
   return (
     <>
       <div className='relative overflow-hidden bg-[#0a0710] text-[#f5eefc]'>
-        <div
-          aria-hidden='true'
-          className={`pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-gradient-to-b ${current.tone} opacity-20 blur-3xl`}
-        />
+        <Wrapper selector={s => trackAt(s.context.track).tone}>
+          {tone => (
+            <div
+              aria-hidden='true'
+              className={`pointer-events-none absolute inset-x-0 top-0 h-[28rem] bg-gradient-to-b ${tone} opacity-20 blur-3xl`}
+            />
+          )}
+        </Wrapper>
         <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
@@ -71,9 +113,18 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
             >
               <ArrowLeft className='h-3.5 w-3.5' /> All machines
             </Link>
-            <span className='text-2xs rounded-full border border-[#38294c] bg-[#160f21] px-3 py-1 font-mono tracking-widest text-[#c0aee0] uppercase'>
-              transport · {playing ? 'playing' : paused ? 'paused' : 'stopped'}
-            </span>
+            <Wrapper selector={s => String(s.value)}>
+              {value => (
+                <span className='text-2xs rounded-full border border-[#38294c] bg-[#160f21] px-3 py-1 font-mono tracking-widest text-[#c0aee0] uppercase'>
+                  transport ·{' '}
+                  {value === 'playing'
+                    ? 'playing'
+                    : value === 'paused'
+                      ? 'paused'
+                      : 'stopped'}
+                </span>
+              )}
+            </Wrapper>
           </div>
 
           <header className='mt-10'>
@@ -89,69 +140,94 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
 
           <div className='mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[0.85fr_1.15fr]'>
             <div className='flex flex-col items-center'>
-              <div
-                className={`relative aspect-square w-full max-w-sm overflow-hidden rounded-3xl bg-gradient-to-br ${current.tone} p-1 shadow-2xl shadow-black/60 transition-transform duration-700 ${
-                  playing ? 'scale-[1.01]' : 'scale-100'
-                }`}
+              <Wrapper
+                selector={({ value, context }) => ({
+                  tone: trackAt(context.track).tone,
+                  playing: String(value) === 'playing',
+                })}
               >
-                <div className='relative h-full w-full overflow-hidden rounded-[1.35rem] bg-[#0d0815]'>
-                  <div className='absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.18),transparent_55%)]' />
+                {({ tone, playing }) => (
                   <div
-                    className={`absolute top-1/2 left-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-[#0a0710] ${
-                      playing ? 'motion-safe:animate-[spin_9s_linear_infinite]' : ''
+                    className={`relative aspect-square w-full max-w-sm overflow-hidden rounded-3xl bg-gradient-to-br ${tone} p-1 shadow-2xl shadow-black/60 transition-transform duration-700 ${
+                      playing ? 'scale-[1.01]' : 'scale-100'
                     }`}
                   >
-                    <div className='absolute top-1/2 left-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#14101c]' />
-                    <div className='absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ae81ff]' />
+                    <div className='relative h-full w-full overflow-hidden rounded-[1.35rem] bg-[#0d0815]'>
+                      <div className='absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.18),transparent_55%)]' />
+                      <Wrapper selector={s => String(s.value) === 'playing'}>
+                        {spinning => (
+                          <div
+                            className={`absolute top-1/2 left-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-[#0a0710] ${
+                              spinning
+                                ? 'motion-safe:animate-[spin_9s_linear_infinite]'
+                                : ''
+                            }`}
+                          >
+                            <div className='absolute top-1/2 left-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#14101c]' />
+                            <div className='absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ae81ff]' />
+                          </div>
+                        )}
+                      </Wrapper>
+                      <p className='text-2xs absolute bottom-6 left-6 font-mono tracking-[0.3em] text-white/60 uppercase'>
+                        side a · 33 ⅓
+                      </p>
+                    </div>
                   </div>
-                  <p className='text-2xs absolute bottom-6 left-6 font-mono tracking-[0.3em] text-white/60 uppercase'>
-                    side a · 33 ⅓
-                  </p>
-                </div>
-              </div>
+                )}
+              </Wrapper>
 
-              <div className='mt-6 text-center'>
-                <p className='font-sans text-2xl font-bold'>{current.title}</p>
-                <p className='font-mono text-xs text-[#a99abf]'>{current.artist}</p>
-              </div>
+              <Wrapper selector={s => trackAt(s.context.track)}>
+                {({ title, artist }) => (
+                  <div className='mt-6 text-center'>
+                    <p className='font-sans text-2xl font-bold'>{title}</p>
+                    <p className='font-mono text-xs text-[#a99abf]'>{artist}</p>
+                  </div>
+                )}
+              </Wrapper>
             </div>
 
             <div className='space-y-4'>
               <div className='rounded-3xl border border-[#38294c] bg-[#140e1e]/80 p-5 sm:p-6'>
-                <div className='flex h-28 items-end justify-between gap-[2px] px-1'>
-                  {BARS.map((height, index) => (
-                    <span
-                      key={index}
-                      className={`w-full rounded-t-full bg-gradient-to-t transition-opacity duration-500 ${
-                        playing
-                          ? 'from-[#ae81ff] to-[#e6db74] opacity-90 motion-safe:animate-pulse'
-                          : 'from-[#4a3a60] to-[#6a5684] opacity-40'
-                      }`}
-                      style={{
-                        height: `${height}%`,
-                        animationDelay: playing
-                          ? `${(index % 9) * 0.08}s`
-                          : undefined,
-                      }}
-                    />
-                  ))}
-                </div>
+                <Wrapper
+                  selector={s => ({
+                    playing: String(s.value) === 'playing',
+                    volume: s.context.volume,
+                  })}
+                >
+                  {({ playing, volume }) => (
+                    <div className='flex h-28 items-end justify-between gap-[2px] px-1'>
+                      {BARS.map((height, index) => (
+                        <span
+                          key={index}
+                          className={`w-full rounded-t-full bg-gradient-to-t ${
+                            playing
+                              ? 'from-[#ae81ff] to-[#e6db74] opacity-90 motion-safe:animate-pulse'
+                              : 'from-[#4a3a60] to-[#6a5684] opacity-40'
+                          }`}
+                          style={{
+                            height: `${Math.max(3, height * (volume / 10))}%`,
+                            transition:
+                              'height 300ms ease-out, opacity 300ms ease-out',
+                            animationDelay: playing
+                              ? `${(index % 9) * 0.08}s`
+                              : undefined,
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </Wrapper>
 
-                <div className='text-2xs mt-5 flex items-center justify-between font-mono text-[#8f82a3]'>
-                  <span>01:42</span>
-                  <span>
-                    {playing ? '›› rolling' : paused ? '‖ held' : '■ stopped'}
-                  </span>
-                  <span>04:08</span>
-                </div>
-
-                <div className='mt-4 h-1.5 overflow-hidden rounded-full bg-[#2a1f39]'>
-                  <div
-                    className={`h-full rounded-full bg-gradient-to-r from-[#ae81ff] to-[#e6db74] transition-all duration-700 ${
-                      playing ? 'w-2/5' : paused ? 'w-1/3' : 'w-0'
-                    }`}
-                  />
-                </div>
+                <Wrapper
+                  selector={s => ({
+                    value: String(s.value),
+                    track: s.context.track,
+                  })}
+                >
+                  {({ value, track }) => (
+                    <TrackProgress value={value} track={track} />
+                  )}
+                </Wrapper>
 
                 <div className='mt-6 flex items-center justify-center gap-4'>
                   <button
@@ -162,18 +238,22 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                   >
                     <SkipBack className='h-5 w-5' />
                   </button>
-                  <button
-                    type='button'
-                    aria-label={playing ? 'Pause' : 'Play'}
-                    onClick={() => service.send(playing ? 'PAUSE' : 'PLAY')}
-                    className='flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-[#ae81ff] text-[#0a0710] shadow-lg shadow-[#ae81ff]/30 transition hover:bg-[#c2a0ff]'
-                  >
-                    {playing ? (
-                      <Pause className='h-7 w-7' />
-                    ) : (
-                      <Play className='h-7 w-7' />
+                  <Wrapper selector={s => String(s.value) === 'playing'}>
+                    {playing => (
+                      <button
+                        type='button'
+                        aria-label={playing ? 'Pause' : 'Play'}
+                        onClick={() => service.send(playing ? 'PAUSE' : 'PLAY')}
+                        className='flex h-16 w-16 cursor-pointer items-center justify-center rounded-full bg-[#ae81ff] text-[#0a0710] shadow-lg shadow-[#ae81ff]/30 transition hover:bg-[#c2a0ff]'
+                      >
+                        {playing ? (
+                          <Pause className='h-7 w-7' />
+                        ) : (
+                          <Play className='h-7 w-7' />
+                        )}
+                      </button>
                     )}
-                  </button>
+                  </Wrapper>
                   <button
                     type='button'
                     aria-label='Stop'
@@ -201,19 +281,27 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                   >
                     <Volume1 className='h-5 w-5' />
                   </button>
-                  <div className='flex flex-1 gap-1 px-3'>
-                    {Array.from({ length: 10 }).map((_, index) => (
-                      <span
-                        key={index}
-                        className={`h-2 flex-1 rounded-full ${
-                          index < volume ? 'bg-[#ae81ff]' : 'bg-[#2a1f39]'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                  <span className='text-2xs w-10 text-center font-mono text-[#c0aee0]'>
-                    {volume}
-                  </span>
+                  <Wrapper selector={s => s.context.volume}>
+                    {volume => (
+                      <div className='flex flex-1 gap-1 px-3'>
+                        {Array.from({ length: 10 }).map((_, index) => (
+                          <span
+                            key={index}
+                            className={`h-2 flex-1 rounded-full ${
+                              index < volume ? 'bg-[#ae81ff]' : 'bg-[#2a1f39]'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </Wrapper>
+                  <Wrapper selector={s => s.context.volume}>
+                    {volume => (
+                      <span className='text-2xs w-10 text-center font-mono text-[#c0aee0]'>
+                        {volume}
+                      </span>
+                    )}
+                  </Wrapper>
                   <button
                     type='button'
                     aria-label='Volume up'
@@ -230,17 +318,25 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                   <p className='text-2xs font-mono tracking-widest text-[#8f82a3] uppercase'>
                     plays started
                   </p>
-                  <p className='mt-1 font-mono text-2xl font-bold text-[#a6e22e]'>
-                    {plays}
-                  </p>
+                  <Wrapper selector={s => s.context.plays}>
+                    {plays => (
+                      <p className='mt-1 font-mono text-2xl font-bold text-[#a6e22e]'>
+                        {plays}
+                      </p>
+                    )}
+                  </Wrapper>
                 </div>
                 <div className='rounded-2xl border border-[#38294c] bg-[#140e1e] p-4'>
                   <p className='text-2xs font-mono tracking-widest text-[#8f82a3] uppercase'>
                     last event
                   </p>
-                  <p className='mt-1 font-sans text-xs leading-relaxed text-[#c0aee0]'>
-                    {message}
-                  </p>
+                  <Wrapper selector={s => s.context.message}>
+                    {message => (
+                      <p className='mt-1 font-sans text-xs leading-relaxed text-[#c0aee0]'>
+                        {message}
+                      </p>
+                    )}
+                  </Wrapper>
                 </div>
               </div>
             </div>

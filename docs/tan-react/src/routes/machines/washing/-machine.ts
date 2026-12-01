@@ -41,7 +41,10 @@ export const washingMachine = createMachine(
       done: {
         tags: ['done', 'door'],
         on: {
-          START: { target: '/washing', actions: 'start' },
+          START: [
+            { guards: 'doorClosed', target: '/washing', actions: 'start' },
+            { actions: 'doorBlocked' },
+          ],
           TOGGLE_DOOR: { actions: 'toggleDoor' },
           RESET: { target: '/idle', actions: 'reset' },
         },

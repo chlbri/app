@@ -1,4 +1,3 @@
-import type { ElevatorService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -10,6 +9,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { ElevatorService } from './-service';
 
 type Props = { service: ElevatorService };
 
@@ -17,17 +17,7 @@ const FLOORS = [5, 4, 3, 2, 1] as const;
 
 export const ElevatorPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const floor = hooks.state({ selector: s => s.context.floor });
-  const target = hooks.state({ selector: s => s.context.target });
-  const trips = hooks.state({ selector: s => s.context.trips });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const moving = state === 'movingUp' || state === 'movingDown';
-  const shownFloor = moving ? target : floor;
-  const direction =
-    state === 'movingUp' ? 'up' : state === 'movingDown' ? 'down' : 'still';
+  const { Wrapper } = useService(service);
 
   return (
     <>
@@ -72,21 +62,33 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
             <div className='grid grid-cols-3 gap-2 text-center'>
               <div className='border border-[#28414b] bg-[#101a1e] px-3 py-2'>
                 <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>floor</p>
-                <p className='font-mono text-2xl font-bold text-[#66d9ef]'>
-                  {floor}
-                </p>
+                <Wrapper selector={s => s.context.floor}>
+                  {floor => (
+                    <p className='font-mono text-2xl font-bold text-[#66d9ef]'>
+                      {floor}
+                    </p>
+                  )}
+                </Wrapper>
               </div>
               <div className='border border-[#28414b] bg-[#101a1e] px-3 py-2'>
                 <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>target</p>
-                <p className='font-mono text-2xl font-bold text-[#e6db74]'>
-                  {target}
-                </p>
+                <Wrapper selector={s => s.context.target}>
+                  {target => (
+                    <p className='font-mono text-2xl font-bold text-[#e6db74]'>
+                      {target}
+                    </p>
+                  )}
+                </Wrapper>
               </div>
               <div className='border border-[#28414b] bg-[#101a1e] px-3 py-2'>
                 <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>trips</p>
-                <p className='font-mono text-2xl font-bold text-[#a6e22e]'>
-                  {trips}
-                </p>
+                <Wrapper selector={s => s.context.trips}>
+                  {trips => (
+                    <p className='font-mono text-2xl font-bold text-[#a6e22e]'>
+                      {trips}
+                    </p>
+                  )}
+                </Wrapper>
               </div>
             </div>
           </header>
@@ -111,58 +113,102 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                   </div>
                 ))}
 
-                <div
-                  className='absolute left-1/2 h-[19%] w-36 -translate-x-1/2 transition-[bottom] duration-[1400ms] ease-in-out'
-                  style={{ bottom: `${(shownFloor - 1) * 20}%` }}
+                <Wrapper
+                  selector={({ value, context }) => {
+                    const state = String(value);
+                    const moving = state === 'movingUp' || state === 'movingDown';
+                    return moving ? context.target : context.floor;
+                  }}
                 >
-                  <div className='relative flex h-full flex-col overflow-hidden rounded-md border border-[#3a606c] bg-gradient-to-b from-[#163039] to-[#0d1e24] shadow-xl shadow-[#66d9ef]/10'>
-                    <div className='text-2xs flex h-6 items-center justify-between border-b border-[#2a4650] px-2 font-mono text-[#66d9ef]'>
-                      <span>
-                        {direction === 'up' ? '▲' : direction === 'down' ? '▼' : '■'}
-                      </span>
-                      <span>{state === 'doorsOpen' ? 'OPEN' : 'CABIN'}</span>
-                    </div>
+                  {shownFloor => (
                     <div
-                      className={`relative flex-1 ${
-                        state === 'doorsOpen' ? 'bg-[#0b1114]' : 'bg-[#10242b]'
-                      }`}
+                      className='absolute left-1/2 h-[19%] w-36 -translate-x-1/2 transition-[bottom] duration-[1400ms] ease-in-out'
+                      style={{ bottom: `${(shownFloor - 1) * 20}%` }}
                     >
-                      <div
-                        className={`absolute inset-y-0 left-0 w-1/2 border-r border-[#2a4650] bg-[#1a3b46] transition-transform duration-500 ${
-                          state === 'doorsOpen'
-                            ? '-translate-x-full'
-                            : 'translate-x-0'
-                        }`}
-                      />
-                      <div
-                        className={`absolute inset-y-0 right-0 w-1/2 border-l border-[#2a4650] bg-[#1a3b46] transition-transform duration-500 ${
-                          state === 'doorsOpen'
-                            ? 'translate-x-full'
-                            : 'translate-x-0'
-                        }`}
-                      />
-                      {state === 'doorsOpen' ? (
-                        <span className='text-2xs absolute inset-0 flex items-center justify-center font-mono tracking-widest text-[#a6e22e]'>
-                          DOORS OPEN
-                        </span>
-                      ) : null}
+                      <div className='relative flex h-full flex-col overflow-hidden rounded-md border border-[#3a606c] bg-gradient-to-b from-[#163039] to-[#0d1e24] shadow-xl shadow-[#66d9ef]/10'>
+                        <div className='text-2xs flex h-6 items-center justify-between border-b border-[#2a4650] px-2 font-mono text-[#66d9ef]'>
+                          <Wrapper
+                            selector={s => {
+                              const state = String(s.value);
+                              return state === 'movingUp'
+                                ? 'up'
+                                : state === 'movingDown'
+                                  ? 'down'
+                                  : 'still';
+                            }}
+                          >
+                            {direction => (
+                              <span>
+                                {direction === 'up'
+                                  ? '▲'
+                                  : direction === 'down'
+                                    ? '▼'
+                                    : '■'}
+                              </span>
+                            )}
+                          </Wrapper>
+                          <Wrapper selector={s => String(s.value) === 'doorsOpen'}>
+                            {open => <span>{open ? 'OPEN' : 'CABIN'}</span>}
+                          </Wrapper>
+                        </div>
+                        <Wrapper selector={s => String(s.value) === 'doorsOpen'}>
+                          {open => (
+                            <div
+                              className={`relative flex-1 ${
+                                open ? 'bg-[#0b1114]' : 'bg-[#10242b]'
+                              }`}
+                            >
+                              <div
+                                className={`absolute inset-y-0 left-0 w-1/2 border-r border-[#2a4650] bg-[#1a3b46] transition-transform duration-500 ${
+                                  open ? '-translate-x-full' : 'translate-x-0'
+                                }`}
+                              />
+                              <div
+                                className={`absolute inset-y-0 right-0 w-1/2 border-l border-[#2a4650] bg-[#1a3b46] transition-transform duration-500 ${
+                                  open ? 'translate-x-full' : 'translate-x-0'
+                                }`}
+                              />
+                              {open ? (
+                                <span className='text-2xs absolute inset-0 flex items-center justify-center font-mono tracking-widest text-[#a6e22e]'>
+                                  DOORS OPEN
+                                </span>
+                              ) : null}
+                            </div>
+                          )}
+                        </Wrapper>
+                      </div>
                     </div>
-                  </div>
-                </div>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='mt-4 flex items-center justify-between font-mono text-xs text-[#6f8f9a]'>
-                <span className='inline-flex items-center gap-1.5'>
-                  {direction === 'up' ? (
-                    <ArrowUp className='h-4 w-4 text-[#a6e22e]' />
-                  ) : direction === 'down' ? (
-                    <ArrowDown className='h-4 w-4 text-[#fd971f]' />
-                  ) : (
-                    <span className='h-1.5 w-1.5 rounded-full bg-[#66d9ef]' />
+                <Wrapper
+                  selector={s => {
+                    const state = String(s.value);
+                    return state === 'movingUp'
+                      ? 'up'
+                      : state === 'movingDown'
+                        ? 'down'
+                        : 'still';
+                  }}
+                >
+                  {direction => (
+                    <span className='inline-flex items-center gap-1.5'>
+                      {direction === 'up' ? (
+                        <ArrowUp className='h-4 w-4 text-[#a6e22e]' />
+                      ) : direction === 'down' ? (
+                        <ArrowDown className='h-4 w-4 text-[#fd971f]' />
+                      ) : (
+                        <span className='h-1.5 w-1.5 rounded-full bg-[#66d9ef]' />
+                      )}
+                      {direction}
+                    </span>
                   )}
-                  {direction}
-                </span>
-                <span>{message}</span>
+                </Wrapper>
+                <Wrapper selector={s => s.context.message}>
+                  {message => <span>{message}</span>}
+                </Wrapper>
               </div>
             </div>
 
@@ -171,22 +217,28 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                 <p className='text-2xs font-mono tracking-widest text-[#6f8f9a] uppercase'>
                   call panel
                 </p>
-                <div className='mt-3 grid grid-cols-5 gap-2'>
-                  {FLOORS.map(value => (
-                    <button
-                      key={value}
-                      type='button'
-                      onClick={() => service.send({ type: 'CALL', payload: value })}
-                      className={`cursor-pointer rounded-lg border py-3 font-mono text-lg font-bold transition ${
-                        value === floor
-                          ? 'border-[#66d9ef]/60 bg-[#66d9ef]/15 text-[#66d9ef]'
-                          : 'border-[#28414b] bg-[#102127] text-[#9fc5d1] hover:border-[#66d9ef]/40'
-                      }`}
-                    >
-                      {value}
-                    </button>
-                  ))}
-                </div>
+                <Wrapper selector={s => s.context.floor}>
+                  {floor => (
+                    <div className='mt-3 grid grid-cols-5 gap-2'>
+                      {FLOORS.map(value => (
+                        <button
+                          key={value}
+                          type='button'
+                          onClick={() =>
+                            service.send({ type: 'CALL', payload: value })
+                          }
+                          className={`cursor-pointer rounded-lg border py-3 font-mono text-lg font-bold transition ${
+                            value === floor
+                              ? 'border-[#66d9ef]/60 bg-[#66d9ef]/15 text-[#66d9ef]'
+                              : 'border-[#28414b] bg-[#102127] text-[#9fc5d1] hover:border-[#66d9ef]/40'
+                          }`}
+                        >
+                          {value}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </Wrapper>
                 <div className='mt-4 grid grid-cols-2 gap-2'>
                   <button
                     type='button'

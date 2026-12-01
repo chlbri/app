@@ -20,17 +20,7 @@ const LIGHTS = [
 
 export const TrafficLightPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const switches = hooks.state({ selector: s => s.context.switches });
-  const emergencies = hooks.state({ selector: s => s.context.emergencies });
-
-  const flashing = state === 'flashingOn' || state === 'flashingOff';
-  const active = {
-    red: state === 'red' || state === 'redAmber' || state === 'flashingOn',
-    amber: state === 'redAmber' || state === 'amber' || state === 'flashingOff',
-    green: state === 'green',
-  };
+  const { Wrapper } = useService(service);
 
   const labels: Record<string, string> = {
     red: 'STOP',
@@ -86,30 +76,58 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
           <div className='mt-12 grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr]'>
             <div className='flex justify-center'>
               <div className='relative rounded-4xl border border-[#33342b] bg-[#1b1c16] p-5 shadow-2xl shadow-black/60'>
-                <div className='flex flex-col gap-4 rounded-[1.35rem] bg-[#10110d] p-5'>
-                  {LIGHTS.map(light => {
-                    const on = active[light.key];
-                    return (
-                      <div
-                        key={light.key}
-                        aria-hidden='true'
-                        className={`h-28 w-28 rounded-full border border-black/50 transition-all duration-300 sm:h-32 sm:w-32 ${
-                          on ? light.on : light.idle
-                        }`}
-                        style={{
-                          boxShadow: on
-                            ? `0 0 0 6px rgba(0,0,0,0.35), 0 0 45px 8px ${light.shadow}66`
-                            : 'inset 0 3px 18px rgba(0,0,0,0.65)',
-                          opacity: on ? 1 : 0.35,
-                        }}
-                      />
-                    );
-                  })}
-                </div>
+                <Wrapper
+                  selector={({ value }) => {
+                    const state = String(value);
+                    return {
+                      red:
+                        state === 'red' ||
+                        state === 'redAmber' ||
+                        state === 'flashingOn',
+                      amber:
+                        state === 'redAmber' ||
+                        state === 'amber' ||
+                        state === 'flashingOff',
+                      green: state === 'green',
+                    };
+                  }}
+                >
+                  {active => (
+                    <div className='flex flex-col gap-4 rounded-[1.35rem] bg-[#10110d] p-5'>
+                      {LIGHTS.map(light => {
+                        const on = active[light.key];
+                        return (
+                          <div
+                            key={light.key}
+                            aria-hidden='true'
+                            className={`h-28 w-28 rounded-full border border-black/50 transition-all duration-300 sm:h-32 sm:w-32 ${
+                              on ? light.on : light.idle
+                            }`}
+                            style={{
+                              boxShadow: on
+                                ? `0 0 0 6px rgba(0,0,0,0.35), 0 0 45px 8px ${light.shadow}66`
+                                : 'inset 0 3px 18px rgba(0,0,0,0.65)',
+                              opacity: on ? 1 : 0.35,
+                            }}
+                          />
+                        );
+                      })}
+                    </div>
+                  )}
+                </Wrapper>
                 <div className='mt-4 text-center'>
-                  <span className='text-mono-comment text-2xs font-mono tracking-[0.25em] uppercase'>
-                    {flashing ? 'flashing amber' : 'sequence 4 / 4'}
-                  </span>
+                  <Wrapper
+                    selector={({ value }) => {
+                      const state = String(value);
+                      return state === 'flashingOn' || state === 'flashingOff';
+                    }}
+                  >
+                    {flashing => (
+                      <span className='text-mono-comment text-2xs font-mono tracking-[0.25em] uppercase'>
+                        {flashing ? 'flashing amber' : 'sequence 4 / 4'}
+                      </span>
+                    )}
+                  </Wrapper>
                 </div>
               </div>
             </div>
@@ -121,13 +139,21 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                     <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
                       current instruction
                     </p>
-                    <p className='text-mono-green mt-1 font-mono text-4xl font-bold tracking-tight'>
-                      {labels[state] ?? state}
-                    </p>
+                    <Wrapper selector={s => String(s.value)}>
+                      {state => (
+                        <p className='text-mono-green mt-1 font-mono text-4xl font-bold tracking-tight'>
+                          {labels[state] ?? state}
+                        </p>
+                      )}
+                    </Wrapper>
                   </div>
-                  <span className='text-2xs text-mono-dim rounded border border-[#44453a] px-2.5 py-1 font-mono'>
-                    {state}
-                  </span>
+                  <Wrapper selector={s => String(s.value)}>
+                    {state => (
+                      <span className='text-2xs text-mono-dim rounded border border-[#44453a] px-2.5 py-1 font-mono'>
+                        {state}
+                      </span>
+                    )}
+                  </Wrapper>
                 </div>
 
                 <div className='mt-6 grid grid-cols-2 gap-3'>
@@ -135,17 +161,25 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                     <p className='text-mono-comment text-2xs font-mono uppercase'>
                       switches
                     </p>
-                    <p className='text-mono-yellow mt-1 font-mono text-2xl font-bold'>
-                      {switches}
-                    </p>
+                    <Wrapper selector={s => s.context.switches}>
+                      {switches => (
+                        <p className='text-mono-yellow mt-1 font-mono text-2xl font-bold'>
+                          {switches}
+                        </p>
+                      )}
+                    </Wrapper>
                   </div>
                   <div className='rounded-xl border border-[#33342b] bg-[#141510] p-3'>
                     <p className='text-mono-comment text-2xs font-mono uppercase'>
                       emergencies
                     </p>
-                    <p className='text-mono-red mt-1 font-mono text-2xl font-bold'>
-                      {emergencies}
-                    </p>
+                    <Wrapper selector={s => s.context.emergencies}>
+                      {emergencies => (
+                        <p className='text-mono-red mt-1 font-mono text-2xl font-bold'>
+                          {emergencies}
+                        </p>
+                      )}
+                    </Wrapper>
                   </div>
                 </div>
 

@@ -1,4 +1,3 @@
-import type { WizardService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -12,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { WizardService } from './-service';
 
 type Props = { service: WizardService };
 
@@ -24,18 +24,7 @@ const STEPS = [
 
 export const WizardPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const name = hooks.state({ selector: s => s.context.name });
-  const email = hooks.state({ selector: s => s.context.email });
-  const role = hooks.state({ selector: s => s.context.role });
-  const submittedAt = hooks.state({ selector: s => s.context.submittedAt });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const index =
-    state === 'submitted' ? 4 : STEPS.findIndex(step => step.key === state);
-  const submitted = state === 'submitted';
-  const review = state === 'review';
+  const { Wrapper } = useService(service);
 
   return (
     <>
@@ -83,70 +72,101 @@ export const WizardPage: FC<Props> = ({ service }) => {
               <p className='text-2xs font-mono tracking-widest text-[#8097a3] uppercase'>
                 progress
               </p>
-              <div className='mt-4 space-y-2'>
-                {STEPS.map((step, stepIndex) => {
-                  const done = index > stepIndex || submitted;
-                  const active = index === stepIndex;
-                  return (
-                    <div
-                      key={step.key}
-                      className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
-                        active
-                          ? 'border-[#66d9ef]/50 bg-[#66d9ef]/10'
-                          : 'border-[#2b3a43] bg-[#141a1f]'
-                      }`}
-                    >
-                      <span
-                        className={`text-2xs flex h-6 w-6 items-center justify-center rounded-full border font-mono ${
-                          done
-                            ? 'border-[#a6e22e] bg-[#a6e22e] text-[#141a1f]'
-                            : active
-                              ? 'border-[#66d9ef] text-[#66d9ef]'
-                              : 'border-[#3a4d57] text-[#66808b]'
-                        }`}
-                      >
-                        {done ? <Check className='h-3.5 w-3.5' /> : stepIndex + 1}
-                      </span>
-                      <span
-                        className={
-                          active
-                            ? 'font-sans text-sm font-semibold text-[#edf3f7]'
-                            : 'font-sans text-sm text-[#a9c0ca]'
-                        }
-                      >
-                        {step.label}
-                      </span>
-                      {active ? (
-                        <span className='text-3xs ml-auto font-mono text-[#66d9ef]'>
-                          current
-                        </span>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
+              <Wrapper
+                selector={({ value }) => {
+                  const state = String(value);
+                  return {
+                    index:
+                      state === 'submitted'
+                        ? 4
+                        : STEPS.findIndex(step => step.key === state),
+                    submitted: state === 'submitted',
+                  };
+                }}
+              >
+                {({ index, submitted }) => (
+                  <div className='mt-4 space-y-2'>
+                    {STEPS.map((step, stepIndex) => {
+                      const done = index > stepIndex || submitted;
+                      const active = index === stepIndex;
+                      return (
+                        <div
+                          key={step.key}
+                          className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${
+                            active
+                              ? 'border-[#66d9ef]/50 bg-[#66d9ef]/10'
+                              : 'border-[#2b3a43] bg-[#141a1f]'
+                          }`}
+                        >
+                          <span
+                            className={`text-2xs flex h-6 w-6 items-center justify-center rounded-full border font-mono ${
+                              done
+                                ? 'border-[#a6e22e] bg-[#a6e22e] text-[#141a1f]'
+                                : active
+                                  ? 'border-[#66d9ef] text-[#66d9ef]'
+                                  : 'border-[#3a4d57] text-[#66808b]'
+                            }`}
+                          >
+                            {done ? (
+                              <Check className='h-3.5 w-3.5' />
+                            ) : (
+                              stepIndex + 1
+                            )}
+                          </span>
+                          <span
+                            className={
+                              active
+                                ? 'font-sans text-sm font-semibold text-[#edf3f7]'
+                                : 'font-sans text-sm text-[#a9c0ca]'
+                            }
+                          >
+                            {step.label}
+                          </span>
+                          {active ? (
+                            <span className='text-3xs ml-auto font-mono text-[#66d9ef]'>
+                              current
+                            </span>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </Wrapper>
 
               <div className='mt-5 rounded-xl border border-[#2b3a43] bg-[#141a1f] p-4'>
                 <div className='text-2xs flex items-center gap-2 font-mono text-[#8097a3] uppercase'>
                   <ShieldCheck className='h-4 w-4 text-[#a6e22e]' /> guards
                 </div>
-                <ul className='text-2xs mt-2 space-y-1.5 font-mono'>
-                  {[
-                    ['nameValid', name.trim().length >= 2],
-                    ['emailValid', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)],
-                    ['roleValid', role !== ''],
-                  ].map(([label, valid]) => (
-                    <li
-                      key={label as string}
-                      className='flex items-center justify-between'
-                    >
-                      <span className='text-[#a9c0ca]'>{label as string}</span>
-                      <span className={valid ? 'text-[#a6e22e]' : 'text-[#ff7b9c]'}>
-                        {valid ? 'pass' : 'block'}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <Wrapper
+                  selector={({ context }) => ({
+                    name: context.name,
+                    email: context.email,
+                    role: context.role,
+                  })}
+                >
+                  {({ name, email, role }) => (
+                    <ul className='text-2xs mt-2 space-y-1.5 font-mono'>
+                      {[
+                        ['nameValid', name.trim().length >= 2],
+                        ['emailValid', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)],
+                        ['roleValid', role !== ''],
+                      ].map(([label, valid]) => (
+                        <li
+                          key={label as string}
+                          className='flex items-center justify-between'
+                        >
+                          <span className='text-[#a9c0ca]'>{label as string}</span>
+                          <span
+                            className={valid ? 'text-[#a6e22e]' : 'text-[#ff7b9c]'}
+                          >
+                            {valid ? 'pass' : 'block'}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </Wrapper>
               </div>
             </div>
 
@@ -163,166 +183,226 @@ export const WizardPage: FC<Props> = ({ service }) => {
                 <ClipboardCheck className='h-6 w-6 text-[#3f7a54]' />
               </div>
 
-              {submitted ? (
-                <div className='py-12 text-center'>
-                  <Sparkles className='mx-auto h-10 w-10 text-[#c98b58]' />
-                  <p className='mt-4 font-sans text-2xl font-bold'>
-                    Profile submitted
-                  </p>
-                  <p className='mt-1 font-mono text-xs text-[#7e837c]'>
-                    {submittedAt}
-                  </p>
-                  <p className='mx-auto mt-3 max-w-sm font-sans text-sm leading-relaxed text-[#5d675f]'>
-                    The machine reached its terminal state. A reset returns to step
-                    one and clears every context field through assign.
-                  </p>
-                  <button
-                    type='button'
-                    onClick={() => service.send('RESET')}
-                    className='mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1f2a30] px-4 py-2.5 font-mono text-xs text-[#fbf8f1] transition hover:bg-[#34444d]'
-                  >
-                    <RotateCcw className='h-4 w-4' /> START OVER
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div className='mt-5 space-y-4'>
-                    {state === 'step1' ? (
-                      <label className='block'>
-                        <span className='text-2xs font-mono tracking-widest text-[#7e837c] uppercase'>
-                          your name
-                        </span>
-                        <input
-                          value={name}
-                          onChange={event =>
-                            service.send({
-                              type: 'SET_NAME',
-                              payload: event.target.value,
-                            })
+              <Wrapper selector={s => String(s.value) === 'submitted'}>
+                {submitted =>
+                  submitted ? (
+                    <div className='py-12 text-center'>
+                      <Sparkles className='mx-auto h-10 w-10 text-[#c98b58]' />
+                      <p className='mt-4 font-sans text-2xl font-bold'>
+                        Profile submitted
+                      </p>
+                      <Wrapper selector={s => s.context.submittedAt}>
+                        {submittedAt => (
+                          <p className='mt-1 font-mono text-xs text-[#7e837c]'>
+                            {submittedAt}
+                          </p>
+                        )}
+                      </Wrapper>
+                      <p className='mx-auto mt-3 max-w-sm font-sans text-sm leading-relaxed text-[#5d675f]'>
+                        The machine reached its terminal state. A reset returns to
+                        step one and clears every context field through assign.
+                      </p>
+                      <button
+                        type='button'
+                        onClick={() => service.send('RESET')}
+                        className='mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1f2a30] px-4 py-2.5 font-mono text-xs text-[#fbf8f1] transition hover:bg-[#34444d]'
+                      >
+                        <RotateCcw className='h-4 w-4' /> START OVER
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <div className='mt-5 space-y-4'>
+                        <Wrapper
+                          selector={({ value, context }) => ({
+                            visible: String(value) === 'step1',
+                            name: context.name,
+                          })}
+                        >
+                          {({ visible, name }) =>
+                            visible ? (
+                              <label className='block'>
+                                <span className='text-2xs font-mono tracking-widest text-[#7e837c] uppercase'>
+                                  your name
+                                </span>
+                                <input
+                                  value={name}
+                                  onChange={event =>
+                                    service.send({
+                                      type: 'SET_NAME',
+                                      payload: event.target.value,
+                                    })
+                                  }
+                                  autoFocus
+                                  className='mt-1 w-full rounded-lg border border-[#d9d3c4] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
+                                  placeholder='Bri'
+                                />
+                                <span className='text-3xs mt-1 block font-mono text-[#9a968b]'>
+                                  at least two characters
+                                </span>
+                              </label>
+                            ) : null
                           }
-                          autoFocus
-                          className='mt-1 w-full rounded-lg border border-[#d9d3c4] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
-                          placeholder='Bri'
-                        />
-                        <span className='text-3xs mt-1 block font-mono text-[#9a968b]'>
-                          at least two characters
-                        </span>
-                      </label>
-                    ) : null}
+                        </Wrapper>
 
-                    {state === 'step2' ? (
-                      <label className='block'>
-                        <span className='text-2xs font-mono tracking-widest text-[#7e837c] uppercase'>
-                          email
-                        </span>
-                        <input
-                          type='email'
-                          value={email}
-                          onChange={event =>
-                            service.send({
-                              type: 'SET_EMAIL',
-                              payload: event.target.value,
-                            })
+                        <Wrapper
+                          selector={({ value, context }) => ({
+                            visible: String(value) === 'step2',
+                            email: context.email,
+                          })}
+                        >
+                          {({ visible, email }) =>
+                            visible ? (
+                              <label className='block'>
+                                <span className='text-2xs font-mono tracking-widest text-[#7e837c] uppercase'>
+                                  email
+                                </span>
+                                <input
+                                  type='email'
+                                  value={email}
+                                  onChange={event =>
+                                    service.send({
+                                      type: 'SET_EMAIL',
+                                      payload: event.target.value,
+                                    })
+                                  }
+                                  autoFocus
+                                  className='mt-1 w-full rounded-lg border border-[#d9d3c4] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
+                                  placeholder='bri@beme.dev'
+                                />
+                                <span className='text-3xs mt-1 block font-mono text-[#9a968b]'>
+                                  a valid email address
+                                </span>
+                              </label>
+                            ) : null
                           }
-                          autoFocus
-                          className='mt-1 w-full rounded-lg border border-[#d9d3c4] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
-                          placeholder='bri@beme.dev'
-                        />
-                        <span className='text-3xs mt-1 block font-mono text-[#9a968b]'>
-                          a valid email address
-                        </span>
-                      </label>
-                    ) : null}
+                        </Wrapper>
 
-                    {state === 'step3' ? (
-                      <div>
-                        <span className='text-2xs font-mono tracking-widest text-[#7e837c] uppercase'>
-                          role
-                        </span>
-                        <div className='mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3'>
-                          {['Architect', 'Developer', 'Curious'].map(option => (
-                            <button
-                              key={option}
-                              type='button'
-                              onClick={() =>
-                                service.send({ type: 'SET_ROLE', payload: option })
-                              }
-                              className={`cursor-pointer rounded-lg border px-3 py-3 font-sans text-sm transition ${
-                                role === option
-                                  ? 'border-[#3f7a54] bg-[#e4efe6] font-semibold text-[#1f2a30]'
-                                  : 'border-[#d9d3c4] bg-white text-[#5d675f] hover:border-[#b9b3a3]'
-                              }`}
-                            >
-                              {option}
-                            </button>
-                          ))}
-                        </div>
+                        <Wrapper
+                          selector={({ value, context }) => ({
+                            visible: String(value) === 'step3',
+                            role: context.role,
+                          })}
+                        >
+                          {({ visible, role }) =>
+                            visible ? (
+                              <div>
+                                <span className='text-2xs font-mono tracking-widest text-[#7e837c] uppercase'>
+                                  role
+                                </span>
+                                <div className='mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3'>
+                                  {['Architect', 'Developer', 'Curious'].map(
+                                    option => (
+                                      <button
+                                        key={option}
+                                        type='button'
+                                        onClick={() =>
+                                          service.send({
+                                            type: 'SET_ROLE',
+                                            payload: option,
+                                          })
+                                        }
+                                        className={`cursor-pointer rounded-lg border px-3 py-3 font-sans text-sm transition ${
+                                          role === option
+                                            ? 'border-[#3f7a54] bg-[#e4efe6] font-semibold text-[#1f2a30]'
+                                            : 'border-[#d9d3c4] bg-white text-[#5d675f] hover:border-[#b9b3a3]'
+                                        }`}
+                                      >
+                                        {option}
+                                      </button>
+                                    ),
+                                  )}
+                                </div>
+                              </div>
+                            ) : null
+                          }
+                        </Wrapper>
+
+                        <Wrapper
+                          selector={({ value, context }) => ({
+                            review: String(value) === 'review',
+                            name: context.name,
+                            email: context.email,
+                            role: context.role,
+                            message: context.message,
+                          })}
+                        >
+                          {({ review, name, email, role, message }) =>
+                            review ? (
+                              <dl className='space-y-3 text-sm'>
+                                <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
+                                  <dt className='text-2xs font-mono text-[#7e837c] uppercase'>
+                                    name
+                                  </dt>
+                                  <dd className='font-medium'>{name || '—'}</dd>
+                                </div>
+                                <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
+                                  <dt className='text-2xs font-mono text-[#7e837c] uppercase'>
+                                    email
+                                  </dt>
+                                  <dd className='font-medium'>{email || '—'}</dd>
+                                </div>
+                                <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
+                                  <dt className='text-2xs font-mono text-[#7e837c] uppercase'>
+                                    role
+                                  </dt>
+                                  <dd className='font-medium'>{role || '—'}</dd>
+                                </div>
+                                <p className='pt-1 font-sans text-xs leading-relaxed text-[#5d675f]'>
+                                  {message}
+                                </p>
+                              </dl>
+                            ) : null
+                          }
+                        </Wrapper>
                       </div>
-                    ) : null}
 
-                    {review ? (
-                      <dl className='space-y-3 text-sm'>
-                        <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
-                          <dt className='text-2xs font-mono text-[#7e837c] uppercase'>
-                            name
-                          </dt>
-                          <dd className='font-medium'>{name || '—'}</dd>
-                        </div>
-                        <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
-                          <dt className='text-2xs font-mono text-[#7e837c] uppercase'>
-                            email
-                          </dt>
-                          <dd className='font-medium'>{email || '—'}</dd>
-                        </div>
-                        <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
-                          <dt className='text-2xs font-mono text-[#7e837c] uppercase'>
-                            role
-                          </dt>
-                          <dd className='font-medium'>{role || '—'}</dd>
-                        </div>
-                        <p className='pt-1 font-sans text-xs leading-relaxed text-[#5d675f]'>
-                          {message}
-                        </p>
-                      </dl>
-                    ) : null}
-                  </div>
-
-                  <div className='mt-6 flex gap-2'>
-                    <button
-                      type='button'
-                      onClick={() => service.send('BACK')}
-                      disabled={state === 'step1'}
-                      className='cursor-pointer rounded-lg border border-[#d9d3c4] px-4 py-2.5 font-mono text-xs text-[#5d675f] transition hover:bg-[#eee9dd] disabled:cursor-not-allowed disabled:opacity-30'
-                    >
-                      BACK
-                    </button>
-                    {review ? (
+                      <div className='mt-6 flex gap-2'>
+                        <Wrapper selector={s => String(s.value) === 'step1'}>
+                          {isStep1 => (
+                            <button
+                              type='button'
+                              onClick={() => service.send('BACK')}
+                              disabled={isStep1}
+                              className='cursor-pointer rounded-lg border border-[#d9d3c4] px-4 py-2.5 font-mono text-xs text-[#5d675f] transition hover:bg-[#eee9dd] disabled:cursor-not-allowed disabled:opacity-30'
+                            >
+                              BACK
+                            </button>
+                          )}
+                        </Wrapper>
+                        <Wrapper selector={s => String(s.value) === 'review'}>
+                          {review =>
+                            review ? (
+                              <button
+                                type='button'
+                                onClick={() => service.send('SUBMIT')}
+                                className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#3f7a54] px-4 py-2.5 font-mono text-xs font-bold text-white transition hover:bg-[#4d9165]'
+                              >
+                                SUBMIT <Check className='h-4 w-4' />
+                              </button>
+                            ) : (
+                              <button
+                                type='button'
+                                onClick={() => service.send('NEXT')}
+                                className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1f2a30] px-4 py-2.5 font-mono text-xs font-bold text-[#fbf8f1] transition hover:bg-[#34444d]'
+                              >
+                                NEXT <ArrowRight className='h-4 w-4' />
+                              </button>
+                            )
+                          }
+                        </Wrapper>
+                      </div>
                       <button
                         type='button'
-                        onClick={() => service.send('SUBMIT')}
-                        className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#3f7a54] px-4 py-2.5 font-mono text-xs font-bold text-white transition hover:bg-[#4d9165]'
+                        onClick={() => service.send('RESET')}
+                        className='text-2xs mt-2 inline-flex cursor-pointer items-center gap-2 font-mono text-[#9a968b] hover:text-[#5d675f]'
                       >
-                        SUBMIT <Check className='h-4 w-4' />
+                        <RotateCcw className='h-3 w-3' /> reset form
                       </button>
-                    ) : (
-                      <button
-                        type='button'
-                        onClick={() => service.send('NEXT')}
-                        className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#1f2a30] px-4 py-2.5 font-mono text-xs font-bold text-[#fbf8f1] transition hover:bg-[#34444d]'
-                      >
-                        NEXT <ArrowRight className='h-4 w-4' />
-                      </button>
-                    )}
-                  </div>
-                  <button
-                    type='button'
-                    onClick={() => service.send('RESET')}
-                    className='text-2xs mt-2 inline-flex cursor-pointer items-center gap-2 font-mono text-[#9a968b] hover:text-[#5d675f]'
-                  >
-                    <RotateCcw className='h-3 w-3' /> reset form
-                  </button>
-                </>
-              )}
+                    </>
+                  )
+                }
+              </Wrapper>
             </div>
           </div>
         </div>

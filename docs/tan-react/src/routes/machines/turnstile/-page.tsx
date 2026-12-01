@@ -1,22 +1,15 @@
-import type { TurnstileService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Bell, CreditCard, RotateCcw, Ticket, Users } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { TurnstileService } from './-service';
 
 type Props = { service: TurnstileService };
 
 export const TurnstilePage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const entries = hooks.state({ selector: s => s.context.entries });
-  const alerts = hooks.state({ selector: s => s.context.alerts });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const unlocked = state === 'unlocked';
-  const alarm = state === 'alarm';
+  const { Wrapper } = useService(service);
 
   return (
     <>
@@ -56,14 +49,22 @@ export const TurnstilePage: FC<Props> = ({ service }) => {
             <div className='flex gap-2'>
               <div className='rounded-xl border border-[#3b4034] bg-[#171a12] px-4 py-3 text-center'>
                 <Users className='mx-auto h-4 w-4 text-[#a6e22e]' />
-                <p className='mt-1 font-mono text-xl font-bold'>{entries}</p>
+                <Wrapper selector={s => s.context.entries}>
+                  {entries => (
+                    <p className='mt-1 font-mono text-xl font-bold'>{entries}</p>
+                  )}
+                </Wrapper>
                 <p className='text-2xs font-mono text-[#8e9585] uppercase'>
                   entries
                 </p>
               </div>
               <div className='rounded-xl border border-[#3b4034] bg-[#171a12] px-4 py-3 text-center'>
                 <Bell className='mx-auto h-4 w-4 text-[#ff7b9c]' />
-                <p className='mt-1 font-mono text-xl font-bold'>{alerts}</p>
+                <Wrapper selector={s => s.context.alerts}>
+                  {alerts => (
+                    <p className='mt-1 font-mono text-xl font-bold'>{alerts}</p>
+                  )}
+                </Wrapper>
                 <p className='text-2xs font-mono text-[#8e9585] uppercase'>alerts</p>
               </div>
             </div>
@@ -83,19 +84,23 @@ export const TurnstilePage: FC<Props> = ({ service }) => {
 
                 <div className='relative -mb-2 h-64 w-32'>
                   <div className='absolute bottom-0 left-1/2 h-56 w-8 -translate-x-1/2 rounded-full border border-[#4a503e] bg-gradient-to-b from-[#303627] to-[#181b13]' />
-                  <div
-                    className='absolute bottom-24 left-1/2 h-6 w-44 -translate-x-1/2 rounded-full border border-[#4a503e] bg-[#252a1d] transition-transform duration-500'
-                    style={{
-                      transform: `translateX(-50%) rotate(${unlocked ? -55 : 0}deg)`,
-                      boxShadow: unlocked
-                        ? '0 0 24px rgba(166,226,46,0.35)'
-                        : 'none',
-                    }}
-                  >
-                    <span className='absolute top-1/2 left-0 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#a6e22e]' />
-                    <span className='absolute top-1/2 right-0 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#e6db74]' />
-                    <span className='absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff7b9c]' />
-                  </div>
+                  <Wrapper selector={s => String(s.value) === 'unlocked'}>
+                    {unlocked => (
+                      <div
+                        className='absolute bottom-24 left-1/2 h-6 w-44 -translate-x-1/2 rounded-full border border-[#4a503e] bg-[#252a1d] transition-transform duration-500'
+                        style={{
+                          transform: `translateX(-50%) rotate(${unlocked ? -55 : 0}deg)`,
+                          boxShadow: unlocked
+                            ? '0 0 24px rgba(166,226,46,0.35)'
+                            : 'none',
+                        }}
+                      >
+                        <span className='absolute top-1/2 left-0 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#a6e22e]' />
+                        <span className='absolute top-1/2 right-0 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[#e6db74]' />
+                        <span className='absolute top-1/2 left-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#ff7b9c]' />
+                      </div>
+                    )}
+                  </Wrapper>
                   <div className='absolute bottom-0 left-1/2 h-20 w-16 -translate-x-1/2 rounded-t-xl border border-[#4a503e] bg-[#22261a]'>
                     <div className='mx-auto mt-3 h-1.5 w-8 rounded bg-[#a6e22e]/70' />
                   </div>
@@ -110,25 +115,44 @@ export const TurnstilePage: FC<Props> = ({ service }) => {
               </div>
 
               <div className='absolute top-5 left-5 flex items-center gap-2'>
-                <span
-                  className={`h-2.5 w-2.5 rounded-full ${
-                    alarm
-                      ? 'animate-pulse bg-[#ff7b9c]'
-                      : unlocked
-                        ? 'bg-[#a6e22e]'
-                        : 'bg-[#e6db74]'
-                  }`}
-                />
-                <span className='text-2xs font-mono tracking-widest text-[#aeb59f] uppercase'>
-                  {state}
-                </span>
+                <Wrapper
+                  selector={({ value }) => {
+                    const state = String(value);
+                    return {
+                      alarm: state === 'alarm',
+                      unlocked: state === 'unlocked',
+                      state,
+                    };
+                  }}
+                >
+                  {({ alarm, unlocked, state }) => (
+                    <>
+                      <span
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          alarm
+                            ? 'animate-pulse bg-[#ff7b9c]'
+                            : unlocked
+                              ? 'bg-[#a6e22e]'
+                              : 'bg-[#e6db74]'
+                        }`}
+                      />
+                      <span className='text-2xs font-mono tracking-widest text-[#aeb59f] uppercase'>
+                        {state}
+                      </span>
+                    </>
+                  )}
+                </Wrapper>
               </div>
 
-              {unlocked ? (
-                <span className='text-2xs absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-[#a6e22e]/40 bg-[#a6e22e]/10 px-3 py-1 font-mono text-[#a6e22e]'>
-                  RELOCKING IN 5s
-                </span>
-              ) : null}
+              <Wrapper selector={s => String(s.value) === 'unlocked'}>
+                {unlocked =>
+                  unlocked ? (
+                    <span className='text-2xs absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full border border-[#a6e22e]/40 bg-[#a6e22e]/10 px-3 py-1 font-mono text-[#a6e22e]'>
+                      RELOCKING IN 5s
+                    </span>
+                  ) : null
+                }
+              </Wrapper>
             </div>
 
             <aside className='space-y-4'>
@@ -165,9 +189,13 @@ export const TurnstilePage: FC<Props> = ({ service }) => {
                 <p className='text-2xs font-mono tracking-widest text-[#8e9585] uppercase'>
                   current message
                 </p>
-                <p className='mt-2 min-h-12 font-sans text-sm leading-relaxed text-[#c3c9b7]'>
-                  {message}
-                </p>
+                <Wrapper selector={s => s.context.message}>
+                  {message => (
+                    <p className='mt-2 min-h-12 font-sans text-sm leading-relaxed text-[#c3c9b7]'>
+                      {message}
+                    </p>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='rounded-2xl border border-[#3b4034] bg-[#171a12]/60 p-5'>

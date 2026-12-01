@@ -39,6 +39,7 @@ export const rocketMachine = createMachine(
       orbit: {
         tags: ['done', 'flying'],
         on: { RESET: { target: '/grounded', actions: 'reset' } },
+        after: { READY: '/grounded' },
       },
 
       aborted: {

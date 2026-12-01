@@ -1,4 +1,3 @@
-import type { CheckoutService } from './-service';
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -13,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import type { CheckoutService } from './-service';
 
 type Props = { service: CheckoutService };
 
@@ -34,15 +34,7 @@ const PRODUCTS = [
 
 export const CheckoutPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
-  const hooks = useService(service);
-  const state = hooks.state({ selector: s => s.value as string });
-  const items = hooks.state({ selector: s => s.context.items });
-  const total = hooks.state({ selector: s => s.context.total });
-  const receipt = hooks.state({ selector: s => s.context.receipt });
-  const message = hooks.state({ selector: s => s.context.message });
-
-  const stepIndex = STEPS.indexOf(state as (typeof STEPS)[number]);
-  const activeIndex = state === 'failed' ? 2 : stepIndex;
+  const { Wrapper } = useService(service);
 
   return (
     <>
@@ -87,49 +79,73 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
               <p className='text-2xs font-mono tracking-widest text-[#8da08f] uppercase'>
                 total
               </p>
-              <p className='font-mono text-4xl font-bold text-[#e6db74]'>€{total}</p>
-              <p className='text-2xs font-mono text-[#8da08f]'>{items} item(s)</p>
+              <Wrapper selector={s => s.context.total}>
+                {total => (
+                  <p className='font-mono text-4xl font-bold text-[#e6db74]'>
+                    €{total}
+                  </p>
+                )}
+              </Wrapper>
+              <Wrapper selector={s => s.context.items}>
+                {items => (
+                  <p className='text-2xs font-mono text-[#8da08f]'>
+                    {items} item(s)
+                  </p>
+                )}
+              </Wrapper>
             </div>
           </header>
 
-          <div className='mt-9 flex items-center gap-1 overflow-x-auto pb-2'>
-            {STEPS.map((step, index) => {
-              const done = activeIndex > index;
-              const active =
-                state === step || (state === 'failed' && step === 'payment');
+          <Wrapper selector={s => String(s.value)}>
+            {state => {
+              const stepIndex = STEPS.indexOf(state as (typeof STEPS)[number]);
+              const activeIndex = state === 'failed' ? 2 : stepIndex;
+
               return (
-                <div key={step} className='flex min-w-0 flex-1 items-center gap-1'>
-                  <div
-                    className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 py-2 ${
-                      active
-                        ? 'border-[#a6e22e]/60 bg-[#a6e22e]/10'
-                        : done
-                          ? 'border-[#2e4433] bg-[#152119]'
-                          : 'border-[#223026] bg-[#0d1510]'
-                    }`}
-                  >
-                    <span
-                      className={`text-3xs flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono ${
-                        done
-                          ? 'border-[#a6e22e] bg-[#a6e22e] text-[#101812]'
-                          : active
-                            ? 'border-[#a6e22e] text-[#a6e22e]'
-                            : 'border-[#3a5240] text-[#6d846f]'
-                      }`}
-                    >
-                      {done ? <Check className='h-3 w-3' /> : index + 1}
-                    </span>
-                    <span className='text-2xs truncate font-mono text-[#c9dbc9]'>
-                      {LABELS[step]}
-                    </span>
-                  </div>
-                  {index < STEPS.length - 1 ? (
-                    <ArrowRight className='h-3 w-3 shrink-0 text-[#3a5240]' />
-                  ) : null}
+                <div className='mt-9 flex items-center gap-1 overflow-x-auto pb-2'>
+                  {STEPS.map((step, index) => {
+                    const done = activeIndex > index;
+                    const active =
+                      state === step || (state === 'failed' && step === 'payment');
+                    return (
+                      <div
+                        key={step}
+                        className='flex min-w-0 flex-1 items-center gap-1'
+                      >
+                        <div
+                          className={`flex min-w-0 flex-1 items-center gap-2 rounded-lg border px-3 py-2 ${
+                            active
+                              ? 'border-[#a6e22e]/60 bg-[#a6e22e]/10'
+                              : done
+                                ? 'border-[#2e4433] bg-[#152119]'
+                                : 'border-[#223026] bg-[#0d1510]'
+                          }`}
+                        >
+                          <span
+                            className={`text-3xs flex h-5 w-5 shrink-0 items-center justify-center rounded-full border font-mono ${
+                              done
+                                ? 'border-[#a6e22e] bg-[#a6e22e] text-[#101812]'
+                                : active
+                                  ? 'border-[#a6e22e] text-[#a6e22e]'
+                                  : 'border-[#3a5240] text-[#6d846f]'
+                            }`}
+                          >
+                            {done ? <Check className='h-3 w-3' /> : index + 1}
+                          </span>
+                          <span className='text-2xs truncate font-mono text-[#c9dbc9]'>
+                            {LABELS[step]}
+                          </span>
+                        </div>
+                        {index < STEPS.length - 1 ? (
+                          <ArrowRight className='h-3 w-3 shrink-0 text-[#3a5240]' />
+                        ) : null}
+                      </div>
+                    );
+                  })}
                 </div>
               );
-            })}
-          </div>
+            }}
+          </Wrapper>
 
           <div className='mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]'>
             <div className='rounded-2xl border border-[#2e4433] bg-[#152119] p-5 sm:p-6'>
@@ -162,38 +178,69 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
               </div>
 
               <div className='mt-5 grid grid-cols-2 gap-2'>
-                <button
-                  type='button'
-                  onClick={() => service.send('BACK')}
-                  disabled={state === 'cart' || state === 'success'}
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#2e4433] py-2.5 font-mono text-xs text-[#a8bda9] transition hover:bg-[#17261b] disabled:cursor-not-allowed disabled:opacity-30'
+                <Wrapper
+                  selector={s => {
+                    const state = String(s.value);
+                    return state === 'cart' || state === 'success';
+                  }}
                 >
-                  <ArrowLeft className='h-4 w-4' /> BACK
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('NEXT')}
-                  disabled={!['cart', 'shipping'].includes(state)}
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#a6e22e] py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('BACK')}
+                      disabled={disabled}
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#2e4433] py-2.5 font-mono text-xs text-[#a8bda9] transition hover:bg-[#17261b] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <ArrowLeft className='h-4 w-4' /> BACK
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper
+                  selector={s => !['cart', 'shipping'].includes(String(s.value))}
                 >
-                  NEXT <ArrowRight className='h-4 w-4' />
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('PAY')}
-                  disabled={state !== 'payment'}
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e6db74] py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#f1e894] disabled:cursor-not-allowed disabled:opacity-30'
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('NEXT')}
+                      disabled={disabled}
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#a6e22e] py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      NEXT <ArrowRight className='h-4 w-4' />
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper selector={s => String(s.value) !== 'payment'}>
+                  {disabled => (
+                    <button
+                      type='button'
+                      onClick={() => service.send('PAY')}
+                      disabled={disabled}
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#e6db74] py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#f1e894] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <CreditCard className='h-4 w-4' /> PAY
+                    </button>
+                  )}
+                </Wrapper>
+                <Wrapper
+                  selector={s => {
+                    const state = String(s.value);
+                    return {
+                      failed: state === 'failed',
+                      disabled: !['processing', 'failed'].includes(state),
+                    };
+                  }}
                 >
-                  <CreditCard className='h-4 w-4' /> PAY
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send(state === 'failed' ? 'RETRY' : 'FAIL')}
-                  disabled={!['processing', 'failed'].includes(state)}
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5c3038] py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a151a] disabled:cursor-not-allowed disabled:opacity-30'
-                >
-                  <X className='h-4 w-4' /> {state === 'failed' ? 'RETRY' : 'FAIL'}
-                </button>
+                  {({ failed, disabled }) => (
+                    <button
+                      type='button'
+                      onClick={() => service.send(failed ? 'RETRY' : 'FAIL')}
+                      disabled={disabled}
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5c3038] py-2.5 font-mono text-xs text-[#ff7b9c] transition hover:bg-[#2a151a] disabled:cursor-not-allowed disabled:opacity-30'
+                    >
+                      <X className='h-4 w-4' /> {failed ? 'RETRY' : 'FAIL'}
+                    </button>
+                  )}
+                </Wrapper>
               </div>
               <button
                 type='button'
@@ -216,30 +263,50 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                 <div className='mt-4 space-y-2 text-xs'>
                   <div className='flex justify-between'>
                     <span className='text-[#6f7368]'>items</span>
-                    <span>{items}</span>
+                    <Wrapper selector={s => s.context.items}>
+                      {items => <span>{items}</span>}
+                    </Wrapper>
                   </div>
                   <div className='flex justify-between'>
                     <span className='text-[#6f7368]'>shipping</span>
-                    <span>{state === 'cart' ? '—' : 'free'}</span>
+                    <Wrapper
+                      selector={s => (String(s.value) === 'cart' ? '—' : 'free')}
+                    >
+                      {shipping => <span>{shipping}</span>}
+                    </Wrapper>
                   </div>
                   <div className='flex justify-between'>
                     <span className='text-[#6f7368]'>status</span>
-                    <span>{LABELS[state] ?? state}</span>
+                    <Wrapper
+                      selector={s => LABELS[String(s.value)] ?? String(s.value)}
+                    >
+                      {status => <span>{status}</span>}
+                    </Wrapper>
                   </div>
                 </div>
                 <div className='my-4 border-t border-dashed border-[#b9b5a6]' />
                 <div className='flex items-end justify-between'>
                   <span className='text-2xs tracking-widest uppercase'>total</span>
-                  <span className='text-3xl font-bold'>€{total}</span>
+                  <Wrapper selector={s => s.context.total}>
+                    {total => <span className='text-3xl font-bold'>€{total}</span>}
+                  </Wrapper>
                 </div>
-                {receipt ? (
-                  <p className='text-3xs mt-4 rounded bg-[#e5dfcd] p-2 leading-relaxed'>
-                    {receipt}
-                  </p>
-                ) : null}
-                <p className='text-3xs mt-5 leading-relaxed text-[#6f7368]'>
-                  {message}
-                </p>
+                <Wrapper selector={s => s.context.receipt}>
+                  {receipt =>
+                    receipt ? (
+                      <p className='text-3xs mt-4 rounded bg-[#e5dfcd] p-2 leading-relaxed'>
+                        {receipt}
+                      </p>
+                    ) : null
+                  }
+                </Wrapper>
+                <Wrapper selector={s => s.context.message}>
+                  {message => (
+                    <p className='text-3xs mt-5 leading-relaxed text-[#6f7368]'>
+                      {message}
+                    </p>
+                  )}
+                </Wrapper>
                 <div className='text-3xs mt-5 flex items-center justify-between text-[#6f7368]'>
                   <Package className='h-4 w-4' />
                   <span>thank you · come again</span>
