@@ -1,9 +1,11 @@
+import { relative } from 'path';
+
 import { array, command, flag, multioption, option, string } from 'cmd-ts';
 import nodeWatch from 'node-watch';
+
 import { DEFAULT_REGEX } from '../core/constants';
 import { generator } from '../core/generator';
 import { createStarter } from '../core/helpers/starter';
-import { relative } from 'path';
 
 /**
  * CLI command: `app watch`

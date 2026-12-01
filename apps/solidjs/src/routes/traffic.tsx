@@ -1,7 +1,9 @@
-import { cn } from '#cn';
 import { createService } from '@bemedev/app-solidjs';
 import { createFileRoute } from '@tanstack/solid-router';
 import { For } from 'solid-js';
+
+import { cn } from '#cn';
+
 import { trafficMachine } from '../machines/traffic.machine';
 import { MachineConfig } from '../ui/components/MachineConfig';
 

@@ -1,6 +1,7 @@
+import type { NodeConfig2 } from '@bemedev/app-contract';
 import type { Fn } from '@bemedev/app-contract/bemedev';
 import { tupleOf } from '@bemedev/app-contract/bemedev';
-import type { NodeConfig2 } from '@bemedev/app-contract';
+
 import { isAtomic, isParallel } from './checks';
 
 /**

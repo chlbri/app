@@ -1,6 +1,7 @@
-import { DELAY } from '../data';
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
+
+import { DELAY } from '../data';
 import _raw_machine from './perform.machine';
 
 vi.useFakeTimers();

@@ -6,6 +6,7 @@
  */
 
 import { expandFn, toArray } from '@bemedev/app-contract/bemedev';
+
 import { isString } from './primitives';
 
 /**

@@ -1,5 +1,6 @@
-import { DEFAULT_MAX_TIME_PROMISE } from '@bemedev/app/constants';
 import { interpret } from '@bemedev/app';
+import { DEFAULT_MAX_TIME_PROMISE } from '@bemedev/app/constants';
+
 import _machineWithLong1 from './longRuns.cov.1.machine';
 import _machineWithoutLong2 from './longRuns.cov.2.machine';
 import _machine3 from './longRuns.cov.3.machine';

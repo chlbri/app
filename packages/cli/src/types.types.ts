@@ -1,5 +1,5 @@
-import type { BetterSet } from '@bemedev/better-set';
 import type { NodeConfig3, RecordS } from '@bemedev/app/types';
+import type { BetterSet } from '@bemedev/better-set';
 
 /**
  * Context object accumulating symbol sets during parseTree traversal.

@@ -1,4 +1,5 @@
 import { interpret } from '@bemedev/app';
+
 import { counterMachine } from './machines/counter.machine';
 import { trafficMachine } from './machines/traffic.machine';
 

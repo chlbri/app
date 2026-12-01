@@ -1,5 +1,5 @@
-import type { Fn } from '@bemedev/app-contract/bemedev';
 import type { NodeConfig2, StateType } from '@bemedev/app-contract';
+import type { Fn } from '@bemedev/app-contract/bemedev';
 
 /**
  * Function signature for determining state category type.

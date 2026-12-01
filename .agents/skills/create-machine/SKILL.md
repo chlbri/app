@@ -168,6 +168,7 @@ service.send({ type: 'SELECT', payload: { name: 'Cola', price: 1.5 } });
 ```ts
 import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
+
 import { exampleMachine } from './-machine';
 
 export type ExampleService = SyncInterpreterFrom<typeof exampleMachine>;
@@ -207,10 +208,12 @@ catalog entry exists. Use literal accent classes through `ACCENT[...]`.
 `src/routes/machines/<slug>/-page.tsx`:
 
 ```tsx
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Play } from 'lucide-react';
+
+import type { FC } from '#types';
+
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { ExampleService } from './-service';
 
@@ -276,6 +279,7 @@ Page rules:
 
 ```tsx
 import { createFileRoute } from '@tanstack/react-router';
+
 import { ExamplePage } from './-page';
 import { createExampleService } from './-service';
 
@@ -313,6 +317,7 @@ stops it. Use real timers for `after` transitions:
 
 ```ts
 import { describe, expect, test } from 'vite-plus/test';
+
 import { createExampleService } from '../routes/machines/example/-service';
 
 const service = createExampleService();

@@ -1,5 +1,6 @@
-import { createValibotTests } from '../fixtures';
 import { GuardConfig_Schema } from '@bemedev/app-valibot';
+
+import { createValibotTests } from '../fixtures';
 
 describe('TESTS', () => {
   describe('#01 => GuardSchema', () => {

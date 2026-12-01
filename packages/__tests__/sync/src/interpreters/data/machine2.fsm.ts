@@ -2,12 +2,13 @@ import { interpret } from '@bemedev/app';
 import { createMachine } from '@bemedev/app';
 import { createConfig } from '@bemedev/app';
 import { plugin } from '@bemedev/app-bemedev-plugins';
-import { notU } from '@bemedev/app/utils';
 import { type } from '@bemedev/app-contract/typings';
+import { returnFalse } from '@bemedev/app/guards';
+import { notU } from '@bemedev/app/utils';
+
 import { DELAY } from './constants';
 import { fakeDB } from './fakeDB';
 import { machine1 } from './machine1.fsm';
-import { returnFalse } from '@bemedev/app/guards';
 // #region machine2
 
 export const config2 = createConfig({

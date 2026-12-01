@@ -1,5 +1,6 @@
 import type { PrimitiveObject } from '@bemedev/typings';
 import * as v from 'valibot';
+
 import { MapSchema } from './map';
 import { PrimitiveSchema } from './primitive';
 import { SoraSchema } from './sora';

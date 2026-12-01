@@ -1,4 +1,3 @@
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import {
@@ -12,6 +11,9 @@ import {
   Volume2,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+
+import type { FC } from '#types';
+
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { MediaPlayerService } from './-service';
 import { trackAt } from './-tracks';

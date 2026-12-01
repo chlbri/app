@@ -1,7 +1,8 @@
 import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
 import { expandFn, type NOmit } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
-import type { ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
+
 import { effect as _effect, EffectOptions } from './effect';
 import type { UseStateOptions } from './types';
 import { useCan } from './useCan';
@@ -55,34 +56,39 @@ export function useService<const Ct extends Contract = Contract>(service: {
     return _Wrapper({ ...args, service });
   };
 
+  const wrap = <T = State<Ct>>(
+    selector: (state: State<Ct>) => T,
+    options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
+  ) => {
+    return _wrap(service, { ...options, selector });
+  };
+
+  const state = <T = State<Ct>>(options?: UseStateOptions<Ct, T>) => {
+    return useState(service, options);
+  };
+
+  const noParams = <T = State<Ct>>(
+    selector: (state: State<Ct>) => T,
+    children: (data: T) => ReactNode,
+    options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
+  ) => {
+    return () => _wrap(service, { ...options, selector })({ children });
+  };
+
   return {
     can: useCan(service),
     isInside: useIsInside(service),
     Wrapper,
-    effect: (options?: EffectOptions<Ct>) => _effect(service, options),
+    state: useCallback<typeof state>(state, [service]),
 
-    wrap: expandFn(
-      <T = State<Ct>>(
-        selector: (state: State<Ct>) => T,
-        options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
-      ) => {
-        return _wrap(service, { ...options, selector });
-      },
-      {
-        noParams: <T = State<Ct>>(
-          selector: (state: State<Ct>) => T,
-          children: (data: T) => ReactNode,
-          options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
-        ) => {
-          return () => _wrap(service, { ...options, selector })({ children });
-        },
-      },
+    effect: useCallback(
+      (options?: EffectOptions<Ct>) => _effect(service, options),
+      [service],
     ),
 
-    // TODO : Create hooks.effect for useEffect */
-    state: <T = State<Ct>>(options?: UseStateOptions<Ct, T>) => {
-      return useState(service, options);
-    },
+    wrap: expandFn(useCallback<typeof wrap>(wrap, [service]), {
+      noParams: useCallback<typeof noParams>(noParams, [service]),
+    }),
   };
 }
 

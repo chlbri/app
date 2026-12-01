@@ -1,4 +1,3 @@
-import type { FC } from '#types';
 import { decomposeSV, type StateValue } from '@bemedev/app';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
@@ -12,6 +11,9 @@ import {
   Swords,
   Zap,
 } from 'lucide-react';
+
+import type { FC } from '#types';
+
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { CharacterService } from './-service';
 

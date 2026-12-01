@@ -1,5 +1,6 @@
-import type { BadgeProps } from '#/ui/components/badge';
 import { allDocs } from 'content-collections';
+
+import type { BadgeProps } from '#/ui/components/badge';
 
 /**
  * Typed view over the `docs` content collection.

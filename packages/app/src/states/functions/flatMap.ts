@@ -1,8 +1,10 @@
-import { DEFAULT_DELIMITER } from '#constants';
-import { flatByKey } from '@bemedev/decompose';
-import type { FlatMapN } from '../types';
 import type { NodeConfig2, RecordS } from '@bemedev/app-contract';
 import { expandFn } from '@bemedev/app-contract/bemedev';
+import { flatByKey } from '@bemedev/decompose';
+
+import { DEFAULT_DELIMITER } from '#constants';
+
+import type { FlatMapN } from '../types';
 
 /**
  * Function signature for flattening state node configuration map.

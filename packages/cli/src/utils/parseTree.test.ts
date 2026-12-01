@@ -1,4 +1,5 @@
 import { readonly } from '@bemedev/app/utils';
+
 import { parseTree } from './parseTree';
 
 describe('#01 => parseTree', () => {

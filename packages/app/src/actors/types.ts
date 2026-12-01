@@ -1,8 +1,4 @@
 import type {
-  NoExtraKeysTransitionConfig,
-  NoExtraKeysTransitionConfigSoA,
-} from '#transitions';
-import type {
   _FinallyConfig,
   ActorConfig,
   ChildConfig,
@@ -11,6 +7,11 @@ import type {
   FinallyConfig,
   FinallyConfigArray,
 } from '@bemedev/app-contract';
+
+import type {
+  NoExtraKeysTransitionConfig,
+  NoExtraKeysTransitionConfigSoA,
+} from '#transitions';
 
 export type {
   _FinallyConfig,

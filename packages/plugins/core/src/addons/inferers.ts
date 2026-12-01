@@ -9,6 +9,7 @@ import type {
 } from '@bemedev/app-contract';
 import type { NotUndefined } from '@bemedev/app-contract/bemedev';
 import { PrimitiveObject } from '@bemedev/typings';
+
 import type { KeyU, SimpleMachineOptions2 } from './types';
 
 /**

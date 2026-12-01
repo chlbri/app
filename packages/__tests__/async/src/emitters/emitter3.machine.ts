@@ -5,6 +5,7 @@ import { createPausable } from '@bemedev/rx-pausable';
 import { interval } from 'rxjs/internal/observable/interval';
 import { map } from 'rxjs/internal/operators/map';
 import { take } from 'rxjs/internal/operators/take';
+
 import { WAITERS } from './emitter1.machine';
 
 export default createMachine(

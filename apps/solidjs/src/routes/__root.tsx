@@ -7,8 +7,10 @@ import {
   createRootRouteWithContext,
 } from '@tanstack/solid-router';
 import { HydrationScript } from 'solid-js/web';
-import appCss from '../app.css?url';
+
 import { counterService, trafficService, type RootRouterContext } from '../services';
+
+import appCss from '../app.css?url';
 
 export const Route = createRootRouteWithContext<RootRouterContext>()({
   head: () => ({

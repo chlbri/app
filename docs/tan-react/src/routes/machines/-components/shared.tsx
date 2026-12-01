@@ -1,8 +1,9 @@
-import { getMachineNeighbours } from '#/machines/catalog';
-import type { FC } from '#types';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect } from 'react';
+
+import { getMachineNeighbours } from '#/machines/catalog';
+import type { FC } from '#types';
 
 /**
  * Structural contract for a route-owned machine service.

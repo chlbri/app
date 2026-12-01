@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+
 import { CharacterPage } from './-page';
 import { createCharacterService } from './-service';
 

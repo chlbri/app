@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+
 import { TrafficLightPage } from './-page';
 import { createTrafficLightService } from './-service';
 

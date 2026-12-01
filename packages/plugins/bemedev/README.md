@@ -19,8 +19,8 @@ other location accepting a selector.
 ### As a plugin
 
 ```ts
-import { createOptions } from '@bemedev/app-options';
 import { plugin as swapPlugin } from '@bemedev/app-bemedev-plugins';
+import { createOptions } from '@bemedev/app-options';
 
 const options = createOptions(contract).use(swapPlugin)(({ swap, assign }) => ({
   actions: {

@@ -6,6 +6,7 @@
  */
 
 import { expandFn } from '@bemedev/app-contract/bemedev';
+
 import { checkAction } from './actions';
 import { checkKeys } from './primitives';
 

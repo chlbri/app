@@ -1,11 +1,4 @@
 import type {
-  AsyncAction,
-  FromActionConfig,
-  NoExtraKeysActionSoa,
-  SyncAction,
-} from '#actions';
-
-import type {
   _TransitionConfigMap,
   ActorConfig,
   ArrayTransitions,
@@ -22,24 +15,28 @@ import type {
   TransitionConfigMapG,
   TransitionsConfig,
 } from '@bemedev/app-contract';
-
-import type {
-  AsyncPredicate,
-  FromGuard,
-  NoExtraKeysGuardConfigSoA,
-  SyncPredicate,
-} from '#guards';
-
 import type {
   AnyArray,
   IndexesOfArray,
   NotUndefined,
   SoA,
 } from '@bemedev/app-contract/bemedev';
+import type { Identify, ReduceArray } from '~types';
 
+import type {
+  AsyncAction,
+  FromActionConfig,
+  NoExtraKeysActionSoa,
+  SyncAction,
+} from '#actions';
 import type { CommonChild } from '#common/machine';
 import type { AsyncEmitter } from '#emitters';
-import type { Identify, ReduceArray } from '~types';
+import type {
+  AsyncPredicate,
+  FromGuard,
+  NoExtraKeysGuardConfigSoA,
+  SyncPredicate,
+} from '#guards';
 
 export type {
   _TransitionConfigMap,

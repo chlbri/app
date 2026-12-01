@@ -1,11 +1,13 @@
-import { Badge } from '#/ui/components/badge';
-import { Card, CardContent, CardHeader, CardTitle } from '#/ui/components/card';
-import { CodeBlock } from '#/ui/components/CodeBlock';
-import type { FC } from '#types';
 import { deepEqual } from '@bemedev/app';
 import { cn } from 'cn';
 import { ChevronLeft, ChevronRight, Pause, PlayCircle, Timer } from 'lucide-react';
 import { type CSSProperties } from 'react';
+
+import { Badge } from '#/ui/components/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '#/ui/components/card';
+import { CodeBlock } from '#/ui/components/CodeBlock';
+import type { FC } from '#types';
+
 import { ROADMAP_STAGES, STAGE_ARC, STAGES, type StageName } from '../../-data';
 import { AUTO_DELAY_MS, nodePosition, stageAngle } from '../helpers';
 import { InspectorCell } from './InpectorCell';

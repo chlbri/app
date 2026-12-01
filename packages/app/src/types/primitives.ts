@@ -1,4 +1,3 @@
-import type { DEFAULT_DELIMITER } from '#constants';
 import type {
   Contract,
   ContractEventType,
@@ -16,10 +15,11 @@ import type {
   UnionToIntersection,
   _UnionToIntersection2,
 } from '@bemedev/app-contract/bemedev';
+import { isFunction, isString } from '@bemedev/app-options/internal';
 import type { KeyU } from '@bemedev/app-plugins/addons';
 import type { EmptyObject } from '@bemedev/typings';
 
-import { isFunction, isString } from '@bemedev/app-options/internal';
+import type { DEFAULT_DELIMITER } from '#constants';
 
 export type {
   ExtractS,

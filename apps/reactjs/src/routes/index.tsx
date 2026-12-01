@@ -1,8 +1,3 @@
-import { counterMachine } from '#/machines/counter';
-import { cn } from '#/ui/cn';
-import { Logs } from '#/ui/components/Logs';
-import { MachineConfig } from '#/ui/components/MachineConfig';
-import { Tags } from '#/ui/components/tags';
 import { createFileRoute } from '@tanstack/react-router';
 import {
   Activity,
@@ -17,6 +12,13 @@ import {
   Square,
   Zap,
 } from 'lucide-react';
+
+import { counterMachine } from '#/machines/counter';
+import { cn } from '#/ui/cn';
+import { Logs } from '#/ui/components/Logs';
+import { MachineConfig } from '#/ui/components/MachineConfig';
+import { Tags } from '#/ui/components/tags';
+
 import { Badge } from '../ui/components/badge';
 import { Button } from '../ui/components/button';
 import {

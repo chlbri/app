@@ -1,4 +1,5 @@
 import * as v from 'valibot';
+
 import { TransitionConfigMapA_Schema, TransitionConfigMapF_Schema } from './map';
 import { TargetSchema } from './target';
 

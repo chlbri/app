@@ -1,5 +1,6 @@
-import { deepEqual } from '#utils';
 import { type Fn, identity } from '@bemedev/app-contract/bemedev';
+
+import { deepEqual } from '#utils';
 
 /**
  * Function signature for a selector function mapping state of type `T` to selected value `R`.

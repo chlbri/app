@@ -1,5 +1,6 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
+
 import { DELAY } from './constants';
 
 // #region machine1

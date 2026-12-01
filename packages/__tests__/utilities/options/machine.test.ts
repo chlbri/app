@@ -1,6 +1,6 @@
+import { createMachine } from '@bemedev/app';
 import { createContract } from '@bemedev/app-contract';
 import { createUtilities, same } from '@bemedev/app-options';
-import { createMachine } from '@bemedev/app';
 import { expectTypeOf } from 'vite-plus/test';
 
 describe('TESTS', () => {

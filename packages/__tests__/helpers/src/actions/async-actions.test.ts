@@ -1,5 +1,5 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
 import { sleep } from '@bemedev/sleep';
 
 const emptyActionFn = () => () => ({});

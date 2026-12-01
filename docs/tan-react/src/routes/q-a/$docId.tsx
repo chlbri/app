@@ -1,3 +1,6 @@
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
+
 import {
   contentId,
   findContent,
@@ -11,8 +14,6 @@ import { Badge } from '#/ui/components/badge';
 import { Markdown } from '#/ui/components/Markdown';
 import { Tags } from '#/ui/components/Tags';
 import type { FC } from '#/ui/components/types';
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRight, Clock } from 'lucide-react';
 
 type NavCardProps = { direction: 'previous' | 'next'; entry: QaEntry };
 

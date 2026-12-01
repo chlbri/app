@@ -1,4 +1,5 @@
 import { DEFAULT_MAX_TIME_PROMISE } from '@bemedev/app/constants';
+
 import { hook, DELAY } from './fixtures';
 
 vi.useFakeTimers();

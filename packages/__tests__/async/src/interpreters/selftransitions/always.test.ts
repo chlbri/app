@@ -1,5 +1,6 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
+
 import _machine1 from './always.1.machine';
 import _machine2 from './always.2.machine';
 import _machine3 from './always.3.machine';

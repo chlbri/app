@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+
 import { DocGrid, QaHero } from './-components';
 
 export const Route = createFileRoute('/q-a/')({

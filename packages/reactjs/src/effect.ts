@@ -1,6 +1,5 @@
 import { State } from '@bemedev/app-contract/internal';
 import { Contract } from '@bemedev/app-contract/types';
-import { nothing } from '@bemedev/app-plugins/internal';
 import { AddSubscriber_F, Dequal_F, FnMapR } from '@bemedev/app/types';
 import { useEffect } from 'react';
 
@@ -18,8 +17,10 @@ export const effect = <const Ct extends Contract = Contract>(
   const { equals, firstTime, hook, fn } = options ?? {};
 
   useEffect(() => {
-    const { unsubscribe } = service.subscribe(fn ?? nothing, { equals, firstTime });
-    return unsubscribe as any;
+    if (fn) {
+      const { unsubscribe } = service.subscribe(fn, { equals, firstTime });
+      return unsubscribe as any;
+    }
   }, [service, fn]);
 
   useEffect(() => {

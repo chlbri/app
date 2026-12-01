@@ -23,6 +23,7 @@ import {
 } from 'node:fs';
 import os from 'node:os';
 import { dirname, join, resolve, sep } from 'node:path';
+
 import { discover, exportEntries, findRepoRoot, readJson, slug } from './lib.mjs';
 
 const PMS = ['npm', 'yarn', 'pnpm', 'bun']; // package managers

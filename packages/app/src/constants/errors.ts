@@ -1,4 +1,5 @@
 import type { UnionToIntersection } from '@bemedev/app-contract/bemedev';
+
 import type { STR } from './types';
 
 /** Action error descriptor mapping. */

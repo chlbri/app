@@ -1,4 +1,5 @@
 import { EventObjectSchema } from '@bemedev/app-valibot';
+
 import { createValibotTests } from '../fixtures';
 
 describe('TESTS', () => {

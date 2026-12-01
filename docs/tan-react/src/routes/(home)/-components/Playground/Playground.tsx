@@ -1,8 +1,10 @@
-import { CodeBlock } from '#/ui/components/CodeBlock';
-import type { FC } from '#types';
 import { useRouteContext } from '@tanstack/react-router';
 import { Boxes, CheckCircle2, Play, RotateCcw, Timer, XCircle } from 'lucide-react';
 import { useEffect } from 'react';
+
+import { CodeBlock } from '#/ui/components/CodeBlock';
+import type { FC } from '#types';
+
 import { PLAYGROUND_CONFIG } from '../../-data';
 import {
   Card,

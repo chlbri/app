@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+
 import { NetworkPage } from './-page';
 import { createNetworkService } from './-service';
 

@@ -1,5 +1,6 @@
 import { readFile, writeFile } from 'fs/promises';
 import { basename, resolve } from 'path';
+
 import { CONTRACT_LIB, CONTRACT_SUFFIX, LIB } from '../constants';
 
 /**

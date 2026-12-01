@@ -78,11 +78,10 @@ Both packages are built and versioned in the workspace, but consumers normally r
 their APIs through the public package that bundles them:
 
 ```typescript
-// interval3 primitives, through the core package
-import { createInterval3 } from '@bemedev/app/bemedev';
-
 // shared helpers, through the contract package
 import { expandFn, toArray } from '@bemedev/app-contract/bemedev';
+// interval3 primitives, through the core package
+import { createInterval3 } from '@bemedev/app/bemedev';
 ```
 
 `@bemedev/interval3` also keeps a standalone README and public export map, so it can

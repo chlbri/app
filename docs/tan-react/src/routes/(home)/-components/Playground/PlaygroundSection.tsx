@@ -1,6 +1,8 @@
+import { Zap } from 'lucide-react';
+
 import { Badge } from '#/ui/components/badge';
 import type { FC } from '#types';
-import { Zap } from 'lucide-react';
+
 import { Kicker } from '../Kicker';
 import { Playground } from './Playground';
 

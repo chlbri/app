@@ -1,9 +1,10 @@
-import { tupleOf } from '@bemedev/app/bemedev';
-import { constructTests } from '@bemedev/app-vitest';
-import { _machine2, DELAY, fakeDB } from '.';
 import { interpret } from '@bemedev/app';
 import { nothing } from '@bemedev/app-plugins/internal';
+import { constructTests } from '@bemedev/app-vitest';
+import { tupleOf } from '@bemedev/app/bemedev';
 import equal from 'fast-deep-equal';
+
+import { _machine2, DELAY, fakeDB } from '.';
 
 describe('machine coverage', () => {
   beforeAll(() => vi.useFakeTimers());

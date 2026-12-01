@@ -1,7 +1,8 @@
-import type { AddSubscriber_F } from '@bemedev/app/types';
 import type { Contract, State } from '@bemedev/app-contract';
+import type { AddSubscriber_F } from '@bemedev/app/types';
 import { deepEqual, identity } from '@bemedev/app/utils';
 import { createSignal, onCleanup } from 'solid-js';
+
 import type { CreateStateOptions } from './types';
 
 /**

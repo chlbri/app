@@ -14,6 +14,7 @@ import type {
   TrueObject,
   ValuesOf,
 } from '@bemedev/app-contract/bemedev';
+
 import type { DecomposeC } from '../types';
 
 /**

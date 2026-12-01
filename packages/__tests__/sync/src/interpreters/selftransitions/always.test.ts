@@ -1,5 +1,6 @@
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
+
 import _machine3 from './always.3.machine';
 
 describe('Integration testing for interpret, Children', () => {

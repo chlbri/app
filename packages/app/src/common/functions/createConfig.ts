@@ -1,5 +1,6 @@
-import type { NodeConfig2 } from '#states';
 import { _any } from '@bemedev/app-contract/bemedev';
+
+import type { NodeConfig2 } from '#states';
 
 /**
  * Function signature for machine configuration creation helper.

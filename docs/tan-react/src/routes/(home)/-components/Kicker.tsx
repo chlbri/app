@@ -1,6 +1,7 @@
-import type { FC } from '#types';
 import { cn } from 'cn';
 import type { ReactNode } from 'react';
+
+import type { FC } from '#types';
 
 export const Kicker: FC<{ children: ReactNode; className?: string }> = ({
   children,

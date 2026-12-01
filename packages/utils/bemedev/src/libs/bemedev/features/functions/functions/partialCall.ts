@@ -1,6 +1,6 @@
-import type { Parts, Fn, PartDiff } from '../types';
 import { AnyArray } from '../../../globals/types';
 import { expandFn } from '../../../globals/utils/expandFn';
+import type { Parts, Fn, PartDiff } from '../types';
 
 /**
  * Function type signature for partially applying positional parameters.

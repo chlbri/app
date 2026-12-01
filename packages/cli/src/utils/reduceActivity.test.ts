@@ -1,4 +1,5 @@
 import { createTests } from '@bemedev/dev-utils/vitest-extended';
+
 import { reduceActivity } from './reducers';
 
 describe('reduceActivity', () => {

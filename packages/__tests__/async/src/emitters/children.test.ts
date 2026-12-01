@@ -1,7 +1,8 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
-import machineEmitter3 from './emitter3.machine';
+import { constructTests } from '@bemedev/app-vitest';
+
 import { WAITERS } from './emitter1.machine';
+import machineEmitter3 from './emitter3.machine';
 
 vi.useFakeTimers();
 describe('Children', () => {

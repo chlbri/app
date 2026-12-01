@@ -29,6 +29,7 @@ Attach the plugin with `createOptions`:
 
 ```ts
 import { createOptions } from '@bemedev/app-options';
+
 import { retryPlugin } from './retry.plugin';
 
 const options = createOptions(contract).use(retryPlugin)(({ retry }) => ({

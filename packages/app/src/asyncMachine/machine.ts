@@ -1,19 +1,20 @@
-import type { AsyncAction } from '#actions';
-
-import { type DelayFunction } from '#delays';
-import { type FlatMapN } from '#states';
-import { buildHelpers, type OptionsPlugin } from '@bemedev/app-options';
 import type {
   Contract,
   ContractConfig,
   AsyncPredicateS,
 } from '@bemedev/app-contract';
+import { buildHelpers, type OptionsPlugin } from '@bemedev/app-options';
 import { _unknown } from '@bemedev/app-options/bemedev';
-import type { CommonCreateMachine_F } from '#common/machine';
-import { CommonMachine } from '../common/machine';
-import type { EmptyObject } from '@bemedev/typings';
-import type { AsyncAddOptions_F, AsyncProvideOptions_F } from './machine.types';
 import { SimpleMachineOptions2 } from '@bemedev/app-plugins/addons';
+import type { EmptyObject } from '@bemedev/typings';
+
+import type { AsyncAction } from '#actions';
+import type { CommonCreateMachine_F } from '#common/machine';
+import { type DelayFunction } from '#delays';
+import { type FlatMapN } from '#states';
+
+import { CommonMachine } from '../common/machine';
+import type { AsyncAddOptions_F, AsyncProvideOptions_F } from './machine.types';
 
 /**
  * A class representing an asynchronous state machine.

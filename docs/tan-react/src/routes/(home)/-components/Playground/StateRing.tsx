@@ -1,8 +1,10 @@
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { useEffect, useState } from 'react';
+
+import type { FC } from '#types';
+
 import { NODES, RING_RADIUS } from '../../-data';
 import { nodePosition } from '../helpers';
 

@@ -1,5 +1,5 @@
-import { type } from '@bemedev/app-contract/typings';
 import { createMachine } from '@bemedev/app';
+import { type } from '@bemedev/app-contract/typings';
 
 export default createMachine(
   'src/__tests__/actions/async-actions.2.machine',

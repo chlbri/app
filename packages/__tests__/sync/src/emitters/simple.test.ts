@@ -1,8 +1,9 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
 import { notU } from '@bemedev/app/utils';
 import { createPausable } from '@bemedev/rx-pausable';
 import { interval, map, take } from 'rxjs';
+
 import machineEmitter1, { WAITERS } from './emitter1.machine';
 
 vi.useFakeTimers();

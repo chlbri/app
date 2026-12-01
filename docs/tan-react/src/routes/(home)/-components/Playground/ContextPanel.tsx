@@ -1,7 +1,8 @@
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { FileJson } from 'lucide-react';
+
+import type { FC } from '#types';
 
 export const ContextPanel: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });

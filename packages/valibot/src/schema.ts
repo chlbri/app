@@ -1,5 +1,6 @@
 import type { NodeConfig2, RefineStringArray } from '@bemedev/app-contract/internal';
 import * as v from 'valibot';
+
 import {
   checkNodeType,
   CommonNodeConfigEntries,

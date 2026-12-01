@@ -1,5 +1,6 @@
-import { cn } from '#cn';
 import { createSignal, type Component, type JSX } from 'solid-js';
+
+import { cn } from '#cn';
 
 export type ExpandSlotProps = { isOpen: boolean };
 

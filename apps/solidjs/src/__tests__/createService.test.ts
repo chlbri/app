@@ -7,6 +7,7 @@ import {
   createState,
 } from '@bemedev/app-solidjs';
 import { createRoot } from 'solid-js';
+
 import _machine from './common.machine';
 
 describe('TESTS', () => {

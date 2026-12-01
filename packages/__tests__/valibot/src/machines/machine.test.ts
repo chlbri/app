@@ -1,4 +1,15 @@
 import { validate } from '@bemedev/app-valibot';
+
+import asyncMachine_1 from '#machines/async/machine/asyncActions.1.machine';
+import asyncMachine_2 from '#machines/async/machine/asyncActions.2.machine';
+import asyncMachine_3 from '#machines/async/machine/asyncActions.3.machine';
+import asyncMachine_4 from '#machines/async/machine/asyncActions.4.machine';
+import asyncMachine_5 from '#machines/async/machine/asyncActions.5.machine';
+import asyncMachine_6 from '#machines/async/machine/asyncActions.6.machine';
+import asyncMachine_7 from '#machines/async/machine/asyncActions.7.machine';
+import asyncMachine_8 from '#machines/async/machine/real.1.machine';
+import asyncMachine_9 from '#machines/async/machine/real.2.machine';
+import asyncMachine_10 from '#machines/async/machine/real.3.machine';
 import helpersMachine_1 from '#machines/helpers/machine/addOptions-return.1.machine';
 import helpersMachine_2 from '#machines/helpers/machine/addOptions-return.2.machine';
 import helpersMachine_3 from '#machines/helpers/machine/addOptions-return.3.machine';
@@ -14,16 +25,6 @@ import helpersMachine_12 from '#machines/helpers/machine/longRuns.cov.5.machine'
 import syncMachine_1 from '#machines/sync/machine/real.1.machine';
 import syncMachine_2 from '#machines/sync/machine/real.2.machine';
 import syncMachine_3 from '#machines/sync/machine/real.3.sync.machine';
-import asyncMachine_1 from '#machines/async/machine/asyncActions.1.machine';
-import asyncMachine_2 from '#machines/async/machine/asyncActions.2.machine';
-import asyncMachine_3 from '#machines/async/machine/asyncActions.3.machine';
-import asyncMachine_4 from '#machines/async/machine/asyncActions.4.machine';
-import asyncMachine_5 from '#machines/async/machine/asyncActions.5.machine';
-import asyncMachine_6 from '#machines/async/machine/asyncActions.6.machine';
-import asyncMachine_7 from '#machines/async/machine/asyncActions.7.machine';
-import asyncMachine_8 from '#machines/async/machine/real.1.machine';
-import asyncMachine_9 from '#machines/async/machine/real.2.machine';
-import asyncMachine_10 from '#machines/async/machine/real.3.machine';
 
 describe('Machine package machines validation', () => {
   test('#01 => machine/addOptions-return.1.machine.ts', () =>

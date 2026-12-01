@@ -1,6 +1,7 @@
-import { tupleOf } from '@bemedev/app/bemedev';
 import { interpret } from '@bemedev/app';
+import { tupleOf } from '@bemedev/app/bemedev';
 import { notU } from '@bemedev/app/utils';
+
 import _raw_machine from './perform.bis.machine';
 
 vi.useFakeTimers();

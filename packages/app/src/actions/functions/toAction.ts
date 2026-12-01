@@ -1,6 +1,7 @@
-import type { AsyncAction2, AsyncActionMap } from '#actions';
 import type { Contract } from '@bemedev/app-options';
 import { reduceFnMap } from '@bemedev/app-plugins/internal';
+
+import type { AsyncAction2, AsyncActionMap } from '#actions';
 
 /**
  * Function signature for converting an action describer to an executable action function.

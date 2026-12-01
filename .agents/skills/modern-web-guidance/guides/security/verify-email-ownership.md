@@ -126,6 +126,7 @@ decode the SD-JWT presentation (`EVT + KB-JWT`) and verify that:
 
 ```javascript
 import { createHash } from 'node:crypto';
+
 import { decodeSdJwtSync } from '@sd-jwt/core';
 
 const hasher = (data, alg) =>
@@ -163,6 +164,7 @@ trailing slash). Once DNS delegation matches `iss` byte-for-byte, fetch
 
 ```javascript
 import dns from 'node:dns/promises';
+
 import { createRemoteJWKSet } from 'jose';
 
 const domain = submittedEmail.split('@')[1];

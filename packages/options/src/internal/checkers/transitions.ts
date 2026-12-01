@@ -12,6 +12,7 @@ import type {
   TransitionConfigMap,
 } from '@bemedev/app-contract';
 import { expandFn } from '@bemedev/app-contract/bemedev';
+
 import { checkActions } from './actions';
 import { checkGuards } from './guard-configs';
 import { checkKeys, checkValues, isStringOrUndefined } from './primitives';

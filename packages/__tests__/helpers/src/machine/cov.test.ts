@@ -1,17 +1,17 @@
+import path from 'path';
+
 import { AsyncMachine, deepEqual, interpret } from '@bemedev/app';
+import { nothing } from '@bemedev/app-plugins/internal';
+import { constructTests } from '@bemedev/app-vitest';
 import { tupleOf } from '@bemedev/app/bemedev';
+import { createTests } from '@bemedev/dev-utils/vitest-extended';
+
 import {
   _machine2,
   DELAY,
   fakeDB,
   machine2,
 } from '../../../async/src/interpreters/data';
-
-import { nothing } from '@bemedev/app-plugins/internal';
-import { constructTests } from '@bemedev/app-vitest';
-
-import { createTests } from '@bemedev/dev-utils/vitest-extended';
-import path from 'path';
 import _machine1 from './cov.1.machine';
 import _machineT2 from './cov.2.machine';
 

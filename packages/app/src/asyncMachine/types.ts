@@ -1,21 +1,3 @@
-import type { FromActionConfig } from '#actions';
-import type { ChildEvents, NoExtraKeysTargetDef } from '#common/machine';
-import type { EmitterReturn } from '#emitters';
-import type {
-  ExtractActionsFromActivity,
-  ExtractDelaysFromActivity,
-  ExtractGuardsFromActivity,
-  ExtractTagsFromFlat,
-  FlatMapN,
-} from '#states';
-import type {
-  AsyncTransition,
-  ExtractActionKeysFromTransitions,
-  ExtractChildKeysFromTransitions,
-  ExtractDelayKeysFromTransitions,
-  ExtractEmitterSrcKeyFromTransitions,
-  ExtractGuardKeysFromTransitions,
-} from '#transitions';
 import { Contract, ContractActorsMap } from '@bemedev/app-contract';
 import type { Equals, Identitfy, Keys } from '@bemedev/app-contract/bemedev';
 import type {
@@ -35,6 +17,25 @@ import type { ConfigFrom, KeyU } from '@bemedev/app-plugins/addons';
 import type { Recompose } from '@bemedev/decompose';
 import type { PrimitiveObject } from '@bemedev/typings';
 import type { ReduceArray } from '~types';
+
+import type { FromActionConfig } from '#actions';
+import type { ChildEvents, NoExtraKeysTargetDef } from '#common/machine';
+import type { EmitterReturn } from '#emitters';
+import type {
+  ExtractActionsFromActivity,
+  ExtractDelaysFromActivity,
+  ExtractGuardsFromActivity,
+  ExtractTagsFromFlat,
+  FlatMapN,
+} from '#states';
+import type {
+  AsyncTransition,
+  ExtractActionKeysFromTransitions,
+  ExtractChildKeysFromTransitions,
+  ExtractDelayKeysFromTransitions,
+  ExtractEmitterSrcKeyFromTransitions,
+  ExtractGuardKeysFromTransitions,
+} from '#transitions';
 
 export type {
   AsyncMachineOptions2,

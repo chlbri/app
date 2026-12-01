@@ -1,5 +1,6 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
+
 import machine from './tags.machine';
 
 describe('Machine Tag Interpreter', () => {

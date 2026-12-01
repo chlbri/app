@@ -1,4 +1,5 @@
 import { PrimitiveObject, StandardOutput } from '@bemedev/typings/types';
+
 import type { DescriptionProps } from './descriptions';
 import type {
   ActorsConfigMap,

@@ -1,5 +1,5 @@
-import { Fn } from '../types';
 import { expandFn } from '../../../globals/utils/expandFn';
+import { Fn } from '../types';
 
 /**
  * Function type signature for partially applying object parameters.

@@ -5,16 +5,17 @@
  */
 
 import type { Contract } from '@bemedev/app-contract';
-import { same, type UtilityMap } from '@bemedev/app-plugins';
 import { isDefined as _isDefined } from '@bemedev/app-contract/bemedev';
-import { recompose } from '@bemedev/decompose';
-import { constructEventsMap } from './events';
-import { isDefined, isNotDefined, isNotValue, isValue } from './guards';
-import { byKey2 } from './objects';
+import { same, type UtilityMap } from '@bemedev/app-plugins';
 import {
   reduceFnMapFilterArray,
   reduceFnMapFilterObject,
 } from '@bemedev/app-plugins/internal';
+import { recompose } from '@bemedev/decompose';
+
+import { constructEventsMap } from './events';
+import { isDefined, isNotDefined, isNotValue, isValue } from './guards';
+import { byKey2 } from './objects';
 
 /**
  * Creates the option helpers that do not depend on the sync/async mode.

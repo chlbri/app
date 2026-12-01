@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+
 import { ThermostatPage } from './-page';
 import { createThermostatService } from './-service';
 

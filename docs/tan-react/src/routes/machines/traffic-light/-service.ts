@@ -1,5 +1,6 @@
 import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
+
 import { trafficLightMachine } from './-machine';
 
 /**

@@ -5,6 +5,7 @@ import type {
   SimpleMachineOptions2,
   SyncInterpreter,
 } from '@bemedev/app/types';
+
 // import type { VitestUtils } from 'vitest';
 import type { ConstructTestsResult, Option } from './types';
 

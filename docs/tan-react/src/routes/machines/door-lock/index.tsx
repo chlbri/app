@@ -1,6 +1,7 @@
-import { createDoorLockService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
+
 import { DoorLockPage } from './-page';
+import { createDoorLockService } from './-service';
 
 /**
  * File route for `/machines/door-lock`, seeding the route context with a fresh

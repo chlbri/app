@@ -1,8 +1,9 @@
 import { interpret } from '@bemedev/app';
 import { createMachine } from '@bemedev/app';
 import { createConfig } from '@bemedev/app';
-import { notU } from '@bemedev/app/utils';
 import { type } from '@bemedev/app-contract/typings';
+import { notU } from '@bemedev/app/utils';
+
 import { DELAY } from './constants';
 import { fakeDB } from './fakeDB';
 import { machine1 } from './machine1.fsm';

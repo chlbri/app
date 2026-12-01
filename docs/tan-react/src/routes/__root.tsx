@@ -3,14 +3,16 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from '@tanstack/react-router';
-import Footer from '../ui/components/Footer';
-import Header from '../ui/components/Header';
 
 import {
   createDocsService,
   createRoadmapService,
   type RootRouterContext,
 } from '#/docs.services';
+
+import Footer from '../ui/components/Footer';
+import Header from '../ui/components/Header';
+
 import appCss from '../styles.css?url';
 
 export const Route = createRootRouteWithContext<RootRouterContext>()({

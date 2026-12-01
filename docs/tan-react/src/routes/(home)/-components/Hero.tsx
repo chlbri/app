@@ -1,5 +1,6 @@
-import { Badge } from '#/ui/components/badge';
 import { ArrowRight, Cpu, GitBranch, Link } from 'lucide-react';
+
+import { Badge } from '#/ui/components/badge';
 
 export const HeroSection = () => {
   return (

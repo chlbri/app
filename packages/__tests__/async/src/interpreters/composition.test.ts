@@ -1,3 +1,4 @@
+import { deepEqual, interpret } from '@bemedev/app';
 import { nothing } from '@bemedev/app-plugins/internal';
 import { constructTests } from '@bemedev/app-vitest';
 import { _any, _unknown, tupleOf } from '@bemedev/app/bemedev';
@@ -6,16 +7,15 @@ import {
   DEFAULT_MIN_ACTIVITY_TIME,
   TIME_TO_RINIT_SELF_COUNTER,
 } from '@bemedev/app/constants';
-import type { StateValue } from '@bemedev/app/states';
-import { DELAY, fakeDB, machine21, machine3 } from './data';
-
-import { deepEqual, interpret } from '@bemedev/app';
 import { defaultCheck } from '@bemedev/app/guards';
+import type { StateValue } from '@bemedev/app/states';
 import type { AnyInterpreter } from '@bemedev/app/types';
+
 import _machine1 from './composition.1.machine';
 import _machine2 from './composition.2.machine';
 import _machine3 from './composition.3.machine';
 import _machine4 from './composition.4.machine';
+import { DELAY, fakeDB, machine21, machine3 } from './data';
 
 beforeAll(() => {
   vi.useFakeTimers();

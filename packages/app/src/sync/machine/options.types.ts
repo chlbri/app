@@ -1,9 +1,9 @@
 import type { Contract, ContractOptions } from '@bemedev/app-contract';
 import type { OptionsPlugin, PluginAddons } from '@bemedev/app-options';
-import type { ResolveUtilities } from '@bemedev/app-plugins/types';
-import type { SyncMachine } from './machine';
-
 import type { SimpleMachineOptions2, SyncAddons } from '@bemedev/app-plugins/addons';
+import type { ResolveUtilities } from '@bemedev/app-plugins/types';
+
+import type { SyncMachine } from './machine';
 
 export type {
   SyncChildFunction2,

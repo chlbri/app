@@ -1,4 +1,3 @@
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import {
@@ -8,6 +7,9 @@ import {
   ArrowUp,
   RotateCcw,
 } from 'lucide-react';
+
+import type { FC } from '#types';
+
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { ElevatorService } from './-service';
 

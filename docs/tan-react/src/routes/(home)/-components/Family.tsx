@@ -1,6 +1,8 @@
+import { cn } from 'cn';
+
 import { Badge } from '#/ui/components/badge';
 import type { FC } from '#types';
-import { cn } from 'cn';
+
 import { FAMILY, LAYERS } from '../-data';
 import { LayerDot } from './Dot';
 import { Kicker } from './Kicker';

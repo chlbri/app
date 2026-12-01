@@ -1,6 +1,3 @@
-import { GUARD_TYPE } from '#constants';
-import type { GuardConfig, PredicateMap } from '#guards';
-import type { StateExtended } from '#states';
 import type { AsyncPredicateS3, SyncPredicateS3 } from '@bemedev/app-contract';
 import type { Contract } from '@bemedev/app-options';
 import { expandFn, isDefined } from '@bemedev/app-options/bemedev';
@@ -12,6 +9,10 @@ import {
   type AsyncGuardDefUnion,
   type GuardDefUnion,
 } from '@bemedev/boolean-recursive';
+
+import { GUARD_TYPE } from '#constants';
+import type { GuardConfig, PredicateMap } from '#guards';
+import type { StateExtended } from '#states';
 
 /**
  * Signature for sync guard recursive parser function.

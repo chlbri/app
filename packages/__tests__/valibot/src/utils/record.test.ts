@@ -1,6 +1,6 @@
+import { recordV } from '@bemedev/app-valibot';
 import * as v from 'valibot';
 import { describe, expect, test } from 'vite-plus/test';
-import { recordV } from '@bemedev/app-valibot';
 
 describe('#01 => recordV schema', () => {
   const schema = recordV(v.string(), v.string());

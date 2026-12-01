@@ -1,3 +1,4 @@
+import type { PrimitiveObject } from '@bemedev/app-contract/typings';
 import type { Fn, UnionToTuple } from '@bemedev/app/bemedev';
 import type {
   ChangeProperties,
@@ -10,7 +11,6 @@ import type {
   TrueObject,
   ValuesOf,
 } from '@bemedev/app/types';
-import type { PrimitiveObject } from '@bemedev/app-contract/typings';
 
 export type ExtractLargeKeys<T> = string extends T
   ? never

@@ -1,5 +1,5 @@
-import { createTests } from '@bemedev/dev-utils/vitest-extended';
 import { nextSV } from '@bemedev/app/states';
+import { createTests } from '@bemedev/dev-utils/vitest-extended';
 
 describe('nextSV', () => {
   const { acceptation, success } = createTests(nextSV);

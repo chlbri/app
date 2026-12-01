@@ -1,12 +1,12 @@
+import { createMachine } from '@bemedev/app';
+import { interpret } from '@bemedev/app';
+import { type } from '@bemedev/app-contract/typings';
+import { constructTests } from '@bemedev/app-vitest';
 import {
   DEFAULT_MAX_SELF_TRANSITIONS,
   DEFAULT_MIN_ACTIVITY_TIME,
   TIME_TO_RINIT_SELF_COUNTER,
 } from '@bemedev/app/constants';
-import { createMachine } from '@bemedev/app';
-import { interpret } from '@bemedev/app';
-import { constructTests } from '@bemedev/app-vitest';
-import { type } from '@bemedev/app-contract/typings';
 
 beforeAll(() => {
   vi.useFakeTimers();

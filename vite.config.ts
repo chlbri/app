@@ -7,6 +7,7 @@ export default defineConfig({
     bracketSameLine: false,
     endOfLine: 'lf',
     htmlWhitespaceSensitivity: 'css',
+    sortImports: true,
     jsxSingleQuote: true,
     objectWrap: 'collapse',
     printWidth: 85,

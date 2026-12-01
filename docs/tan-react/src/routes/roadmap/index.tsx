@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useEffect } from 'react';
+
 import { RoadmapHero } from './-components/Hero';
 import { LayersSection } from './-components/Layers';
 import { Pipeline } from './-components/Pipeline';

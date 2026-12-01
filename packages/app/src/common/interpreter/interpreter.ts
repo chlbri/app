@@ -1,33 +1,4 @@
-import {
-  eventToType,
-  possibleEvents,
-  type EventStrings,
-  type ExtractSender,
-} from '#events';
-
 import type { EventArgObject, EventObject } from '@bemedev/app-contract';
-import {
-  _any,
-  isDefined,
-  isPrimitive,
-  toArray,
-  type Fn,
-} from '@bemedev/app-contract/bemedev';
-
-import { toAction } from '#actions';
-import type { ChildConfig, EmitterConfig } from '#actor';
-import { getTags, toChildSrc } from '#common/functions';
-import {
-  DEFAULT_DELIMITER,
-  DEFAULT_MAX_SELF_TRANSITIONS,
-  DEFAULT_MAX_TIME_PROMISE,
-  DEFAULT_MIN_ACTIVITY_TIME,
-} from '#constants';
-import { toDelay } from '#delays';
-import { toEmitterSrc } from '#emitters';
-import { toPredicate, type GuardConfig } from '#guards';
-import { flatMap, initialConfig, nextSV, nodeToValue, resolveNode } from '#states';
-import { decomposeSV, deepEqual, isStringEmpty, replaceAll } from '#utils';
 import type {
   ActivityConfig,
   AlwaysConfig,
@@ -42,6 +13,13 @@ import type {
   TransitionConfig,
   WorkingStatus,
 } from '@bemedev/app-contract';
+import {
+  _any,
+  isDefined,
+  isPrimitive,
+  toArray,
+  type Fn,
+} from '@bemedev/app-contract/bemedev';
 import type { AllowedNames, StateValue } from '@bemedev/app-contract/bemedev';
 import { byKey2, merge2 } from '@bemedev/app-options/internal';
 import type { AnyMachine } from '@bemedev/app-plugins';
@@ -59,6 +37,28 @@ import {
   type Timeout3,
 } from '@bemedev/interval3';
 import type { TimerFn } from '@bemedev/interval3/types';
+
+import { toAction } from '#actions';
+import type { ChildConfig, EmitterConfig } from '#actor';
+import { getTags, toChildSrc } from '#common/functions';
+import {
+  DEFAULT_DELIMITER,
+  DEFAULT_MAX_SELF_TRANSITIONS,
+  DEFAULT_MAX_TIME_PROMISE,
+  DEFAULT_MIN_ACTIVITY_TIME,
+} from '#constants';
+import { toDelay } from '#delays';
+import { toEmitterSrc } from '#emitters';
+import {
+  eventToType,
+  possibleEvents,
+  type EventStrings,
+  type ExtractSender,
+} from '#events';
+import { toPredicate, type GuardConfig } from '#guards';
+import { flatMap, initialConfig, nextSV, nodeToValue, resolveNode } from '#states';
+import { decomposeSV, deepEqual, isStringEmpty, replaceAll } from '#utils';
+
 import { getEntries, getExits, type CommonMachine } from '../machine';
 import { createSubscriber, type Subscriber } from '../subscriber';
 import type {

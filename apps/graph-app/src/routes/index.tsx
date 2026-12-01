@@ -1,6 +1,5 @@
-import { cn } from 'cn';
-import { Handles } from '#/ui/components/Handles';
 import { createFileRoute } from '@tanstack/react-router';
+import { cn } from 'cn';
 import {
   AlertCircle,
   BarChart3,
@@ -38,6 +37,8 @@ import ReactFlow, {
   type Node,
   type NodeProps,
 } from 'reactflow';
+
+import { Handles } from '#/ui/components/Handles';
 
 export const Route = createFileRoute('/')({ component: GraphAppIndexPage });
 

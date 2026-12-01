@@ -1,5 +1,6 @@
-import { DEFAULT_DELIMITER } from '#constants';
 import { AFTER_EVENT, ALWAYS_EVENT } from '@bemedev/app-plugins/internal';
+
+import { DEFAULT_DELIMITER } from '#constants';
 
 /**
  * Internal helper to concatenate two strings with a delimiter.

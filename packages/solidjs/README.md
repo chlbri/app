@@ -33,6 +33,7 @@ pnpm add @bemedev/app-solidjs
 import { interpret } from '@bemedev/app';
 import { createService } from '@bemedev/app-solidjs';
 import { createRoot } from 'solid-js';
+
 import { myMachine } from './my.machine';
 
 const service = interpret(myMachine, { context: { count: 0 } });

@@ -1,14 +1,3 @@
-import type { ActionResult } from '#actions';
-import type { DelayFunction3 } from '#delays';
-import type { Pausable } from '#emitters';
-import type { EventsMap } from '#events';
-import type { GuardConfig } from '#guards';
-import type {
-  ActivityConfig,
-  ActivityMap,
-  StateValue,
-  WorkingStatus,
-} from '#states';
 import type { Equals, Fn } from '@bemedev/app-contract/bemedev';
 import type {
   Contract,
@@ -27,6 +16,19 @@ import type {
 import type { Interval3 } from '@bemedev/interval3';
 import type { IntervalParams } from '@bemedev/interval3/types';
 import type { FnMapR, OptionalDefinition } from '~types';
+
+import type { ActionResult } from '#actions';
+import type { DelayFunction3 } from '#delays';
+import type { Pausable } from '#emitters';
+import type { EventsMap } from '#events';
+import type { GuardConfig } from '#guards';
+import type {
+  ActivityConfig,
+  ActivityMap,
+  StateValue,
+  WorkingStatus,
+} from '#states';
+
 import type { Subscriber, SubscriberOptions } from '../subscriber';
 
 export type { ExtendedActionsParams, SendToEvent } from '@bemedev/app-options';

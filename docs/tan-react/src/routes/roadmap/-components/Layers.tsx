@@ -1,6 +1,8 @@
-import type { FC } from '#types';
 import { cn } from 'cn';
 import { ArrowRight } from 'lucide-react';
+
+import type { FC } from '#types';
+
 import { LAYERS_CONTENT } from '../-data';
 
 export const LayersSection: FC = () => {

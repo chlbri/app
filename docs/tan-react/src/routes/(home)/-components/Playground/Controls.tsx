@@ -1,6 +1,8 @@
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
+
+import type { FC } from '#types';
+
 import { CONTROLS } from '../../-data';
 import { ControlButton } from './ControlButton';
 

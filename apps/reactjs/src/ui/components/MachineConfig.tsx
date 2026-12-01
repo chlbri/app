@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Expand, type ExpandSlotProps } from './Expand';
+
 import { cn } from '../cn';
+import { Expand, type ExpandSlotProps } from './Expand';
 
 export type MachineConfigProps = { config: any; title: string; className?: string };
 

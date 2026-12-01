@@ -28,6 +28,7 @@ pnpm add @bemedev/app-vitest -D
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
 import { describe, test, vi } from 'vitest';
+
 import { myMachine } from './my.machine';
 
 describe('My Machine Integration', () => {
@@ -128,6 +129,7 @@ const { wait, sendFetch, checkCount } = constructTests(
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
 import { describe, test, vi, afterAll } from 'vitest';
+
 import { timerMachine } from './timer.machine';
 
 vi.useFakeTimers();

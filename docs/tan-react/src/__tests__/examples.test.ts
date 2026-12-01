@@ -1,5 +1,6 @@
 import { interpret } from '@bemedev/app';
 import { describe, expect, test } from 'vite-plus/test';
+
 import { createAtmService } from '../routes/machines/atm/-service';
 import { createAuthService } from '../routes/machines/auth/-service';
 import { createCharacterService } from '../routes/machines/character/-service';

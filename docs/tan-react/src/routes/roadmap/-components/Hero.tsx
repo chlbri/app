@@ -1,8 +1,9 @@
-import { Badge } from '#/ui/components/badge';
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { Cpu, Repeat, Workflow } from 'lucide-react';
+
+import { Badge } from '#/ui/components/badge';
+import type { FC } from '#types';
 
 export const RoadmapHero: FC = () => {
   const service = useRouteContext({

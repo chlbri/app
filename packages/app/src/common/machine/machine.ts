@@ -1,3 +1,15 @@
+import type {
+  Contract,
+  ContractActorsMap,
+  ContractContext,
+  ContractEvents,
+  ContractEventsMap,
+  ContractOptions,
+  ContractPContext,
+  ContractPaths,
+  ContractTags,
+  DescriptionProps,
+} from '@bemedev/app-contract';
 import {
   byKey,
   commonT,
@@ -6,6 +18,12 @@ import {
   partialCall,
   toArray,
 } from '@bemedev/app-contract/bemedev';
+import type { OptionsPlugin } from '@bemedev/app-options';
+import type { AllowedNames, Fn, NotUndefined } from '@bemedev/app-options/bemedev';
+import { _unknown } from '@bemedev/app-options/bemedev';
+import { constructEventsMap } from '@bemedev/app-options/internal';
+import type { AnyMachine, MachineType } from '@bemedev/app-plugins';
+import { decompose, type Decompose } from '@bemedev/decompose';
 
 import { DEFAULT_DELIMITER } from '#constants';
 import { type DefinedValue } from '#guards';
@@ -22,24 +40,7 @@ import {
   type StatePextended,
   type StateValue,
 } from '#states';
-import type {
-  Contract,
-  ContractActorsMap,
-  ContractContext,
-  ContractEvents,
-  ContractEventsMap,
-  ContractOptions,
-  ContractPContext,
-  ContractPaths,
-  ContractTags,
-  DescriptionProps,
-} from '@bemedev/app-contract';
-import type { OptionsPlugin } from '@bemedev/app-options';
-import type { AllowedNames, Fn, NotUndefined } from '@bemedev/app-options/bemedev';
-import { _unknown } from '@bemedev/app-options/bemedev';
-import { constructEventsMap } from '@bemedev/app-options/internal';
-import type { AnyMachine, MachineType } from '@bemedev/app-plugins';
-import { decompose, type Decompose } from '@bemedev/decompose';
+
 import type { CommonElements, GetIO_F } from './types';
 
 /**

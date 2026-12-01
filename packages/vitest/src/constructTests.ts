@@ -1,6 +1,7 @@
 import { _any, identity, tupleOf } from '@bemedev/app/bemedev';
 import { sleep } from '@bemedev/sleep';
 import { expect, test, vi } from 'vitest';
+
 import type { ConstructTests_F } from './constructTests.types';
 import { fakeWaiter } from './helpers';
 import { buildIndex, buildInvite } from './invite';

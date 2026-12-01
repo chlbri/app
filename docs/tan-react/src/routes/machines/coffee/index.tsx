@@ -1,6 +1,7 @@
-import { createCoffeeService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
+
 import { CoffeePage } from './-page';
+import { createCoffeeService } from './-service';
 
 /**
  * File route for `/machines/coffee`, seeding the route context with a fresh

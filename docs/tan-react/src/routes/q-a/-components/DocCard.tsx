@@ -1,9 +1,10 @@
+import { Link } from '@tanstack/react-router';
+import { ArrowUpRight, Clock } from 'lucide-react';
+
 import { contentId, kindMeta, readingTime, type QaEntry } from '#/content/qa';
 import { Badge } from '#/ui/components/badge';
 import { Card } from '#/ui/components/card';
 import { Tags } from '#/ui/components/Tags';
-import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, Clock } from 'lucide-react';
 
 export interface DocCardProps {
   entry: QaEntry;

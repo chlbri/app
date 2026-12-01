@@ -1,6 +1,7 @@
+import { BookOpen, FileText, HelpCircle } from 'lucide-react';
+
 import { CONTENT } from '#/content/qa';
 import { Badge } from '#/ui/components/badge';
-import { BookOpen, FileText, HelpCircle } from 'lucide-react';
 
 /**
  * Hero of the Q&A section. The document count comes from the content

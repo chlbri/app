@@ -1,4 +1,5 @@
 import { Project } from 'ts-morph';
+
 import { extractMachineInfo } from './extract';
 
 const createProject = () => new Project({ useInMemoryFileSystem: true });

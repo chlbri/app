@@ -1,4 +1,5 @@
 import { createContract } from '@bemedev/app-contract';
+import { type } from '@bemedev/app-contract/typings';
 import type {
   Fn,
   FnMap,
@@ -6,7 +7,6 @@ import type {
   IsAsyncConfig,
   IsAsyncFnMap,
 } from '@bemedev/app/types';
-import { type } from '@bemedev/app-contract/typings';
 
 const contract = createContract(
   { initial: 'idle', states: { idle: {}, done: {} } } as const,

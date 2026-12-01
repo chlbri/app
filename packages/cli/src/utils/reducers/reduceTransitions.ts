@@ -3,6 +3,7 @@ import type { _TransitionConfig } from '@bemedev/app/transitions';
 import { createBetterSet } from '@bemedev/better-set';
 import { pipe } from '@bemedev/pipe';
 import { voidAction } from '@bemedev/pipe/extensions/common';
+
 import { reduceActions } from './reduceActions';
 import { reduceGuards } from './reduceGuards';
 

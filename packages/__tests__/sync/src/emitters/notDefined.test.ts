@@ -1,5 +1,6 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
+
 import machineEmitter1 from './emitter1.machine';
 
 describe('Tests not defined emitters -> Machine1', () => {

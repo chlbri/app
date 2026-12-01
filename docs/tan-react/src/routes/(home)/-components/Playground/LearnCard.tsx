@@ -1,5 +1,6 @@
-import type { FC } from '#types';
 import type { ReactNode } from 'react';
+
+import type { FC } from '#types';
 
 export const LearnCard: FC<{ icon: ReactNode; title: string; body: string }> = ({
   icon,

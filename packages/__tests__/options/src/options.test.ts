@@ -1,6 +1,5 @@
 import { createContract } from '@bemedev/app-contract';
 import { type } from '@bemedev/app-contract/typings';
-
 import { createOptions } from '@bemedev/app-options';
 
 const config = {

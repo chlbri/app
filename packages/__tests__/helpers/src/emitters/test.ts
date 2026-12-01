@@ -1,6 +1,6 @@
 import { createPausable } from '@bemedev/rx-pausable';
-import { Subject } from 'rxjs';
 import { createSequence } from '@bemedev/sequence';
+import { Subject } from 'rxjs';
 
 const sub = new Subject<number>();
 const DELAY = 350;

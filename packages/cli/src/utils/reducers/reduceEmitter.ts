@@ -1,5 +1,6 @@
 import { toArray } from '@bemedev/app';
 import type { EmitterConfig, TransitionConfig } from '@bemedev/app/types';
+
 import { reduceTransitions } from './reduceTransitions';
 
 /**

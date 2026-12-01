@@ -1,6 +1,7 @@
-import { createElevatorService } from './-service';
 import { createFileRoute } from '@tanstack/react-router';
+
 import { ElevatorPage } from './-page';
+import { createElevatorService } from './-service';
 
 /**
  * File route for `/machines/elevator`, seeding the route context with a fresh

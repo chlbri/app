@@ -63,6 +63,7 @@ export const counterContract = createContract(
 ```typescript
 // counter.options.ts
 import { createOptions } from '@bemedev/app-options';
+
 import { counterContract } from './counter.contract';
 
 export const counterOptions = createOptions(counterContract)(({ assign }) => ({
@@ -104,6 +105,7 @@ machine created from the same contract:
 
 ```typescript
 import { createMachine } from '@bemedev/app';
+
 import { counterContract } from './counter.contract';
 import { counterOptions } from './counter.options';
 

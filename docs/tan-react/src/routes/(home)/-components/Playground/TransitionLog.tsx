@@ -1,9 +1,10 @@
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { Layers } from 'lucide-react';
 import { useEffect, useState } from 'react';
+
+import type { FC } from '#types';
 
 /** Transition log: the only piece that tracks the state value over time. */
 export const TransitionLog: FC = () => {

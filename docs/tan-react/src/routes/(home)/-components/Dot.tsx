@@ -1,5 +1,7 @@
-import type { FC } from '#types';
 import { cn } from 'cn';
+
+import type { FC } from '#types';
+
 import type { LAYERS } from '../-data';
 
 export const LayerDot: FC<{ layer: keyof typeof LAYERS }> = ({ layer }) => (

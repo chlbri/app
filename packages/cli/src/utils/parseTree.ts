@@ -1,5 +1,6 @@
 import type { NodeConfig2, RecordS } from '@bemedev/app/types';
 import { createBetterSet, type BetterSet } from '@bemedev/better-set';
+
 import { buildPaths, traverse } from './parseTree.helpers';
 import type {
   ConfigPaths,

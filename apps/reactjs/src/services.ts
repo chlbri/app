@@ -1,4 +1,5 @@
 import { interpret } from '@bemedev/app';
+
 import { counterMachine } from './machines/counter';
 
 export const createCounterService = () =>

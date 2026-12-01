@@ -1,5 +1,6 @@
 // oxlint-disable-next-line no-unused-vars
 import type { Register } from '@bemedev/app/types';
+
 import type { ConfigPaths } from '../../utils/parseTree.types';
 
 /**

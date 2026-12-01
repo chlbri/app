@@ -2,6 +2,7 @@ import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
 import { DEFAULT_MAX_TIME_PROMISE } from '@bemedev/app/constants';
 import { returnFalse } from '@bemedev/app/guards';
+
 import _machine1 from './after.1.machine';
 import _machine2 from './after.2.machine';
 import _machine3 from './after.3.machine';

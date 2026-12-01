@@ -1,5 +1,5 @@
-import { describe, test, expect } from 'vite-plus/test';
 import { isFnMap, isAsyncFnMap } from '@bemedev/app';
+import { describe, test, expect } from 'vite-plus/test';
 
 describe('TESTS', () => {
   describe('#01 => isFnMap', () => {

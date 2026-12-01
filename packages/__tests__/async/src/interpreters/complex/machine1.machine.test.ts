@@ -1,6 +1,7 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
 import { decomposeSV } from '@bemedev/app/utils';
+
 import machine, { BLOCK_IMMO_INTERMEDIARY } from './machine1.machine';
 import {
   ASSET_1,

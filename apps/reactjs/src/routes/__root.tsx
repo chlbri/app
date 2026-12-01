@@ -3,10 +3,12 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from '@tanstack/react-router';
+
+import { createCounterService, type RootRouterContext } from '#/services';
+
 import Footer from '../ui/components/Footer';
 import Header from '../ui/components/Header';
 
-import { createCounterService, type RootRouterContext } from '#/services';
 import appCss from '../styles.css?url';
 
 export const Route = createRootRouteWithContext<RootRouterContext>()({

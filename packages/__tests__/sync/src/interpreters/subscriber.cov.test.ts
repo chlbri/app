@@ -1,9 +1,10 @@
-import { describe, expect, test, vi } from 'vite-plus/test';
 import { interpret } from '@bemedev/app';
-import type { State } from '@bemedev/app/states';
 import { defaultCheck, returnTrue } from '@bemedev/app/guards';
-import { machine1, type Machine1 } from './data';
+import type { State } from '@bemedev/app/states';
 import type { StatePFrom } from '@bemedev/app/types';
+import { describe, expect, test, vi } from 'vite-plus/test';
+
+import { machine1, type Machine1 } from './data';
 
 describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
   // Configuration de base pour l'interpréteur

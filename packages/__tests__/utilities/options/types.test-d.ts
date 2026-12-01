@@ -1,3 +1,4 @@
+import { createMachine } from '@bemedev/app';
 import { createContract } from '@bemedev/app-contract';
 import {
   createOptions,
@@ -6,7 +7,6 @@ import {
   type AsyncAddons,
   type SyncAddons,
 } from '@bemedev/app-options';
-import { createMachine } from '@bemedev/app';
 
 const config = {
   initial: 'idle',

@@ -1,11 +1,12 @@
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
-import atomicMachine from './atomic.machine';
-import arrayAssignMachine from './arrayAssign/async.fsm';
+
 import arrayAssignAsyncMachine from './arrayAssign/async.async.fsm';
-import arrayAssignSyncMachine from './arrayAssign/sync.machine';
+import arrayAssignMachine from './arrayAssign/async.fsm';
 import complexArrayAssignMachine from './arrayAssign/complex.fsm';
 import complexArrayAssignSyncMachine from './arrayAssign/complex.sync.fsm';
+import arrayAssignSyncMachine from './arrayAssign/sync.machine';
+import atomicMachine from './atomic.machine';
 
 describe('EDGES CASES', () => {
   describe('#01 => Atomic machine', () => {

@@ -1,6 +1,7 @@
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
+
 import type { StageName } from '../../-data';
 
 export const useHooks = () => {

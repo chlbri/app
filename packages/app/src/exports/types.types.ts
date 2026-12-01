@@ -1,3 +1,18 @@
+import type { RegisterOptions } from '@bemedev/app-contract/registry';
+import type {
+  Contract,
+  ContractMachineOptions,
+  DescriptionProps,
+  OptionsPlugin,
+} from '@bemedev/app-options';
+import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
+import type {
+  EmptyObject,
+  inferT,
+  PrimitiveObject,
+  StandardOutput,
+} from '@bemedev/typings';
+
 import type { InterpretArgs } from '#common/interpreter';
 import type {
   CommonConfig,
@@ -14,20 +29,7 @@ import type {
 } from '#events';
 import type { AsyncInterpreterFrom } from '#interpreter';
 import type { Register } from '#registry';
-import type { RegisterOptions } from '@bemedev/app-contract/registry';
-import type {
-  Contract,
-  ContractMachineOptions,
-  DescriptionProps,
-  OptionsPlugin,
-} from '@bemedev/app-options';
-import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
-import type {
-  EmptyObject,
-  inferT,
-  PrimitiveObject,
-  StandardOutput,
-} from '@bemedev/typings';
+
 import type { AsyncMachine } from '../asyncMachine/machine';
 import type { SyncInterpreterFrom } from '../sync/interpreter';
 import type { SyncMachine } from '../sync/machine';

@@ -14,6 +14,7 @@ import type {
   UtilityMap,
   UtilityMode,
 } from '@bemedev/app-plugins/types';
+
 import { Addons, AsyncAddons, SyncAddons } from './addons';
 import type { LegacyOptions, OptionsPlugin, PluginAddons } from './utility';
 

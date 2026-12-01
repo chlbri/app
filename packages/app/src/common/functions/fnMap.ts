@@ -1,6 +1,7 @@
-import { isFnPromise } from '#utils';
 import type { Contract } from '@bemedev/app-options';
 import { isFunction, type FnMap } from '~types';
+
+import { isFnPromise } from '#utils';
 
 /**
  * Runtime validation function to check if a value is a function map.

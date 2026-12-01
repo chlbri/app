@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+
 import { AuthPage } from './-page';
 import { createAuthService } from './-service';
 

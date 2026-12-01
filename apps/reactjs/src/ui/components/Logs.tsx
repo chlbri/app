@@ -1,9 +1,11 @@
-import type { Service } from '#/machines/counter';
 import { useService } from '@bemedev/app-reactjs';
 import { wrap } from '@bemedev/hook-wrapper';
 import { History, RefreshCw } from 'lucide-react';
 import { useLayoutEffect, useState as useReactState, type FC } from 'react';
 import { Virtuoso } from 'react-virtuoso';
+
+import type { Service } from '#/machines/counter';
+
 import { cn } from '../cn';
 import { Badge } from './badge';
 import { Card, CardHeader, CardTitle } from './card';

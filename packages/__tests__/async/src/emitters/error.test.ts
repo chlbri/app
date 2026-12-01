@@ -1,8 +1,9 @@
-import { tupleOf } from '@bemedev/app/bemedev';
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
+import { tupleOf } from '@bemedev/app/bemedev';
 import { createPausable } from '@bemedev/rx-pausable';
 import { Subject } from 'rxjs';
+
 import _raw_machine from './error.machine';
 
 vi.useFakeTimers();

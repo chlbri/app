@@ -1,4 +1,5 @@
 import { interpret } from '@bemedev/app';
+
 import _machine1 from './index.1.machine';
 import _machine2 from './index.2.machine';
 

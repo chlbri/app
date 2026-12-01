@@ -1,5 +1,6 @@
-import { DEFAULT_DELIMITER } from '#constants';
 import type { NodeConfig2 } from '@bemedev/app-contract';
+
+import { DEFAULT_DELIMITER } from '#constants';
 
 /**
  * Function signature for URL shape recomposition.

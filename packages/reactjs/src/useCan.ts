@@ -1,9 +1,9 @@
 import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
+import { expandFn, identity } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
-import { expandFn } from '@bemedev/app-contract/bemedev';
 import { deepEqual } from '@bemedev/app/utils';
-import { identity } from '@bemedev/app-contract/bemedev';
 import { useSync } from '@bemedev/react-sync';
+import { useCallback } from 'react';
 
 /**
  * React hook that creates reactive helpers for querying event capabilities from a service.
@@ -44,8 +44,8 @@ export function useCan<const Ct extends Contract = Contract>(service: {
       );
     };
 
-  const or = dispatch('some');
-  const and = dispatch('every');
+  const or = useCallback(dispatch('some'), [service]);
+  const and = useCallback(dispatch('every'), [service]);
   const out = expandFn(and, { or, and });
   return out;
 }

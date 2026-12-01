@@ -1,4 +1,3 @@
-import type { FromActionConfig, NoExtraKeysAction } from '#actions';
 import type {
   AsyncPredicateS,
   Contract,
@@ -10,6 +9,8 @@ import type {
 } from '@bemedev/app-contract';
 import type { DefinedValue } from '@bemedev/app-plugins/addons';
 import type { ReduceArray } from '~types';
+
+import type { FromActionConfig, NoExtraKeysAction } from '#actions';
 
 export type { DefinedValue };
 

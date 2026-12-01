@@ -1,9 +1,11 @@
-import { parseTree } from '../utils/parseTree';
 import { existsSync, unlinkSync } from 'fs';
 import { writeFile } from 'fs/promises';
-import fg from 'fast-glob';
 import { relative, resolve } from 'node:path';
+
+import fg from 'fast-glob';
 import { Project } from 'ts-morph';
+
+import { parseTree } from '../utils/parseTree';
 import {
   CONTRACT_GLOB,
   CONTRACT_LIB,

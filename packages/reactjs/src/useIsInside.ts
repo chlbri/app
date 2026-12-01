@@ -4,6 +4,7 @@ import { expandFn } from '@bemedev/app/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
 import { decomposeSV, deepEqual, identity } from '@bemedev/app/utils';
 import { useSync } from '@bemedev/react-sync';
+import { useCallback } from 'react';
 
 /**
  * React hook that creates reactive helpers for checking active state hierarchy.
@@ -48,8 +49,8 @@ export function useIsInside<const Ct extends Contract = Contract>(service: {
     };
   };
 
-  const or = dispatch('some');
-  const and = dispatch('every');
+  const or = useCallback(dispatch('some'), [service]);
+  const and = useCallback(dispatch('every'), [service]);
   const out = expandFn(and, { or, and });
   return out;
 }

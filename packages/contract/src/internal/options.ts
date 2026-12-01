@@ -6,6 +6,7 @@
  */
 
 import type { StateValue } from '@bemedev/app-utils-bemedev';
+
 import type { RegisterOptions } from '../registry.types';
 import type {
   ContractContextOf,

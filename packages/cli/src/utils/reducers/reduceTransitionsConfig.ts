@@ -1,10 +1,11 @@
-import { reduceTransitions } from './reduceTransitions';
-import { reduceActors } from './reduceActors';
 import { toArray } from '@bemedev/app';
+import type { _TransitionsConfig } from '@bemedev/app/transitions';
 import { createBetterSet, type BetterSet } from '@bemedev/better-set';
 import { pipe } from '@bemedev/pipe';
 import { tap } from '@bemedev/pipe/extensions/common';
-import type { _TransitionsConfig } from '@bemedev/app/transitions';
+
+import { reduceActors } from './reduceActors';
+import { reduceTransitions } from './reduceTransitions';
 
 /**
  * Reduces top-level transitions configuration (on, always, actors, after) into symbol sets.

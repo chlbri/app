@@ -7,6 +7,7 @@ import { same, type UtilityMap } from '@bemedev/app-plugins';
 import { reduceFnMap } from '@bemedev/app-plugins/internal';
 import bool from '@bemedev/boolean-recursive';
 import { recompose } from '@bemedev/decompose';
+
 import type { SyncAddons } from '../addons';
 import { createCommonHelpers } from './common';
 import { merge2 } from './merge2';

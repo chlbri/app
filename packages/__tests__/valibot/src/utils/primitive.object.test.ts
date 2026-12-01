@@ -1,6 +1,6 @@
+import { PrimitiveObjectSchema } from '@bemedev/app-valibot';
 import * as v from 'valibot';
 import { describe, expect, test } from 'vite-plus/test';
-import { PrimitiveObjectSchema } from '@bemedev/app-valibot';
 
 describe('#01 => primitiveObject schema', () => {
   describe('#01 => string', () => {

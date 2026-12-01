@@ -1,6 +1,8 @@
+import { cn } from 'cn';
+
 import { Card, CardContent, CardHeader, CardTitle } from '#/ui/components/card';
 import type { FC } from '#types';
-import { cn } from 'cn';
+
 import { PHILOSOPHY } from '../-data';
 import { Kicker } from './Kicker';
 

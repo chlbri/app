@@ -1,10 +1,3 @@
-import type { SyncAction } from '#actions';
-import type { ActorConfig } from '#actor';
-import type { NoExtraKeysTargetDef } from '#common/machine';
-import type { AsyncEmitterFunction } from '#emitters';
-import type { AsyncPredicate } from '#guards';
-import { Identify } from '~types';
-
 import type {
   AlwaysConfig,
   BaseConfig,
@@ -16,6 +9,13 @@ import type {
   StateType,
   TargetDef,
 } from '@bemedev/app-contract';
+import { Identify } from '~types';
+
+import type { SyncAction } from '#actions';
+import type { ActorConfig } from '#actor';
+import type { NoExtraKeysTargetDef } from '#common/machine';
+import type { AsyncEmitterFunction } from '#emitters';
+import type { AsyncPredicate } from '#guards';
 
 /**
  * Transitions configuration container for synchronous state machines.

@@ -1,5 +1,7 @@
-import { interpretAsync } from '#interpreter';
 import type { Fn } from '@bemedev/app-contract/bemedev';
+
+import { interpretAsync } from '#interpreter';
+
 import { interpretSync } from '../sync/interpreter';
 import type { CreateInterpreter_F } from './types.types';
 

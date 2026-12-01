@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+
 import { WashingPage } from './-page';
 import { createWashingService } from './-service';
 

@@ -16,6 +16,7 @@ import {
   tap,
   toggleMonad,
 } from '@bemedev/pipe/extensions/common';
+
 import type { ConfigPaths, ConfigPaths2, ParseTreeContext } from './parseTree.types';
 import { reduceActions } from './reducers/reduceActions';
 import { reduceActivity } from './reducers/reduceActivity';

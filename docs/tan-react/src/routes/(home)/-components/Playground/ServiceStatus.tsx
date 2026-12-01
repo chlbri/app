@@ -1,7 +1,8 @@
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
+
+import type { FC } from '#types';
 
 /** Status pill of the live service, subscribed in isolation. */
 export const ServiceStatus: FC = () => {

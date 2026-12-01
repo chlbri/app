@@ -1,4 +1,5 @@
 import { DEFAULT_MIN_ACTIVITY_TIME } from '@bemedev/app/constants';
+
 import { hook } from './fixtures';
 
 vi.useFakeTimers();

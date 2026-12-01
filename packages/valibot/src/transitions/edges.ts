@@ -5,6 +5,7 @@ import type {
   RefineStringArray,
 } from '@bemedev/app-contract/internal';
 import * as v from 'valibot';
+
 import { NotArray_Schema } from '../utils/array';
 import { recordV } from '../utils/record';
 import { TransitionConfigF_Schema, TransitionConfig_Schema } from './config';

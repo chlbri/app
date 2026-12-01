@@ -1,6 +1,3 @@
-import type { OptionsPlugin } from '@bemedev/app-options';
-import { MachineType, SimpleMachineOptions2 } from '@bemedev/app-plugins';
-import type { Equals, Fn, StateValue } from '@bemedev/app/bemedev';
 import type { ProcessEventMap } from 'process';
 
 import type {
@@ -12,7 +9,9 @@ import type {
   EventArgObject,
   EventObject,
 } from '@bemedev/app-contract';
-
+import type { OptionsPlugin } from '@bemedev/app-options';
+import { MachineType, SimpleMachineOptions2 } from '@bemedev/app-plugins';
+import type { Equals, Fn, StateValue } from '@bemedev/app/bemedev';
 import type {
   AsyncInterpreter,
   EmptyObject,

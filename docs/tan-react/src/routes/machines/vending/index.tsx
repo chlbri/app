@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+
 import { VendingPage } from './-page';
 import { createVendingService } from './-service';
 

@@ -1,14 +1,14 @@
-import { toAction } from '#actions';
-import { toPredicate } from '#guards';
-import type { AsyncTransition } from '#transitions';
-import { toArray } from '@bemedev/app-contract/bemedev';
-
 import type {
   Contract,
   ContractOptions,
   GuardConfig,
   TransitionConfig,
 } from '@bemedev/app-contract';
+import { toArray } from '@bemedev/app-contract/bemedev';
+
+import { toAction } from '#actions';
+import { toPredicate } from '#guards';
+import type { AsyncTransition } from '#transitions';
 
 /**
  * Function signature for converting transition config into structured transition object.

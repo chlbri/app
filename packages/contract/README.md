@@ -61,6 +61,7 @@ import type {
   ContractPaths,
   ContractPContext,
 } from '@bemedev/app-contract';
+
 import { authContract } from './auth.contract';
 
 type Paths = ContractPaths<typeof authContract>;
@@ -119,6 +120,7 @@ A contract can be passed directly to `createMachine`:
 
 ```typescript
 import { createMachine } from '@bemedev/app';
+
 import { authContract } from './auth.contract';
 
 export const authMachine = createMachine(authContract).createOptions(

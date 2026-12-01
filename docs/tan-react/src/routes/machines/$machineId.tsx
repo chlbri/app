@@ -1,6 +1,7 @@
-import { getMachineMeta } from '#/machines/catalog';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowLeft, Boxes } from 'lucide-react';
+
+import { getMachineMeta } from '#/machines/catalog';
 
 /**
  * Dynamic fallback route for `/machines/$machineId`.

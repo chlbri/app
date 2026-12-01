@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vite-plus/test';
 import { checkValues } from '@bemedev/app/utils';
+import { describe, expect, test } from 'vite-plus/test';
 
 describe('checkValues', () => {
   describe('#01 => checkValues (sync)', () => {

@@ -1,13 +1,3 @@
-import type { AsyncAction, FromActionConfig } from '#actions';
-import type { FromGuard, GuardConfig } from '#guards';
-import type { AsyncTransitions } from '#transitions';
-import type {
-  Equals,
-  Keys,
-  UnionToIntersection,
-} from '@bemedev/app-contract/bemedev';
-import type { Identify, ReduceArray } from '~types';
-
 import type {
   ActivityArray,
   ActivityConfig,
@@ -18,6 +8,16 @@ import type {
   SingleOrArrayL,
   StateType,
 } from '@bemedev/app-contract';
+import type {
+  Equals,
+  Keys,
+  UnionToIntersection,
+} from '@bemedev/app-contract/bemedev';
+import type { Identify, ReduceArray } from '~types';
+
+import type { AsyncAction, FromActionConfig } from '#actions';
+import type { FromGuard, GuardConfig } from '#guards';
+import type { AsyncTransitions } from '#transitions';
 
 export type {
   ActivityArray,

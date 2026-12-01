@@ -1,5 +1,6 @@
 import { globSync } from 'fs';
 import { join, relative, basename, dirname } from 'path';
+
 import type { SizeLimitConfig } from 'size-limit';
 
 const root = import.meta.dirname;

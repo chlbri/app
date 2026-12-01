@@ -1,5 +1,6 @@
-import type { FC } from '#types';
 import { cn } from 'cn';
+
+import type { FC } from '#types';
 
 export const InspectorCell: FC<{ label: string; value: string; accent: string }> = ({
   label,

@@ -1,10 +1,11 @@
-import { AsyncTransition } from '#transitions';
 import type {
   ActorsConfigMap,
   AsyncEmitterFunction,
   Contract,
 } from '@bemedev/app-contract';
 import type { NotUndefined } from '@bemedev/app-options/bemedev';
+
+import { AsyncTransition } from '#transitions';
 
 export type {
   AsyncEmitterFunction,

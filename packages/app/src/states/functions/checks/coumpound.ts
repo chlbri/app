@@ -1,4 +1,5 @@
 import type { NodeConfigCompound2 } from '@bemedev/app-contract';
+
 import { stateType } from '../stateType';
 
 /**

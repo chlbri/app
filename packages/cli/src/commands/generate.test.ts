@@ -1,8 +1,10 @@
-import { run } from 'cmd-ts';
-import fg from 'fast-glob';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+
+import { run } from 'cmd-ts';
+import fg from 'fast-glob';
+
 import { CONTRACT_LIB, LIB } from '../core/constants';
 import { generate } from './generate';
 

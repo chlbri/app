@@ -1,5 +1,6 @@
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
+
 import { DELAY } from './constants';
 import { machine1 } from './machine1.fsm';
 

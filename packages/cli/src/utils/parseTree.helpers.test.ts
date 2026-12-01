@@ -1,7 +1,8 @@
 import { flatMap } from '@bemedev/app/states';
 import { createTests } from '@bemedev/dev-utils/vitest-extended';
-import { buildPaths } from './parseTree.helpers';
+
 import { config2, config21, config3 } from './parseTree.fixtures';
+import { buildPaths } from './parseTree.helpers';
 
 describe('helpers', () => {
   describe('#01 => buildPaths', () => {

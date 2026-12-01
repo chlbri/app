@@ -1,5 +1,5 @@
-import { createTests } from '@bemedev/dev-utils/vitest-extended';
 import { resolve } from '@bemedev/app/utils';
+import { createTests } from '@bemedev/dev-utils/vitest-extended';
 
 describe('#01 => Resolve', () => {
   const { acceptation, success } = createTests(resolve);

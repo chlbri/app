@@ -1,6 +1,3 @@
-import type { Service } from '#/machines/counter';
-import { TEST_LOGS } from '#/machines/counter.fixtures';
-import { cn } from '#/ui/cn';
 import { expandFn } from '@bemedev/app-contract/bemedev';
 import { useService } from '@bemedev/app-reactjs';
 import { wrap } from '@bemedev/hook-wrapper';
@@ -14,6 +11,11 @@ import {
   Square,
 } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
+
+import type { Service } from '#/machines/counter';
+import { TEST_LOGS } from '#/machines/counter.fixtures';
+import { cn } from '#/ui/cn';
+
 import { Button } from '../ui/components/button';
 import { Expand } from '../ui/components/Expand';
 

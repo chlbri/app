@@ -1,5 +1,6 @@
 import type { ActorConfig, RecordS } from '@bemedev/app/types';
 import { createBetterSet } from '@bemedev/better-set';
+
 import { reduceChild } from './reduceChild';
 import { reduceEmitter } from './reduceEmitter';
 

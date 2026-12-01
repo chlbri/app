@@ -1,6 +1,7 @@
 import { isFunction } from '@bemedev/app-contract/bemedev';
-import { nothing } from './nothing';
+
 import { isStringEvent, transformEventArg } from './event';
+import { nothing } from './nothing';
 
 /**
  * Reduces a function map to a single function processing events.

@@ -9,6 +9,7 @@
 import { existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 import {
   REGISTRY_FILE,
   discover,

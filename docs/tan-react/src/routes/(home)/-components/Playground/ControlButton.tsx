@@ -1,5 +1,7 @@
-import type { FC } from '#types';
 import { cn } from 'cn';
+
+import type { FC } from '#types';
+
 import { CONTROL_VARIANTS, type ControlVariant } from '../../-data';
 
 export const ControlButton: FC<{

@@ -1,4 +1,5 @@
 import { subcommands } from 'cmd-ts';
+
 import { generate } from './commands/generate';
 import { watch } from './commands/watch';
 import { BIN, LIB } from './core/constants';

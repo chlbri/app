@@ -1,5 +1,6 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
+
 import _child1 from './children.1.machine';
 import _parent2 from './children.2.machine';
 import _parent3 from './children.3.machine';

@@ -1,10 +1,10 @@
-import { DEFAULT_DELIMITER } from '#constants';
-import { deleteFirst, isStringEmpty, recomposeSV, replaceAll } from '#utils';
-import { isString } from '@bemedev/app-options/internal';
 import type { StateValue } from '@bemedev/app-contract/bemedev';
 import { _any, isDefined, trueO } from '@bemedev/app-contract/bemedev';
-
 import { decompose, decomposeKeys, recompose } from '@bemedev/app-options/decompose';
+import { isString } from '@bemedev/app-options/internal';
+
+import { DEFAULT_DELIMITER } from '#constants';
+import { deleteFirst, isStringEmpty, recomposeSV, replaceAll } from '#utils';
 
 /**
  * Function signature for calculating next state value.

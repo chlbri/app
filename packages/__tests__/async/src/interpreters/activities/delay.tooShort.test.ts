@@ -1,6 +1,7 @@
-import { DEFAULT_MIN_ACTIVITY_TIME } from '@bemedev/app/constants';
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
+import { DEFAULT_MIN_ACTIVITY_TIME } from '@bemedev/app/constants';
+
 import { machine } from './constants';
 
 vi.useFakeTimers();

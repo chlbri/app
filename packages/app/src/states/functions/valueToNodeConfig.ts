@@ -1,8 +1,10 @@
-import { DEFAULT_DELIMITER } from '#constants';
-import { replaceAll } from '#utils';
 import type { NodeConfig2 } from '@bemedev/app-contract';
 import { isString } from '@bemedev/app-options/internal';
 import { decomposeSV, type StateValue } from '@bemedev/decompose';
+
+import { DEFAULT_DELIMITER } from '#constants';
+import { replaceAll } from '#utils';
+
 import { flatMap } from './flatMap';
 import { getChildren } from './getChildren';
 import { getParents } from './getParents';

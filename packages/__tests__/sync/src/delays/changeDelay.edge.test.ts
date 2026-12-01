@@ -1,4 +1,5 @@
 import { DEFAULT_MAX_TIME_PROMISE } from '@bemedev/app/constants';
+
 import { DELAY } from '../interpreters/data';
 import { hook } from './fixtures';
 

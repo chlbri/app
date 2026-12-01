@@ -1,8 +1,7 @@
+import { createMachine } from '@bemedev/app';
 import { createContract } from '@bemedev/app-contract';
 import { createOptions, createUtilities } from '@bemedev/app-options';
 import { same } from '@bemedev/app-plugins';
-
-import { createMachine } from '@bemedev/app';
 
 describe('TESTS', () => {
   const config = {

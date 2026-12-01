@@ -1,5 +1,6 @@
 import { Fragment, useMemo, type CSSProperties, type FC } from 'react';
 import { Handle, Position, useNodes } from 'reactflow';
+
 import { calculateHandlePosition, sizeHandle } from '../helpers/styles';
 
 type Props = {

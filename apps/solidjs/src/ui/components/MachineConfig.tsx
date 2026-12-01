@@ -1,6 +1,8 @@
 import { createSignal, type Component } from 'solid-js';
-import { Expand, type ExpandSlotProps } from './Expand';
+
 import { cn } from '#cn';
+
+import { Expand, type ExpandSlotProps } from './Expand';
 
 type Props = { config: Record<string, any>; title: string; class?: string };
 

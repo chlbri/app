@@ -1,29 +1,3 @@
-import type { NoExtraKeysActorConfig } from '#actors';
-import type {
-  ActorsConfigMap,
-  AsyncAction2,
-  FnMap,
-  NodeConfig2,
-  TargetDef,
-  TransitionsConfig,
-} from '@bemedev/app-contract/internal';
-
-import type { FlatMapN } from '#states';
-
-import type { AsyncTransition, NoExtraKeysTransitionConfigSoA } from '#transitions';
-
-import type {
-  Fn,
-  Identitfy,
-  NotUndefined,
-  Ru,
-  SubType,
-  SubTypeLow,
-  TrueObject,
-  ValuesOf,
-} from '@bemedev/app-contract/bemedev';
-import type { EmptyObject, PrimitiveObject } from '@bemedev/typings';
-
 import type {
   CommonConfig3,
   Contract,
@@ -34,7 +8,24 @@ import type {
   FnR,
   MaybePromise,
 } from '@bemedev/app-contract';
-
+import type {
+  Fn,
+  Identitfy,
+  NotUndefined,
+  Ru,
+  SubType,
+  SubTypeLow,
+  TrueObject,
+  ValuesOf,
+} from '@bemedev/app-contract/bemedev';
+import type {
+  ActorsConfigMap,
+  AsyncAction2,
+  FnMap,
+  NodeConfig2,
+  TargetDef,
+  TransitionsConfig,
+} from '@bemedev/app-contract/internal';
 import type { OptionsPlugin } from '@bemedev/app-options';
 import type {
   DecomposeC,
@@ -42,7 +33,12 @@ import type {
   FnMapFilterObject,
   SimpleMachineOptions2,
 } from '@bemedev/app-plugins/addons';
+import type { EmptyObject, PrimitiveObject } from '@bemedev/typings';
 import type { RecordS } from '~types';
+
+import type { NoExtraKeysActorConfig } from '#actors';
+import type { FlatMapN } from '#states';
+import type { AsyncTransition, NoExtraKeysTransitionConfigSoA } from '#transitions';
 
 export type { DecomposeC, OptionsPlugin };
 

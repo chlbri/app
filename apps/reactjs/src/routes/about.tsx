@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { CheckCircle2, Sparkles } from 'lucide-react';
+
 import { Badge } from '../ui/components/badge';
 import {
   Card,

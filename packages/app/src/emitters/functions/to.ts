@@ -1,10 +1,12 @@
-import { toTransition } from '#transitions';
 import type {
   Contract,
   ContractOptions,
   EmitterConfig,
 } from '@bemedev/app-contract';
 import { toArray } from '@bemedev/app-contract/bemedev';
+
+import { toTransition } from '#transitions';
+
 import type { AsyncEmitter } from '../types';
 import { toEmitterSrc } from './src';
 

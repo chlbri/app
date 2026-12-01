@@ -1,4 +1,3 @@
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import {
@@ -10,6 +9,9 @@ import {
   SkipForward,
   Timer,
 } from 'lucide-react';
+
+import type { FC } from '#types';
+
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { PomodoroService } from './-service';
 

@@ -14,9 +14,8 @@ import type {
   SyncAction2,
 } from '@bemedev/app-contract';
 
+import type { AnyMachine } from '../anyMachine';
 import type { ResolveUtilities } from '../types';
-import type { Fn, UtilityPair } from './types';
-
 import type {
   AsyncActionHelper,
   AsyncAssign,
@@ -27,8 +26,6 @@ import type {
   FnMapFilterObject,
   SyncAssign,
 } from './actions';
-
-import type { AnyMachine } from '../anyMachine';
 import type {
   AsyncGuardUnion,
   DefinedValue,
@@ -37,6 +34,7 @@ import type {
   ValueIs,
 } from './guards.types';
 import type { EventArg, EventsMapFrom } from './inferers';
+import type { Fn, UtilityPair } from './types';
 
 export type * from './inferers';
 export type * from './types';

@@ -1,6 +1,7 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
 import { notU } from '@bemedev/app/utils';
+
 import _raw_machine from './sendToActions1.machine';
 
 vi.useFakeTimers();

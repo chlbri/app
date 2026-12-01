@@ -1,12 +1,3 @@
-import type { AnyInterpreter } from '#common/interpreter';
-import type { OptionsPlugin } from '@bemedev/app-options';
-import type { SimpleMachineOptions2 } from '@bemedev/app-plugins/addons';
-import type { SyncAddOptionsParam_F } from '../machine/options.types';
-import type { SyncNodeConfig } from '../types.types';
-import type { SyncInterpreter } from './interpreter';
-
-import type { AlwaysConfig, TransitionConfig } from '@bemedev/app-contract/internal';
-
 import type {
   Contract,
   ContractEvents,
@@ -16,6 +7,15 @@ import type {
   SyncPredicateS2,
   SyncPredicateS3,
 } from '@bemedev/app-contract';
+import type { AlwaysConfig, TransitionConfig } from '@bemedev/app-contract/internal';
+import type { OptionsPlugin } from '@bemedev/app-options';
+import type { SimpleMachineOptions2 } from '@bemedev/app-plugins/addons';
+
+import type { AnyInterpreter } from '#common/interpreter';
+
+import type { SyncAddOptionsParam_F } from '../machine/options.types';
+import type { SyncNodeConfig } from '../types.types';
+import type { SyncInterpreter } from './interpreter';
 
 /**
  * Structure representing a collected running service instance.

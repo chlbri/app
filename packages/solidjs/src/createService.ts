@@ -1,5 +1,6 @@
-import type { AddSubscriber_F } from '@bemedev/app/types';
 import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
+import type { AddSubscriber_F } from '@bemedev/app/types';
+
 import { createCan } from './createCan';
 import { createIsInside } from './createIsInside';
 import { createState } from './createState';

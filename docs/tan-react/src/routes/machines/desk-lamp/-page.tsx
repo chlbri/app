@@ -1,7 +1,9 @@
-import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Lightbulb, Power, RotateCcw } from 'lucide-react';
+
+import type { FC } from '#types';
+
 import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { DeskLampService } from './-service';
 

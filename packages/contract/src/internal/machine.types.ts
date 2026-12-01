@@ -6,6 +6,7 @@
  */
 
 import { Require } from '@bemedev/app-utils-bemedev';
+
 import type { RecordS, SingleOrArrayL } from './primitives';
 
 /** Logical AND guard structure. */

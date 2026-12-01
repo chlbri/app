@@ -1,23 +1,4 @@
-import { type ExtendedActionsParams } from '#common/interpreter';
-import type { CommonChildFunction2 } from '#common/machine';
-import { eventToType, type ExtractSender } from '#events';
-import { type GuardConfig } from '#guards';
-import { initialConfig, nextSV } from '#states';
 import type { Contract } from '@bemedev/app-contract';
-import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
-import type { OptionsPlugin } from '@bemedev/app-options';
-import { byKey2, merge2 } from '@bemedev/app-options/internal';
-import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
-import { recompose } from '@bemedev/decompose';
-import { createScheduler } from '@bemedev/scheduler/sync';
-import equal from 'fast-deep-equal';
-import { CommonInterpreter } from '../../common/interpreter/interpreter';
-import { createSubscriber } from '../../common/subscriber';
-import type { SyncAddOptions_F } from '../machine';
-import type { SyncMachine } from '../machine/machine';
-
-import { DEFAULT_MAX_SELF_TRANSITIONS } from '#constants';
-
 import type {
   AlwaysConfig,
   AsyncEmitterFunction,
@@ -30,13 +11,39 @@ import type {
   FinallyConfig,
   TransitionConfig,
 } from '@bemedev/app-contract';
-
+import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
+import type { OptionsPlugin } from '@bemedev/app-options';
+import { byKey2, merge2 } from '@bemedev/app-options/internal';
+import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
 import {
   AFTER_EVENT,
   ALWAYS_EVENT,
   transformEventArg,
 } from '@bemedev/app-plugins/internal';
+import { recompose } from '@bemedev/decompose';
+import { createScheduler } from '@bemedev/scheduler/sync';
+import equal from 'fast-deep-equal';
 
+import { type ExtendedActionsParams } from '#common/interpreter';
+import {
+  type ExecuteActivity_F,
+  type InterpretArgs,
+  type Mode,
+} from '#common/interpreter';
+import type { CommonChildFunction2 } from '#common/machine';
+import { DEFAULT_MAX_SELF_TRANSITIONS } from '#constants';
+import { eventToType, type ExtractSender } from '#events';
+import { type GuardConfig } from '#guards';
+import { initialConfig, nextSV } from '#states';
+
+import { CommonInterpreter } from '../../common/interpreter/interpreter';
+import type {
+  AddSubscriber_F,
+  AnyInterpreter,
+} from '../../common/interpreter/types';
+import { createSubscriber } from '../../common/subscriber';
+import type { SyncAddOptions_F } from '../machine';
+import type { SyncMachine } from '../machine/machine';
 import type {
   _SyncSend_F,
   SyncPerformAction_F,
@@ -45,17 +52,6 @@ import type {
   SyncPerformTransitions_F,
   SyncProvideMachineOptions_F,
 } from './options.types';
-
-import {
-  type ExecuteActivity_F,
-  type InterpretArgs,
-  type Mode,
-} from '#common/interpreter';
-
-import type {
-  AddSubscriber_F,
-  AnyInterpreter,
-} from '../../common/interpreter/types';
 
 /**
  * The class {@linkcode SyncInterpreter} is responsible for interpreting and managing the state of a synchronous machine.

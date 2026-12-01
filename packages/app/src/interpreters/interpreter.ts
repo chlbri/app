@@ -1,9 +1,13 @@
-import { CommonChildFunction2, getEntries } from '#common/machine';
-import { eventToType } from '#events';
-import { type GuardConfig } from '#guards';
-import { initialConfig, nextSV } from '#states';
-import type { DelayedTransitions, TransitionConfig } from '#transitions';
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
+import type {
+  AsyncEmitterFunction,
+  ChildConfig,
+  EmitterConfig,
+  EventArgObject,
+  EventObject,
+  ExtendedActionsParams,
+  FinallyConfig,
+} from '@bemedev/app-contract/internal';
 import type { ContractEvents } from '@bemedev/app-contract/types';
 import type { Contract, OptionsPlugin } from '@bemedev/app-options';
 import { byKey2, merge2 } from '@bemedev/app-options/internal';
@@ -13,27 +17,38 @@ import {
   ALWAYS_EVENT,
   transformEventArg,
 } from '@bemedev/app-plugins/internal';
-import { recompose } from '@bemedev/decompose';
-import type { Timeout3 } from '@bemedev/interval3';
-import { createScheduler } from '@bemedev/scheduler';
-import equal from 'fast-deep-equal';
-import { type EmptyObject } from '~types';
-import type { AsyncAddOptions_F } from '../asyncMachine';
-import type { AsyncMachine } from '../asyncMachine/machine';
-import { toPredicate } from '../guards/functions/toPredicate';
-
-import {
-  DEFAULT_MAX_SELF_TRANSITIONS,
-  DEFAULT_MAX_TIME_PROMISE,
-  TIME_TO_RINIT_SELF_COUNTER,
-} from '#constants';
-
 import {
   anyPromises,
   withTimeout,
   type TimeoutPromise,
 } from '@bemedev/better-promise';
+import { recompose } from '@bemedev/decompose';
+import type { Timeout3 } from '@bemedev/interval3';
+import { createScheduler } from '@bemedev/scheduler';
+import equal from 'fast-deep-equal';
+import { type EmptyObject } from '~types';
 
+import {
+  AddSubscriber_F,
+  AnyInterpreter,
+  CommonInterpreter,
+  type ExecuteActivity_F,
+  type Mode,
+} from '#common/interpreter';
+import { CommonChildFunction2, getEntries } from '#common/machine';
+import {
+  DEFAULT_MAX_SELF_TRANSITIONS,
+  DEFAULT_MAX_TIME_PROMISE,
+  TIME_TO_RINIT_SELF_COUNTER,
+} from '#constants';
+import { eventToType } from '#events';
+import { type GuardConfig } from '#guards';
+import { initialConfig, nextSV } from '#states';
+import type { DelayedTransitions, TransitionConfig } from '#transitions';
+
+import type { AsyncAddOptions_F } from '../asyncMachine';
+import type { AsyncMachine } from '../asyncMachine/machine';
+import { toPredicate } from '../guards/functions/toPredicate';
 import type {
   _AsyncSend_F,
   AsyncCollected0,
@@ -47,24 +62,6 @@ import type {
   AsyncPerformTransitions_F,
   AsyncProvideMachineOptions_F,
 } from './interpreter.types';
-
-import {
-  AddSubscriber_F,
-  AnyInterpreter,
-  CommonInterpreter,
-  type ExecuteActivity_F,
-  type Mode,
-} from '#common/interpreter';
-
-import type {
-  AsyncEmitterFunction,
-  ChildConfig,
-  EmitterConfig,
-  EventArgObject,
-  EventObject,
-  ExtendedActionsParams,
-  FinallyConfig,
-} from '@bemedev/app-contract/internal';
 
 /**
  * The class {@linkcode AsyncInterpreter} is responsible for interpreting and managing the state of an asynchronous machine.

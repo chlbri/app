@@ -1,6 +1,3 @@
-import {} from '@bemedev/dev-utils/utils';
-import { sleep } from '@bemedev/sleep';
-import { run } from 'cmd-ts';
 import {
   existsSync,
   mkdirSync,
@@ -10,8 +7,13 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'fs';
-import type { Watcher } from 'node-watch';
 import { dirname, resolve } from 'path';
+
+import {} from '@bemedev/dev-utils/utils';
+import { sleep } from '@bemedev/sleep';
+import { run } from 'cmd-ts';
+import type { Watcher } from 'node-watch';
+
 import { generate } from './commands/generate';
 import { watch } from './commands/watch';
 import { LIB } from './core/constants';

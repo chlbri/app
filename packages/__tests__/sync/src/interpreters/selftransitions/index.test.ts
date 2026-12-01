@@ -1,4 +1,5 @@
 import { interpret } from '@bemedev/app';
+
 import _machine2 from './index.2.machine';
 
 beforeAll(() => {

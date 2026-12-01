@@ -1,5 +1,6 @@
-import type { ActorsConfigMap, EventObject, EventsMap } from './events';
 import type { PrimitiveObject } from '@bemedev/typings';
+
+import type { ActorsConfigMap, EventObject, EventsMap } from './events';
 
 /**
  * Minimal contract surface used by the vendored option types.

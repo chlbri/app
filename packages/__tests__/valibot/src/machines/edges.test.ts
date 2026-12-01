@@ -1,10 +1,11 @@
 import { validate } from '@bemedev/app-valibot';
-import atomicMachine from '#machines/helpers/edges/atomic.machine';
+
 import arrayAssignAsyncAsync from '#machines/helpers/edges/arrayAssign/async.async.fsm';
 import arrayAssignAsync from '#machines/helpers/edges/arrayAssign/async.fsm';
 import arrayAssignComplex from '#machines/helpers/edges/arrayAssign/complex.fsm';
 import arrayAssignComplexSync from '#machines/helpers/edges/arrayAssign/complex.sync.fsm';
 import arrayAssignSync from '#machines/helpers/edges/arrayAssign/sync.machine';
+import atomicMachine from '#machines/helpers/edges/atomic.machine';
 
 describe('Edges machines validation', () => {
   test('#01 => atomic.machine', () =>

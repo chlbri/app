@@ -5,6 +5,7 @@ import {
   FnMap,
   SyncAction2,
 } from '@bemedev/app-contract';
+
 import type {
   DecomposeC,
   SingleOrArrayL2,

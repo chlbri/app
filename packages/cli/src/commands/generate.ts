@@ -1,4 +1,5 @@
 import { array, command, flag, multioption, option, string } from 'cmd-ts';
+
 import { generator as handler } from '../core/generator';
 
 /**

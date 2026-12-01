@@ -3,6 +3,7 @@ import type { ActivityConfig } from '@bemedev/app/types';
 import { createBetterSet } from '@bemedev/better-set';
 import { pipe } from '@bemedev/pipe';
 import { tap } from '@bemedev/pipe/extensions/common';
+
 import { reduceTransitions } from './reduceTransitions';
 
 /**

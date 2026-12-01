@@ -1,3 +1,7 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowUpRight, Boxes, Layers3, MousePointerClick } from 'lucide-react';
+import { useState } from 'react';
+
 import {
   ACCENT,
   FAMILY_META,
@@ -7,9 +11,6 @@ import {
   type MachineFamily,
 } from '#/machines/catalog';
 import { cn } from '#/ui/cn';
-import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowUpRight, Boxes, Layers3, MousePointerClick } from 'lucide-react';
-import { useState } from 'react';
 
 /**
  * Gallery index route at `/machines/`.

@@ -1,6 +1,6 @@
+import { extractLiterals } from '@bemedev/app-valibot';
 import * as v from 'valibot';
 import { describe, expect, test } from 'vite-plus/test';
-import { extractLiterals } from '@bemedev/app-valibot';
 
 describe('#01 => extractLiterals', () => {
   const schemaStr = v.union([v.literal('a'), v.literal('b')]);

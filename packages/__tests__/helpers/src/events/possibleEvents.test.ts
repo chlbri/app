@@ -1,5 +1,5 @@
-import { createTests } from '@bemedev/dev-utils/vitest-extended';
 import { possibleEvents } from '@bemedev/app/events';
+import { createTests } from '@bemedev/dev-utils/vitest-extended';
 
 describe('possibleEvents', () => {
   const { acceptation, success } = createTests(possibleEvents);

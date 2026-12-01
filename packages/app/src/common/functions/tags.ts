@@ -1,5 +1,6 @@
-import { flatMap, type NodeConfig2 } from '#states';
 import { toArray } from '@bemedev/app-contract/bemedev';
+
+import { flatMap, type NodeConfig2 } from '#states';
 
 /**
  * Retrieves all unique tag strings declared across a state node and its children.

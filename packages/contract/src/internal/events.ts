@@ -5,8 +5,8 @@
  * without importing `@bemedev/app`.
  */
 
-import type { PrimitiveObject } from '@bemedev/typings';
 import { NotUndefined, Unionize, Equals } from '@bemedev/app-utils-bemedev';
+import type { PrimitiveObject } from '@bemedev/typings';
 
 /**
  * Empty event payload.

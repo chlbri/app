@@ -1,4 +1,5 @@
 import type { Fn } from '@bemedev/app-contract/bemedev';
+
 import { DEFAULT_DELIMITER } from '#constants';
 
 /**

@@ -2,17 +2,17 @@
  * Asynchronous option helper surface built from a contract configuration.
  */
 
+import type { Contract } from '@bemedev/app-contract';
+import { toArray } from '@bemedev/app-contract/bemedev';
+import { same, type UtilityMap } from '@bemedev/app-plugins';
+import { recompose } from '@bemedev/app-plugins/decompose';
+import { reduceFnMap } from '@bemedev/app-plugins/internal';
 import { withTimeout } from '@bemedev/better-promise';
 import bool from '@bemedev/boolean-recursive/async';
-import { recompose } from '@bemedev/app-plugins/decompose';
-import type { Contract } from '@bemedev/app-contract';
-import { same, type UtilityMap } from '@bemedev/app-plugins';
 
 import type { AsyncAddons } from '../addons';
 import { createCommonHelpers } from './common';
 import { merge2 } from './merge2';
-import { reduceFnMap } from '@bemedev/app-plugins/internal';
-import { toArray } from '@bemedev/app-contract/bemedev';
 
 /** Option helpers of an asynchronous machine. */
 export type AsyncHelpers = AsyncAddons;

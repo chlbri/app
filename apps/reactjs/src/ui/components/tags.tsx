@@ -1,6 +1,8 @@
-import type { Service } from '#/machines/counter';
 import { useState } from '@bemedev/app-reactjs';
 import type { FC } from 'react';
+
+import type { Service } from '#/machines/counter';
+
 import { Badge } from './badge';
 
 export const Tags: FC<{ service: Service }> = ({ service }) => {

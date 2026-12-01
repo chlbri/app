@@ -3,6 +3,7 @@ import type { ChildConfig, TransitionConfig } from '@bemedev/app/types';
 import { createBetterSet } from '@bemedev/better-set';
 import { pipe } from '@bemedev/pipe';
 import { paramArray, tap } from '@bemedev/pipe/extensions/common';
+
 import { reduceTransitions } from './reduceTransitions';
 
 /**

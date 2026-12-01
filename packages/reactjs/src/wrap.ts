@@ -1,5 +1,6 @@
 import type { AddSubscriber_F, Contract, State } from '@bemedev/app/types';
 import { wrap as _wrap } from '@bemedev/hook-wrapper';
+
 import type { UseStateOptions } from './types';
 import { useState } from './useState';
 

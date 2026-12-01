@@ -1,5 +1,5 @@
-import { describe, expect, test } from 'vite-plus/test';
 import { readonly } from '@bemedev/app/utils';
+import { describe, expect, test } from 'vite-plus/test';
 
 describe('readonly tests', () => {
   describe('#01 => readonly', () => {
