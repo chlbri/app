@@ -37,7 +37,7 @@ export const StateRing: FC = () => {
   const hooks = useService(service);
 
   return (
-    <div className='border-mono-line bg-mono-bg/40 relative mx-auto aspect-square w-full max-w-80 rounded-xl border p-2 sm:max-w-96'>
+    <div className='border-mono-line bg-mono-bg/40 relative mx-auto aspect-square w-full max-w-80 rounded-xl border p-2 md:max-w-100 lg:max-w-80 xl:max-w-96'>
       <svg
         className='absolute inset-0 h-full w-full'
         viewBox='0 0 100 100'

@@ -25,7 +25,7 @@ export const Playground: FC = () => {
   }, [service]);
 
   return (
-    <div className='grid grid-cols-1 gap-4 xl:grid-cols-[1.15fr_1fr]'>
+    <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]'>
       {/* Live machine panel */}
       <Card className='space-y-4 p-4'>
         <CardHeader className='pb-2'>
