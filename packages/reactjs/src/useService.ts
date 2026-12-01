@@ -42,8 +42,8 @@ type ServiceWrapper<Ct extends Contract> = {
  * @param service.state - Current state derived from the contract.
  * @param service.canEvents - Method to check event execution capability.
  *
- * @returns Service hooks object containing `state`, `can`, `isInside`, `wrap`
- * and `Wrapper`.
+ * @returns Service hooks object containing `state`, `can`, `isInside`, `effect`,
+ * `wrap` and `Wrapper`.
  *
  * @see {@linkcode useState}, {@linkcode useCan}, {@linkcode useIsInside}, -- type {@linkcode UseStateOptions}
  */
@@ -79,15 +79,15 @@ export function useService<const Ct extends Contract = Contract>(service: {
     can: useCan(service),
     isInside: useIsInside(service),
     Wrapper,
-    state: useCallback<typeof state>(state, [service]),
+    state: useCallback<typeof state>(state, []),
 
     effect: useCallback(
       (options?: EffectOptions<Ct>) => _effect(service, options),
-      [service],
+      [],
     ),
 
-    wrap: expandFn(useCallback<typeof wrap>(wrap, [service]), {
-      noParams: useCallback<typeof noParams>(noParams, [service]),
+    wrap: expandFn(useCallback<typeof wrap>(wrap, []), {
+      noParams: useCallback<typeof noParams>(noParams, []),
     }),
   };
 }

@@ -195,10 +195,7 @@ describe('machine coverage', () => {
 
       test(...useIterator(42, 2));
       test(...useIteratorC(24, 3));
-      const array = [
-        'NEXT time, you will see!!',
-        ...Array(12).fill('sendPanelToUser'),
-      ];
+      const array = [...Array(12).fill('sendPanelToUser')];
       describe(...useConsole(4, ...array));
     });
 
@@ -321,8 +318,8 @@ describe('machine coverage', () => {
           test('#01 => Length of calls of log is the same of length of strings', () =>
             expect(log).toBeCalledTimes(strings.length));
 
-          test('#02 => Log is called "72" times', () =>
-            expect(log).toBeCalledTimes(72));
+          test('#02 => Log is called "71" times', () =>
+            expect(log).toBeCalledTimes(71));
         });
 
         test('#03 => Log the time of all tests', () => {

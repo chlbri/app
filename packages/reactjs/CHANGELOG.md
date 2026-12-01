@@ -5,6 +5,35 @@
 <details>
 <summary>
 
+## **[4.1.1] - 01/12/2026** => _11:30_
+
+</summary>
+
+### Features
+
+- **Wrapper hook**: `hooks.Wrapper` now accepts a parameterless `hook` option whose
+  return value is forwarded as the second argument of the `children` render function,
+  so React hooks can run inside it without breaking the rules of hooks.
+- **Effect helper**: expose `hooks.effect` to subscribe callbacks to a service
+  through React effects, with `equals`, `firstTime`, `fn` and `hook` options.
+
+### Docs
+
+- **JSDoc**: document `EffectOptions` and the `effect` helper, and list `effect` in
+  the `useService` return description.
+
+### Refactor
+
+- **Stable identities**: keep `wrap` and `Wrapper` identities stable across renders
+  so consumers no longer need `useRef`.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.0] - 01/12/2026** => _02:17_
 
 </summary>

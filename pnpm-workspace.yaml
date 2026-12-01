@@ -125,8 +125,8 @@ catalog:
   clsx: '^2.1.1'
   cn: '^0.5.2'
   jsdom: '^31.0.1'
-  lucide-react: ^1.84.0
-  lucide-solid: ^1.84.0
+  lucide-react: ^1.85.0
+  lucide-solid: ^1.85.0
   nitro: '3.0.261103-rc'
   react: '^19.3.1'
   react-dom: '^19.3.1'
@@ -136,7 +136,7 @@ catalog:
   rehype-slug: '^6.0.0'
   remark-gfm: '^4.0.1'
   solid-js: '^1.9.19'
-  tailwind-merge: '^3.7.1'
+  tailwind-merge: ^3.7.2
   tailwindcss: '^4.3.5'
   vinxi: 0.5.11
   vite-plugin-solid: '^2.11.17'

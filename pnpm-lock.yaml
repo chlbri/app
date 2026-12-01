@@ -349,11 +349,11 @@ catalogs:
       specifier: ^31.0.1
       version: 31.0.1
     lucide-react:
-      specifier: ^1.84.0
-      version: 1.84.0
+      specifier: ^1.85.0
+      version: 1.85.0
     lucide-solid:
-      specifier: ^1.84.0
-      version: 1.84.0
+      specifier: ^1.85.0
+      version: 1.85.0
     nitro:
       specifier: 3.0.261103-rc
       version: 3.0.261103-rc
@@ -403,8 +403,8 @@ catalogs:
       specifier: ^1.9.19
       version: 1.9.20
     tailwind-merge:
-      specifier: ^3.7.1
-      version: 3.7.1
+      specifier: ^3.7.2
+      version: 3.7.2
     tailwindcss:
       specifier: ^4.3.5
       version: 4.3.5
@@ -547,7 +547,7 @@ importers:
         version: 0.5.2
       lucide-react:
         specifier: 'catalog:'
-        version: 1.84.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.85.0(@types/react@19.3.3)(react@19.3.1)
       nitro:
         specifier: 'catalog:'
         version: 3.0.261103-rc
@@ -562,7 +562,7 @@ importers:
         version: 11.11.4(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwind-merge:
         specifier: 'catalog:'
-        version: 3.7.1
+        version: 3.7.2
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -644,7 +644,7 @@ importers:
         version: 0.5.2
       lucide-react:
         specifier: 'catalog:'
-        version: 1.84.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.85.0(@types/react@19.3.3)(react@19.3.1)
       nitro:
         specifier: 'catalog:'
         version: 3.0.261103-rc
@@ -662,7 +662,7 @@ importers:
         version: 2.5.4(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwind-merge:
         specifier: 'catalog:'
-        version: 3.7.1
+        version: 3.7.2
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -738,7 +738,7 @@ importers:
         version: 2.1.1
       lucide-solid:
         specifier: 'catalog:'
-        version: 1.84.0(solid-js@1.9.20)
+        version: 1.85.0(solid-js@1.9.20)
       nitro:
         specifier: 'catalog:'
         version: 3.0.261103-rc
@@ -747,7 +747,7 @@ importers:
         version: 1.9.20
       tailwind-merge:
         specifier: 'catalog:'
-        version: 3.7.1
+        version: 3.7.2
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -823,7 +823,7 @@ importers:
         version: 0.5.2
       lucide-react:
         specifier: 'catalog:'
-        version: 1.84.0(@types/react@19.3.3)(react@19.3.1)
+        version: 1.85.0(@types/react@19.3.3)(react@19.3.1)
       nitro:
         specifier: 'catalog:'
         version: 3.0.261103-rc
@@ -835,7 +835,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       tailwind-merge:
         specifier: 'catalog:'
-        version: 3.7.1
+        version: 3.7.2
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -3565,8 +3565,8 @@ packages:
     peerDependencies:
       size-limit: 14.3.0
 
-  '@solid-primitives/refs@1.1.4':
-    resolution: {integrity: sha512-bLjwIs6ZPu8NQnuw04sU3Zc8qKSpbc0umUU/O4SHf6oWOdO4+dHY8vb1T7C4b/Tg103+9WGr6sEE0+NFlbaB/A==}
+  '@solid-primitives/refs@1.1.6':
+    resolution: {integrity: sha512-8US/H10CtVmMZwna4bzl1U5DnaytaaCKm0oLVmrL9LDhgR7N08xXTkhSO8jdR6T+b8mIV11kJAGlEr4NQx+chg==}
     peerDependencies:
       solid-js: ^1.6.12
 
@@ -3580,8 +3580,8 @@ packages:
       '@tauri-apps/plugin-store':
         optional: true
 
-  '@solid-primitives/utils@6.4.1':
-    resolution: {integrity: sha512-ISSB5QX1qP2ynrheIpYwc4oKR5Ny4siNuUyf1qZniy+Il+p/PtDB0QK1Dnle8noiHpwRD3gpPdubOC3qI/Zamg==}
+  '@solid-primitives/utils@6.4.3':
+    resolution: {integrity: sha512-pA2KlF4s+tQEFWB403KY7+iRxykvd6GFjzTazgGSV54hi+p+Q52cChe4kU2+z0ietQu67VmHh7xxNmU1NEqUnw==}
     peerDependencies:
       solid-js: ^1.6.12
 
@@ -5116,8 +5116,8 @@ packages:
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
 
-  electron-to-chromium@1.5.495:
-    resolution: {integrity: sha512-dZcmtNbDI5oeT9uP9Z+D7h/H5C1mvBewDTLgZgo9WgyPmqOXSt2cmoCK99evPygUOn9lyXZ4w0Eb8APrkBjqBA==}
+  electron-to-chromium@1.5.496:
+    resolution: {integrity: sha512-4sf4mO47X5zvV2sdcuxiI2JCk7isjijaim3YGhl3bleY+fOf7dvua8Ucg889v3htWk8bP3T2+eYVxx9bUGTvPQ==}
 
   emoji-regex@10.6.0:
     resolution: {integrity: sha512-toUI84YS5YmxW219erniWD0CIVOo46xGKColeNQRgOzDorgBi1v4D71/OFzgD9GO2UGKIv1C3Sp8DAn0+j5w7A==}
@@ -5830,8 +5830,8 @@ packages:
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
 
-  lucide-react@1.84.0:
-    resolution: {integrity: sha512-kTIK/SVxMHW/d7hpjgleufRON3s6iWOvv7w9C8AeGQDYM4tDyWp58xltDHzlh7+x2uydNevrr7FgiAv0/dynLA==}
+  lucide-react@1.85.0:
+    resolution: {integrity: sha512-LKMsNNmDCJnnx/sPm5A4HrOXN/x/+nxfxwaud7s2Z7RX7mukpJyyySCH10bO0PIDQvQofMOIoBzd6q7CxMxGiQ==}
     peerDependencies:
       '@types/react': '*'
       react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
@@ -5839,8 +5839,8 @@ packages:
       '@types/react':
         optional: true
 
-  lucide-solid@1.84.0:
-    resolution: {integrity: sha512-OBdt8yWTa9cvGup6+0oODg/S5KNYpqsaIJRwv0GhQn2Rh8N7JoxbFiIa59uA2CHeVNYFCq8tttOdFv7KqT+weQ==}
+  lucide-solid@1.85.0:
+    resolution: {integrity: sha512-sKK/2wVEa88jOfzweV3a1/09E3QUxhxvmUNodRvczXZLIag4wdBuXcVAWoQSAj6bPb8K5DfFNzBkQOOsmtRc9w==}
     peerDependencies:
       solid-js: ^1.4.7
 
@@ -6642,8 +6642,8 @@ packages:
     resolution: {integrity: sha512-CqbIVfk/7GL3ITwZI55lcPbpQbjHZ2DD5cUj4iH7E9YsCfHNJV1mx7yNp86Z84w5IpmkZZS/2s5vPOWmVWSdQg==}
     engines: {node: '>=10'}
 
-  seroval@1.8.2:
-    resolution: {integrity: sha512-zmMxi/9MdLK1MKazLmIP6Rk39RuK0Xydd+QHeOYntS37olJeTjB3+nwVj4ce/ZWiZJeRhcO5htfxt0mUzQBscQ==}
+  seroval@1.8.3:
+    resolution: {integrity: sha512-9rx30nsFFRbzDx6Vdky87kv0S2/IGXhWwd8qH6V2O2/cdbtBNChE0qemRW+lFAN4uOPOgMbAw5cSsW/L6o9wIw==}
     engines: {node: '>=20'}
 
   serve-placeholder@2.0.2:
@@ -6827,8 +6827,8 @@ packages:
     resolution: {integrity: sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==}
     engines: {node: '>=20'}
 
-  tailwind-merge@3.7.1:
-    resolution: {integrity: sha512-v7y4BV4FUlO8exj/4M5UXKeoowDiuugVUg3tkMNIyOUCOHy5xp8+5aWQeXCtZ2491sUV1YPsVeM9EveZ6/xuZQ==}
+  tailwind-merge@3.7.2:
+    resolution: {integrity: sha512-iChEpEKqfjoBSXyv5GskXgJ6KaXqRyeOTpnP2U+Kjj2JPEAp2w5VKaHtV2VziHdOvFJXnEpV0rTh/uMsZxBAgg==}
 
   tailwindcss@4.3.5:
     resolution: {integrity: sha512-FcQk9BuffmEHJP2G0XmB2SplU1aLTI7j07Kunk+U74Ny+XiWOtzXz9aujFZ/avntw1e2cOv/3PkgzflQ7gX2vQ==}
@@ -8802,9 +8802,9 @@ snapshots:
     dependencies:
       size-limit: 14.3.0
 
-  '@solid-primitives/refs@1.1.4(solid-js@1.9.20)':
+  '@solid-primitives/refs@1.1.6(solid-js@1.9.20)':
     dependencies:
-      '@solid-primitives/utils': 6.4.1(solid-js@1.9.20)
+      '@solid-primitives/utils': 6.4.3(solid-js@1.9.20)
       solid-js: 1.9.20
 
   '@solid-primitives/storage@5.0.1(@solidjs/web@2.0.4(solid-js@1.9.20))(solid-js@1.9.20)':
@@ -8813,7 +8813,7 @@ snapshots:
       '@solidjs/web': 2.0.4(solid-js@1.9.20)
       solid-js: 1.9.20
 
-  '@solid-primitives/utils@6.4.1(solid-js@1.9.20)':
+  '@solid-primitives/utils@6.4.3(solid-js@1.9.20)':
     dependencies:
       solid-js: 1.9.20
 
@@ -8834,8 +8834,8 @@ snapshots:
   '@solidjs/web@2.0.4(solid-js@1.9.20)':
     dependencies:
       csstype: 3.2.4
-      seroval: 1.8.2
-      seroval-plugins: 1.8.0(seroval@1.8.2)
+      seroval: 1.8.3
+      seroval-plugins: 1.8.0(seroval@1.8.3)
       solid-js: 1.9.20
 
   '@speed-highlight/core@1.2.24': {}
@@ -9104,8 +9104,8 @@ snapshots:
     dependencies:
       '@tanstack/history': 1.162.5
       cookie-es: 3.1.1
-      seroval: 1.8.2
-      seroval-plugins: 1.8.0(seroval@1.8.2)
+      seroval: 1.8.3
+      seroval-plugins: 1.8.0(seroval@1.8.3)
 
   '@tanstack/router-devtools-core@1.168.4(@tanstack/router-core@1.171.39)(csstype@3.2.4)':
     dependencies:
@@ -9176,7 +9176,7 @@ snapshots:
 
   '@tanstack/solid-router@1.170.43(solid-js@1.9.20)':
     dependencies:
-      '@solid-primitives/refs': 1.1.4(solid-js@1.9.20)
+      '@solid-primitives/refs': 1.1.6(solid-js@1.9.20)
       '@solidjs/meta': 0.29.8(solid-js@1.9.20)
       '@tanstack/history': 1.162.5
       '@tanstack/router-core': 1.171.39
@@ -9227,7 +9227,7 @@ snapshots:
       '@tanstack/router-core': 1.171.39
       '@tanstack/start-fn-stubs': 1.162.0
       '@tanstack/start-storage-context': 1.167.41
-      seroval: 1.8.2
+      seroval: 1.8.3
 
   '@tanstack/start-fn-stubs@1.162.0': {}
 
@@ -9246,7 +9246,7 @@ snapshots:
       lightningcss: 1.33.0
       pathe: 2.0.3
       picomatch: 4.0.7
-      seroval: 1.8.2
+      seroval: 1.8.3
       source-map: 0.7.6
       srvx: 1.0.8
       tinyglobby: 0.2.17
@@ -9277,7 +9277,7 @@ snapshots:
       '@tanstack/start-storage-context': 1.167.41
       cookie-es: 3.1.1
       fetchdts: 0.2.2
-      seroval: 1.8.2
+      seroval: 1.8.3
 
   '@tanstack/start-storage-context@1.167.41':
     dependencies:
@@ -10057,7 +10057,7 @@ snapshots:
     dependencies:
       baseline-browser-mapping: 2.11.41
       caniuse-lite: 1.0.30001829
-      electron-to-chromium: 1.5.495
+      electron-to-chromium: 1.5.496
       node-releases: 2.0.66
       update-browserslist-db: 1.4.0(browserslist@4.29.6)
 
@@ -10408,7 +10408,7 @@ snapshots:
 
   ee-first@1.1.1: {}
 
-  electron-to-chromium@1.5.495: {}
+  electron-to-chromium@1.5.496: {}
 
   emoji-regex@10.6.0: {}
 
@@ -11155,13 +11155,13 @@ snapshots:
     dependencies:
       yallist: 3.1.1
 
-  lucide-react@1.84.0(@types/react@19.3.3)(react@19.3.1):
+  lucide-react@1.85.0(@types/react@19.3.3)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.3
 
-  lucide-solid@1.84.0(solid-js@1.9.20):
+  lucide-solid@1.85.0(solid-js@1.9.20):
     dependencies:
       solid-js: 1.9.20
 
@@ -12331,13 +12331,13 @@ snapshots:
     dependencies:
       seroval: 1.6.12
 
-  seroval-plugins@1.8.0(seroval@1.8.2):
+  seroval-plugins@1.8.0(seroval@1.8.3):
     dependencies:
-      seroval: 1.8.2
+      seroval: 1.8.3
 
   seroval@1.6.12: {}
 
-  seroval@1.8.2: {}
+  seroval@1.8.3: {}
 
   serve-placeholder@2.0.2:
     dependencies:
@@ -12519,7 +12519,7 @@ snapshots:
 
   tagged-tag@1.0.0: {}
 
-  tailwind-merge@3.7.1: {}
+  tailwind-merge@3.7.2: {}
 
   tailwindcss@4.3.5: {}
 

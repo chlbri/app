@@ -127,9 +127,7 @@ export class SubscriberBase<T, R = T> implements Disposable, AsyncDisposable {
     }
     if (this.__cannotPerform) return;
 
-    if (previous === undefined) {
-      return;
-    }
+    if (previous === undefined) return;
 
     const _equals = this.__equals(
       this._selector(previous),
@@ -178,7 +176,12 @@ export class SubscriberBase<T, R = T> implements Disposable, AsyncDisposable {
    */
   open = (): SubscriberState => {
     if (this.__state === 'paused') {
-      if (this.__previousValue !== this.__currenValue) {
+      const check = !this.__equals(
+        this.__previousValue as any,
+        this.__currenValue as any,
+      );
+
+      if (check) {
         this._subscriber(this.__currenValue);
       }
       return (this.__state = 'active');

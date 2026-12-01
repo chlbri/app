@@ -1,8 +1,9 @@
+import { deepEqual } from '@bemedev/app';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { Layers } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import type { FC } from '#types';
 
@@ -10,15 +11,18 @@ import type { FC } from '#types';
 export const TransitionLog: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
   const hooks = useService(service);
-  const value = hooks.state({ selector: s => s.value });
-  const [log, setLog] = useState<string[]>([]);
+  const [logs, setLogs] = useState<string[]>([]);
 
-  useEffect(() => {
-    setLog(entries => [
-      `${new Date().toLocaleTimeString()} — state: ${value}`,
-      ...entries,
-    ]);
-  }, [value]);
+  hooks.effect({
+    fn: useCallback(({ value }) => {
+      setLogs(entries => [
+        `${new Date().toLocaleTimeString()} — state: ${value}`,
+        ...entries,
+      ]);
+    }, []),
+
+    equals: useCallback((a, b) => deepEqual(a.value, b.value), []),
+  });
 
   return (
     <div className='border-mono-line bg-mono-bg rounded-lg border p-3'>
@@ -31,10 +35,10 @@ export const TransitionLog: FC = () => {
         aria-atomic='false'
         className='text-2xs space-y-0.5 font-mono leading-snug'
       >
-        {log.length === 0 && (
+        {logs.length === 0 && (
           <span className='text-mono-comment'>waiting for events…</span>
         )}
-        {log.slice(0, 5).map((entry, i) => (
+        {logs.slice(0, 5).map((entry, i) => (
           <div
             key={`${entry}-${i}`}
             className={cn(
