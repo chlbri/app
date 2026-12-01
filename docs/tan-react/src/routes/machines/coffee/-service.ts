@@ -10,8 +10,8 @@ import { coffeeMachine } from './-machine';
 export type CoffeeService = SyncInterpreterFrom<typeof coffeeMachine>;
 
 /**
- * Creates a coffee service with four units of water and beans and no cups
- * pulled yet.
+ * Creates a coffee service with four units of water and beans, an empty cup
+ * resting on the tray and no cups pulled yet.
  *
  * @returns A new service of type {@linkcode CoffeeService}.
  */
@@ -19,6 +19,9 @@ export const createCoffeeService = () =>
   interpret(coffeeMachine, {
     context: {
       recipe: 'none',
+      cup: 'empty',
+      cupTone: 'dark',
+      shakes: 0,
       water: 4,
       beans: 4,
       cups: 0,

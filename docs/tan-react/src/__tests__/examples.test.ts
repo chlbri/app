@@ -5,6 +5,7 @@ import { createAtmService } from '../routes/machines/atm/-service';
 import { createAuthService } from '../routes/machines/auth/-service';
 import { createCharacterService } from '../routes/machines/character/-service';
 import { createCheckoutService } from '../routes/machines/checkout/-service';
+import { coffeeMachine } from '../routes/machines/coffee/-machine';
 import { createCoffeeService } from '../routes/machines/coffee/-service';
 import { createDeskLampService } from '../routes/machines/desk-lamp/-service';
 import { createDoorLockService } from '../routes/machines/door-lock/-service';
@@ -69,6 +70,45 @@ describe('#03 => coffee machine', () => {
     expect(service.value).toEqual({ brewing: 'grinding' });
     service.send('CANCEL');
     expect(service.value).toBe('ready');
+    expect(service.context.cup).toBe('empty');
+    expect(service.context.shakes).toBe(1);
+    service.stop();
+  });
+
+  test('drinks the cup, retires it, then returns it empty', async () => {
+    const machine = coffeeMachine.provideOptions(() => ({
+      delays: { GRIND: 10, EXTRACT: 10, POUR: 10, RETURN: 40 },
+    }));
+    const service = start(
+      interpret(machine, {
+        context: {
+          recipe: 'none',
+          cup: 'empty',
+          cupTone: 'dark',
+          shakes: 0,
+          water: 4,
+          beans: 4,
+          cups: 0,
+          message: '',
+        },
+      }),
+    );
+
+    service.send('LATTE');
+    expect(service.context.cupTone).toBe('light');
+
+    await wait(120);
+    expect(service.value).toBe('ready');
+    expect(service.context.cup).toBe('full');
+    expect(service.context.cups).toBe(1);
+
+    service.send('DRINK');
+    expect(service.value).toBe('drinking');
+    expect(service.context.cup).toBe('none');
+
+    await wait(120);
+    expect(service.value).toBe('ready');
+    expect(service.context.cup).toBe('empty');
     service.stop();
   });
 });

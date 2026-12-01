@@ -16,7 +16,7 @@ export const Route = createFileRoute('/machines/coffee/')({
       {
         name: 'description',
         content:
-          'A compound coffee machine: grinding, extracting and pouring nested under brewing.',
+          'A compound coffee machine: grinding, extracting and pouring nested under brewing, with a cup that can be drunk and returned.',
       },
     ],
   }),

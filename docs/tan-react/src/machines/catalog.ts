@@ -184,12 +184,12 @@ export const MACHINES: readonly MachineMeta[] = [
     title: 'Coffee machine',
     tagline: 'A recipe is a nested journey.',
     description:
-      'Brewing is compound: grinding, extracting, pouring. Cancelling leaves the parent and discards the whole journey.',
+      'Brewing is compound: grinding, extracting, pouring. Cancelling leaves the parent, discards the journey and shakes the cup. Drinking retires the cup for three seconds before it returns empty.',
     family: 'domestic',
     accent: 'orange',
     icon: Coffee,
-    states: ['off', 'ready', 'brewing', 'cleaning', 'maintenance'],
-    events: ['POWER', 'ESPRESSO', 'LATTE', 'CLEAN', 'CANCEL', 'RESTOCK'],
+    states: ['off', 'ready', 'brewing', 'drinking', 'cleaning', 'maintenance'],
+    events: ['POWER', 'ESPRESSO', 'LATTE', 'CLEAN', 'CANCEL', 'RESTOCK', 'DRINK'],
     concepts: ['nested states', 'after', 'guards'],
   },
   {

@@ -14,6 +14,17 @@ import type { CoffeeService } from './-service';
 type Props = { service: CoffeeService };
 
 /**
+ * Literal liquid gradients for the cup. Tailwind only sees class names that
+ * appear whole in source, so each tone keeps its complete gradient string and
+ * the machine's `cupTone` selects one. `light` is the latte, `dark` the
+ * espresso.
+ */
+const CUP_LIQUID = {
+  dark: 'bg-linear-to-t from-[#2f1a0d] to-[#7a4526]',
+  light: 'bg-linear-to-t from-[#b9825a] to-[#ecd2b0]',
+} as const;
+
+/**
  * Barista station page that renders the espresso machine, water and bean
  * gauges, recipe controls and the live brewing pipeline.
  *
@@ -57,7 +68,8 @@ export const CoffeePage: FC<Props> = ({ service }) => {
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#6b5546]'>
                 Grinding, extracting and pouring are children of the same parent.
                 Cancel from anywhere inside the brew and the whole ritual is
-                discarded.
+                discarded — the cup jolts. Drink a finished cup and it leaves the
+                tray for three seconds before returning, empty.
               </p>
             </div>
             <div className='rounded-2xl border border-[#d6c0a5] bg-white/50 px-5 py-4 text-center'>
@@ -81,21 +93,24 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                   const state = String(value);
                   return {
                     brewing: state.startsWith('brewing'),
+                    drinking: state === 'drinking',
                     off: state === 'off',
                     cleaning: state === 'cleaning',
                     maintenance: state === 'maintenance',
                   };
                 }}
               >
-                {({ brewing, off, cleaning, maintenance }) => (
+                {({ brewing, drinking, off, cleaning, maintenance }) => (
                   <div className='absolute top-5 right-6 flex items-center gap-2'>
                     <span
                       className={`h-2.5 w-2.5 rounded-full ${
                         brewing
                           ? 'animate-pulse bg-[#b6452c]'
-                          : off
-                            ? 'bg-[#9d8b78]'
-                            : 'bg-[#5c8a4a]'
+                          : drinking
+                            ? 'animate-pulse bg-[#c9a227]'
+                            : off
+                              ? 'bg-[#9d8b78]'
+                              : 'bg-[#5c8a4a]'
                       }`}
                     />
                     <span className='text-2xs font-mono tracking-wider text-[#6f5743] uppercase'>
@@ -105,9 +120,11 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                           ? 'descaling'
                           : maintenance
                             ? 'needs stock'
-                            : brewing
-                              ? 'brewing'
-                              : 'ready'}
+                            : drinking
+                              ? 'sipping'
+                              : brewing
+                                ? 'brewing'
+                                : 'ready'}
                     </span>
                   </div>
                 )}
@@ -131,34 +148,70 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                 </div>
 
                 <div className='h-7 w-10 bg-[#4b3526]' />
-                <div className='relative h-24 w-44 overflow-hidden rounded-b-4xl border-4 border-[#4b3526] bg-[#f4eadc]'>
-                  <Wrapper
-                    selector={({ value, context }) => {
-                      const state = String(value);
-                      if (state === 'brewing.pouring') return 82;
-                      if (state === 'brewing.extracting') return 48;
-                      if (state === 'brewing.grinding') return 18;
-                      return context.cups > 0 ? 100 : 0;
-                    }}
-                  >
-                    {fill => (
-                      <div
-                        className='absolute inset-x-0 bottom-0 bg-linear-to-t from-[#4a2a16] to-[#8a4b2a] transition-all duration-700'
-                        style={{ height: `${fill}%` }}
-                      />
-                    )}
-                  </Wrapper>
-                  <div className='absolute inset-x-0 bottom-0 h-3 bg-[#2d1f17]' />
-                  <Wrapper selector={s => s.context.recipe}>
-                    {recipe => (
-                      <div className='text-3xs absolute inset-x-0 top-2 text-center font-mono tracking-[0.3em] text-[#4b3526]/60 uppercase'>
-                        {recipe}
-                      </div>
-                    )}
-                  </Wrapper>
-                </div>
 
-                <div className='mt-4 h-8 w-28 rounded-full border border-[#c8ad8e] bg-[#e9dac6]' />
+                <Wrapper
+                  selector={({ context }) => ({
+                    cup: context.cup,
+                    shakes: context.shakes,
+                  })}
+                >
+                  {({ cup, shakes }) => (
+                    <div
+                      key={shakes}
+                      data-cup={cup}
+                      className={`relative mt-1 transition-all duration-500 ease-out ${
+                        cup === 'none'
+                          ? 'translate-y-3 scale-90 opacity-0'
+                          : 'translate-y-0 scale-100 opacity-100'
+                      } ${shakes > 0 ? 'motion-safe:animate-cup-shake' : ''}`}
+                    >
+                      <div className='relative mx-auto w-28'>
+                        <div
+                          aria-hidden='true'
+                          className='absolute top-1/2 -right-3 h-9 w-6 -translate-y-1/2 rounded-r-full border-4 border-l-0 border-[#4b3526]'
+                        />
+                        <div className='relative z-10 h-20 w-full overflow-hidden rounded-b-3xl border-4 border-[#4b3526] bg-[#f4eadc]'>
+                          <Wrapper
+                            selector={({ value, context }) => {
+                              const state = String(value);
+                              const fill =
+                                state === 'brewing.pouring'
+                                  ? 78
+                                  : state === 'brewing.extracting'
+                                    ? 44
+                                    : state === 'brewing.grinding'
+                                      ? 16
+                                      : context.cup === 'full'
+                                        ? 72
+                                        : 0;
+                              const liquid =
+                                context.cupTone === 'light'
+                                  ? CUP_LIQUID.light
+                                  : CUP_LIQUID.dark;
+                              return { fill, liquid };
+                            }}
+                          >
+                            {({ fill, liquid }) => (
+                              <div
+                                className={`absolute inset-x-0 bottom-0 transition-all duration-700 ${liquid}`}
+                                style={{ height: `${fill}%` }}
+                              />
+                            )}
+                          </Wrapper>
+                          <div className='absolute inset-x-0 bottom-0 h-2 bg-[#2d1f17]' />
+                          <Wrapper selector={s => s.context.recipe}>
+                            {recipe => (
+                              <div className='text-3xs absolute inset-x-0 top-2 text-center font-mono tracking-[0.3em] text-[#4b3526]/60 uppercase'>
+                                {recipe === 'none' ? 'empty' : recipe}
+                              </div>
+                            )}
+                          </Wrapper>
+                        </div>
+                      </div>
+                      <div className='mx-auto mt-1 h-2 w-36 rounded-full border border-[#c8ad8e] bg-[#e9dac6]' />
+                    </div>
+                  )}
+                </Wrapper>
 
                 <Wrapper
                   selector={({ value, context }) => {
@@ -248,6 +301,29 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     clean
                   </button>
                 </div>
+
+                <Wrapper
+                  selector={({ value, context }) => ({
+                    full: context.cup === 'full',
+                    drinking: String(value) === 'drinking',
+                  })}
+                >
+                  {({ full, drinking }) => (
+                    <button
+                      type='button'
+                      disabled={!full}
+                      onClick={() => service.send('DRINK')}
+                      className='mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#6f4e37] px-4 py-2.5 font-mono text-xs font-bold text-[#f8ecdc] transition hover:bg-[#835c42] disabled:cursor-not-allowed disabled:opacity-40'
+                    >
+                      <Coffee className='h-3.5 w-3.5' />
+                      {drinking
+                        ? 'sipping…'
+                        : full
+                          ? 'drink the cup'
+                          : 'drink (brew first)'}
+                    </button>
+                  )}
+                </Wrapper>
               </div>
 
               <div className='rounded-2xl border border-[#d6c0a5] bg-white/50 p-5'>
