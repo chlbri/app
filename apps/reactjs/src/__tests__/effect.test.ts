@@ -1,0 +1,242 @@
+import { interpret } from '@bemedev/app';
+import { useService } from '@bemedev/app-reactjs';
+import { act, renderHook } from '@testing-library/react';
+import { describe, expect, test, vi } from 'vite-plus/test';
+
+import _machine from './common.machine';
+
+const machine = _machine.provideOptions(({ assign }) => ({
+  actions: { increment: assign('count', ({ context }) => context.count + 1) },
+}));
+
+const createService = (count = 0) => interpret(machine, { context: { count } });
+
+describe('#01 => effect fn subscription', () => {
+  const service = createService();
+  const fn = vi.fn();
+
+  renderHook(() => useService(service).effect({ fn }));
+
+  test('#00 => does not call fn before the service emits', () => {
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  test('#01 => starts the service', () => act(() => service.start()));
+
+  test('#02 => calls fn with the initial state', () => {
+    expect(fn).toHaveBeenCalled();
+
+    const state = fn.mock.lastCall?.[0];
+    expect(state.value).toBe('idle');
+    expect(state.context).toEqual({ count: 0 });
+    expect(state.tags).toContain('idle_tag');
+  });
+
+  test('#03 => sends START event', () => act(() => service.send('START')));
+
+  test('#04 => calls fn with the active state', () => {
+    const state = fn.mock.lastCall?.[0];
+    expect(state.value).toEqual({ active: 'speed_low' });
+  });
+
+  test('#05 => sends INC event', () => act(() => service.send('INC')));
+
+  test('#06 => calls fn with the incremented context', () => {
+    const state = fn.mock.lastCall?.[0];
+    expect(state.context).toEqual({ count: 1 });
+  });
+
+  test('#07 => stops the service', () => act(() => service.stop()));
+});
+
+describe('#02 => effect firstTime option', () => {
+  describe('#00 => firstTime defaults to true', () => {
+    const service = createService();
+    const fn = vi.fn();
+
+    renderHook(() => useService(service).effect({ fn, equals: () => true }));
+
+    test('#00 => does not call fn on mount', () => {
+      expect(fn).not.toHaveBeenCalled();
+    });
+
+    test('#01 => starts the service', () => act(() => service.start()));
+
+    test('#02 => calls fn once for the first flush, then equals wins', () => {
+      expect(fn).toHaveBeenCalledTimes(1);
+    });
+
+    test('#03 => stops the service', () => act(() => service.stop()));
+  });
+
+  describe('#01 => firstTime false', () => {
+    const service = createService();
+    const fn = vi.fn();
+
+    renderHook(() =>
+      useService(service).effect({ fn, firstTime: false, equals: () => true }),
+    );
+
+    test('#00 => starts the service', () => act(() => service.start()));
+
+    test('#01 => skips the first flush and never notifies', () => {
+      expect(fn).not.toHaveBeenCalled();
+    });
+
+    test('#02 => stops the service', () => act(() => service.stop()));
+  });
+});
+
+describe('#03 => effect equals option', () => {
+  const service = createService();
+  service.start();
+
+  const fn = vi.fn();
+  renderHook(() =>
+    useService(service).effect({
+      fn,
+      firstTime: false,
+      equals: (a, b) => a.context.count === b.context.count,
+    }),
+  );
+
+  test('#00 => sends START (context is unchanged)', () =>
+    act(() => service.send('START')));
+
+  test('#01 => does not call fn when equals returns true', () => {
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  test('#02 => sends INC (context changes)', () => act(() => service.send('INC')));
+
+  test('#03 => calls fn when equals returns false', () => {
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn.mock.lastCall?.[0].context).toEqual({ count: 1 });
+  });
+
+  test('#04 => sends ACCELERATE (value changes, context is unchanged)', () =>
+    act(() => service.send('ACCELERATE')));
+
+  test('#05 => does not call fn when equals returns true', () => {
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  test('#06 => sends DECELERATE (value changes, context is unchanged)', () =>
+    act(() => service.send('DECELERATE')));
+
+  test('#07 => still does not call fn', () => {
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  test('#08 => sends INC again (context changes)', () =>
+    act(() => service.send('INC')));
+
+  test('#09 => calls fn with the new context', () => {
+    expect(fn).toHaveBeenCalledTimes(2);
+    expect(fn.mock.lastCall?.[0].context).toEqual({ count: 2 });
+  });
+
+  test('#10 => stops the service', () => act(() => service.stop()));
+});
+
+describe('#04 => effect hook option', () => {
+  const service = createService();
+  const firstHook = vi.fn();
+  const secondHook = vi.fn();
+  let currentHook = firstHook;
+
+  const { rerender } = renderHook(() =>
+    useService(service).effect({ hook: currentHook }),
+  );
+
+  test('#00 => calls the hook on mount', () => {
+    expect(firstHook).toHaveBeenCalledTimes(1);
+  });
+
+  test('#01 => rerenders with the same hook', () => rerender());
+
+  test('#02 => does not call the hook again', () => {
+    expect(firstHook).toHaveBeenCalledTimes(1);
+  });
+
+  test('#03 => rerenders with a new hook', () => {
+    currentHook = secondHook;
+    rerender();
+  });
+
+  test('#04 => calls the new hook and not the previous one', () => {
+    expect(secondHook).toHaveBeenCalledTimes(1);
+    expect(firstHook).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('#05 => effect cleanup', () => {
+  const service = createService();
+  const fn = vi.fn();
+  const { unmount } = renderHook(() => useService(service).effect({ fn }));
+
+  test('#00 => starts the service', () => act(() => service.start()));
+
+  test('#01 => calls fn while mounted', () => {
+    expect(fn).toHaveBeenCalled();
+  });
+
+  test('#02 => unmounts the hook', () => unmount());
+
+  test('#03 => stops notifying after unmount', () => {
+    fn.mockClear();
+    act(() => service.send('START'));
+    expect(fn).not.toHaveBeenCalled();
+  });
+
+  test('#04 => stops the service', () => act(() => service.stop()));
+});
+
+describe('#06 => effect fn change', () => {
+  const service = createService();
+  const firstFn = vi.fn();
+  const secondFn = vi.fn();
+  let currentFn = firstFn;
+
+  const { rerender } = renderHook(() =>
+    useService(service).effect({ fn: currentFn }),
+  );
+
+  test('#00 => starts the service', () => act(() => service.start()));
+
+  test('#01 => calls the first fn', () => {
+    expect(firstFn).toHaveBeenCalled();
+  });
+
+  test('#02 => rerenders with a new fn', () => {
+    currentFn = secondFn;
+    firstFn.mockClear();
+    rerender();
+  });
+
+  test('#03 => subscribes the new fn and unsubscribes the previous one', () => {
+    act(() => service.send('START'));
+    expect(firstFn).not.toHaveBeenCalled();
+    expect(secondFn).toHaveBeenCalled();
+  });
+
+  test('#04 => stops the service', () => act(() => service.stop()));
+});
+
+describe('#07 => effect option forwarding', () => {
+  const service = createService();
+  const subscribe = vi.spyOn(service, 'subscribe');
+  const fn = vi.fn();
+  const equals = (a: any, b: any) => a.context.count === b.context.count;
+
+  renderHook(() => useService(service).effect({ fn, equals, firstTime: false }));
+
+  test('#00 => subscribes with fn and forwards the options', () => {
+    const call = subscribe.mock.calls.find(
+      ([subscriber]) => (subscriber as any) === fn,
+    );
+
+    expect(call).toBeDefined();
+    expect(call?.[1]).toEqual({ equals, firstTime: false });
+  });
+});
