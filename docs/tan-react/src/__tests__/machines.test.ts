@@ -3,8 +3,8 @@ import { useService } from '@bemedev/app-reactjs';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, test } from 'vite-plus/test';
 
-import { docsMachine } from '../machines/docs/docs';
-import { roadmapMachine } from '../machines/docs/roadmap';
+import { docsMachine } from '../machines/docs';
+import { roadmapMachine } from '../machines/roadmap';
 
 describe('#01 => docsMachine — the home page playground', () => {
   const service = interpret(docsMachine, {

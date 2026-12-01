@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { CharacterPage } from './-page';
 import { createCharacterService } from './-service';
 
@@ -24,6 +25,11 @@ export const Route = createFileRoute('/machines/character/')({
   }),
   component: function CharacterRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <CharacterPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <CharacterPage service={service} />
+      </>
+    );
   },
 });

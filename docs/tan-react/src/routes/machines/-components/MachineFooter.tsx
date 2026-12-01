@@ -1,5 +1,5 @@
-import { Link } from '@tanstack/react-router';
 import type { FileRouteTypes } from '@tanstack/react-router';
+import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 import type { FC } from '#types';
@@ -34,12 +34,12 @@ export const MachineFooter: FC<{ previous: MachineLink; next: MachineLink }> = (
   return (
     <nav
       aria-label='Machine gallery navigation'
-      className='border-white/10 bg-[#171812] px-4 py-8 sm:px-8'
+      className='z-30 border-white/10 bg-[#171812] px-4 py-3 sm:px-8'
     >
       <div className='mx-auto grid max-w-6xl grid-cols-1 gap-3 sm:grid-cols-2'>
         <Link
           to={previous.to}
-          className='group hover:border-mono-orange-light/40 flex items-center gap-3 rounded-xl border border-white/10 bg-white/3 p-4 transition hover:bg-white/6'
+          className='group hover:border-mono-orange-light/40 flex items-center gap-5 rounded-xl border border-white/10 bg-white/3 px-4 py-2 transition hover:bg-white/6'
         >
           <ArrowLeft className='text-mono-orange-light h-5 w-5 shrink-0 transition-transform group-hover:-translate-x-1' />
           <span className='min-w-0'>
@@ -54,7 +54,7 @@ export const MachineFooter: FC<{ previous: MachineLink; next: MachineLink }> = (
 
         <Link
           to={next.to}
-          className='group hover:border-mono-orange-light/40 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/3 p-4 text-right transition hover:bg-white/6'
+          className='group hover:border-mono-orange-light/40 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-2 pl-6 text-right transition hover:bg-white/6'
         >
           <span className='min-w-0'>
             <span className='text-mono-comment text-2xs block font-mono tracking-widest uppercase'>
@@ -68,7 +68,7 @@ export const MachineFooter: FC<{ previous: MachineLink; next: MachineLink }> = (
         </Link>
       </div>
 
-      <div className='mx-auto mt-6 max-w-6xl text-center'>
+      <div className='mx-auto mt-3 max-w-6xl text-center'>
         <Link
           to='/machines'
           className='text-mono-comment hover:text-mono-orange-light inline-flex items-center gap-2 font-mono text-xs transition-colors'

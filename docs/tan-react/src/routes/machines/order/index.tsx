@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { OrderPage } from './-page';
 import { createOrderService } from './-service';
 
@@ -22,6 +23,11 @@ export const Route = createFileRoute('/machines/order/')({
   }),
   component: function OrderRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <OrderPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <OrderPage service={service} />
+      </>
+    );
   },
 });

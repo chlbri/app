@@ -1,6 +1,6 @@
-import { docsMachine } from '#/machines/docs/docs';
+import { docsMachine } from '#/machines/docs';
 
-import { NODES, RING_RADIUS } from '../-data';
+import { NODES, RING_RADIUS } from './-data';
 
 export const nodePosition = (index: number) => {
   const angle = (-90 + (360 / NODES.length) * index) * (Math.PI / 180);

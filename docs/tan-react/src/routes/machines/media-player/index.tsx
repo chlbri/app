@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { MediaPlayerPage } from './-page';
 import { createMediaPlayerService } from './-service';
 
@@ -22,6 +23,11 @@ export const Route = createFileRoute('/machines/media-player/')({
   }),
   component: function MediaPlayerRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <MediaPlayerPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <MediaPlayerPage service={service} />
+      </>
+    );
   },
 });

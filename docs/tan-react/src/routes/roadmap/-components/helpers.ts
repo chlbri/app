@@ -1,4 +1,4 @@
-import { roadmapMachine } from '#/machines/docs/roadmap';
+import { roadmapMachine } from '#/machines/roadmap';
 
 import { NODE_RADIUS, STAGE_ANGLE } from '../-data';
 

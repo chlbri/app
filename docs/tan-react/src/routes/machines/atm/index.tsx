@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { AtmPage } from './-page';
 import { createAtmService } from './-service';
 
@@ -24,6 +25,11 @@ export const Route = createFileRoute('/machines/atm/')({
   }),
   component: function AtmRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <AtmPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <AtmPage service={service} />
+      </>
+    );
   },
 });

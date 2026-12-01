@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { TrafficLightPage } from './-page';
 import { createTrafficLightService } from './-service';
 
@@ -23,6 +24,11 @@ export const Route = createFileRoute('/machines/traffic-light/')({
   }),
   component: function TrafficLightRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <TrafficLightPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <TrafficLightPage service={service} />
+      </>
+    );
   },
 });

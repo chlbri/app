@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { PomodoroPage } from './-page';
 import { createPomodoroService } from './-service';
 
@@ -22,6 +23,11 @@ export const Route = createFileRoute('/machines/pomodoro/')({
   }),
   component: function PomodoroRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <PomodoroPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <PomodoroPage service={service} />
+      </>
+    );
   },
 });

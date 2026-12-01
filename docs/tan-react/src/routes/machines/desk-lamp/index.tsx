@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { DeskLampPage } from './-page';
 import { createDeskLampService } from './-service';
 
@@ -23,6 +24,11 @@ export const Route = createFileRoute('/machines/desk-lamp/')({
   }),
   component: function DeskLampRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <DeskLampPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <DeskLampPage service={service} />
+      </>
+    );
   },
 });

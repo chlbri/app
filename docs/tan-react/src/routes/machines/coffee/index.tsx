@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { CoffeePage } from './-page';
 import { createCoffeeService } from './-service';
 
@@ -23,6 +24,11 @@ export const Route = createFileRoute('/machines/coffee/')({
   }),
   component: function CoffeeRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <CoffeePage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <CoffeePage service={service} />
+      </>
+    );
   },
 });

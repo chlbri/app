@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { ElevatorPage } from './-page';
 import { createElevatorService } from './-service';
 
@@ -23,6 +24,11 @@ export const Route = createFileRoute('/machines/elevator/')({
   }),
   component: function ElevatorRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <ElevatorPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <ElevatorPage service={service} />
+      </>
+    );
   },
 });

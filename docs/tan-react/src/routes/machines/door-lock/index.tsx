@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { DoorLockPage } from './-page';
 import { createDoorLockService } from './-service';
 
@@ -23,6 +24,11 @@ export const Route = createFileRoute('/machines/door-lock/')({
   }),
   component: function DoorLockRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <DoorLockPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <DoorLockPage service={service} />
+      </>
+    );
   },
 });

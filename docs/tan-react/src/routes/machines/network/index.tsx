@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { NetworkPage } from './-page';
 import { createNetworkService } from './-service';
 
@@ -22,6 +23,11 @@ export const Route = createFileRoute('/machines/network/')({
   }),
   component: function NetworkRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <NetworkPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <NetworkPage service={service} />
+      </>
+    );
   },
 });

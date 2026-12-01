@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { GarageDoorPage } from './-page';
 import { createGarageDoorService } from './-service';
 
@@ -23,6 +24,11 @@ export const Route = createFileRoute('/machines/garage-door/')({
   }),
   component: function GarageDoorRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <GarageDoorPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <GarageDoorPage service={service} />
+      </>
+    );
   },
 });

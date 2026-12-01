@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { KanbanPage } from './-page';
 import { createKanbanService } from './-service';
 
@@ -22,6 +23,11 @@ export const Route = createFileRoute('/machines/kanban/')({
   }),
   component: function KanbanRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <KanbanPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <KanbanPage service={service} />
+      </>
+    );
   },
 });

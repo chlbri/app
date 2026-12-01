@@ -1,4 +1,4 @@
-import { AUTO_DELAY_MS } from './-components/helpers';
+import { AUTO_DELAY_MS } from './-helpers';
 
 export const RING_RADIUS = 36;
 

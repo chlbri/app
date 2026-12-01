@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { RocketPage } from './-page';
 import { createRocketService } from './-service';
 
@@ -22,6 +23,11 @@ export const Route = createFileRoute('/machines/rocket/')({
   }),
   component: function RocketRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <RocketPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <RocketPage service={service} />
+      </>
+    );
   },
 });

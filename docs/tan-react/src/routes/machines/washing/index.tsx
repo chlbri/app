@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { WashingPage } from './-page';
 import { createWashingService } from './-service';
 
@@ -22,6 +23,11 @@ export const Route = createFileRoute('/machines/washing/')({
   }),
   component: function WashingRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <WashingPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <WashingPage service={service} />
+      </>
+    );
   },
 });

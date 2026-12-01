@@ -4,7 +4,7 @@ import { Timer } from 'lucide-react';
 
 import type { FC } from '#types';
 
-import { AUTO_DELAY_MS } from '../helpers';
+import { AUTO_DELAY_MS } from '../../-helpers';
 
 /** Delay warning, rendered only while the machine sits in `loading`. */
 export const LoadingHint: FC = () => {

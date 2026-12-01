@@ -8,8 +8,6 @@ import {
 import type { MachineTo } from './-components/MachineFooter';
 import { MachineFooter } from './-components/MachineFooter';
 
-
-
 /**
  * Matches a `/machines/<slug>` pathname and captures the slug.
  */
@@ -65,7 +63,9 @@ export const Route = createFileRoute('/machines')({
 
     return (
       <>
-        <Outlet />
+        <div className='grid min-h-dvh flex-1 grid-rows-[auto_1fr]'>
+          <Outlet />
+        </div>
         {previous && next ? <MachineFooter previous={previous} next={next} /> : null}
       </>
     );

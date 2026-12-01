@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { WizardPage } from './-page';
 import { createWizardService } from './-service';
 
@@ -22,6 +23,11 @@ export const Route = createFileRoute('/machines/wizard/')({
   }),
   component: function WizardRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <WizardPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <WizardPage service={service} />
+      </>
+    );
   },
 });

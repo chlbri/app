@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { ThermostatPage } from './-page';
 import { createThermostatService } from './-service';
 
@@ -23,6 +24,11 @@ export const Route = createFileRoute('/machines/thermostat/')({
   }),
   component: function ThermostatRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <ThermostatPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <ThermostatPage service={service} />
+      </>
+    );
   },
 });

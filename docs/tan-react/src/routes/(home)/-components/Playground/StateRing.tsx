@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import type { FC } from '#types';
 
 import { NODES, RING_RADIUS } from '../../-data';
-import { nodePosition } from '../helpers';
+import { nodePosition } from '../../-helpers';
 
 const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });

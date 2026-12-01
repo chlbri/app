@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 @plugin "@tailwindcss/typography";
 
@@ -9,8 +9,8 @@
  *   text-mono-orange-light, border-mono-line, …
  */
 @theme {
-  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Extra-extra-small text (10px), for dense labels and metadata. */
   --text-2xs: 0.625rem;
@@ -229,14 +229,10 @@ body {
 }
 
 .flow-dash::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(
-    to right,
-    var(--color-mono-comment) 40%,
-    transparent 40%
-  );
+  background-image: linear-gradient(to right, var(--color-mono-comment) 40%, transparent 40%);
   background-size: 12px 1px;
   background-repeat: repeat-x;
   will-change: transform;
@@ -259,7 +255,7 @@ body {
  * motion is reduced. `.glow-pulse` is applied to already-positioned nodes, so
  * it deliberately does not set `position` (which would override utilities). */
 .glow-pulse::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   z-index: -1;

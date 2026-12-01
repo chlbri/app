@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { MachineConfigAccordion } from '../-components/MachineConfigAccordion';
 import { AuthPage } from './-page';
 import { createAuthService } from './-service';
 
@@ -24,6 +25,11 @@ export const Route = createFileRoute('/machines/auth/')({
   }),
   component: function AuthRoute() {
     const service = Route.useRouteContext({ select: s => s.machineService });
-    return <AuthPage service={service} />;
+    return (
+      <>
+        <MachineConfigAccordion config={service.machine.config} />
+        <AuthPage service={service} />
+      </>
+    );
   },
 });
