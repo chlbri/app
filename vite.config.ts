@@ -21,7 +21,13 @@ export default defineConfig({
     trailingComma: 'all',
     useTabs: false,
     vueIndentScriptAndStyle: true,
-    ignorePatterns: ['node_modules', 'publish', 'publish_npm', 'lib', '**/*.gen.ts'],
+    ignorePatterns: [
+      'node_modules',
+      'publish',
+      'publish_npm',
+      'lib',
+      '**/route.gen.ts',
+    ],
   },
 
   lint: {
