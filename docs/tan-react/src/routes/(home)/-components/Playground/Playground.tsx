@@ -22,9 +22,7 @@ import { TransitionLog } from './TransitionLog';
 
 export const Playground: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
-  useEffect(() => {
-    if (service.status === 'idle') service.start();
-  }, [service]);
+  useEffect(service.start, [service]);
 
   return (
     <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]'>

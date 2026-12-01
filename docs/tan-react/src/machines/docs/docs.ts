@@ -19,11 +19,11 @@ export const docsMachine = createMachine(
       idle: {
         tags: ['ready'],
         on: {
-          FETCH: {
-            guards: 'canFetch',
-            target: '/loading',
-            actions: ['tick', 'stamp'],
-          },
+          FETCH: [
+            { guards: 'canFetch', target: '/loading', actions: ['tick', 'stamp'] },
+            { actions: ['signal'], guards: 'noRetry' },
+            { actions: 'tick' },
+          ],
           RESET: { actions: ['clearResult', 'resetAttempts'] },
         },
       },

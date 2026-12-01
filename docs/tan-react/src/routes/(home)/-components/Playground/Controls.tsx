@@ -23,7 +23,8 @@ export const Controls: FC = () => {
                 status === 'stopped' ||
                 !service.canEvents(event);
 
-              const guarded = attempts >= 3 && event === 'RETRY';
+              const guarded =
+                attempts >= 3 && (event === 'RETRY' || event === 'FETCH');
               return { disabled, guarded };
             }}
           >
