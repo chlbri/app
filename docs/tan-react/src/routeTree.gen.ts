@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as MachinesRouteRouteImport } from './routes/machines/route'
 import { Route as homeIndexRouteImport } from './routes/(home)/index'
 import { Route as MachinesIndexRouteImport } from './routes/machines/index'
-import { Route as MachinesMachineIdRouteImport } from './routes/machines/$machineId'
 import { Route as QAIndexRouteImport } from './routes/q-a/index'
 import { Route as QADocIdRouteImport } from './routes/q-a/$docId'
 import { Route as RoadmapIndexRouteImport } from './routes/roadmap/index'
@@ -50,11 +49,6 @@ const homeIndexRoute = homeIndexRouteImport.update({
 const MachinesIndexRoute = MachinesIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => MachinesRouteRoute,
-} as any)
-const MachinesMachineIdRoute = MachinesMachineIdRouteImport.update({
-  id: '/$machineId',
-  path: '/$machineId',
   getParentRoute: () => MachinesRouteRoute,
 } as any)
 const QAIndexRoute = QAIndexRouteImport.update({
@@ -177,7 +171,6 @@ const MachinesWizardIndexRoute = MachinesWizardIndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/machines': typeof MachinesRouteRouteWithChildren
-  '/machines/$machineId': typeof MachinesMachineIdRoute
   '/q-a/$docId': typeof QADocIdRoute
   '/': typeof homeIndexRoute
   '/machines/': typeof MachinesIndexRoute
@@ -205,7 +198,6 @@ export interface FileRoutesByFullPath {
   '/machines/wizard/': typeof MachinesWizardIndexRoute
 }
 export interface FileRoutesByTo {
-  '/machines/$machineId': typeof MachinesMachineIdRoute
   '/q-a/$docId': typeof QADocIdRoute
   '/': typeof homeIndexRoute
   '/machines': typeof MachinesIndexRoute
@@ -235,7 +227,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/machines': typeof MachinesRouteRouteWithChildren
-  '/machines/$machineId': typeof MachinesMachineIdRoute
   '/q-a/$docId': typeof QADocIdRoute
   '/(home)/': typeof homeIndexRoute
   '/machines/': typeof MachinesIndexRoute
@@ -266,7 +257,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/machines'
-    | '/machines/$machineId'
     | '/q-a/$docId'
     | '/'
     | '/machines/'
@@ -294,7 +284,6 @@ export interface FileRouteTypes {
     | '/machines/wizard/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/machines/$machineId'
     | '/q-a/$docId'
     | '/'
     | '/machines'
@@ -323,7 +312,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/machines'
-    | '/machines/$machineId'
     | '/q-a/$docId'
     | '/(home)/'
     | '/machines/'
@@ -380,13 +368,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/machines/'
       preLoaderRoute: typeof MachinesIndexRouteImport
-      parentRoute: typeof MachinesRouteRoute
-    }
-    '/machines/$machineId': {
-      id: '/machines/$machineId'
-      path: '/$machineId'
-      fullPath: '/machines/$machineId'
-      preLoaderRoute: typeof MachinesMachineIdRouteImport
       parentRoute: typeof MachinesRouteRoute
     }
     '/q-a/': {
@@ -554,7 +535,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface MachinesRouteRouteChildren {
-  MachinesMachineIdRoute: typeof MachinesMachineIdRoute
   MachinesIndexRoute: typeof MachinesIndexRoute
   MachinesAtmIndexRoute: typeof MachinesAtmIndexRoute
   MachinesAuthIndexRoute: typeof MachinesAuthIndexRoute
@@ -579,7 +559,6 @@ interface MachinesRouteRouteChildren {
 }
 
 const MachinesRouteRouteChildren: MachinesRouteRouteChildren = {
-  MachinesMachineIdRoute: MachinesMachineIdRoute,
   MachinesIndexRoute: MachinesIndexRoute,
   MachinesAtmIndexRoute: MachinesAtmIndexRoute,
   MachinesAuthIndexRoute: MachinesAuthIndexRoute,
