@@ -325,15 +325,53 @@ describe('#14 => pomodoro', () => {
 });
 
 describe('#15 => door lock', () => {
-  test('rejects wrong codes and accepts the secret', () => {
+  const press = (
+    service: ReturnType<typeof createDoorLockService>,
+    keys: string,
+  ) => {
+    for (const key of keys) service.send({ type: 'PRESS', payload: key });
+    service.send({ type: 'PRESS', payload: '#' });
+  };
+
+  test('rejects a wrong code and accepts the secret', () => {
     const service = start(createDoorLockService());
-    service.send({ type: 'CODE', payload: '0000' });
+
+    press(service, '0000');
     expect(service.value).toBe('locked');
     expect(service.context.attempts).toBe(1);
-    service.send({ type: 'CODE', payload: '1984' });
+    expect(service.context.lastCode).toBe('0000');
+
+    press(service, '1984');
     expect(service.value).toBe('unlocked');
+    expect(service.context.entry).toBe('');
+    expect(service.context.lastCode).toBe('1984');
+
     service.send('OPEN');
     expect(service.value).toBe('opened');
+    service.stop();
+  });
+
+  test('clears the entry buffer and locks out after three failures', () => {
+    const service = start(createDoorLockService());
+
+    service.send({ type: 'PRESS', payload: '1' });
+    service.send({ type: 'PRESS', payload: '9' });
+    expect(service.context.entry).toBe('19');
+    service.send({ type: 'PRESS', payload: '*' });
+    expect(service.context.entry).toBe('');
+
+    press(service, '0000');
+    expect(service.context.attempts).toBe(1);
+    press(service, '0000');
+    expect(service.context.attempts).toBe(2);
+    press(service, '0000');
+    expect(service.value).toBe('alarm');
+    expect(service.context.entry).toBe('');
+
+    service.send('RESET');
+    expect(service.value).toBe('locked');
+    expect(service.context.attempts).toBe(0);
+    expect(service.context.entry).toBe('');
     service.stop();
   });
 });
