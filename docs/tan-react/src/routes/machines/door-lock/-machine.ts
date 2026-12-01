@@ -19,17 +19,28 @@ export const doorLockMachine = createMachine(
       locked: {
         tags: ['locked', 'secure'],
         on: {
-          CODE: [
+          PRESS: [
             {
-              guards: 'correct',
+              guards: 'entryAccepted',
               target: '/unlocked',
-              actions: ['clearAttempts', 'remember', 'accepted'],
+              actions: ['clearAttempts', 'rememberEntry', 'clearEntry', 'accepted'],
             },
-            { guards: 'willLockOut', target: '/alarm', actions: 'lockOut' },
             {
-              target: '/locked',
-              actions: ['incrementAttempts', 'remember', 'wrongCode'],
+              guards: 'entryWillLockOut',
+              target: '/alarm',
+              actions: ['rememberEntry', 'clearEntry', 'lockOut'],
             },
+            {
+              guards: 'entryRejected',
+              actions: [
+                'incrementAttempts',
+                'rememberEntry',
+                'clearEntry',
+                'wrongCode',
+              ],
+            },
+            { guards: 'entryCleared', actions: 'clearEntry' },
+            { guards: 'entryAppendable', actions: 'appendEntry' },
           ],
         },
       },
@@ -54,9 +65,14 @@ export const doorLockMachine = createMachine(
     },
   },
   {
-    context: type({ attempts: 'number', lastCode: 'string', message: 'string' }),
+    context: type({
+      attempts: 'number',
+      lastCode: 'string',
+      entry: 'string',
+      message: 'string',
+    }),
     eventsMap: type({
-      CODE: 'string',
+      PRESS: 'string',
       OPEN: 'never',
       CLOSE: 'never',
       LOCK: 'never',
@@ -69,7 +85,11 @@ export const doorLockMachine = createMachine(
     clearAttempts: assign('attempts', () => 0),
     accepted: assign('message', () => 'Code accepted. The deadbolt retracted.'),
     incrementAttempts: assign('attempts', ({ context }) => context.attempts + 1),
-    remember: assign('lastCode', { CODE: ({ payload }) => payload }),
+    rememberEntry: assign('lastCode', ({ context }) => context.entry),
+    clearEntry: assign('entry', () => ''),
+    appendEntry: assign('entry', {
+      PRESS: ({ context, payload }) => (context.entry + payload).slice(0, 4),
+    }),
     wrongCode: assign('message', () => 'Wrong code. The bolt did not move.'),
     lockOut: assign('message', () => 'Three failures. The keypad is in alarm.'),
     openDoor: assign('message', () => 'Door open. Mind the threshold.'),
@@ -79,11 +99,29 @@ export const doorLockMachine = createMachine(
       ...context,
       attempts: 0,
       lastCode: '',
+      entry: '',
       message: 'Alarm cleared. Enter the code again.',
     })),
   },
   guards: {
-    correct: { CODE: ({ payload }) => payload === SECRET },
-    willLockOut: ({ context }) => context.attempts >= 2,
+    entryAccepted: {
+      PRESS: ({ context, payload }) => payload === '#' && context.entry === SECRET,
+    },
+    entryWillLockOut: {
+      PRESS: ({ context, payload }) =>
+        payload === '#' &&
+        context.entry.length > 0 &&
+        context.entry !== SECRET &&
+        context.attempts >= 2,
+    },
+    entryRejected: {
+      PRESS: ({ context, payload }) =>
+        payload === '#' && context.entry.length > 0 && context.entry !== SECRET,
+    },
+    entryCleared: { PRESS: ({ payload }) => payload === '*' },
+    entryAppendable: {
+      PRESS: ({ context, payload }) =>
+        payload !== '*' && payload !== '#' && context.entry.length < 4,
+    },
   },
 }));

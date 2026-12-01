@@ -20,6 +20,7 @@ export const createDoorLockService = () =>
     context: {
       attempts: 0,
       lastCode: '',
+      entry: '',
       message: 'Door locked. The keypad waits for four digits.',
     },
   });

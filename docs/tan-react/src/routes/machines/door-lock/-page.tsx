@@ -10,7 +10,6 @@ import {
   RotateCcw,
   ShieldAlert,
 } from 'lucide-react';
-import { useState } from 'react';
 
 import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
@@ -35,16 +34,6 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'];
 export const DoorLockPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
-  const [code, setCode] = useState('');
-
-  const press = (key: string) => {
-    if (key === '*') return setCode('');
-    if (key === '#') {
-      if (code) service.send({ type: 'CODE', payload: code });
-      return setCode('');
-    }
-    if (code.length < 4) setCode(value => value + key);
-  };
 
   return (
     <>
@@ -97,28 +86,45 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
               <Wrapper
                 selector={({ value }) => {
                   const state = String(value);
-                  return { opened: state === 'opened', alarm: state === 'alarm' };
+                  return {
+                    alarm: state === 'alarm',
+                    unlocked: state === 'unlocked' || state === 'opened',
+                  };
                 }}
               >
-                {({ opened, alarm }) => (
+                {({ alarm, unlocked }) => (
                   <div
                     className={`relative h-72 w-44 rounded-md border-2 shadow-2xl shadow-black/50 transition-colors ${
-                      opened
-                        ? 'border-[#5a7a45] bg-[#2e3b24]'
-                        : alarm
-                          ? 'border-[#7a3a45] bg-[#3b1f24]'
-                          : 'border-[#5a4a32] bg-[#3a2d1e]'
+                      alarm
+                        ? 'border-[#7a3a45] bg-[#3b1f24]'
+                        : 'border-[#5a4a32] bg-[#3a2d1e]'
                     }`}
-                    style={{
-                      perspective: '900px',
-                      transform: opened ? 'rotateY(-18deg)' : 'rotateY(0deg)',
-                      transformOrigin: 'left center',
-                    }}
                   >
                     <div className='absolute inset-3 rounded border border-[#59492f]' />
-                    <div className='absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#8c764f] bg-[#241d14]'>
-                      <div className='border-mono-yellow/60 bg-mono-yellow/20 absolute top-1/2 left-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border' />
-                      <div className='absolute top-1/2 left-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 bg-[#8c764f]' />
+                    <div
+                      className={`absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-[#241d14] transition-colors ${
+                        unlocked ? 'border-mono-green/70' : 'border-[#8c764f]'
+                      }`}
+                    >
+                      <div
+                        className='absolute inset-0 transition-transform duration-500'
+                        style={{
+                          transform: unlocked ? 'rotate(-90deg)' : 'rotate(0deg)',
+                        }}
+                      >
+                        <div
+                          className={`absolute top-1/2 left-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border transition-colors ${
+                            unlocked
+                              ? 'border-mono-green/60 bg-mono-green/20'
+                              : 'border-mono-yellow/60 bg-mono-yellow/20'
+                          }`}
+                        />
+                        <div
+                          className={`absolute top-1/2 left-1/2 h-10 w-1 -translate-x-1/2 -translate-y-1/2 transition-colors ${
+                            unlocked ? 'bg-mono-green' : 'bg-[#8c764f]'
+                          }`}
+                        />
+                      </div>
                     </div>
                     <div className='absolute bottom-5 left-1/2 -translate-x-1/2 text-center'>
                       <Wrapper
@@ -181,24 +187,26 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                   <span className='text-2xs inline-flex items-center gap-2 font-mono tracking-widest text-[#a2917c] uppercase'>
                     <KeyRound className='h-4 w-4' /> keypad
                   </span>
-                  <span className='text-mono-yellow font-mono text-2xl tracking-[0.35em]'>
-                    {code.padEnd(4, '·')}
-                  </span>
+                  <Wrapper selector={s => s.context.entry}>
+                    {entry => (
+                      <span className='text-mono-yellow font-mono text-2xl tracking-[0.35em]'>
+                        {entry.padEnd(4, '·')}
+                      </span>
+                    )}
+                  </Wrapper>
                 </div>
-                <Wrapper
-                  selector={s => !['locked', 'alarm'].includes(String(s.value))}
-                >
+                <Wrapper selector={s => String(s.value) !== 'locked'}>
                   {disabled => (
                     <div className='mt-4 grid grid-cols-3 gap-2'>
-                      {KEYS.map(key => (
+                      {KEYS.map(payload => (
                         <button
-                          key={key}
+                          key={payload}
                           type='button'
                           disabled={disabled}
-                          onClick={() => press(key)}
+                          onClick={() => service.send({ type: 'PRESS', payload })}
                           className='hover:border-mono-yellow/50 h-12 cursor-pointer rounded-xl border border-[#5a4a32] bg-[#1c1610] font-mono text-base text-[#f7efe3] transition hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
                         >
-                          {key === '*' ? '⌫' : key === '#' ? '↵' : key}
+                          {payload === '*' ? '⌫' : payload === '#' ? '↵' : payload}
                         </button>
                       ))}
                     </div>
@@ -260,7 +268,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                 </button>
               </div>
 
-              <div className='rounded-2xl border border-[#463b2a] bg-[#241d14] p-5'>
+              <div className='h-30 rounded-2xl border border-[#463b2a] bg-[#241d14] py-2 pl-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#a2917c] uppercase'>
                   lock log
                 </p>

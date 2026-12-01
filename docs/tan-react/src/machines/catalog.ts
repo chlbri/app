@@ -377,8 +377,8 @@ export const MACHINES: readonly MachineMeta[] = [
     accent: 'yellow',
     icon: LockKeyhole,
     states: ['locked', 'unlocked', 'opened', 'alarm'],
-    events: ['CODE', 'OPEN', 'CLOSE', 'LOCK', 'RESET'],
-    concepts: ['payload guards', 'branching', 'attempts'],
+    events: ['PRESS', 'CODE', 'OPEN', 'CLOSE', 'LOCK', 'RESET'],
+    concepts: ['payload guards', 'branching', 'attempts', 'context buffer'],
   },
   {
     slug: 'network',
