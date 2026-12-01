@@ -955,11 +955,7 @@ export class AsyncInterpreter<
 
                 return this.__performTransitions(from, ...transitions);
               },
-              {
-                equals: (a, b) => a.event.type === b.event.type,
-                id: `${id}::on`,
-                firstTime: false,
-              },
+              { equals: (a, b) => a.event.type === b.event.type, id: `${id}::on` },
             );
           }
 
@@ -1005,7 +1001,6 @@ export class AsyncInterpreter<
                   return true;
                 },
                 id: `${id}::contexts`,
-                firstTime: false,
               },
             );
           }

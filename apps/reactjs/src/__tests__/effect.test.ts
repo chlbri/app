@@ -1,4 +1,4 @@
-import { interpret } from '@bemedev/app';
+import { deepEqual, interpret } from '@bemedev/app';
 import { useService } from '@bemedev/app-reactjs';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vite-plus/test';
@@ -49,42 +49,37 @@ describe('#01 => effect fn subscription', () => {
   test('#07 => stops the service', () => act(() => service.stop()));
 });
 
-describe('#02 => effect firstTime option', () => {
-  describe('#00 => firstTime defaults to true', () => {
-    const service = createService();
-    const fn = vi.fn();
+describe('#02 => effect receives the initial state once', () => {
+  const service = createService();
+  const fn = vi.fn();
+  const equals = (a: any, b: any) => deepEqual(a.value, b.value);
 
-    renderHook(() => useService(service).effect({ fn, equals: () => true }));
+  renderHook(() => useService(service).effect({ fn, equals }));
 
-    test('#00 => does not call fn on mount', () => {
-      expect(fn).not.toHaveBeenCalled();
-    });
-
-    test('#01 => starts the service', () => act(() => service.start()));
-
-    test('#02 => calls fn once for the first flush, then equals wins', () => {
-      expect(fn).toHaveBeenCalledTimes(1);
-    });
-
-    test('#03 => stops the service', () => act(() => service.stop()));
+  test('#00 => does not call fn on mount', () => {
+    expect(fn).not.toHaveBeenCalled();
   });
 
-  describe('#01 => firstTime false', () => {
-    const service = createService();
-    const fn = vi.fn();
+  test('#01 => starts the service', () => act(() => service.start()));
 
-    renderHook(() =>
-      useService(service).effect({ fn, firstTime: false, equals: () => true }),
-    );
-
-    test('#00 => starts the service', () => act(() => service.start()));
-
-    test('#01 => skips the first flush and never notifies', () => {
-      expect(fn).not.toHaveBeenCalled();
-    });
-
-    test('#02 => stops the service', () => act(() => service.stop()));
+  test('#02 => calls fn once with the initial idle state', () => {
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn.mock.lastCall?.[0].value).toBe('idle');
   });
+
+  test('#03 => starting again does not replay the initial state', () => {
+    act(() => service.start());
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  test('#04 => sends START event', () => act(() => service.send('START')));
+
+  test('#05 => calls fn again when the value changes', () => {
+    expect(fn).toHaveBeenCalledTimes(2);
+    expect(fn.mock.lastCall?.[0].value).toEqual({ active: 'speed_low' });
+  });
+
+  test('#06 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#03 => effect equals option', () => {
@@ -95,7 +90,6 @@ describe('#03 => effect equals option', () => {
   renderHook(() =>
     useService(service).effect({
       fn,
-      firstTime: false,
       equals: (a, b) => a.context.count === b.context.count,
     }),
   );
@@ -229,7 +223,7 @@ describe('#07 => effect option forwarding', () => {
   const fn = vi.fn();
   const equals = (a: any, b: any) => a.context.count === b.context.count;
 
-  renderHook(() => useService(service).effect({ fn, equals, firstTime: false }));
+  renderHook(() => useService(service).effect({ fn, equals }));
 
   test('#00 => subscribes with fn and forwards the options', () => {
     const call = subscribe.mock.calls.find(
@@ -237,6 +231,6 @@ describe('#07 => effect option forwarding', () => {
     );
 
     expect(call).toBeDefined();
-    expect(call?.[1]).toEqual({ equals, firstTime: false });
+    expect(call?.[1]).toEqual({ equals });
   });
 });

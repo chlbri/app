@@ -33,17 +33,15 @@ class Subscriber<const Ct extends Contract = Contract> extends SubscriberBase<
    * @param equals - Function to compare two state instances for equality.
    * @param _id - Unique identifier for the subscriber.
    * @param events - The events list.
-   * @param firstTime - Initial trigger execution flag.
    */
   constructor(
     _subscriber: FnMapR<Ct, void>,
     equals: (a: State<Ct>, b: State<Ct>) => boolean = equal,
     private _id?: string,
     events: string[] = [],
-    public firstTime?: boolean,
   ) {
     const subscriber = Subscriber.transformSub<Ct>(_subscriber, events);
-    super(subscriber, undefined, equals, firstTime);
+    super(subscriber, undefined, equals);
   }
 
   /**
@@ -95,10 +93,6 @@ export type SubscriberOptions<Ct extends Contract = Contract> = {
    * Optional equality comparator function.
    */
   equals?: (a: State<Ct>, b: State<Ct>) => boolean;
-  /**
-   * Optional initial trigger flag.
-   */
-  firstTime?: boolean;
 };
 
 /**
@@ -132,11 +126,5 @@ export const createSubscriber: CreateSubscriber_F = (
   options,
   ...events
 ) => {
-  return new Subscriber(
-    subscriber,
-    options?.equals,
-    options?.id,
-    events,
-    options?.firstTime,
-  );
+  return new Subscriber(subscriber, options?.equals, options?.id, events);
 };

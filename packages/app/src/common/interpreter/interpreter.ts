@@ -1,4 +1,3 @@
-import type { EventArgObject, EventObject } from '@bemedev/app-contract';
 import type {
   ActivityConfig,
   AlwaysConfig,
@@ -7,12 +6,15 @@ import type {
   ContractEvents,
   ContractPContext,
   ContractTags,
+  EventArgObject,
+  EventObject,
   Pausable,
   State,
   StateExtended,
   TransitionConfig,
   WorkingStatus,
 } from '@bemedev/app-contract';
+import type { AllowedNames, StateValue } from '@bemedev/app-contract/bemedev';
 import {
   _any,
   isDefined,
@@ -20,7 +22,6 @@ import {
   toArray,
   type Fn,
 } from '@bemedev/app-contract/bemedev';
-import type { AllowedNames, StateValue } from '@bemedev/app-contract/bemedev';
 import { byKey2, merge2 } from '@bemedev/app-options/internal';
 import type { AnyMachine } from '@bemedev/app-plugins';
 import { type MachineType } from '@bemedev/app-plugins';
@@ -114,6 +115,11 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    * The current working status of this interpreter service of type {@linkcode WorkingStatus}.
    */
   private __status: WorkingStatus = 'idle';
+
+  /**
+   * Whether the interpreter has already performed its first start.
+   */
+  private __hasStarted = false;
 
   /**
    * Public accessor for the current working status of type {@linkcode WorkingStatus}.
@@ -924,7 +930,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    */
   protected __flush = () => {
     const all = [...this.__innerSubscribers, ...this.__subscribers];
-    all.forEach(({ fn }) => fn(this.__state));
+    all.forEach(({ fn }) => fn(Object.freeze(this.__cloneState)));
   };
 
   /**
@@ -1034,6 +1040,13 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    * Starts the interpreter service, initializing children, pausable services, and entry actions.
    */
   start = () => {
+    if (!this.__hasStarted) {
+      this.__hasStarted = true;
+      this.__subscribers.forEach(({ emitInitial }) =>
+        emitInitial(Object.freeze(this.__cloneState)),
+      );
+    }
+
     this.__setStatus('starting');
     this.__collectChildren();
     this.__collectPausables();
@@ -1182,6 +1195,10 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   /**
    * Subscribes a listener to state changes of this interpreter.
    *
+   * The subscription is seeded with the current state, so it observes changes
+   * that happen after registration. Existing subscribers receive the initial
+   * state once when the interpreter starts for the first time.
+   *
    * @param _subscriber - Subscriber callback function.
    * @param options - Subscription configuration options.
    *
@@ -1198,6 +1215,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     if (find) return find;
 
     const subscriber = createSubscriber<Ct>(_subscriber, options, ...events);
+    subscriber.seed(this.__state);
     this.__subscribers.add(subscriber as any);
     return subscriber as any;
   };
@@ -1212,7 +1230,14 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    */
   protected __subscribe: AddSubscriber_F<Ct> = (_subscriber, options) => {
     const events = this.__machine.eventsList;
+    const id = options?.id;
+    const find = id
+      ? Array.from(this.__innerSubscribers).find(f => f.id === id)
+      : undefined;
+    if (find) return find;
+
     const subscriber = createSubscriber<Ct>(_subscriber, options, ...events);
+    subscriber.seed(this.__state);
     this.__innerSubscribers.add(subscriber as any);
     return subscriber as any;
   };

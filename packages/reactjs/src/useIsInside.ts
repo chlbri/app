@@ -37,7 +37,6 @@ export function useIsInside<const Ct extends Contract = Contract>(service: {
         listener => {
           const { unsubscribe } = service.subscribe(listener, {
             equals: (first, next) => deepEqual(first.value, next.value),
-            firstTime: true,
           });
 
           return unsubscribe;

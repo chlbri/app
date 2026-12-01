@@ -93,14 +93,39 @@ export class SubscriberBase<T, R = T> implements Disposable, AsyncDisposable {
    * @param _subscriber - Subscriber callback function of type {@linkcode Subscriber_F}.
    * @param _selector - Optional selector function of type {@linkcode Selector_F}.
    * @param __equals - Optional equality comparator function of type {@linkcode Equals_F}.
-   * @param __firstTime - Whether the subscriber has not emitted yet.
    */
   constructor(
     protected _subscriber: Subscriber_F<T>,
     protected _selector: Selector_F<T, R> = identity as any,
     protected __equals: Equals_F<R> = deepEqual,
-    private __firstTime = true,
   ) {}
+
+  /**
+   * Sets the value used as the comparison baseline without notifying the
+   * subscriber.
+   *
+   * Interpreters seed a subscriber with the current state so that the
+   * subscription observes only changes that happen after registration.
+   *
+   * @param value - Baseline value of type `T`.
+   */
+  seed = (value: T) => {
+    this.__currenValue = value;
+    this.__previousValue = undefined;
+  };
+
+  /**
+   * Emits the provided value once as the initial observation.
+   *
+   * The value also becomes the comparison baseline for later notifications.
+   *
+   * @param value - Initial value of type `T`.
+   */
+  emitInitial = (value: T) => {
+    this.seed(value);
+    if (this.__cannotPerform) return;
+    return this._subscriber(value);
+  };
 
   /**
    * Protected getter indicating whether the subscriber is prevented from performing actions.
@@ -121,13 +146,12 @@ export class SubscriberBase<T, R = T> implements Disposable, AsyncDisposable {
     const previous = this.__currenValue;
     this.__previousValue = previous;
     this.__currenValue = currenValue;
-    if (this.__firstTime) {
-      this.__firstTime = false;
-      return this._subscriber(this.__currenValue);
-    }
+
     if (this.__cannotPerform) return;
 
-    if (previous === undefined) return;
+    if (previous === undefined) {
+      return this._subscriber(this.__currenValue);
+    }
 
     const _equals = this.__equals(
       this._selector(previous),

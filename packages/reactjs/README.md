@@ -160,17 +160,19 @@ When `hook` is omitted, `hooks.Wrapper` keeps a single `(data)` render argument.
 ### `hooks.effect(options?)`
 
 Subscribes callbacks to the service through React effects. The `fn` option is
-subscribed with the provided `equals` and `firstTime` options and cleaned up when the
-component unmounts; the optional `hook` option runs whenever its reference changes.
+subscribed with the provided `equals` option and cleaned up when the component
+unmounts; the optional `hook` option runs whenever its reference changes.
+
+A subscriber registered before the first `service.start()` receives the initial state
+once at that start. Afterward it observes only changes that happen **after** the
+subscription. Read `service.state` whenever you need the current value without
+waiting for a transition.
 
 ```tsx
 function Tracker() {
   const hooks = useService(service);
 
-  hooks.effect({
-    fn: next => console.log('next state', next.value),
-    firstTime: true,
-  });
+  hooks.effect({ fn: next => console.log('next state', next.value) });
 
   return null;
 }

@@ -1,8 +1,8 @@
 import { useRouteContext } from '@tanstack/react-router';
 import { Boxes, CheckCircle2, Play, RotateCcw, Timer, XCircle } from 'lucide-react';
-import { useEffect } from 'react';
 
 import { CodeBlock } from '#/ui/components/CodeBlock';
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
 import { PLAYGROUND_CONFIG } from '../../-data';
@@ -22,7 +22,7 @@ import { TransitionLog } from './TransitionLog';
 
 export const Playground: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
-  useEffect(service.start, [service]);
+  useStartMachine(service);
 
   return (
     <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]'>

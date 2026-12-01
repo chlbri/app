@@ -39,10 +39,7 @@ export function useState<const Ct extends Contract = Contract, T = State<Ct>>(
 
   return useSync(
     listener => {
-      const { unsubscribe } = service.subscribe(listener, {
-        equals: stateEquals,
-        firstTime: true,
-      });
+      const { unsubscribe } = service.subscribe(listener, { equals: stateEquals });
 
       return unsubscribe;
     },

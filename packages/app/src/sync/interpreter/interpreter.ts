@@ -1,8 +1,8 @@
-import type { Contract } from '@bemedev/app-contract';
 import type {
   AlwaysConfig,
   AsyncEmitterFunction,
   ChildConfig,
+  Contract,
   ContractEvents,
   DelayedTransitions,
   EmitterConfig,
@@ -24,9 +24,9 @@ import { recompose } from '@bemedev/decompose';
 import { createScheduler } from '@bemedev/scheduler/sync';
 import equal from 'fast-deep-equal';
 
-import { type ExtendedActionsParams } from '#common/interpreter';
 import {
   type ExecuteActivity_F,
+  type ExtendedActionsParams,
   type InterpretArgs,
   type Mode,
 } from '#common/interpreter';
@@ -41,7 +41,6 @@ import type {
   AddSubscriber_F,
   AnyInterpreter,
 } from '../../common/interpreter/types';
-import { createSubscriber } from '../../common/subscriber';
 import type { SyncAddOptions_F } from '../machine';
 import type { SyncMachine } from '../machine/machine';
 import type {
@@ -619,29 +618,6 @@ export class SyncInterpreter<
   };
 
   /**
-   * Subscribes a listener to state and context updates of this interpreter.
-   *
-   * @param _subscriber - The subscriber callback function.
-   * @param options - Subscription configuration options.
-   *
-   * @returns The created subscriber object, or the existing one with the same id.
-   *
-   * @see -- type {@linkcode AddSubscriber_F}
-   */
-  subscribe: AddSubscriber_F<Ct> = (_subscriber, options) => {
-    const events = this.machine.eventsList;
-    const id = options?.id;
-    const find = id
-      ? Array.from(this.__subscribers).find(f => f.id === id)
-      : undefined;
-    if (find) return find;
-
-    const subscriber = createSubscriber<Ct>(_subscriber, options, ...events);
-    this.__subscribers.add(subscriber as any);
-    return subscriber as any;
-  };
-
-  /**
    * Pre-processes an event send operation to compute state transition results.
    *
    * @param event - The event argument of type {@linkcode EventArgObject}.
@@ -790,11 +766,7 @@ export class SyncInterpreter<
 
                 return this.__performTransitions(...transitions);
               },
-              {
-                equals: (a, b) => a.event.type === b.event.type,
-                id: `${id}::on`,
-                firstTime: false,
-              },
+              { equals: (a, b) => a.event.type === b.event.type, id: `${id}::on` },
             );
           }
 
@@ -840,7 +812,6 @@ export class SyncInterpreter<
                   return true;
                 },
                 id: `${id}::contexts`,
-                firstTime: false,
               },
             );
           }

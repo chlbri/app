@@ -11,21 +11,9 @@ import type { FC } from '#types';
 export const TransitionLog: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
   const hooks = useService(service);
-  const [logs, setLogs] = useState<string[]>([]);
-
-  hooks.effect({
-    fn: useCallback(({ value }) => {
-      setLogs(entries => [
-        `${new Date().toLocaleTimeString()} — state: ${value}`,
-        ...entries,
-      ]);
-    }, []),
-
-    equals: useCallback((a, b) => deepEqual(a.value, b.value), []),
-  });
 
   return (
-    <div className='border-mono-line bg-mono-bg rounded-lg border p-3'>
+    <div className='border-mono-line bg-mono-bg rounded-lg border px-3 py-1'>
       <div className='text-mono-comment text-2xs mb-1.5 flex items-center gap-1.5 font-mono'>
         <Layers className='size-3' /> transitions observed
       </div>
@@ -35,20 +23,43 @@ export const TransitionLog: FC = () => {
         aria-atomic='false'
         className='text-2xs space-y-0.5 font-mono leading-snug'
       >
-        {logs.length === 0 && (
-          <span className='text-mono-comment'>waiting for events…</span>
-        )}
-        {logs.slice(0, 5).map((entry, i) => (
-          <div
-            key={`${entry}-${i}`}
-            className={cn(
-              'truncate text-3xs md:text-xs',
-              i === 0 ? 'text-mono-orange-light' : 'text-mono-comment',
-            )}
-          >
-            {entry}
-          </div>
-        ))}
+        <hooks.Wrapper
+          hook={() => {
+            const [logs, setLogs] = useState<string[]>([]);
+
+            hooks.effect({
+              fn: useCallback(({ value }) => {
+                setLogs(entries => [
+                  `${new Date().toLocaleTimeString()} — state: ${value}`,
+                  ...entries,
+                ]);
+              }, []),
+
+              equals: useCallback((a, b) => deepEqual(a.value, b.value), []),
+            });
+
+            return logs;
+          }}
+        >
+          {(_, logs) => {
+            return logs.length === 0 ? (
+              <span className='text-mono-comment'>waiting for events…</span>
+            ) : (
+              <div className='flex flex-col md:gap-[0.2rem]'>
+                {logs.slice(0, 5).map((children, i) => (
+                  <div
+                    key={`${children}-${i}`}
+                    className={cn(
+                      'truncate text-3xs md:text-xs',
+                      i === 0 ? 'text-mono-orange-light' : 'text-mono-comment',
+                    )}
+                    {...{ children }}
+                  />
+                ))}
+              </div>
+            );
+          }}
+        </hooks.Wrapper>
       </div>
     </div>
   );
