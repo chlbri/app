@@ -2,13 +2,14 @@
 name: update-docs
 description:
   Update `CHANGELOG.md` and `README.md` after a version upgrade by analyzing recent
-  git commits and comparing versions.
+  git commits and comparing versions, and sync the `homepage` field of every exported
+  package when `homepage.json` changes.
 ---
 
 # Update Docs
 
-Four-step workflow to keep `CHANGELOG.md` and `README.md` in sync after a version
-bump in `package.json`.
+Homepage sync plus four documentation steps to keep `CHANGELOG.md` and `README.md` in
+sync after a version bump in `package.json`.
 
 ## Required input
 
@@ -20,6 +21,14 @@ Before starting, explicitly define the target package directory.
   - `${PACKAGE_DIR}/README.md`
   - `${PACKAGE_DIR}/package.json`
 - If `PACKAGE_DIR` is missing, stop and ask for it.
+
+## Homepage source of truth
+
+- `.agents/skills/update-docs/homepage.json` holds the shared documentation URL.
+- When that file changes, [`steps/step0.md`](steps/step0.md) updates the `homepage`
+  field of **every exported package** listed in
+  `.agents/skills/bump-versions/packages.json`.
+- This is the only write allowed outside `${PACKAGE_DIR}`.
 
 ## Flags
 
@@ -47,7 +56,7 @@ Before starting, explicitly define the target package directory.
 
 ## Workflow
 
-Start at → [`steps/step1.md`](steps/step1.md)
+Start at → [`steps/step0.md`](steps/step0.md)
 
 ## NB
 

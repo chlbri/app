@@ -13,6 +13,9 @@ List every file that was modified and one-line reason:
 | `data.ts`  | Add new method                           |
 | `index.ts` | export \* from the new file `globals.ts` |
 
+If Step 0 ran, add one row per exported package whose `package.json` `homepage` was
+synchronised.
+
 ## 2. Commit message
 
 Output a ready-to-paste commit message. **Do not run it** — the user commits

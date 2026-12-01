@@ -1,6 +1,8 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
 
+export const CONSO = 30;
+
 /**
  * A launch sequence.
  *
@@ -15,7 +17,14 @@ export const rocketMachine = createMachine(
     states: {
       grounded: {
         tags: ['ground'],
-        on: { PREFLIGHT: { target: '/preflight', actions: 'prepare' } },
+        on: {
+          PREFLIGHT: {
+            target: '/preflight',
+            actions: 'prepare',
+            guards: 'readyToLaunch',
+          },
+          RESET: { target: '/grounded', actions: 'reset' },
+        },
       },
       preflight: {
         tags: ['busy', 'ground'],
@@ -28,12 +37,13 @@ export const rocketMachine = createMachine(
       countdown: {
         tags: ['busy', 'countdown'],
         activities: { TICK: 'decrement' },
-        after: { LAUNCH: '/launched', actions: 'ignite' },
+        after: { LAUNCH: { target: '/launched', actions: 'ignite' } },
         on: { ABORT: { target: '/aborted', actions: 'abort' } },
       },
       launched: {
         tags: ['flying', 'busy'],
         after: { SEPARATE: { target: '/orbit', actions: 'stage' } },
+        on: { SEPARATE: '/orbit' },
       },
 
       orbit: {
@@ -82,7 +92,7 @@ export const rocketMachine = createMachine(
 
       ignite: assign(({ context }) => ({
         ...context,
-        fuel: Math.max(context.fuel - 10, 0),
+        fuel: Math.max(context.fuel - CONSO, 0),
         message: 'Ignition. The machine leaves the pad.',
       })),
       stage: assign('message', () => 'Stage separation confirmed. Orbit achieved.'),
@@ -94,7 +104,11 @@ export const rocketMachine = createMachine(
         message: 'Vehicle back in the hangar. Sequence reset.',
       })),
     },
-    guards: { readyToLaunch: ({ context }) => context.countdown <= 0 },
+    guards: {
+      readyToLaunch: ({ context: { countdown, fuel } }) => {
+        return countdown <= 0 && fuel >= CONSO;
+      },
+    },
     delays: { READY: 1_500, TICK: 850 },
   }))
   .provideOptions((_, { _legacy }) => ({

@@ -1,6 +1,7 @@
 import type { FC } from '#types';
 import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
+import { cn } from 'cn';
 import {
   ArrowLeft,
   Flame,
@@ -10,6 +11,7 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { MachineFooter, useStartMachine } from '../-components/shared';
+import { CONSO } from './-machine';
 import type { RocketService } from './-service';
 
 type Props = { service: RocketService };
@@ -95,8 +97,14 @@ export const RocketPage: FC<Props> = ({ service }) => {
               </div>
 
               <div className='mt-7 space-y-3'>
-                <Wrapper selector={s => s.context.fuel}>
-                  {fuel => (
+                <Wrapper
+                  selector={s => {
+                    const fuel = s.context.fuel;
+                    const isNotEnough = fuel < CONSO;
+                    return { fuel, isNotEnough };
+                  }}
+                >
+                  {({ fuel, isNotEnough }) => (
                     <div>
                       <div className='text-2xs flex justify-between font-mono text-[#7c86a3]'>
                         <span>fuel</span>
@@ -104,7 +112,12 @@ export const RocketPage: FC<Props> = ({ service }) => {
                       </div>
                       <div className='mt-1 h-2 overflow-hidden rounded-full bg-[#1a2133]'>
                         <div
-                          className='from-mono-orange to-mono-yellow h-full rounded-full bg-linear-to-r transition-all'
+                          className={cn(
+                            'h-full rounded-full bg-linear-to-r transition-all',
+                            isNotEnough
+                              ? 'bg-red-500'
+                              : 'from-mono-orange to-mono-yellow',
+                          )}
                           style={{ width: `${fuel}%` }}
                         />
                       </div>
@@ -114,16 +127,25 @@ export const RocketPage: FC<Props> = ({ service }) => {
 
                 <div className='flex flex-wrap gap-2'>
                   <Wrapper
-                    selector={s =>
-                      !['grounded', 'aborted'].includes(s.value as string)
-                    }
+                    selector={({ value, context }) => {
+                      const disabled = !['grounded', 'aborted'].includes(
+                        String(value),
+                      );
+                      const isNotEnough = context.fuel < CONSO;
+                      return { disabled, isNotEnough };
+                    }}
                   >
-                    {disabled => (
+                    {({ disabled, isNotEnough }) => (
                       <button
                         type='button'
                         onClick={() => service.send('PREFLIGHT')}
                         disabled={disabled}
-                        className='bg-mono-orange cursor-pointer rounded-xl px-4 py-2.5 font-mono text-xs font-bold text-[#080b14] transition hover:bg-[#ffad4d] disabled:cursor-not-allowed disabled:opacity-30'
+                        className={cn(
+                          'cursor-pointer rounded-xl px-4 py-2.5 font-mono text-xs font-bold text-[#080b14] transition disabled:cursor-not-allowed disabled:opacity-30',
+                          isNotEnough
+                            ? 'bg-red-300 hover:bg-red-400'
+                            : 'bg-mono-orange hover:bg-[#ffad4d]',
+                        )}
                       >
                         BEGIN PREFLIGHT
                       </button>
