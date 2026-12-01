@@ -328,7 +328,17 @@ export const MACHINES: readonly MachineMeta[] = [
       'alive.attacking',
       'dead',
     ],
-    events: ['MOVE', 'STOP', 'JUMP', 'LAND', 'ATTACK', 'HIT', 'HEAL', 'REVIVE'],
+    events: [
+      'MOVE',
+      'RETURN',
+      'JUMP',
+      'LAND',
+      'ATTACK',
+      'REFILL',
+      'HIT',
+      'HEAL',
+      'REVIVE',
+    ],
     concepts: ['hierarchy', 'entry actions', 'guards'],
   },
   {

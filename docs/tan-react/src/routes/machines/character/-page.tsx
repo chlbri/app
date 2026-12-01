@@ -274,11 +274,11 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                     {disabled => (
                       <button
                         type='button'
-                        onClick={() => service.send('STOP')}
+                        onClick={() => service.send('RETURN')}
                         disabled={disabled}
                         className='cursor-pointer rounded-xl border border-[#3a2f48] py-2.5 font-mono text-xs transition hover:bg-[#22182f] disabled:cursor-not-allowed disabled:opacity-30'
                       >
-                        STOP
+                        RETURN
                       </button>
                     )}
                   </Wrapper>
@@ -329,6 +329,22 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                         className='bg-mono-green inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#0d0a12] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
                       >
                         <Swords className='h-4 w-4' /> ATTACK
+                      </button>
+                    )}
+                  </Wrapper>
+                  <Wrapper
+                    selector={({ value, context }) =>
+                      statePathOf(value) === 'dead' || context.stamina >= 100
+                    }
+                  >
+                    {disabled => (
+                      <button
+                        type='button'
+                        onClick={() => service.send('REFILL')}
+                        disabled={disabled}
+                        className='text-mono-yellow inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#4c4a2a] bg-[#242112] py-2.5 font-mono text-xs transition hover:bg-[#2f2b18] disabled:cursor-not-allowed disabled:opacity-30'
+                      >
+                        <Zap className='h-4 w-4' /> REFILL
                       </button>
                     )}
                   </Wrapper>

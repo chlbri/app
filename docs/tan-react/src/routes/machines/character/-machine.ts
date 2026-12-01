@@ -22,6 +22,7 @@ export const characterMachine = createMachine(
             { target: '/alive/idle', actions: 'wound' },
           ],
           HEAL: { target: '/alive/idle', actions: 'heal' },
+          REFILL: { actions: 'refill' },
         },
         states: {
           idle: {
@@ -35,7 +36,7 @@ export const characterMachine = createMachine(
           moving: {
             tags: ['grounded'],
             on: {
-              STOP: '/alive/idle',
+              RETURN: '/alive/idle',
               JUMP: '/alive/jumping',
               ATTACK: { guards: 'canAttack', target: '/alive/attacking' },
             },
@@ -69,12 +70,13 @@ export const characterMachine = createMachine(
     }),
     eventsMap: type({
       MOVE: 'never',
-      STOP: 'never',
+      RETURN: 'never',
       JUMP: 'never',
       LAND: 'never',
       ATTACK: 'never',
       HIT: 'never',
       HEAL: 'never',
+      REFILL: 'never',
       REVIVE: 'never',
     }),
     sync: true,
@@ -103,6 +105,11 @@ export const characterMachine = createMachine(
       ...context,
       hp: Math.min(100, context.hp + 30),
       message: 'Potion consumed. +30 HP.',
+    })),
+    refill: assign(({ context }) => ({
+      ...context,
+      stamina: context.stamina + 30,
+      message: 'Stamina refilled. Ready for another strike.',
     })),
     revive: assign(({ context }) => ({
       ...context,

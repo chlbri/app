@@ -210,6 +210,9 @@ describe('#12 => character', () => {
     expect(service.value).toEqual({ alive: 'attacking' });
     await wait(950);
     expect(service.context.xp).toBe(25);
+    service.send('REFILL');
+    expect(service.context.stamina).toBe(100);
+    expect(service.context.hp).toBe(100);
     service.send('HIT');
     service.send('HIT');
     service.send('HIT');
