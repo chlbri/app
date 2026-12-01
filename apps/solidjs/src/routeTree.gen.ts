@@ -9,8 +9,8 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root';
-import { Route as IndexRouteImport } from './routes/index';
 import { Route as CounterRouteImport } from './routes/counter';
+import { Route as IndexRouteImport } from './routes/index';
 import { Route as TrafficRouteImport } from './routes/traffic';
 
 const IndexRoute = IndexRouteImport.update({
@@ -94,8 +94,9 @@ export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>();
 
-import type { getRouter } from './router.tsx';
 import type { createStart } from '@tanstack/solid-start';
+
+import type { getRouter } from './router.tsx';
 declare module '@tanstack/solid-start' {
   interface Register {
     ssr: true;

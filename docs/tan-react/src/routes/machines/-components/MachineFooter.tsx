@@ -56,11 +56,11 @@ export const MachineFooter: FC<{ previous: MachineLink; next: MachineLink }> = (
           to={next.to}
           className='group hover:border-mono-orange-light/40 flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-2 pl-6 text-right transition hover:bg-white/6'
         >
-          <span className='min-w-0'>
-            <span className='text-mono-comment text-2xs block font-mono tracking-widest uppercase'>
+          <span className='flex min-w-0 flex-col text-start'>
+            <span className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
               Next machine
             </span>
-            <span className='text-mono-fg block truncate font-sans text-sm font-semibold'>
+            <span className='text-mono-fg truncate font-sans text-sm font-semibold'>
               {next.title}
             </span>
           </span>

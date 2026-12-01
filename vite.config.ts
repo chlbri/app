@@ -26,7 +26,7 @@ export default defineConfig({
       'publish',
       'publish_npm',
       'lib',
-      '**/route.gen.ts',
+      '**/routeTree.gen.ts',
     ],
   },
 
