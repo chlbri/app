@@ -14,17 +14,19 @@ to add another machine without breaking its conventions.
 
 ## What exists today
 
-| Concern               | Location                                                    |
-| --------------------- | ----------------------------------------------------------- |
-| Example machines (20) | `docs/tan-react/src/routes/machines/<slug>/-machine.ts`     |
-| Machine services      | `docs/tan-react/src/routes/machines/<slug>/-service.ts`     |
-| Page components       | `docs/tan-react/src/routes/machines/<slug>/-page.tsx`       |
-| Machine routes        | `docs/tan-react/src/routes/machines/<slug>/index.tsx`       |
-| Shared page helpers   | `docs/tan-react/src/routes/machines/-components/shared.tsx` |
-| Gallery metadata      | `docs/tan-react/src/machines/catalog.ts`                    |
-| Gallery index         | `docs/tan-react/src/routes/machines/index.tsx`              |
-| Unknown-slug fallback | `docs/tan-react/src/routes/machines/$machineId.tsx`         |
-| Site core machines    | `docs/tan-react/src/machines/docs/docs.ts` and `roadmap.ts` |
+| Concern               | Location                                                           |
+| --------------------- | ------------------------------------------------------------------ |
+| Example machines (20) | `docs/tan-react/src/routes/machines/<slug>/-machine.ts`            |
+| Machine services      | `docs/tan-react/src/routes/machines/<slug>/-service.ts`            |
+| Page components       | `docs/tan-react/src/routes/machines/<slug>/-page.tsx`              |
+| Machine routes        | `docs/tan-react/src/routes/machines/<slug>/index.tsx`              |
+| Shared machine hook   | `docs/tan-react/src/ui/helpers.ts` (`useStartMachine`)             |
+| Machines layout route | `docs/tan-react/src/routes/machines/route.tsx`                     |
+| Layout footer         | `docs/tan-react/src/routes/machines/-components/MachineFooter.tsx` |
+| Gallery metadata      | `docs/tan-react/src/machines/catalog.ts`                           |
+| Gallery index         | `docs/tan-react/src/routes/machines/index.tsx`                     |
+| Unknown-slug fallback | `docs/tan-react/src/routes/machines/$machineId.tsx`                |
+| Site core machines    | `docs/tan-react/src/machines/docs/docs.ts` and `roadmap.ts`        |
 
 Each example lives in one folder named after its slug. The `-` prefix on
 `-machine.ts`, `-service.ts` and `-page.tsx` keeps TanStack Router from generating
@@ -212,9 +214,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Play } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { ExampleService } from './-service';
 
 type Props = { service: ExampleService };
@@ -227,34 +229,30 @@ export const ExamplePage: FC<Props> = ({ service }) => {
   const message = hooks.state({ selector: s => s.context.message });
 
   return (
-    <>
-      <div className='bg-[#0b1114] px-4 py-10 text-[#e8f6fb] sm:px-8'>
-        <div className='mx-auto max-w-6xl'>
-          <Link
-            to='/machines'
-            className='inline-flex items-center gap-2 font-mono text-xs text-[#8fb4c2]'
-          >
-            <ArrowLeft className='h-3.5 w-3.5' /> All machines
-          </Link>
+    <div className='bg-[#0b1114] px-4 py-10 text-[#e8f6fb] sm:px-8'>
+      <div className='mx-auto max-w-6xl'>
+        <Link
+          to='/machines'
+          className='inline-flex items-center gap-2 font-mono text-xs text-[#8fb4c2]'
+        >
+          <ArrowLeft className='h-3.5 w-3.5' /> All machines
+        </Link>
 
-          <h1 className='mt-8 font-sans text-5xl font-extrabold'>
-            A page shaped like its machine.
-          </h1>
-          <p className='mt-2 font-mono text-xs'>state: {state}</p>
-          <p className='mt-2 text-sm'>{message}</p>
+        <h1 className='mt-8 font-sans text-5xl font-extrabold'>
+          A page shaped like its machine.
+        </h1>
+        <p className='mt-2 font-mono text-xs'>state: {state}</p>
+        <p className='mt-2 text-sm'>{message}</p>
 
-          <button
-            type='button'
-            onClick={() => service.send('START')}
-            className='mt-6 inline-flex items-center gap-2 rounded-xl bg-[#66d9ef] px-4 py-3 font-mono text-sm font-bold text-[#071820]'
-          >
-            <Play className='h-4 w-4' /> START
-          </button>
-        </div>
+        <button
+          type='button'
+          onClick={() => service.send('START')}
+          className='mt-6 inline-flex items-center gap-2 rounded-xl bg-[#66d9ef] px-4 py-3 font-mono text-sm font-bold text-[#071820]'
+        >
+          <Play className='h-4 w-4' /> START
+        </button>
       </div>
-
-      <MachineFooter slug='example' />
-    </>
+    </div>
   );
 };
 ```
@@ -271,7 +269,8 @@ Page rules:
   cream, terminal green, neon vending glass, bank screens, an elevator shaft, paper
   receipts, a launch pad, an RPG HUD, an appliance drum, a sky scene, and a kanban
   board.
-- Always finish with `<MachineFooter slug='<slug>' />`.
+- Never render `MachineFooter` from a page; the `/machines` layout route
+  (`src/routes/machines/route.tsx`) adds it to every machine detail page.
 
 ## Step 6 — create the route
 
@@ -358,7 +357,7 @@ node -e "const {spawn}=require('child_process'); const p=spawn('node',['.output/
 - [ ] Page has a visual identity derived from the machine, not a shared card.
 - [ ] Route uses `context: () => ({ machineService: create...Service() })`.
 - [ ] `head` metadata is set.
-- [ ] `MachineFooter` closes the page.
+- [ ] Page omits `MachineFooter`; the `/machines` layout route renders it.
 - [ ] Type-check, machine tests and production build pass.
 
 ## Known unrelated test issue

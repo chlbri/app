@@ -11,9 +11,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { AtmService } from './-service';
 
 /**
@@ -352,8 +352,6 @@ export const AtmPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='atm' />
     </>
   );
 };

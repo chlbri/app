@@ -10,9 +10,9 @@ import {
   Timer,
 } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { PomodoroService } from './-service';
 
 /**
@@ -285,8 +285,6 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='pomodoro' />
     </>
   );
 };

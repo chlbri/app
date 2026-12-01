@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { DoorLockService } from './-service';
 
 /**
@@ -295,8 +295,6 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='door-lock' />
     </>
   );
 };

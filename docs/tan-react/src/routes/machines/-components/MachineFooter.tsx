@@ -1,40 +1,13 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useEffect } from 'react';
 
 import { getMachineNeighbours } from '#/machines/catalog';
 import type { FC } from '#types';
 
 /**
- * Structural contract for a route-owned machine service.
- *
- * The gallery only needs the current status plus lifecycle methods to start
- * and stop a session around the component lifetime.
- */
-type ManagedService = { status: string; start: () => void; stop: () => void };
-
-// const RUNNING = new Set(['started', 'busy', 'working', 'paused', 'sending', 'idle']);
-
-/**
- * Starts a route-owned service on mount and stops it on unmount.
- *
- * The service is created by the route's `beforeLoad` and lives in the route
- * context, so navigation creates and destroys a complete machine session.
- *
- * @param service - Route-owned service to start on mount and stop on unmount.
- *
- * @see -- type {@linkcode ManagedService}
- */
-export const useStartMachine = (service: ManagedService) => {
-  useEffect(() => {
-    service.start();
-    return service.stop;
-  }, [service]);
-};
-
-/**
  * Neutral previous/next navigation shared by every machine page.
- * Placed after each themed page so the site-wide chrome stays consistent.
+ * Rendered by the `/machines` layout route so the site-wide chrome stays
+ * consistent across all machine routes.
  *
  * @param props - Component props.
  * @param props.slug - Machine slug used to resolve its gallery neighbours.

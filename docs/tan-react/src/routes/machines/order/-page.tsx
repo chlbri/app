@@ -12,9 +12,9 @@ import {
   Warehouse,
 } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { OrderService } from './-service';
 
 /**
@@ -307,8 +307,6 @@ export const OrderPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='order' />
     </>
   );
 };

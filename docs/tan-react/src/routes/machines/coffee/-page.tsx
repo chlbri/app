@@ -2,9 +2,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Coffee, Droplets, Power, Sparkles, X } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { CoffeeService } from './-service';
 
 /**
@@ -321,8 +321,6 @@ export const CoffeePage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='coffee' />
     </>
   );
 };

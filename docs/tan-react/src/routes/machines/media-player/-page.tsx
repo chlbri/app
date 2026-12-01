@@ -12,9 +12,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { MediaPlayerService } from './-service';
 import { trackAt } from './-tracks';
 
@@ -377,8 +377,6 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='media-player' />
     </>
   );
 };

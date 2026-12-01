@@ -2,9 +2,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { AlertTriangle, ArrowLeft, RotateCcw } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { TrafficLightService } from './-service';
 
 /**
@@ -253,8 +253,6 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='traffic-light' />
     </>
   );
 };

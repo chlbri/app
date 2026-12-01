@@ -8,7 +8,6 @@ import { useEffect } from 'react';
  */
 type ManagedService = { status: string; start: () => void; stop: () => void };
 
-
 /**
  * Starts a route-owned service on mount and stops it on unmount.
  *

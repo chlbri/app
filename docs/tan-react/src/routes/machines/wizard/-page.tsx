@@ -10,9 +10,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { WizardService } from './-service';
 
 /**
@@ -426,8 +426,6 @@ export const WizardPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='wizard' />
     </>
   );
 };

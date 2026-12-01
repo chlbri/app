@@ -11,9 +11,9 @@ import {
   Undo2,
 } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { KanbanService } from './-service';
 
 /**
@@ -312,8 +312,6 @@ export const KanbanPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='kanban' />
     </>
   );
 };

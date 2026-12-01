@@ -12,9 +12,9 @@ import {
   Wind,
 } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { WashingService } from './-service';
 
 /**
@@ -373,8 +373,6 @@ export const WashingPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='washing' />
     </>
   );
 };

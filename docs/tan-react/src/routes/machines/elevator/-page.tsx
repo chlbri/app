@@ -8,9 +8,9 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { ElevatorService } from './-service';
 
 /**
@@ -291,8 +291,6 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='elevator' />
     </>
   );
 };

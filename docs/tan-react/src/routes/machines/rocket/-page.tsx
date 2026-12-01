@@ -10,9 +10,9 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import { CONSO } from './-machine';
 import type { RocketService } from './-service';
 
@@ -306,8 +306,6 @@ export const RocketPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='rocket' />
     </>
   );
 };

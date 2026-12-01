@@ -11,9 +11,9 @@ import {
   X,
 } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { CheckoutService } from './-service';
 
 /**
@@ -342,8 +342,6 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='checkout' />
     </>
   );
 };

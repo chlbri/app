@@ -2,9 +2,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Banknote, Coins, PackageCheck, RotateCcw } from 'lucide-react';
 
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
 
-import { MachineFooter, useStartMachine } from '../-components/shared';
 import type { VendingService } from './-service';
 
 /**
@@ -279,8 +279,6 @@ export const VendingPage: FC<Props> = ({ service }) => {
           </div>
         </div>
       </div>
-
-      <MachineFooter slug='vending' />
     </>
   );
 };
