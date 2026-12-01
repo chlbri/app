@@ -9,6 +9,7 @@ import { createWizardService } from './-service';
  */
 export const Route = createFileRoute('/machines/wizard/')({
   context: () => ({ machineService: createWizardService() }),
+  staticData: { title: 'Form wizard' },
   head: () => ({
     meta: [
       { title: 'Form wizard — machine examples' },

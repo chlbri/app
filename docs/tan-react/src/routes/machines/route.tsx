@@ -1,42 +1,72 @@
-import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router';
+import {
+  createFileRoute,
+  Outlet,
+  useRouter,
+  useRouterState,
+} from '@tanstack/react-router';
 
-import { getMachineMeta } from '#/machines/catalog';
-
+import type { MachineTo } from './-components/MachineFooter';
 import { MachineFooter } from './-components/MachineFooter';
 
+
+
 /**
- * Resolves the machine slug from a `/machines/<slug>` pathname.
- *
- * @param pathname - Current router pathname.
- *
- * @returns The slug of a known machine detail page, otherwise `undefined`.
- *
- * @see {@linkcode getMachineMeta}
+ * Matches a `/machines/<slug>` pathname and captures the slug.
  */
-const machineSlugFrom = (pathname: string) => {
-  const slug = /^\/machines\/([^/]+)\/?$/.exec(pathname)?.[1];
-  return slug && getMachineMeta(slug) ? slug : undefined;
+const MACHINE_PATH = /^\/machines\/([^/]+)\/?$/;
+
+/**
+ * Resolves the alphabetical previous and next machine routes for the current
+ * pathname.
+ *
+ * @returns The neighbouring machine links, or `undefined` values when the
+ * current pathname is not a machine detail page.
+ */
+const useHooks = () => {
+  const router = useRouter();
+  const pathname = useRouterState({ select: s => s.location.pathname });
+
+  const machines = Object.values(router.routesByPath)
+    .flatMap(route => {
+      const slug = MACHINE_PATH.exec(route.fullPath)?.[1];
+      const title = route.options.staticData?.title;
+      return slug && title
+        ? [{ slug, title, to: route.fullPath.replace(/\/$/, '') as MachineTo }]
+        : [];
+    })
+    .sort((a, b) => a.title.localeCompare(b.title, 'en'));
+
+  const slug = MACHINE_PATH.exec(pathname)?.[1];
+  const index = machines.findIndex(machine => machine.slug === slug);
+  const current = index >= 0;
+  const previous = current
+    ? machines[(index - 1 + machines.length) % machines.length]
+    : undefined;
+  const next = current ? machines[(index + 1) % machines.length] : undefined;
+
+  return { previous, next };
 };
 
 /**
  * Layout route for every page under `/machines`.
  *
- * Renders the child route outlet followed by the shared gallery footer. The
- * footer only appears on machine detail pages, where the first segment below
- * `/machines` resolves to a machine declared in the catalog.
+ * Reads the current pathname from the router state and collects the machine
+ * routes from the router's route map. Each machine route declares its display
+ * name through the TanStack `staticData` option, so the footer can navigate to
+ * the previous and next machine without importing a catalog.
+ *
+ * Routes are ordered alphabetically by name.
  *
  * @see {@linkcode MachineFooter}
  */
 export const Route = createFileRoute('/machines')({
-  component: function MachinesLayoutRoute() {
-    const slug = useRouterState({
-      select: state => machineSlugFrom(state.location.pathname),
-    });
+  component: () => {
+    const { previous, next } = useHooks();
 
     return (
       <>
         <Outlet />
-        {slug ? <MachineFooter slug={slug} /> : null}
+        {previous && next ? <MachineFooter previous={previous} next={next} /> : null}
       </>
     );
   },

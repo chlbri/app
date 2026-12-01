@@ -11,6 +11,7 @@ import { createCharacterService } from './-service';
  */
 export const Route = createFileRoute('/machines/character/')({
   context: () => ({ machineService: createCharacterService() }),
+  staticData: { title: 'Game character' },
   head: () => ({
     meta: [
       { title: 'Game character — machine examples' },

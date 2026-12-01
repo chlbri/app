@@ -10,6 +10,7 @@ import { createElevatorService } from './-service';
  */
 export const Route = createFileRoute('/machines/elevator/')({
   context: () => ({ machineService: createElevatorService() }),
+  staticData: { title: 'Elevator' },
   head: () => ({
     meta: [
       { title: 'Elevator — machine examples' },

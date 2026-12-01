@@ -10,6 +10,7 @@ import { createGarageDoorService } from './-service';
  */
 export const Route = createFileRoute('/machines/garage-door/')({
   context: () => ({ machineService: createGarageDoorService() }),
+  staticData: { title: 'Garage door' },
   head: () => ({
     meta: [
       { title: 'Garage door — machine examples' },

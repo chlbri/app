@@ -11,6 +11,7 @@ import { createAtmService } from './-service';
  */
 export const Route = createFileRoute('/machines/atm/')({
   context: () => ({ machineService: createAtmService() }),
+  staticData: { title: 'ATM' },
   head: () => ({
     meta: [
       { title: 'ATM — machine examples' },

@@ -10,6 +10,7 @@ import { createCoffeeService } from './-service';
  */
 export const Route = createFileRoute('/machines/coffee/')({
   context: () => ({ machineService: createCoffeeService() }),
+  staticData: { title: 'Coffee machine' },
   head: () => ({
     meta: [
       { title: 'Coffee machine — machine examples' },

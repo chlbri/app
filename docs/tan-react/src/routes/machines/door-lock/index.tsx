@@ -10,6 +10,7 @@ import { createDoorLockService } from './-service';
  */
 export const Route = createFileRoute('/machines/door-lock/')({
   context: () => ({ machineService: createDoorLockService() }),
+  staticData: { title: 'Door lock' },
   head: () => ({
     meta: [
       { title: 'Door lock — machine examples' },

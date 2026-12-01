@@ -9,6 +9,7 @@ import { createVendingService } from './-service';
  */
 export const Route = createFileRoute('/machines/vending/')({
   context: () => ({ machineService: createVendingService() }),
+  staticData: { title: 'Vending machine' },
   head: () => ({
     meta: [
       { title: 'Vending machine — machine examples' },

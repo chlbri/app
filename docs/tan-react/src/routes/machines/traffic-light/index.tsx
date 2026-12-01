@@ -10,6 +10,7 @@ import { createTrafficLightService } from './-service';
  */
 export const Route = createFileRoute('/machines/traffic-light/')({
   context: () => ({ machineService: createTrafficLightService() }),
+  staticData: { title: 'Traffic light' },
   head: () => ({
     meta: [
       { title: 'Traffic light — machine examples' },

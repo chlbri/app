@@ -9,6 +9,7 @@ import { createPomodoroService } from './-service';
  */
 export const Route = createFileRoute('/machines/pomodoro/')({
   context: () => ({ machineService: createPomodoroService() }),
+  staticData: { title: 'Pomodoro' },
   head: () => ({
     meta: [
       { title: 'Pomodoro — machine examples' },

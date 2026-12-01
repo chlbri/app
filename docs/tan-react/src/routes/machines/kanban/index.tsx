@@ -9,6 +9,7 @@ import { createKanbanService } from './-service';
  */
 export const Route = createFileRoute('/machines/kanban/')({
   context: () => ({ machineService: createKanbanService() }),
+  staticData: { title: 'Kanban ticket' },
   head: () => ({
     meta: [
       { title: 'Kanban ticket — machine examples' },

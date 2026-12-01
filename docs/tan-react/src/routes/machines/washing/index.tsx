@@ -9,6 +9,7 @@ import { createWashingService } from './-service';
  */
 export const Route = createFileRoute('/machines/washing/')({
   context: () => ({ machineService: createWashingService() }),
+  staticData: { title: 'Washing machine' },
   head: () => ({
     meta: [
       { title: 'Washing machine — machine examples' },

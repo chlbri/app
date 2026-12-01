@@ -2,6 +2,8 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowUpRight, Boxes, Layers3, MousePointerClick } from 'lucide-react';
 import { useState } from 'react';
 
+import { cn } from '#/ui/cn';
+
 import {
   ACCENT,
   FAMILY_META,
@@ -9,8 +11,7 @@ import {
   MACHINES,
   machinesOfFamily,
   type MachineFamily,
-} from '#/machines/catalog';
-import { cn } from '#/ui/cn';
+} from './-data';
 
 /**
  * Gallery index route at `/machines/`.
@@ -251,8 +252,7 @@ function MachineCard({
 
   return (
     <Link
-      to='/machines/$machineId'
-      params={{ machineId: machine.slug }}
+      to={`/machines/${machine.slug}`}
       className='group border-mono-line bg-mono-panel/60 hover:border-mono-orange-light/40 relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/40'
     >
       <span

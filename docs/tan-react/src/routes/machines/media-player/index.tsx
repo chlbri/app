@@ -9,6 +9,7 @@ import { createMediaPlayerService } from './-service';
  */
 export const Route = createFileRoute('/machines/media-player/')({
   context: () => ({ machineService: createMediaPlayerService() }),
+  staticData: { title: 'Media player' },
   head: () => ({
     meta: [
       { title: 'Media player — machine examples' },

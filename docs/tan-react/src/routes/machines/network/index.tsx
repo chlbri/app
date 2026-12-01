@@ -9,6 +9,7 @@ import { createNetworkService } from './-service';
  */
 export const Route = createFileRoute('/machines/network/')({
   context: () => ({ machineService: createNetworkService() }),
+  staticData: { title: 'Network handshake' },
   head: () => ({
     meta: [
       { title: 'Network handshake — machine examples' },

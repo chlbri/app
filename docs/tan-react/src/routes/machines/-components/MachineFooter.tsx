@@ -1,67 +1,71 @@
 import { Link } from '@tanstack/react-router';
+import type { FileRouteTypes } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 
-import { getMachineNeighbours } from '#/machines/catalog';
 import type { FC } from '#types';
 
 /**
+ * Route paths that point at a machine detail page.
+ */
+export type MachineTo = Extract<FileRouteTypes['to'], `/machines/${string}`>;
+
+/**
+ * A neighbouring machine route and its display name.
+ */
+type MachineLink = { to: MachineTo; title: string };
+
+/**
  * Neutral previous/next navigation shared by every machine page.
- * Rendered by the `/machines` layout route so the site-wide chrome stays
- * consistent across all machine routes.
+ *
+ * Rendered by the `/machines` layout route, which reads the machine routes and
+ * their `staticData` titles from the router and picks the alphabetical
+ * neighbours of the current page.
  *
  * @param props - Component props.
- * @param props.slug - Machine slug used to resolve its gallery neighbours.
+ * @param props.previous - Machine before the current one, alphabetically.
+ * @param props.next - Machine after the current one, alphabetically.
  *
  * @returns A navigation bar linking to the previous, next and index pages.
- *
- * @see {@linkcode getMachineNeighbours}
  */
-export const MachineFooter: FC<{ slug: string }> = ({ slug }) => {
-  const { previous, next } = getMachineNeighbours(slug);
-
+export const MachineFooter: FC<{ previous: MachineLink; next: MachineLink }> = ({
+  previous,
+  next,
+}) => {
   return (
     <nav
       aria-label='Machine gallery navigation'
       className='border-white/10 bg-[#171812] px-4 py-8 sm:px-8'
     >
       <div className='mx-auto grid max-w-6xl grid-cols-1 gap-3 sm:grid-cols-2'>
-        {previous ? (
-          <Link
-            to='/machines/$machineId'
-            params={{ machineId: previous.slug }}
-            className='group hover:border-mono-orange-light/40 flex items-center gap-3 rounded-xl border border-white/10 bg-white/3 p-4 transition hover:bg-white/6'
-          >
-            <ArrowLeft className='text-mono-orange-light h-5 w-5 shrink-0 transition-transform group-hover:-translate-x-1' />
-            <span className='min-w-0'>
-              <span className='text-mono-comment text-2xs block font-mono tracking-widest uppercase'>
-                Previous machine
-              </span>
-              <span className='text-mono-fg block truncate font-sans text-sm font-semibold'>
-                {previous.title}
-              </span>
+        <Link
+          to={previous.to}
+          className='group hover:border-mono-orange-light/40 flex items-center gap-3 rounded-xl border border-white/10 bg-white/3 p-4 transition hover:bg-white/6'
+        >
+          <ArrowLeft className='text-mono-orange-light h-5 w-5 shrink-0 transition-transform group-hover:-translate-x-1' />
+          <span className='min-w-0'>
+            <span className='text-mono-comment text-2xs block font-mono tracking-widest uppercase'>
+              Previous machine
             </span>
-          </Link>
-        ) : (
-          <span />
-        )}
+            <span className='text-mono-fg block truncate font-sans text-sm font-semibold'>
+              {previous.title}
+            </span>
+          </span>
+        </Link>
 
-        {next ? (
-          <Link
-            to='/machines/$machineId'
-            params={{ machineId: next.slug }}
-            className='group hover:border-mono-orange-light/40 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/3 p-4 text-right transition hover:bg-white/6'
-          >
-            <span className='min-w-0'>
-              <span className='text-mono-comment text-2xs block font-mono tracking-widest uppercase'>
-                Next machine
-              </span>
-              <span className='text-mono-fg block truncate font-sans text-sm font-semibold'>
-                {next.title}
-              </span>
+        <Link
+          to={next.to}
+          className='group hover:border-mono-orange-light/40 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/3 p-4 text-right transition hover:bg-white/6'
+        >
+          <span className='min-w-0'>
+            <span className='text-mono-comment text-2xs block font-mono tracking-widest uppercase'>
+              Next machine
             </span>
-            <ArrowRight className='text-mono-orange-light h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1' />
-          </Link>
-        ) : null}
+            <span className='text-mono-fg block truncate font-sans text-sm font-semibold'>
+              {next.title}
+            </span>
+          </span>
+          <ArrowRight className='text-mono-orange-light h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1' />
+        </Link>
       </div>
 
       <div className='mx-auto mt-6 max-w-6xl text-center'>

@@ -11,6 +11,7 @@ import { createCheckoutService } from './-service';
  */
 export const Route = createFileRoute('/machines/checkout/')({
   context: () => ({ machineService: createCheckoutService() }),
+  staticData: { title: 'Checkout' },
   head: () => ({
     meta: [
       { title: 'Checkout — machine examples' },

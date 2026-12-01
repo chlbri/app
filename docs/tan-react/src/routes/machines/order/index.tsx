@@ -9,6 +9,7 @@ import { createOrderService } from './-service';
  */
 export const Route = createFileRoute('/machines/order/')({
   context: () => ({ machineService: createOrderService() }),
+  staticData: { title: 'Order fulfilment' },
   head: () => ({
     meta: [
       { title: 'Order fulfilment — machine examples' },

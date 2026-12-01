@@ -9,6 +9,7 @@ import { createRocketService } from './-service';
  */
 export const Route = createFileRoute('/machines/rocket/')({
   context: () => ({ machineService: createRocketService() }),
+  staticData: { title: 'Rocket launch' },
   head: () => ({
     meta: [
       { title: 'Rocket launch — machine examples' },

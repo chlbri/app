@@ -11,6 +11,7 @@ import { createAuthService } from './-service';
  */
 export const Route = createFileRoute('/machines/auth/')({
   context: () => ({ machineService: createAuthService() }),
+  staticData: { title: 'Authentication' },
   head: () => ({
     meta: [
       { title: 'Authentication — machine examples' },

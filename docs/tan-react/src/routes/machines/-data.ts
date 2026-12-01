@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 
 /**
- * Catalog of the twenty example machines shown under `/machines`.
+ * Gallery metadata for the twenty example machines shown under `/machines`.
  *
  * This file is intentionally metadata-only: it never imports a machine at
  * runtime, so the listing page stays cheap while each detail route injects
@@ -152,7 +152,7 @@ export interface MachineMeta {
   concepts: readonly string[];
 }
 
-export const MACHINES: readonly MachineMeta[] = [
+export const MACHINES = [
   {
     slug: 'traffic-light',
     title: 'Traffic light',
@@ -445,21 +445,7 @@ export const MACHINES: readonly MachineMeta[] = [
     events: ['START', 'BLOCK', 'UNBLOCK', 'REVIEW', 'APPROVE', 'REOPEN', 'RESET'],
     concepts: ['columns', 'branching', 'workflow'],
   },
-];
-
-export function getMachineMeta(slug: string) {
-  return MACHINES.find(machine => machine.slug === slug);
-}
-
-export function getMachineNeighbours(slug: string) {
-  const index = MACHINES.findIndex(machine => machine.slug === slug);
-  if (index < 0) return { previous: undefined, next: undefined };
-  const count = MACHINES.length;
-  return {
-    previous: MACHINES[(index - 1 + count) % count],
-    next: MACHINES[(index + 1) % count],
-  };
-}
+] as const satisfies readonly MachineMeta[];
 
 export function machinesOfFamily(family: MachineFamily) {
   return MACHINES.filter(machine => machine.family === family);

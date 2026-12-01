@@ -10,6 +10,7 @@ import { createThermostatService } from './-service';
  */
 export const Route = createFileRoute('/machines/thermostat/')({
   context: () => ({ machineService: createThermostatService() }),
+  staticData: { title: 'Thermostat' },
   head: () => ({
     meta: [
       { title: 'Thermostat — machine examples' },

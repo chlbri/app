@@ -70,3 +70,10 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
     );
   },
 });
+
+declare module '@tanstack/router-core' {
+  interface StaticDataRouteOption {
+    /** Display name of a machine detail route. */
+    title?: string;
+  }
+}

@@ -10,6 +10,7 @@ import { createDeskLampService } from './-service';
  */
 export const Route = createFileRoute('/machines/desk-lamp/')({
   context: () => ({ machineService: createDeskLampService() }),
+  staticData: { title: 'Desk lamp' },
   head: () => ({
     meta: [
       { title: 'Desk lamp — machine examples' },
