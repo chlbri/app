@@ -42,6 +42,13 @@ export default function Header() {
             Roadmap
           </Link>
           <Link
+            to='/quiz'
+            className='text-mono-dim hover:text-mono-fg inline-flex min-h-6 items-center transition-colors'
+            activeProps={{ className: 'font-semibold text-mono-orange-light' }}
+          >
+            Quiz
+          </Link>
+          <Link
             to='/q-a'
             className='text-mono-dim hover:text-mono-fg inline-flex min-h-6 items-center transition-colors'
             activeProps={{ className: 'font-semibold text-mono-orange-light' }}

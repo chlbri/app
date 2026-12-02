@@ -47,6 +47,8 @@
   --animate-orbit: orbit-path 10s ease-in-out infinite;
   --animate-stage-drift: stage-drift 3.4s ease-in-out infinite alternate;
   --animate-cup-shake: cup-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  --animate-quiz-rise: quiz-rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-quiz-dash: quiz-dash 1.8s linear infinite;
 }
 
 /*
@@ -547,5 +549,24 @@ body {
   .markdown-content th,
   .markdown-content td {
     padding: 0.4rem 0.5rem;
+  }
+}
+
+/* Quiz route: the screen enters with a short rise, and the state-diagram edges
+ * keep a dashed-flow animation. Both utilities are generated from `@theme`. */
+@keyframes quiz-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes quiz-dash {
+  to {
+    stroke-dashoffset: -20;
   }
 }
