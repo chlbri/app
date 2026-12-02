@@ -146,7 +146,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
                       <div className='mt-1 h-2 overflow-hidden rounded-full bg-[#1a2133]'>
                         <div
                           className={cn(
-                            'h-full rounded-full bg-linear-to-r transition-all',
+                            'h-full rounded-full bg-linear-to-r transition-[width]',
                             isNotEnough
                               ? 'bg-red-500'
                               : 'from-mono-orange to-mono-yellow',
@@ -249,7 +249,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
 
                   return (
                     <div
-                      className={`relative transition-all duration-1000 ${
+                      className={`relative transition-[transform,opacity] duration-1000 ${
                         flying
                           ? '-translate-y-24'
                           : aborted

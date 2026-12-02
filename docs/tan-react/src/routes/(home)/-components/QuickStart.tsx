@@ -46,7 +46,7 @@ export const QuickStartSection = () => {
         <CodeBlock code={QUICK_START} title='quickstart.ts' />
 
         <div className='space-y-4'>
-          <ol className='list-none space-y-4 p-0'>
+          <ol role='list' className='list-none space-y-4 p-0'>
             {STEPS.map((step, i) => (
               <li
                 key={i}

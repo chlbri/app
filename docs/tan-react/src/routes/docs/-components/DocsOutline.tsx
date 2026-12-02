@@ -53,7 +53,7 @@ export const DocsOutline: FC<Props> = ({ headings, title, variant = 'section' })
                 <span
                   aria-hidden='true'
                   className={cn(
-                    'absolute left-0 w-px rounded-full transition-all',
+                    'absolute left-0 w-px rounded-full transition-colors',
                     heading.level === 3
                       ? 'top-1.5 bottom-1.5 ml-3'
                       : 'top-1 bottom-1',

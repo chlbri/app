@@ -57,13 +57,13 @@ export const CoffeePage: FC<Props> = ({ service }) => {
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
-              <p className='font-mono text-xs tracking-[0.3em] text-[#a05a2c] uppercase'>
+              <p className='font-mono text-xs tracking-[0.3em] text-[#7a3f1c] uppercase'>
                 // barista station
               </p>
               <h1 className='mt-2 font-serif text-5xl font-bold tracking-tight sm:text-7xl'>
                 Slow coffee,
                 <br />
-                <span className='text-[#a05a2c] italic'>explicit</span> states.
+                <span className='text-[#7a3f1c] italic'>explicit</span> states.
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#6b5546]'>
                 Grinding, extracting and pouring are children of the same parent.
@@ -73,12 +73,12 @@ export const CoffeePage: FC<Props> = ({ service }) => {
               </p>
             </div>
             <div className='rounded-2xl border border-[#d6c0a5] bg-white/50 px-5 py-4 text-center'>
-              <p className='text-2xs font-mono tracking-widest text-[#8d7560] uppercase'>
+              <p className='text-2xs font-mono tracking-widest text-[#5f4c3c] uppercase'>
                 cups pulled
               </p>
               <Wrapper selector={s => s.context.cups}>
                 {cups => (
-                  <p className='font-serif text-4xl font-bold text-[#a05a2c]'>
+                  <p className='font-serif text-4xl font-bold text-[#7a3f1c]'>
                     {cups}
                   </p>
                 )}
@@ -105,9 +105,9 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     <span
                       className={`h-2.5 w-2.5 rounded-full ${
                         brewing
-                          ? 'animate-pulse bg-[#b6452c]'
+                          ? 'bg-[#b6452c] motion-safe:animate-pulse'
                           : drinking
-                            ? 'animate-pulse bg-[#c9a227]'
+                            ? 'bg-[#c9a227] motion-safe:animate-pulse'
                             : off
                               ? 'bg-[#9d8b78]'
                               : 'bg-[#5c8a4a]'
@@ -159,7 +159,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     <div
                       key={shakes}
                       data-cup={cup}
-                      className={`relative mt-1 transition-all duration-500 ease-out ${
+                      className={`relative mt-1 transition-[transform,opacity] duration-500 ease-out ${
                         cup === 'none'
                           ? 'translate-y-3 scale-90 opacity-0'
                           : 'translate-y-0 scale-100 opacity-100'
@@ -193,7 +193,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                           >
                             {({ fill, liquid }) => (
                               <div
-                                className={`absolute inset-x-0 bottom-0 transition-all duration-700 ${liquid}`}
+                                className={`absolute inset-x-0 bottom-0 transition-[height] duration-700 ${liquid}`}
                                 style={{ height: `${fill}%` }}
                               />
                             )}
@@ -227,21 +227,23 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                 >
                   {({ brewing, grinding, extracting, pouring, message }) =>
                     brewing ? (
-                      <div className='text-2xs mt-4 flex gap-2 font-mono text-[#a05a2c]'>
-                        <span className={grinding ? 'font-bold' : 'opacity-40'}>
+                      <div className='text-2xs mt-4 flex gap-2 font-mono text-[#7a3f1c]'>
+                        <span className={grinding ? 'font-bold' : 'text-[#5f4c3c]'}>
                           grind
                         </span>
                         <span aria-hidden='true'>→</span>
-                        <span className={extracting ? 'font-bold' : 'opacity-40'}>
+                        <span
+                          className={extracting ? 'font-bold' : 'text-[#5f4c3c]'}
+                        >
                           extract
                         </span>
                         <span aria-hidden='true'>→</span>
-                        <span className={pouring ? 'font-bold' : 'opacity-40'}>
+                        <span className={pouring ? 'font-bold' : 'text-[#5f4c3c]'}>
                           pour
                         </span>
                       </div>
                     ) : (
-                      <div className='text-2xs mt-4 font-mono text-[#8d7560]'>
+                      <div className='text-2xs mt-4 font-mono text-[#5f4c3c]'>
                         {message}
                       </div>
                     )
@@ -252,7 +254,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
 
             <div className='space-y-4'>
               <div className='rounded-2xl border border-[#d6c0a5] bg-white/50 p-5'>
-                <div className='flex items-center gap-2 text-[#a05a2c]'>
+                <div className='flex items-center gap-2 text-[#7a3f1c]'>
                   <Sparkles className='h-4 w-4' />
                   <span className='text-2xs font-mono tracking-widest uppercase'>
                     recipe
@@ -331,7 +333,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                   {water => (
                     <>
                       <div className='flex items-center justify-between'>
-                        <span className='text-2xs inline-flex items-center gap-2 font-mono tracking-widest text-[#8d7560] uppercase'>
+                        <span className='text-2xs inline-flex items-center gap-2 font-mono tracking-widest text-[#5f4c3c] uppercase'>
                           <Droplets className='h-4 w-4' /> water
                         </span>
                         <span className='font-mono text-sm font-bold text-[#3b2a1f]'>
@@ -340,7 +342,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                       </div>
                       <div className='mt-2 h-2 overflow-hidden rounded-full bg-[#d8c1a2]'>
                         <div
-                          className='h-full rounded-full bg-[#6f97b5] transition-all'
+                          className='h-full rounded-full bg-[#6f97b5] transition-[width]'
                           style={{ width: `${(water / 6) * 100}%` }}
                         />
                       </div>
@@ -351,7 +353,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                   {beans => (
                     <>
                       <div className='mt-4 flex items-center justify-between'>
-                        <span className='text-2xs font-mono tracking-widest text-[#8d7560] uppercase'>
+                        <span className='text-2xs font-mono tracking-widest text-[#5f4c3c] uppercase'>
                           beans
                         </span>
                         <span className='font-mono text-sm font-bold text-[#3b2a1f]'>
@@ -360,7 +362,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                       </div>
                       <div className='mt-2 h-2 overflow-hidden rounded-full bg-[#d8c1a2]'>
                         <div
-                          className='h-full rounded-full bg-[#8a4b2a] transition-all'
+                          className='h-full rounded-full bg-[#8a4b2a] transition-[width]'
                           style={{ width: `${(beans / 6) * 100}%` }}
                         />
                       </div>
@@ -370,7 +372,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                 <button
                   type='button'
                   onClick={() => service.send('RESTOCK')}
-                  className='mt-4 w-full cursor-pointer rounded-xl bg-[#a05a2c] px-4 py-2.5 font-mono text-xs font-bold text-[#f8ecdc] transition hover:bg-[#b96f3b]'
+                  className='mt-4 w-full cursor-pointer rounded-xl bg-[#7a3f1c] px-4 py-2.5 font-mono text-xs font-bold text-[#f8ecdc] transition hover:bg-[#8a4a23]'
                 >
                   RESTOCK TANKS
                 </button>

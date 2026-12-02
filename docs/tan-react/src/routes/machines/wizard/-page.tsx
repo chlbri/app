@@ -123,7 +123,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                                 ? 'border-mono-green bg-mono-green text-[#141a1f]'
                                 : active
                                   ? 'border-mono-cyan text-mono-cyan'
-                                  : 'border-[#3a4d57] text-[#66808b]'
+                                  : 'border-[#55707d] text-[#8097a3]'
                             }`}
                           >
                             {done ? (
@@ -190,9 +190,9 @@ export const WizardPage: FC<Props> = ({ service }) => {
             </div>
 
             <div className='rounded-2xl bg-[#fbf8f1] p-6 text-[#1f2a30] shadow-2xl shadow-black/40 sm:p-8'>
-              <div className='flex items-center justify-between border-b border-[#d9d3c4] pb-4'>
+              <div className='flex items-center justify-between border-b border-[#857e6c] pb-4'>
                 <div>
-                  <p className='text-2xs font-mono tracking-[0.25em] text-[#7e837c] uppercase'>
+                  <p className='text-2xs font-mono tracking-[0.25em] text-[#6b6f68] uppercase'>
                     onboarding.md
                   </p>
                   <h2 className='mt-1 font-sans text-2xl font-bold tracking-tight'>
@@ -212,7 +212,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                       </p>
                       <Wrapper selector={s => s.context.submittedAt}>
                         {submittedAt => (
-                          <p className='mt-1 font-mono text-xs text-[#7e837c]'>
+                          <p className='mt-1 font-mono text-xs text-[#6b6f68]'>
                             {submittedAt}
                           </p>
                         )}
@@ -241,10 +241,12 @@ export const WizardPage: FC<Props> = ({ service }) => {
                           {({ visible, name }) =>
                             visible ? (
                               <label className='block'>
-                                <span className='text-2xs font-mono tracking-widest text-[#7e837c] uppercase'>
+                                <span className='text-2xs font-mono tracking-widest text-[#6b6f68] uppercase'>
                                   your name
                                 </span>
                                 <input
+                                  name='name'
+                                  autoComplete='given-name'
                                   value={name}
                                   onChange={event =>
                                     service.send({
@@ -253,10 +255,10 @@ export const WizardPage: FC<Props> = ({ service }) => {
                                     })
                                   }
                                   autoFocus
-                                  className='mt-1 w-full rounded-lg border border-[#d9d3c4] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
+                                  className='mt-1 w-full rounded-lg border border-[#857e6c] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
                                   placeholder='Bri'
                                 />
-                                <span className='text-3xs mt-1 block font-mono text-[#9a968b]'>
+                                <span className='text-3xs mt-1 block font-mono text-[#6f6b60]'>
                                   at least two characters
                                 </span>
                               </label>
@@ -273,11 +275,14 @@ export const WizardPage: FC<Props> = ({ service }) => {
                           {({ visible, email }) =>
                             visible ? (
                               <label className='block'>
-                                <span className='text-2xs font-mono tracking-widest text-[#7e837c] uppercase'>
+                                <span className='text-2xs font-mono tracking-widest text-[#6b6f68] uppercase'>
                                   email
                                 </span>
                                 <input
+                                  name='email'
                                   type='email'
+                                  inputMode='email'
+                                  autoComplete='email'
                                   value={email}
                                   onChange={event =>
                                     service.send({
@@ -286,10 +291,10 @@ export const WizardPage: FC<Props> = ({ service }) => {
                                     })
                                   }
                                   autoFocus
-                                  className='mt-1 w-full rounded-lg border border-[#d9d3c4] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
+                                  className='mt-1 w-full rounded-lg border border-[#857e6c] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
                                   placeholder='bri@beme.dev'
                                 />
-                                <span className='text-3xs mt-1 block font-mono text-[#9a968b]'>
+                                <span className='text-3xs mt-1 block font-mono text-[#6f6b60]'>
                                   a valid email address
                                 </span>
                               </label>
@@ -306,7 +311,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                           {({ visible, role }) =>
                             visible ? (
                               <div>
-                                <span className='text-2xs font-mono tracking-widest text-[#7e837c] uppercase'>
+                                <span className='text-2xs font-mono tracking-widest text-[#6b6f68] uppercase'>
                                   role
                                 </span>
                                 <div className='mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3'>
@@ -324,7 +329,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                                         className={`cursor-pointer rounded-lg border px-3 py-3 font-sans text-sm transition ${
                                           role === option
                                             ? 'border-[#3f7a54] bg-[#e4efe6] font-semibold text-[#1f2a30]'
-                                            : 'border-[#d9d3c4] bg-white text-[#5d675f] hover:border-[#b9b3a3]'
+                                            : 'border-[#857e6c] bg-white text-[#5d675f] hover:border-[#b9b3a3]'
                                         }`}
                                       >
                                         {option}
@@ -350,19 +355,19 @@ export const WizardPage: FC<Props> = ({ service }) => {
                             review ? (
                               <dl className='space-y-3 text-sm'>
                                 <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
-                                  <dt className='text-2xs font-mono text-[#7e837c] uppercase'>
+                                  <dt className='text-2xs font-mono text-[#6b6f68] uppercase'>
                                     name
                                   </dt>
                                   <dd className='font-medium'>{name || '—'}</dd>
                                 </div>
                                 <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
-                                  <dt className='text-2xs font-mono text-[#7e837c] uppercase'>
+                                  <dt className='text-2xs font-mono text-[#6b6f68] uppercase'>
                                     email
                                   </dt>
                                   <dd className='font-medium'>{email || '—'}</dd>
                                 </div>
                                 <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
-                                  <dt className='text-2xs font-mono text-[#7e837c] uppercase'>
+                                  <dt className='text-2xs font-mono text-[#6b6f68] uppercase'>
                                     role
                                   </dt>
                                   <dd className='font-medium'>{role || '—'}</dd>
@@ -383,7 +388,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                               type='button'
                               onClick={() => service.send('BACK')}
                               disabled={isStep1}
-                              className='cursor-pointer rounded-lg border border-[#d9d3c4] px-4 py-2.5 font-mono text-xs text-[#5d675f] transition hover:bg-[#eee9dd] disabled:cursor-not-allowed disabled:opacity-30'
+                              className='cursor-pointer rounded-lg border border-[#857e6c] px-4 py-2.5 font-mono text-xs text-[#5d675f] transition hover:bg-[#eee9dd] disabled:cursor-not-allowed disabled:opacity-30'
                             >
                               BACK
                             </button>
@@ -414,7 +419,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                       <button
                         type='button'
                         onClick={() => service.send('RESET')}
-                        className='text-2xs mt-2 inline-flex cursor-pointer items-center gap-2 font-mono text-[#9a968b] hover:text-[#5d675f]'
+                        className='text-2xs mt-2 inline-flex cursor-pointer items-center gap-2 font-mono text-[#6f6b60] hover:text-[#5d675f]'
                       >
                         <RotateCcw className='h-3 w-3' /> reset form
                       </button>

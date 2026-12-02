@@ -106,7 +106,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                     return (
                       <span
                         key={index}
-                        className={`w-2 rounded-sm transition-all ${
+                        className={`w-2 rounded-sm transition-colors ${
                           active ? 'bg-mono-green' : 'bg-[#243d3b]'
                         }`}
                         style={{ height: `${height * 0.4}px` }}
@@ -182,7 +182,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                       style={{ left: node.x, top: node.y }}
                     >
                       <div
-                        className={`flex h-16 w-16 items-center justify-center rounded-2xl border transition-all duration-500 ${
+                        className={`flex h-16 w-16 items-center justify-center rounded-2xl border transition-[background-color,border-color,color,box-shadow] duration-500 ${
                           node.on
                             ? 'border-mono-cyan/50 text-mono-cyan shadow-mono-cyan/10 bg-[#0f2726] shadow-lg'
                             : 'border-[#243d3b] bg-[#0a1716] text-[#46635f]'

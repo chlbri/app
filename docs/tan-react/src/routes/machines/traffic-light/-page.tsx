@@ -121,7 +121,7 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                           <div
                             key={light.key}
                             aria-hidden='true'
-                            className={`h-28 w-28 rounded-full border border-black/50 transition-all duration-300 sm:h-32 sm:w-32 ${
+                            className={`h-28 w-28 rounded-full border border-black/50 transition-[opacity,box-shadow] duration-300 sm:h-32 sm:w-32 ${
                               on ? light.on : light.idle
                             }`}
                             style={{

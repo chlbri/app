@@ -212,7 +212,7 @@ export const DoorLockPage: FC<Props> = ({ service }) => {
                           type='button'
                           disabled={disabled}
                           onClick={() => service.send({ type: 'PRESS', payload })}
-                          className='hover:border-mono-yellow/50 h-12 cursor-pointer rounded-xl border border-[#5a4a32] bg-[#1c1610] font-mono text-base text-[#f7efe3] transition hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
+                          className='hover:border-mono-yellow/50 flex min-h-12 cursor-pointer items-center justify-center rounded-xl border border-[#5a4a32] bg-[#1c1610] font-mono text-base text-[#f7efe3] transition hover:bg-[#2b2318] disabled:cursor-not-allowed disabled:opacity-30'
                         >
                           {payload}
                         </button>

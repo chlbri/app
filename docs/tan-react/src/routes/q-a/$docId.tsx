@@ -127,7 +127,10 @@ export const Route = createFileRoute('/q-a/$docId')({
           </article>
 
           {previous || next ? (
-            <nav className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+            <nav
+              aria-label='Q&A pagination'
+              className='grid grid-cols-1 gap-3 sm:grid-cols-2'
+            >
               {previous ? (
                 <NavCard direction='previous' entry={previous} />
               ) : (

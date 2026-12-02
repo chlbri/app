@@ -83,7 +83,12 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
                 open ? 'opacity-100' : 'opacity-0',
               )}
             >
-              <pre className='text-mono-dim markdown-content max-h-[70dvh] overflow-auto p-4 font-mono text-xs leading-relaxed sm:p-6'>
+              <pre
+                tabIndex={0}
+                role='region'
+                aria-label='Machine configuration JSON'
+                className='text-mono-dim markdown-content max-h-[70dvh] overflow-auto p-4 font-mono text-xs leading-relaxed sm:p-6'
+              >
                 <code>
                   {highlightCode(JSON.stringify(config, null, 2), 'json').map(
                     (token, index) => (

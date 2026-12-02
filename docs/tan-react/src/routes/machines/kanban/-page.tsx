@@ -158,7 +158,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                               </p>
                               <div className='mt-3 h-1 overflow-hidden rounded-full bg-[#3a3426]'>
                                 <div
-                                  className='bg-mono-orange h-full rounded-full transition-all'
+                                  className='bg-mono-orange h-full rounded-full transition-[width]'
                                   style={{
                                     width: `${((columnIndex + 1) / 5) * 100}%`,
                                   }}

@@ -4,7 +4,10 @@ import { Boxes } from 'lucide-react';
 export default function Header() {
   return (
     <header className='border-mono-line bg-mono-bg/85 sticky top-0 z-50 border-b px-4 backdrop-blur-xl'>
-      <nav className='mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3.5'>
+      <nav
+        aria-label='Primary'
+        className='mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-3 gap-y-2 py-3.5'
+      >
         <Link
           to='/'
           className='border-mono-orange-light/40 bg-mono-orange-light/10 shadow-mono-orange-light/10 hover:bg-mono-orange-light/20 flex items-center gap-2.5 rounded-full border px-4 py-1.5 font-mono text-sm font-bold no-underline shadow-lg transition-colors'

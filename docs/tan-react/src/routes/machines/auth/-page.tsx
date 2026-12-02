@@ -96,11 +96,14 @@ export const AuthPage: FC<Props> = ({ service }) => {
                   {disabled => (
                     <input
                       id='auth-email'
+                      name='email'
                       type='email'
+                      inputMode='email'
+                      autoComplete='email'
                       value={input}
                       onChange={event => setInput(event.target.value)}
                       disabled={disabled}
-                      className='focus:border-mono-purple/70 focus:ring-mono-purple/20 mt-2 w-full rounded-xl border border-[#3b2e55] bg-[#130f1e] px-4 py-3 font-mono text-sm text-[#f0ecfa] transition outline-none focus:ring-2 disabled:opacity-50'
+                      className='focus:border-mono-purple/70 focus:ring-mono-purple/20 mt-2 w-full rounded-xl border border-[#7b6aa6] bg-[#130f1e] px-4 py-3 font-mono text-sm text-[#f0ecfa] transition outline-none focus:ring-2 disabled:opacity-50'
                       placeholder='you@example.dev'
                     />
                   )}
@@ -214,7 +217,7 @@ export const AuthPage: FC<Props> = ({ service }) => {
                       type='button'
                       disabled={disabled}
                       onClick={() => service.send('RETRY')}
-                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b2e55] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428] disabled:cursor-not-allowed disabled:opacity-30'
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#7b6aa6] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428] disabled:cursor-not-allowed disabled:opacity-30'
                     >
                       <RotateCcw className='h-4 w-4' /> RETRY
                     </button>
@@ -225,7 +228,7 @@ export const AuthPage: FC<Props> = ({ service }) => {
                     <button
                       type='button'
                       onClick={() => service.send(signedIn ? 'LOGOUT' : 'CANCEL')}
-                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b2e55] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428]'
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#7b6aa6] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428]'
                     >
                       <LogOut className='h-4 w-4' />
                       {signedIn ? 'LOGOUT' : 'CANCEL'}

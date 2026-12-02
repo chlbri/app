@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import * as v from 'valibot';
 
 import { rehypeHighlightCode } from './src/content/highlight';
+import { rehypeA11y } from './src/content/rehype-a11y';
 
 /**
  * The markdown collection backing the `/q-a` section.
@@ -93,7 +94,7 @@ const guideDocs = defineCollection({
     const html = await compileMarkdown(context, document, {
       allowDangerousHtml: true,
       remarkPlugins: [remarkGfm],
-      rehypePlugins: [rehypeSlug, rehypeHighlightCode],
+      rehypePlugins: [rehypeSlug, rehypeA11y, rehypeHighlightCode],
     });
 
     return { ...document, html, headings: extractHeadings(html) };
@@ -145,7 +146,7 @@ const docs = defineCollection({
     const html = await compileMarkdown(context, document, {
       allowDangerousHtml: true,
       remarkPlugins: [remarkGfm],
-      rehypePlugins: [rehypeSlug, rehypeHighlightCode],
+      rehypePlugins: [rehypeSlug, rehypeA11y, rehypeHighlightCode],
     });
 
     return { ...document, html: rewriteDocLinks(html) };

@@ -228,7 +228,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       </div>
                       <div className='mt-1 h-2.5 overflow-hidden rounded-full bg-[#2a2038]'>
                         <div
-                          className='from-mono-red to-mono-orange h-full rounded-full bg-linear-to-r transition-all'
+                          className='from-mono-red to-mono-orange h-full rounded-full bg-linear-to-r transition-[width]'
                           style={{ width: `${hp}%` }}
                         />
                       </div>
@@ -244,7 +244,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       </div>
                       <div className='mt-1 h-2 overflow-hidden rounded-full bg-[#2a2038]'>
                         <div
-                          className='from-mono-yellow to-mono-green h-full rounded-full bg-linear-to-r transition-all'
+                          className='from-mono-yellow to-mono-green h-full rounded-full bg-linear-to-r transition-[width]'
                           style={{ width: `${stamina}%` }}
                         />
                       </div>

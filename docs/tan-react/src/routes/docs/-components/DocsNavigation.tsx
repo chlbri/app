@@ -138,7 +138,6 @@ const NavigationGroup: FC<GroupProps> = ({
   const [open, setOpen] = useState(true);
   const panelId = useId();
   const triggerId = `${panelId}-trigger`;
-  const Heading = level === 2 ? 'h2' : 'h3';
 
   useEffect(() => {
     if (active) setOpen(true);
@@ -146,7 +145,7 @@ const NavigationGroup: FC<GroupProps> = ({
 
   return (
     <section>
-      <Heading className={level === 2 ? 'mb-2' : 'mt-3 mb-1'}>
+      <div className={level === 2 ? 'mb-2' : 'mt-3 mb-1'}>
         <button
           type='button'
           id={triggerId}
@@ -175,7 +174,7 @@ const NavigationGroup: FC<GroupProps> = ({
             />
           </span>
         </button>
-      </Heading>
+      </div>
 
       <div
         id={panelId}

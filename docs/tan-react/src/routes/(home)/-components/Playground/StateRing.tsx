@@ -25,7 +25,7 @@ const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
       <span
         className={cn(
           'text-2xs font-mono font-thin text-yellow-300 underline underline-offset-2',
-          wiggle && 'animate-wiggle',
+          wiggle && 'motion-safe:animate-wiggle',
         )}
       >
         retry is guarded

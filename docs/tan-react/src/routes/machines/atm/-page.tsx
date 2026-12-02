@@ -213,7 +213,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                             type='button'
                             disabled={disabled}
                             onClick={() => press(key)}
-                            className='hover:border-mono-green/60 h-11 cursor-pointer rounded border border-[#2f4d3a] bg-[#0d2016] font-mono text-sm text-[#c8f0d6] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
+                            className='hover:border-mono-green/60 flex min-h-11 cursor-pointer items-center justify-center rounded border border-[#2f4d3a] bg-[#0d2016] font-mono text-sm text-[#c8f0d6] transition hover:bg-[#143020] disabled:cursor-not-allowed disabled:opacity-30'
                           >
                             {key === 'clear' ? (
                               <Delete className='mx-auto h-4 w-4' />

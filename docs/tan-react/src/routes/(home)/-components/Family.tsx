@@ -32,7 +32,10 @@ export const FamilySection: FC = () => {
         </div>
       </div>
 
-      <ul className='grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 xl:grid-cols-3'>
+      <ul
+        role='list'
+        className='grid list-none grid-cols-1 gap-4 p-0 md:grid-cols-2 xl:grid-cols-3'
+      >
         {FAMILY.map(pkg => (
           <li key={pkg.name}>
             <a

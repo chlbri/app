@@ -106,7 +106,7 @@ export const Route = createFileRoute('/machines/')({
                   {EVENT_COUNT} typed events
                 </span>
                 <span className='border-mono-line bg-mono-panel/70 text-mono-dim inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs'>
-                  <span className='bg-mono-orange-light h-2 w-2 animate-pulse rounded-full' />
+                  <span className='bg-mono-orange-light h-2 w-2 rounded-full motion-safe:animate-pulse' />
                   route-owned service in context
                 </span>
               </div>
@@ -284,7 +284,7 @@ function MachineCard({
   const Icon = machine.icon;
 
   return (
-    <article className='group border-mono-line bg-mono-panel/60 hover:border-mono-orange-light/40 relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/40'>
+    <article className='group border-mono-line bg-mono-panel/60 hover:border-mono-orange-light/40 relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/40'>
       <span
         aria-hidden='true'
         className={cn(

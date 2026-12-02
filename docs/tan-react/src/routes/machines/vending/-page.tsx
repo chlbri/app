@@ -125,7 +125,7 @@ export const VendingPage: FC<Props> = ({ service }) => {
                       <span
                         className={`h-2 w-2 rounded-full ${
                           dispensing
-                            ? 'bg-mono-yellow animate-pulse'
+                            ? 'bg-mono-yellow motion-safe:animate-pulse'
                             : 'bg-mono-green'
                         }`}
                       />
@@ -159,7 +159,7 @@ export const VendingPage: FC<Props> = ({ service }) => {
                                 payload: { name: item.name, price: item.price },
                               })
                             }
-                            className={`group relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-[#171020] p-4 transition-all ${
+                            className={`group relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-[#171020] p-4 transition-[border-color,background-color,opacity] ${
                               active
                                 ? 'border-mono-yellow bg-mono-yellow/10'
                                 : `${item.tone} hover:bg-white/4`
