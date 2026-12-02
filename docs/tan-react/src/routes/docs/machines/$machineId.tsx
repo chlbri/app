@@ -30,8 +30,8 @@ export const Route = createFileRoute('/docs/machines/$machineId')({
 
   notFoundComponent: DocsNotFound,
 
-  component: function MachineGuidePage() {
+  component: () => {
     const entry = Route.useLoaderData();
-    return <GuideArticle entry={entry} />;
+    return <GuideArticle {...{ entry }} />;
   },
 });

@@ -1,4 +1,5 @@
 import { CodeBlock } from '#/ui/components/CodeBlock';
+import { InstallTabs } from '#/ui/components/InstallTabs';
 
 import { QUICK_START } from '../-data';
 import { Kicker } from './Kicker';
@@ -15,8 +16,26 @@ export const QuickStartSection = () => {
     <section className='space-y-6'>
       <Kicker>// 02 — quick start</Kicker>
       <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>
-        A working machine in twenty lines
+        A working machine in twenty-five lines
       </h2>
+
+      <div className='flex flex-col gap-5 lg:flex-row lg:justify-evenly'>
+        <div className='space-y-3'>
+          <p className='text-mono-dim text-sm italic'>
+            Install the runtime and its React bindings with your package manager :
+          </p>
+          <InstallTabs createProject />
+        </div>
+        <div className='space-y-3'>
+          <p className='text-mono-dim text-sm italic'>
+            Install the runtime and its Solidjs bindings with your package manager :
+          </p>
+          <InstallTabs
+            createProject
+            packages={['@bemedev/app', '@bemedev/solidjs']}
+          />
+        </div>
+      </div>
 
       <div className='grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]'>
         <CodeBlock code={QUICK_START} title='quickstart.ts' />

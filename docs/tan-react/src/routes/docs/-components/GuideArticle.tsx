@@ -18,6 +18,7 @@ import {
 } from '#/content/guide';
 import { ACCENT, FAMILY_META } from '#/routes/machines/-data';
 import { cn } from '#/ui/cn';
+import { InstallTabs } from '#/ui/components/InstallTabs';
 import { Markdown } from '#/ui/components/Markdown';
 import type { FC } from '#types';
 
@@ -215,6 +216,15 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
             ))}
           </div>
         </aside>
+      ) : null}
+
+      {entry.install.length ? (
+        <section className='mt-9 space-y-3'>
+          <p className='text-mono-comment text-2xs font-mono tracking-[0.25em] uppercase'>
+            // install
+          </p>
+          <InstallTabs packages={entry.install} dev={entry.installDev} />
+        </section>
       ) : null}
 
       <Markdown html={entry.html} className='mt-10' />

@@ -1,6 +1,7 @@
 import { ChevronDown, FileJson2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { highlightCode } from '#/content/highlight';
 import { cn } from '#/ui/cn';
 import type { FC } from '#types';
 
@@ -83,7 +84,15 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
               )}
             >
               <pre className='text-mono-dim markdown-content max-h-[70dvh] overflow-auto p-4 font-mono text-xs leading-relaxed sm:p-6'>
-                <code>{JSON.stringify(config, null, 2)}</code>
+                <code>
+                  {highlightCode(JSON.stringify(config, null, 2), 'json').map(
+                    (token, index) => (
+                      <span key={index} className={token.className}>
+                        {token.text}
+                      </span>
+                    ),
+                  )}
+                </code>
               </pre>
             </div>
           </div>

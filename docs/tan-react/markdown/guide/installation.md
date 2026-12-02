@@ -8,6 +8,9 @@ order: 3
 tags:
   - installation
   - packages
+install:
+  - '@bemedev/app'
+  - '@bemedev/app-reactjs'
 ---
 
 ## Requirements
@@ -23,13 +26,8 @@ node --version
 
 ## Choose your packages
 
-Most applications need two packages:
-
-```bash
-pnpm add @bemedev/app @bemedev/app-reactjs
-# or
-npm install @bemedev/app @bemedev/app-reactjs
-```
+Most applications need two packages: `@bemedev/app` and `@bemedev/app-reactjs`. Use
+the installer above to add them with pnpm, bun, npm or yarn.
 
 `@bemedev/app` re-exports the core options and plugin APIs, so a single dependency is
 enough for the runtime. Add the others only when you need them:

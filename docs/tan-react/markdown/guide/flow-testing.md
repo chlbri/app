@@ -9,6 +9,9 @@ tags:
   - flow
   - testing
   - vitest
+install:
+  - '@bemedev/app-vitest'
+installDev: true
 ---
 
 ## The service is already testable
@@ -22,12 +25,9 @@ sequence.
 
 ## Install
 
-```bash
-pnpm add -D @bemedev/app-vitest
-```
-
-The package expects `@bemedev/app` and Vitest in the project. It is designed for the
-service, not for a particular framework binding.
+Use the installer above to add `@bemedev/app-vitest` as a dev dependency. The package
+expects `@bemedev/app` and Vitest in the project. It is designed for the service, not
+for a particular framework binding.
 
 ## The smallest sequence
 

@@ -39,7 +39,7 @@ A finite state machine replaces the flags with a single fact:
 > move it to another state.
 
 ```text
-       FETCH              SUCCESS / FAILURE
+         FETCH          SUCCESS / FAILURE
  idle ─────────▶ loading ───────────────▶ success | error
    ▲                │ CANCEL
    └────────────────┘

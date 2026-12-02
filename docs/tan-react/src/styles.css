@@ -298,6 +298,57 @@ body {
 }
 
 /* -------------------------------------------------------------------------- */
+/*  Syntax tokens                                                             */
+/*  Emitted by `src/content/highlight.ts` for both the markdown build and the  */
+/*  React code blocks.                                                         */
+/* -------------------------------------------------------------------------- */
+
+.tok-comment {
+  color: var(--color-mono-comment);
+  font-style: italic;
+}
+
+.tok-string {
+  color: var(--color-mono-yellow);
+}
+
+.tok-keyword {
+  color: var(--color-mono-red);
+}
+
+.tok-package {
+  color: var(--color-mono-orange-light);
+}
+
+.tok-number {
+  color: var(--color-mono-purple);
+}
+
+.tok-type {
+  color: var(--color-mono-cyan);
+}
+
+.tok-function {
+  color: var(--color-mono-green);
+}
+
+.tok-property {
+  color: var(--color-mono-orange-light);
+}
+
+.tok-command {
+  color: var(--color-mono-red);
+}
+
+.tok-flag {
+  color: var(--color-mono-orange);
+}
+
+.tok-operator {
+  color: var(--color-mono-cyan);
+}
+
+/* -------------------------------------------------------------------------- */
 /*  Markdown content                                                           */
 /*  Compiled from `markdown/` by content-collections and rendered by the       */
 /*  `/q-a` routes. Monokai, like the rest of the site.                          */
@@ -446,6 +497,13 @@ body {
   font-size: 0.82rem;
   line-height: 1.7;
   white-space: pre;
+}
+
+/* Text fences are hand-drawn diagrams. Box-drawing glyphs only meet when the
+ * line box matches the font size, so the prose leading would break every
+ * vertical connector. */
+.markdown-content pre code.language-text {
+  line-height: 1;
 }
 
 .markdown-content blockquote {

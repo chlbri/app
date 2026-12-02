@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowUpRight, BookOpenText } from 'lucide-react';
+import { ArrowUpRight, BookOpenText, ChevronRight } from 'lucide-react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 
 import {
   GUIDE_GROUPS,
@@ -27,6 +28,18 @@ type LinkProps = {
   active: boolean;
   onNavigate?: () => void;
   compact?: boolean;
+};
+
+type GroupProps = {
+  /** Human-facing label of the group. */
+  label: string;
+  /** Number of documents rendered inside the group. */
+  count: number;
+  /** Heading level, so nested groups keep the document outline consistent. */
+  level?: 2 | 3;
+  /** Whether the group contains the active document. */
+  active?: boolean;
+  children: ReactNode;
 };
 
 /**
@@ -109,6 +122,75 @@ const GuideLink: FC<LinkProps> = ({
 };
 
 /**
+ * A foldable navigation group.
+ *
+ * Groups nest recursively: a group can contain other groups, and each one keeps
+ * its own disclosure state. The group reopens automatically when the active
+ * document moves into it, so the current page never stays hidden.
+ */
+const NavigationGroup: FC<GroupProps> = ({
+  label,
+  count,
+  level = 2,
+  active = false,
+  children,
+}) => {
+  const [open, setOpen] = useState(true);
+  const panelId = useId();
+  const triggerId = `${panelId}-trigger`;
+  const Heading = level === 2 ? 'h2' : 'h3';
+
+  useEffect(() => {
+    if (active) setOpen(true);
+  }, [active]);
+
+  return (
+    <section>
+      <Heading className={level === 2 ? 'mb-2' : 'mt-3 mb-1'}>
+        <button
+          type='button'
+          id={triggerId}
+          aria-expanded={open}
+          aria-controls={panelId}
+          onClick={() => setOpen(value => !value)}
+          className='group hover:bg-mono-panel flex w-full cursor-pointer items-center justify-between gap-2 rounded-md py-1 pr-2 pl-3 text-left transition-colors'
+        >
+          <span
+            className={cn(
+              level === 2
+                ? 'text-mono-fg font-sans text-xs font-bold tracking-wide'
+                : 'text-mono-comment text-3xs font-mono tracking-[0.18em] uppercase',
+            )}
+          >
+            {label}
+          </span>
+          <span className='flex shrink-0 items-center gap-1.5'>
+            <span className='text-mono-comment text-3xs font-mono'>{count}</span>
+            <ChevronRight
+              aria-hidden='true'
+              className={cn(
+                'text-mono-comment h-3.5 w-3.5 transition-transform duration-200',
+                open && 'rotate-90',
+              )}
+            />
+          </span>
+        </button>
+      </Heading>
+
+      <div
+        id={panelId}
+        role='group'
+        aria-labelledby={triggerId}
+        hidden={!open}
+        className={level === 3 ? 'pl-2' : undefined}
+      >
+        {children}
+      </div>
+    </section>
+  );
+};
+
+/**
  * The documentation navigation tree.
  *
  * Shared by the desktop rail and the mobile disclosure menu. The machine
@@ -119,6 +201,17 @@ export const DocsNavigation: FC<NavigationProps> = ({
   onNavigate,
   label = 'Documentation',
 }) => {
+  const overview = findGuide('machines');
+
+  const isMachineActive = (slug: string) =>
+    machineGuide(slug)?._meta.path === activePath;
+
+  const machinesActive =
+    overview?._meta.path === activePath ||
+    MACHINE_DOC_GROUPS.some(group =>
+      group.machines.some(machine => isMachineActive(machine.slug)),
+    );
+
   return (
     <nav aria-label={label} className='space-y-7'>
       {GUIDE_GROUPS.filter(group => group !== 'machines').map(group => {
@@ -126,15 +219,12 @@ export const DocsNavigation: FC<NavigationProps> = ({
         const entries = entriesOfGroup(group);
 
         return (
-          <section key={group}>
-            <div className='mb-2 flex items-baseline justify-between gap-2 px-3'>
-              <h2 className='text-mono-fg font-sans text-xs font-bold tracking-wide'>
-                {meta.label}
-              </h2>
-              <span className='text-mono-comment text-3xs font-mono'>
-                {entries.length}
-              </span>
-            </div>
+          <NavigationGroup
+            key={group}
+            label={meta.label}
+            count={entries.length}
+            active={entries.some(entry => entry._meta.path === activePath)}
+          >
             <ul className='space-y-0.5'>
               {entries.map(entry => (
                 <li key={entry._meta.path}>
@@ -146,64 +236,57 @@ export const DocsNavigation: FC<NavigationProps> = ({
                 </li>
               ))}
             </ul>
-          </section>
+          </NavigationGroup>
         );
       })}
 
-      <section>
-        <div className='mb-2 flex items-baseline justify-between gap-2 px-3'>
-          <h2 className='text-mono-fg font-sans text-xs font-bold tracking-wide'>
-            {GUIDE_GROUP_META.machines.label}
-          </h2>
-          <span className='text-mono-comment text-3xs font-mono'>
-            {MACHINE_DOC_GROUPS.reduce(
-              (total, group) => total + group.machines.length,
-              0,
-            )}
-          </span>
-        </div>
-
-        {(() => {
-          const overview = findGuide('machines');
-          return overview ? (
-            <ul className='mb-1 space-y-0.5'>
-              <li>
-                <GuideLink
-                  entry={overview}
-                  active={overview._meta.path === activePath}
-                  onNavigate={onNavigate}
-                />
-              </li>
-            </ul>
-          ) : null;
-        })()}
-
-        <ul className='space-y-0.5'>
-          {MACHINE_DOC_GROUPS.map(group => (
-            <li key={group.family}>
-              <p className='text-mono-comment text-3xs mt-3 mb-1 px-3 font-mono tracking-[0.18em] uppercase'>
-                {group.meta.label}
-              </p>
-              <ul className='space-y-0.5'>
-                {group.machines.map(machine => {
-                  const entry = machineGuide(machine.slug);
-                  if (!entry) return null;
-
-                  return (
-                    <li key={machine.slug}>
-                      <GuideLink
-                        entry={entry}
-                        active={entry._meta.path === activePath}
-                        onNavigate={onNavigate}
-                        compact
-                      />
-                    </li>
-                  );
-                })}
-              </ul>
+      <NavigationGroup
+        label={GUIDE_GROUP_META.machines.label}
+        count={MACHINE_DOC_GROUPS.reduce(
+          (total, group) => total + group.machines.length,
+          0,
+        )}
+        active={machinesActive}
+      >
+        {overview ? (
+          <ul className='mb-1 space-y-0.5'>
+            <li>
+              <GuideLink
+                entry={overview}
+                active={overview._meta.path === activePath}
+                onNavigate={onNavigate}
+              />
             </li>
-          ))}
-        </ul>
+          </ul>
+        ) : null}
+
+        {MACHINE_DOC_GROUPS.map(group => (
+          <NavigationGroup
+            key={group.family}
+            label={group.meta.label}
+            count={group.machines.length}
+            level={3}
+            active={group.machines.some(machine => isMachineActive(machine.slug))}
+          >
+            <ul className='space-y-0.5'>
+              {group.machines.map(machine => {
+                const entry = machineGuide(machine.slug);
+                if (!entry) return null;
+
+                return (
+                  <li key={machine.slug}>
+                    <GuideLink
+                      entry={entry}
+                      active={entry._meta.path === activePath}
+                      onNavigate={onNavigate}
+                      compact
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </NavigationGroup>
+        ))}
 
         <Link
           to='/machines'
@@ -213,7 +296,7 @@ export const DocsNavigation: FC<NavigationProps> = ({
           Open the live gallery
           <ArrowUpRight className='h-3 w-3' />
         </Link>
-      </section>
+      </NavigationGroup>
     </nav>
   );
 };

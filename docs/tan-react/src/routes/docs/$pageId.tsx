@@ -32,6 +32,6 @@ export const Route = createFileRoute('/docs/$pageId')({
 
   component: function GuidePage() {
     const entry = Route.useLoaderData();
-    return <GuideArticle entry={entry} />;
+    return <GuideArticle {...{ entry }} />;
   },
 });

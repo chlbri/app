@@ -16,14 +16,17 @@ We will model a small request flow: an idle screen, a loading phase with a timeo
 success state, an error state and a retry path.
 
 ```text
-        FETCH                 RESOLVE
- idle ─────────▶ loading ──────────────▶ success
-   ▲               │  │ FAIL                │
-   │               │  └────────▶ error      │ RESET
-   │   CANCEL      │             │  │ RETRY │
-   └───────────────┘             │  └───────┘
-                                 │ RESET
-                                 └────────▶ idle
+                  FETCH                  RESOLVE
+       idle ───────────────▶ loading ───────────────▶ success
+        ▲                     │  │                     │
+        │       CANCEL        │  │ FAIL                │
+        ├─────────────────────┘  ▼                     │
+                               error                   │
+                                │ │                    │
+                                │ └─ RETRY ─▶ loading  │
+                                │                      │
+                                │ RESET                │ RESET
+        └───────────────────────┴──────────────────────┘
 ```
 
 The shape is deliberately small, but it already contains the four ideas we need:

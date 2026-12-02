@@ -52,7 +52,7 @@ export const Route = createFileRoute('/docs')({
 
         <div
           className={cn(
-            'relative mx-auto max-w-[94rem] lg:grid',
+            'relative mx-auto max-w-376 lg:grid',
             hasOutline
               ? 'lg:grid-cols-[17rem_minmax(0,1fr)_12rem] xl:grid-cols-[18rem_minmax(0,1fr)_13rem]'
               : 'lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)]',
