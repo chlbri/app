@@ -1,9 +1,13 @@
+import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { ArrowRight } from 'lucide-react';
 
 import type { FC } from '#types';
 
 import { LAYERS_CONTENT } from '../../-data';
+
+const LINK_CLASS =
+  'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow';
 
 export const LayersSection: FC = () => {
   return (
@@ -61,6 +65,15 @@ export const LayersSection: FC = () => {
           — a single dependency on @bemedev/app is enough for most projects
         </span>
       </div>
+
+      <p className='text-mono-comment font-sans text-sm leading-relaxed'>
+        You have just followed the whole path from contract to app. To find out
+        whether the stages stuck, take the{' '}
+        <Link to='/quiz' className={LINK_CLASS}>
+          three-minute quiz
+        </Link>
+        .
+      </p>
     </section>
   );
 };

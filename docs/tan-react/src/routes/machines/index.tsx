@@ -19,6 +19,9 @@ import {
   type MachineFamily,
 } from './-data';
 
+const LINK_CLASS =
+  'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow';
+
 /**
  * Gallery index route at `/machines/`.
  *
@@ -79,6 +82,18 @@ export const Route = createFileRoute('/machines/')({
                 The machine defines what can happen; the page is only one projection
                 of that truth. The visuals change with the subject — the semantics
                 never do.
+              </p>
+
+              <p className='text-mono-comment mt-3 max-w-2xl font-sans text-sm leading-relaxed'>
+                If you want the theory behind a page, the{' '}
+                <Link to='/docs' className={LINK_CLASS}>
+                  handbook
+                </Link>{' '}
+                walks through each machine; if you want the bigger picture, the{' '}
+                <Link to='/' className={LINK_CLASS}>
+                  overview
+                </Link>{' '}
+                traces how a contract becomes an app.
               </p>
 
               <div className='mt-7 flex flex-wrap gap-2.5'>
@@ -169,6 +184,18 @@ export const Route = createFileRoute('/machines/')({
                 selectors and guards. No local state imitates the machine; if a
                 button looks unavailable, the active state does not declare the
                 event.
+              </p>
+
+              <p className='text-mono-comment mt-3 max-w-3xl font-sans text-sm leading-relaxed'>
+                That honesty is also the quickest way to test yourself: keep the{' '}
+                <Link to='/q-a' className={LINK_CLASS}>
+                  Q&amp;A
+                </Link>{' '}
+                open for the short answers, or take the{' '}
+                <Link to='/quiz' className={LINK_CLASS}>
+                  quiz
+                </Link>{' '}
+                and predict the next state before you click.
               </p>
             </aside>
           </div>

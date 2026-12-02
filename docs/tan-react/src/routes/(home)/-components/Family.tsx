@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
 
 import { Badge } from '#/ui/components/badge';
@@ -6,6 +7,9 @@ import type { FC } from '#types';
 import { FAMILY, LAYERS } from '../-data';
 import { LayerDot } from './Dot';
 import { Kicker } from './Kicker';
+
+const LINK_CLASS =
+  'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow';
 
 export const FamilySection: FC = () => {
   return (
@@ -70,6 +74,19 @@ export const FamilySection: FC = () => {
         <span className='text-mono-cyan'>tooling</span>. The two{' '}
         <span className='text-mono-comment'>internal</span> packages support the ten
         published ones.
+      </p>
+
+      <p className='text-mono-comment font-sans text-sm leading-relaxed'>
+        Still unsure which package you need? The{' '}
+        <Link to='/q-a' className={LINK_CLASS}>
+          Q&amp;A
+        </Link>{' '}
+        answers that in plain prose. If you would rather see the layers cooperate,
+        the{' '}
+        <Link to='/machines' className={LINK_CLASS}>
+          machine gallery
+        </Link>{' '}
+        runs the same packages in twenty different interpreters.
       </p>
     </section>
   );

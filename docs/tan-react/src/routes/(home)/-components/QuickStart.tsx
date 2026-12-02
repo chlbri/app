@@ -1,8 +1,13 @@
+import { Link } from '@tanstack/react-router';
+
 import { CodeBlock } from '#/ui/components/CodeBlock';
 import { InstallTabs } from '#/ui/components/InstallTabs';
 
 import { QUICK_START } from '../-data';
 import { Kicker } from './Kicker';
+
+const LINK_CLASS =
+  'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow';
 
 const STEPS = [
   'Declare the contract — pure data plus schemas.',
@@ -65,6 +70,16 @@ export const QuickStartSection = () => {
           </div>
         </div>
       </div>
+
+      <p className='text-mono-comment font-sans text-sm leading-relaxed'>
+        This is the smallest machine the family can describe. To see the same four
+        steps stretched into a full project — options, actors, delays, tests and
+        framework bindings — follow the{' '}
+        <Link to='/docs' className={LINK_CLASS}>
+          handbook
+        </Link>
+        .
+      </p>
     </section>
   );
 };

@@ -1,4 +1,4 @@
-import { useSearch } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
@@ -70,6 +70,11 @@ const BUTTON_WIDE = cn(
 );
 
 const BUTTON_ICON = 'h-[1.15em] w-[1.15em] shrink-0';
+
+const INLINE_LINK = cn(
+  FOCUS_RING,
+  'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow',
+);
 
 /** Renders backtick-delimited text as inline code without `innerHTML`. */
 function Inline({ text }: { text: string }) {
@@ -521,6 +526,15 @@ export function Quiz() {
                   </text>
                 </g>
               </svg>
+
+              <p className='text-mono-comment mt-3 px-2 text-[0.82rem] text-pretty'>
+                This idle → loading → success/error shape is the whole quiz in
+                miniature. The{' '}
+                <Link to='/machines' className={INLINE_LINK}>
+                  machine gallery
+                </Link>{' '}
+                has twenty more, with controls you can actually press.
+              </p>
             </div>
 
             <button type='button' className={BUTTON_WIDE} onClick={startQuiz}>
@@ -550,7 +564,12 @@ export function Quiz() {
               <a className={FOCUS_RING} href='https://github.com/chlbri/app'>
                 @bemedev/app
               </a>{' '}
-              — machines as pure data, types derived from the contract.
+              — machines as pure data, types derived from the contract. The questions
+              follow the same ideas as the{' '}
+              <Link to='/docs' className={INLINE_LINK}>
+                handbook
+              </Link>
+              .
             </p>
           </section>
         ) : null}
@@ -879,6 +898,18 @@ export function Quiz() {
                 })}
               </ol>
             </details>
+
+            <p className='text-mono-dim mt-8 text-[0.95rem] text-pretty'>
+              Now connect the dots: the{' '}
+              <Link to='/q-a' className={INLINE_LINK}>
+                Q&amp;A
+              </Link>{' '}
+              covers the edge cases behind these answers, and the{' '}
+              <Link to='/' className={INLINE_LINK}>
+                overview
+              </Link>{' '}
+              shows where the whole contract-to-app pipeline fits.
+            </p>
 
             <div className='border-mono-line mt-8 border-t pt-6'>
               <h3 className='mb-3 text-[1.05rem] font-bold'>Go deeper</h3>

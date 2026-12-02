@@ -1,7 +1,11 @@
+import { Link } from '@tanstack/react-router';
 import { BookOpen, FileText, HelpCircle } from 'lucide-react';
 
 import { CONTENT } from '#/content/qa';
 import { Badge } from '#/ui/components/badge';
+
+const LINK_CLASS =
+  'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow';
 
 /**
  * Hero of the Q&A section. The document count comes from the content
@@ -43,6 +47,18 @@ export function QaHero() {
           <code className='text-mono-yellow font-mono'>.md</code> file with
           frontmatter, compiled at build time by content-collections — the same setup
           as beme.dev, adapted to this documentation site.
+        </p>
+
+        <p className='text-mono-comment max-w-2xl font-sans text-sm leading-relaxed'>
+          If you would rather start at the top, the{' '}
+          <Link to='/' className={LINK_CLASS}>
+            overview
+          </Link>{' '}
+          gives the philosophy and the pipeline in one page; the{' '}
+          <Link to='/docs' className={LINK_CLASS}>
+            handbook
+          </Link>{' '}
+          turns the same material into a guided course.
         </p>
 
         <div className='text-mono-comment flex flex-wrap gap-x-6 gap-y-2 font-mono text-xs'>
