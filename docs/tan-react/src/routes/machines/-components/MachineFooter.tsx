@@ -1,6 +1,6 @@
 import type { FileRouteTypes } from '@tanstack/react-router';
 import { Link } from '@tanstack/react-router';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpenText } from 'lucide-react';
 
 import type { FC } from '#types';
 
@@ -12,30 +12,45 @@ export type MachineTo = Extract<FileRouteTypes['to'], `/machines/${string}`>;
 /**
  * A neighbouring machine route and its display name.
  */
-type MachineLink = { to: MachineTo; title: string };
+type MachineLink = { to: MachineTo; title: string; slug: string };
 
 /**
  * Neutral previous/next navigation shared by every machine page.
  *
  * Rendered by the `/machines` layout route, which reads the machine routes and
  * their `staticData` titles from the router and picks the alphabetical
- * neighbours of the current page.
+ * neighbours of the current page. It also links to the matching deep
+ * explanation under `/docs/machines`.
  *
  * @param props - Component props.
  * @param props.previous - Machine before the current one, alphabetically.
  * @param props.next - Machine after the current one, alphabetically.
+ * @param props.current - Machine currently displayed.
  *
- * @returns A navigation bar linking to the previous, next and index pages.
+ * @returns A navigation bar linking to the previous, next, explained and index
+ * pages.
  */
-export const MachineFooter: FC<{ previous: MachineLink; next: MachineLink }> = ({
-  previous,
-  next,
-}) => {
+export const MachineFooter: FC<{
+  previous: MachineLink;
+  next: MachineLink;
+  current: MachineLink;
+}> = ({ previous, next, current }) => {
   return (
     <nav
       aria-label='Machine gallery navigation'
       className='z-30 border-white/10 bg-[#171812] px-4 py-3 sm:px-8'
     >
+      <div className='mx-auto mt-3 mb-5 flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center'>
+        <Link
+          to='/docs/machines/$machineId'
+          params={{ machineId: current.slug }}
+          className='border-mono-orange-light/40 bg-mono-orange-light/10 text-mono-orange-light hover:bg-mono-orange-light/20 inline-flex items-center gap-2 rounded-xl border px-4 py-1.5 font-mono text-xs font-semibold transition-colors'
+        >
+          <BookOpenText className='h-3.5 w-3.5' />
+          How this machine works ?
+        </Link>
+      </div>
+
       <div className='mx-auto grid max-w-6xl grid-cols-1 gap-3 sm:grid-cols-2'>
         <Link
           to={previous.to}
@@ -68,7 +83,7 @@ export const MachineFooter: FC<{ previous: MachineLink; next: MachineLink }> = (
         </Link>
       </div>
 
-      <div className='mx-auto mt-3 max-w-6xl text-center'>
+      <div className='mx-auto mt-3 flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center'>
         <Link
           to='/machines'
           className='text-mono-comment hover:text-mono-orange-light inline-flex items-center gap-2 font-mono text-xs transition-colors'

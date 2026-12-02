@@ -8,8 +8,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '#/ui/components/card';
 import { CodeBlock } from '#/ui/components/CodeBlock';
 import type { FC } from '#types';
 
-import { ROADMAP_STAGES, STAGE_ARC, STAGES, type StageName } from '../../-data';
-import { AUTO_DELAY_MS, nodePosition, stageAngle } from '../helpers';
+import { ROADMAP_STAGES, STAGE_ARC, STAGES, type StageName } from '../../../-data';
+import { ROADMAP_AUTO_DELAY_MS, stageAngle, stagePosition } from '../../../-helpers';
 import { InspectorCell } from './InpectorCell';
 import { useHooks } from './Pipeline.hooks';
 
@@ -103,11 +103,11 @@ export const Pipeline: FC = () => {
                         strokeDasharray={`${STAGE_ARC} 100`}
                         className='animate-ring'
                         strokeLinecap='round'
-                        data-duration={AUTO_DELAY_MS}
+                        data-duration={ROADMAP_AUTO_DELAY_MS}
                         style={
                           {
                             '--stage-arc': STAGE_ARC,
-                            '--stage-duration': `${AUTO_DELAY_MS}ms`,
+                            '--stage-duration': `${ROADMAP_AUTO_DELAY_MS}ms`,
                             animationPlayState: paused ? 'paused' : 'running',
                           } as CSSProperties
                         }
@@ -129,7 +129,7 @@ export const Pipeline: FC = () => {
               {({ stage, ticks, status }) => {
                 const isReady = status !== 'idle' && status !== 'stopped';
                 const index = ROADMAP_STAGES.indexOf(stage as StageName);
-                const delay = AUTO_DELAY_MS / 1000;
+                const delay = ROADMAP_AUTO_DELAY_MS / 1000;
 
                 return (
                   <div className='absolute inset-0 flex flex-col items-center justify-center px-16 text-center'>
@@ -179,7 +179,7 @@ export const Pipeline: FC = () => {
                     <button
                       type='button'
                       onClick={() => goTo(name)}
-                      style={nodePosition(i)}
+                      style={stagePosition(i)}
                       className={cn(
                         'group absolute z-10 flex min-h-14 min-w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full border shadow-lg shadow-black/50 transition sm:min-h-16 sm:min-w-16',
                         active

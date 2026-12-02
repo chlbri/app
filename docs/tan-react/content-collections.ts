@@ -20,6 +20,86 @@ const KINDS = ['qa', 'guide', 'example'] as const;
 const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
 
 /**
+ * Sections of the structured documentation under `/docs`.
+ *
+ * `start` is the reading path, `concepts` and `flows` are the reference
+ * chapters, and `machines` holds the per-machine walkthroughs.
+ */
+const GUIDE_GROUPS = ['start', 'concepts', 'flows', 'machines'] as const;
+
+type GuideGroup = (typeof GUIDE_GROUPS)[number];
+
+/** One heading extracted from the compiled guide HTML. */
+export type GuideHeading = { id: string; text: string; level: 2 | 3 };
+
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+  '&#x27;': "'",
+};
+
+const decodeEntities = (value: string) =>
+  value.replace(/&(?:amp|lt|gt|quot|#39|#x27);/g, entity => ENTITIES[entity]);
+
+/**
+ * Extracts the `h2`/`h3` outline from compiled HTML.
+ *
+ * `rehype-slug` runs before this transform, so every heading already carries
+ * the stable `id` used by the in-page anchors and by the left-hand outline.
+ *
+ * @param html - Compiled HTML of a guide document.
+ *
+ * @returns The ordered headings of the document.
+ */
+const extractHeadings = (html: string): GuideHeading[] =>
+  Array.from(html.matchAll(/<h([23])\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g)).map(
+    ([, level, id, inner]) => ({
+      level: Number(level) as 2 | 3,
+      id,
+      text: decodeEntities(inner.replace(/<[^>]*>/g, '')).trim(),
+    }),
+  );
+
+/**
+ * The structured guide collection backing the `/docs` section.
+ *
+ * It is separate from the Q&A collection: the Q&A set is a flat list of
+ * question-oriented documents, while the guide is an ordered tree with a
+ * navigation group, an order inside that group and an optional machine slug.
+ */
+const guideDocs = defineCollection({
+  name: 'guideDocs',
+  directory: 'markdown/guide',
+  include: ['**/*.md'],
+
+  schema: v.object({
+    title: v.string(),
+    summary: v.string(),
+    content: v.string(),
+    group: v.picklist(GUIDE_GROUPS),
+    order: v.optional(v.number(), 0),
+    machine: v.optional(v.string(), ''),
+    tags: v.optional(v.array(v.string()), []),
+  }),
+
+  transform: async (document, context) => {
+    const html = await compileMarkdown(context, document, {
+      allowDangerousHtml: true,
+      remarkPlugins: [remarkGfm],
+      rehypePlugins: [rehypeSlug],
+    });
+
+    return { ...document, html, headings: extractHeadings(html) };
+  },
+});
+
+/** Keep the group type exported for the site-side helpers. */
+export type { GuideGroup };
+
+/**
  * Rewrites the relative markdown links of the written documentation
  * (`./glossary.md`) to their client routes (`/q-a/glossary`), so the compiled
  * HTML keeps navigating inside the site. Links to the repository packages and
@@ -32,7 +112,7 @@ const rewriteDocLinks = (html: string) =>
       (_match, file: string, hash = '') =>
         `href="${file === 'README' ? '/q-a' : `/q-a/${file}${hash}`}"`,
     )
-    .replace(/href="\.\.\/tan-react"/g, 'href="/roadmap"')
+    .replace(/href="\.\.\/tan-react"/g, 'href="/"')
     .replace(
       /href="\.\.\/\.\.\/packages\/([^"]+)\/README\.md"/g,
       (_match, path: string) =>
@@ -68,4 +148,4 @@ const docs = defineCollection({
   },
 });
 
-export default defineConfig({ content: [docs] });
+export default defineConfig({ content: [docs, guideDocs] });

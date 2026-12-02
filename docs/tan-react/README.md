@@ -11,11 +11,10 @@ pure data, read the way an editor reads a source file.
 
 ## Pages
 
-| Route      | What it does                                                                                                                                                                                      |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`        | Classic home: philosophy, quick start, the ten published libraries, and a **live playground** driven by a real machine.                                                                           |
-| `/roadmap` | The dynamic page: an interactive **contract → app** pipeline. The stepper itself is a real `@bemedev/app` machine — auto-advancing through `after` transitions, navigable with `NEXT` / `PREV`.   |
-| `/q-a`     | The written documentation set rendered from `markdown/*.md` through **content-collections** (the same setup as `beme.dev`, adapted here): index of documents plus compiled markdown detail pages. |
+| Route  | What it does                                                                                                                                                                                                                                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`    | The home page: philosophy, quick start, the ten published libraries, a **live playground**, and the interactive **contract → app** roadmap. Both the playground and the roadmap stepper are real `@bemedev/app` machines — auto-advancing through `after` transitions, navigable with `NEXT` / `PREV`. |
+| `/q-a` | The written documentation set rendered from `markdown/*.md` through **content-collections** (the same setup as `beme.dev`, adapted here): index of documents plus compiled markdown detail pages.                                                                                                      |
 
 Every interactive widget on the site runs on `@bemedev/app` + `@bemedev/app-reactjs`,
 not on ad-hoc React state — the documentation dogfoods the library it documents.
@@ -51,7 +50,7 @@ Other scripts (identical to `apps/reactjs`):
 src/
 ├── content/     # typed view over the generated content-collections data
 ├── machines/     # docsMachine (playground) and roadmapMachine (stepper)
-├── routes/      # file-based routes: __root, index, roadmap, q-a
+├── routes/      # file-based routes: __root, (home), machines, q-a, quiz
 ├── services.ts # interpreter factories + router context type
 ├── styles.css  # Monokai theme tokens (Tailwind v4 @theme) + markdown styles
 └── ui/          # cn, badge, button, card, CodeBlock, Markdown, Tags, Header, Footer

@@ -9,13 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as DocsRouteRouteImport } from './routes/docs/route'
 import { Route as MachinesRouteRouteImport } from './routes/machines/route'
 import { Route as homeIndexRouteImport } from './routes/(home)/index'
+import { Route as DocsIndexRouteImport } from './routes/docs/index'
+import { Route as DocsPageIdRouteImport } from './routes/docs/$pageId'
 import { Route as MachinesIndexRouteImport } from './routes/machines/index'
 import { Route as QAIndexRouteImport } from './routes/q-a/index'
 import { Route as QADocIdRouteImport } from './routes/q-a/$docId'
 import { Route as QuizIndexRouteImport } from './routes/quiz/index'
-import { Route as RoadmapIndexRouteImport } from './routes/roadmap/index'
+import { Route as DocsMachinesIndexRouteImport } from './routes/docs/machines/index'
+import { Route as DocsMachinesMachineIdRouteImport } from './routes/docs/machines/$machineId'
 import { Route as MachinesAtmIndexRouteImport } from './routes/machines/atm/index'
 import { Route as MachinesAuthIndexRouteImport } from './routes/machines/auth/index'
 import { Route as MachinesCharacterIndexRouteImport } from './routes/machines/character/index'
@@ -37,6 +41,11 @@ import { Route as MachinesVendingIndexRouteImport } from './routes/machines/vend
 import { Route as MachinesWashingIndexRouteImport } from './routes/machines/washing/index'
 import { Route as MachinesWizardIndexRouteImport } from './routes/machines/wizard/index'
 
+const DocsRouteRoute = DocsRouteRouteImport.update({
+  id: '/docs',
+  path: '/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MachinesRouteRoute = MachinesRouteRouteImport.update({
   id: '/machines',
   path: '/machines',
@@ -46,6 +55,16 @@ const homeIndexRoute = homeIndexRouteImport.update({
   id: '/(home)/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DocsIndexRoute = DocsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
+const DocsPageIdRoute = DocsPageIdRouteImport.update({
+  id: '/$pageId',
+  path: '/$pageId',
+  getParentRoute: () => DocsRouteRoute,
 } as any)
 const MachinesIndexRoute = MachinesIndexRouteImport.update({
   id: '/',
@@ -67,10 +86,15 @@ const QuizIndexRoute = QuizIndexRouteImport.update({
   path: '/quiz/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RoadmapIndexRoute = RoadmapIndexRouteImport.update({
-  id: '/roadmap/',
-  path: '/roadmap/',
-  getParentRoute: () => rootRouteImport,
+const DocsMachinesIndexRoute = DocsMachinesIndexRouteImport.update({
+  id: '/machines/',
+  path: '/machines/',
+  getParentRoute: () => DocsRouteRoute,
+} as any)
+const DocsMachinesMachineIdRoute = DocsMachinesMachineIdRouteImport.update({
+  id: '/machines/$machineId',
+  path: '/machines/$machineId',
+  getParentRoute: () => DocsRouteRoute,
 } as any)
 const MachinesAtmIndexRoute = MachinesAtmIndexRouteImport.update({
   id: '/atm/',
@@ -176,13 +200,17 @@ const MachinesWizardIndexRoute = MachinesWizardIndexRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
+  '/docs': typeof DocsRouteRouteWithChildren
   '/machines': typeof MachinesRouteRouteWithChildren
+  '/docs/$pageId': typeof DocsPageIdRoute
   '/q-a/$docId': typeof QADocIdRoute
   '/': typeof homeIndexRoute
+  '/docs/': typeof DocsIndexRoute
   '/machines/': typeof MachinesIndexRoute
   '/q-a/': typeof QAIndexRoute
   '/quiz/': typeof QuizIndexRoute
-  '/roadmap/': typeof RoadmapIndexRoute
+  '/docs/machines/$machineId': typeof DocsMachinesMachineIdRoute
+  '/docs/machines/': typeof DocsMachinesIndexRoute
   '/machines/atm/': typeof MachinesAtmIndexRoute
   '/machines/auth/': typeof MachinesAuthIndexRoute
   '/machines/character/': typeof MachinesCharacterIndexRoute
@@ -205,12 +233,15 @@ export interface FileRoutesByFullPath {
   '/machines/wizard/': typeof MachinesWizardIndexRoute
 }
 export interface FileRoutesByTo {
+  '/docs/$pageId': typeof DocsPageIdRoute
   '/q-a/$docId': typeof QADocIdRoute
   '/': typeof homeIndexRoute
+  '/docs': typeof DocsIndexRoute
   '/machines': typeof MachinesIndexRoute
   '/q-a': typeof QAIndexRoute
   '/quiz': typeof QuizIndexRoute
-  '/roadmap': typeof RoadmapIndexRoute
+  '/docs/machines/$machineId': typeof DocsMachinesMachineIdRoute
+  '/docs/machines': typeof DocsMachinesIndexRoute
   '/machines/atm': typeof MachinesAtmIndexRoute
   '/machines/auth': typeof MachinesAuthIndexRoute
   '/machines/character': typeof MachinesCharacterIndexRoute
@@ -234,13 +265,17 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/docs': typeof DocsRouteRouteWithChildren
   '/machines': typeof MachinesRouteRouteWithChildren
+  '/docs/$pageId': typeof DocsPageIdRoute
   '/q-a/$docId': typeof QADocIdRoute
   '/(home)/': typeof homeIndexRoute
+  '/docs/': typeof DocsIndexRoute
   '/machines/': typeof MachinesIndexRoute
   '/q-a/': typeof QAIndexRoute
   '/quiz/': typeof QuizIndexRoute
-  '/roadmap/': typeof RoadmapIndexRoute
+  '/docs/machines/$machineId': typeof DocsMachinesMachineIdRoute
+  '/docs/machines/': typeof DocsMachinesIndexRoute
   '/machines/atm/': typeof MachinesAtmIndexRoute
   '/machines/auth/': typeof MachinesAuthIndexRoute
   '/machines/character/': typeof MachinesCharacterIndexRoute
@@ -265,13 +300,17 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/docs'
     | '/machines'
+    | '/docs/$pageId'
     | '/q-a/$docId'
     | '/'
+    | '/docs/'
     | '/machines/'
     | '/q-a/'
     | '/quiz/'
-    | '/roadmap/'
+    | '/docs/machines/$machineId'
+    | '/docs/machines/'
     | '/machines/atm/'
     | '/machines/auth/'
     | '/machines/character/'
@@ -294,12 +333,15 @@ export interface FileRouteTypes {
     | '/machines/wizard/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/docs/$pageId'
     | '/q-a/$docId'
     | '/'
+    | '/docs'
     | '/machines'
     | '/q-a'
     | '/quiz'
-    | '/roadmap'
+    | '/docs/machines/$machineId'
+    | '/docs/machines'
     | '/machines/atm'
     | '/machines/auth'
     | '/machines/character'
@@ -322,13 +364,17 @@ export interface FileRouteTypes {
     | '/machines/wizard'
   id:
     | '__root__'
+    | '/docs'
     | '/machines'
+    | '/docs/$pageId'
     | '/q-a/$docId'
     | '/(home)/'
+    | '/docs/'
     | '/machines/'
     | '/q-a/'
     | '/quiz/'
-    | '/roadmap/'
+    | '/docs/machines/$machineId'
+    | '/docs/machines/'
     | '/machines/atm/'
     | '/machines/auth/'
     | '/machines/character/'
@@ -352,16 +398,23 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  DocsRouteRoute: typeof DocsRouteRouteWithChildren
   MachinesRouteRoute: typeof MachinesRouteRouteWithChildren
   QADocIdRoute: typeof QADocIdRoute
   homeIndexRoute: typeof homeIndexRoute
   QAIndexRoute: typeof QAIndexRoute
   QuizIndexRoute: typeof QuizIndexRoute
-  RoadmapIndexRoute: typeof RoadmapIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/docs': {
+      id: '/docs'
+      path: '/docs'
+      fullPath: '/docs'
+      preLoaderRoute: typeof DocsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/machines': {
       id: '/machines'
       path: '/machines'
@@ -375,6 +428,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof homeIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/docs/': {
+      id: '/docs/'
+      path: '/'
+      fullPath: '/docs/'
+      preLoaderRoute: typeof DocsIndexRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
+    '/docs/$pageId': {
+      id: '/docs/$pageId'
+      path: '/$pageId'
+      fullPath: '/docs/$pageId'
+      preLoaderRoute: typeof DocsPageIdRouteImport
+      parentRoute: typeof DocsRouteRoute
     }
     '/machines/': {
       id: '/machines/'
@@ -404,12 +471,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QuizIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/roadmap/': {
-      id: '/roadmap/'
-      path: '/roadmap'
-      fullPath: '/roadmap/'
-      preLoaderRoute: typeof RoadmapIndexRouteImport
-      parentRoute: typeof rootRouteImport
+    '/docs/machines/': {
+      id: '/docs/machines/'
+      path: '/machines'
+      fullPath: '/docs/machines/'
+      preLoaderRoute: typeof DocsMachinesIndexRouteImport
+      parentRoute: typeof DocsRouteRoute
+    }
+    '/docs/machines/$machineId': {
+      id: '/docs/machines/$machineId'
+      path: '/machines/$machineId'
+      fullPath: '/docs/machines/$machineId'
+      preLoaderRoute: typeof DocsMachinesMachineIdRouteImport
+      parentRoute: typeof DocsRouteRoute
     }
     '/machines/atm/': {
       id: '/machines/atm/'
@@ -554,6 +628,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DocsRouteRouteChildren {
+  DocsPageIdRoute: typeof DocsPageIdRoute
+  DocsIndexRoute: typeof DocsIndexRoute
+  DocsMachinesMachineIdRoute: typeof DocsMachinesMachineIdRoute
+  DocsMachinesIndexRoute: typeof DocsMachinesIndexRoute
+}
+
+const DocsRouteRouteChildren: DocsRouteRouteChildren = {
+  DocsPageIdRoute: DocsPageIdRoute,
+  DocsIndexRoute: DocsIndexRoute,
+  DocsMachinesMachineIdRoute: DocsMachinesMachineIdRoute,
+  DocsMachinesIndexRoute: DocsMachinesIndexRoute,
+}
+
+const DocsRouteRouteWithChildren = DocsRouteRoute._addFileChildren(
+  DocsRouteRouteChildren,
+)
+
 interface MachinesRouteRouteChildren {
   MachinesIndexRoute: typeof MachinesIndexRoute
   MachinesAtmIndexRoute: typeof MachinesAtmIndexRoute
@@ -607,12 +699,12 @@ const MachinesRouteRouteWithChildren = MachinesRouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  DocsRouteRoute: DocsRouteRouteWithChildren,
   MachinesRouteRoute: MachinesRouteRouteWithChildren,
   QADocIdRoute: QADocIdRoute,
   homeIndexRoute: homeIndexRoute,
   QAIndexRoute: QAIndexRoute,
   QuizIndexRoute: QuizIndexRoute,
-  RoadmapIndexRoute: RoadmapIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

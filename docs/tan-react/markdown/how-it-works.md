@@ -284,8 +284,8 @@ These rules hold across every package and explain most API decisions:
 ## 7. Where to go next
 
 - Live machines, running inside the documentation site:
-  [`../tan-react`](../tan-react) — see the **roadmap** page for this pipeline
-  rendered as an animated, interactive machine.
+  [`../tan-react`](../tan-react) — see the **roadmap** section of the home page for
+  this pipeline rendered as an animated, interactive machine.
 - Concept reference: [`statechart.md`](./statechart.md)
 - Terms reference: [`glossary.md`](./glossary.md)
 - Questions: [`faq.md`](./faq.md)

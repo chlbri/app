@@ -36,13 +36,13 @@ const useHooks = () => {
 
   const slug = MACHINE_PATH.exec(pathname)?.[1];
   const index = machines.findIndex(machine => machine.slug === slug);
-  const current = index >= 0;
+  const current = index >= 0 ? machines[index] : undefined;
   const previous = current
     ? machines[(index - 1 + machines.length) % machines.length]
     : undefined;
   const next = current ? machines[(index + 1) % machines.length] : undefined;
 
-  return { previous, next };
+  return { previous, next, current };
 };
 
 /**
@@ -59,14 +59,16 @@ const useHooks = () => {
  */
 export const Route = createFileRoute('/machines')({
   component: () => {
-    const { previous, next } = useHooks();
+    const { previous, next, current } = useHooks();
 
     return (
       <>
         <div className='grid min-h-dvh flex-1 grid-rows-[auto_1fr]'>
           <Outlet />
         </div>
-        {previous && next ? <MachineFooter previous={previous} next={next} /> : null}
+        {previous && next && current ? (
+          <MachineFooter previous={previous} next={next} current={current} />
+        ) : null}
       </>
     );
   },

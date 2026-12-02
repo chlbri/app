@@ -5,7 +5,7 @@ import type { SyncInterpreterFrom } from '@bemedev/app/types';
 /**
  * The six stages of the "contract → app" pipeline, one machine state each.
  *
- * The roadmap page of the documentation site is driven by this machine:
+ * The roadmap section of the documentation home page is driven by this machine:
  * - `after AUTO` advances automatically (a delayed transition),
  * - `NEXT` / `PREV` navigate manually, and wrap around the cycle,
  * - `CONTRACT`, `GENERATE`, `OPTIONS`, `MACHINE`, `SERVICE` and `APP`

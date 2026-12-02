@@ -1,5 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowUpRight, Boxes, Layers3, MousePointerClick } from 'lucide-react';
+import {
+  ArrowUpRight,
+  BookOpenText,
+  Boxes,
+  Layers3,
+  MousePointerClick,
+} from 'lucide-react';
 import { useState } from 'react';
 
 import { cn } from '#/ui/cn';
@@ -251,10 +257,7 @@ function MachineCard({
   const Icon = machine.icon;
 
   return (
-    <Link
-      to={`/machines/${machine.slug}`}
-      className='group border-mono-line bg-mono-panel/60 hover:border-mono-orange-light/40 relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/40'
-    >
+    <article className='group border-mono-line bg-mono-panel/60 hover:border-mono-orange-light/40 relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/40'>
       <span
         aria-hidden='true'
         className={cn(
@@ -274,12 +277,9 @@ function MachineCard({
           <Icon className={cn('h-5 w-5', accent.text)} />
         </div>
 
-        <div className='flex items-center gap-2'>
-          <span className='text-mono-comment text-2xs font-mono tracking-widest'>
-            {String(index + 1).padStart(2, '0')}
-          </span>
-          <ArrowUpRight className='text-mono-comment group-hover:text-mono-orange-light h-4 w-4 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5' />
-        </div>
+        <span className='text-mono-comment text-2xs font-mono tracking-widest'>
+          {String(index + 1).padStart(2, '0')}
+        </span>
       </div>
 
       <div className='relative mt-4 flex-1'>
@@ -289,7 +289,12 @@ function MachineCard({
           {FAMILY_META[machine.family].label}
         </p>
         <h3 className='text-mono-fg mt-1 font-sans text-xl font-bold tracking-tight'>
-          {machine.title}
+          <Link
+            to={`/machines/${machine.slug}`}
+            className='hover:text-mono-orange-light transition-colors'
+          >
+            {machine.title}
+          </Link>
         </h3>
         <p className='text-mono-dim mt-1 font-sans text-sm leading-snug font-medium'>
           {machine.tagline}
@@ -310,11 +315,30 @@ function MachineCard({
         ))}
       </div>
 
-      <div className='border-mono-line/70 text-mono-comment text-2xs relative mt-4 flex items-center gap-4 border-t pt-3 font-mono'>
+      <div className='border-mono-line/70 relative mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-3'>
+        <Link
+          to={`/machines/${machine.slug}`}
+          className='text-mono-fg hover:text-mono-orange-light text-2xs inline-flex items-center gap-1.5 font-mono font-semibold transition-colors'
+        >
+          Open machine
+          <ArrowUpRight className='h-3.5 w-3.5' />
+        </Link>
+
+        <Link
+          to='/docs/machines/$machineId'
+          params={{ machineId: machine.slug }}
+          className='border-mono-cyan/30 bg-mono-cyan/10 text-mono-cyan hover:bg-mono-cyan/20 text-2xs inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono font-semibold transition-colors'
+        >
+          <BookOpenText className='h-3.5 w-3.5' />
+          Explanation
+        </Link>
+      </div>
+
+      <div className='text-mono-comment text-2xs relative mt-2 flex items-center gap-3 font-mono'>
         <span>{machine.states.length} states</span>
         <span aria-hidden='true'>·</span>
         <span>{machine.events.length} events</span>
       </div>
-    </Link>
+    </article>
   );
 }

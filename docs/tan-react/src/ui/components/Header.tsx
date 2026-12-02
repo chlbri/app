@@ -35,11 +35,11 @@ export default function Header() {
             Machines
           </Link>
           <Link
-            to='/roadmap'
+            to='/docs'
             className='text-mono-dim hover:text-mono-fg inline-flex min-h-6 items-center transition-colors'
             activeProps={{ className: 'font-semibold text-mono-orange-light' }}
           >
-            Roadmap
+            Docs
           </Link>
           <Link
             to='/quiz'

@@ -1,4 +1,4 @@
-import { ArrowRight, Cpu, GitBranch, Link } from 'lucide-react';
+import { ArrowRight, Cpu, GitBranch } from 'lucide-react';
 
 import { Badge } from '#/ui/components/badge';
 
@@ -36,14 +36,14 @@ export const HeroSection = () => {
         </p>
 
         <div className='flex flex-wrap items-center gap-3'>
-          <Link
-            to='/roadmap'
+          <a
+            href='#roadmap'
             className='from-mono-orange to-mono-orange-light text-mono-bg shadow-mono-orange-light/25 inline-flex min-h-12 items-center gap-2 rounded-xl bg-linear-to-r px-6 text-base font-bold shadow-lg transition hover:brightness-110'
           >
             <GitBranch className='h-5 w-5' />
             From contract to app
             <ArrowRight className='h-5 w-5' />
-          </Link>
+          </a>
 
           <a
             href='https://github.com/chlbri/app'

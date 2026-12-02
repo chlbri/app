@@ -3,7 +3,10 @@ import { useRouteContext } from '@tanstack/react-router';
 import { Cpu, Repeat, Workflow } from 'lucide-react';
 
 import { Badge } from '#/ui/components/badge';
+import { useStartMachine } from '#/ui/helpers';
 import type { FC } from '#types';
+
+import { ROADMAP_AUTO_DELAY_MS } from '../../-helpers';
 
 export const RoadmapHero: FC = () => {
   const service = useRouteContext({
@@ -11,6 +14,7 @@ export const RoadmapHero: FC = () => {
     select: s => s.roadmapService,
   });
 
+  useStartMachine(service);
   const hooks = useService(service);
 
   return (
@@ -21,7 +25,7 @@ export const RoadmapHero: FC = () => {
       <div className='rise-in relative z-10 space-y-6'>
         <div className='flex flex-wrap items-center gap-2'>
           <Badge variant='blue'>
-            <Workflow className='size-3.5' /> dynamic page
+            <Workflow className='size-3.5' /> live pipeline
           </Badge>
           <Badge variant='purple'>
             <Repeat className='size-3.5' /> auto-advancing
@@ -32,29 +36,29 @@ export const RoadmapHero: FC = () => {
               return { isReady, ticks };
             }}
           >
-            {({ isReady, ticks }) => {
+            {({ isReady, ticks }) => (
               <Badge variant={isReady ? 'active' : 'secondary'}>
                 <Cpu className='size-3.5' />
                 live machine — {ticks} transition{ticks === 1 ? '' : 's'} observed
-              </Badge>;
-            }}
+              </Badge>
+            )}
           </hooks.Wrapper>
         </div>
 
-        <h1 className='max-w-4xl font-sans text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl'>
+        <h2 className='max-w-4xl font-sans text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl'>
           <span className='text-mono-fg'>From </span>
           <span className='text-mono-green'>contract</span>
           <span className='text-mono-fg'> to </span>
           <span className='text-mono-orange-light'>app</span>
           <span className='text-mono-fg'>, everything in its place</span>
-        </h1>
+        </h2>
 
         <p className='text-mono-dim max-w-2xl font-sans text-base leading-relaxed'>
-          Six stages, one structure. This page does not animate a mockup: the stepper
-          below is a <span className='text-mono-fg'>real sync machine</span> whose
-          states are the stages, whose{' '}
+          Six stages, one structure. This section does not animate a mockup: the
+          stepper below is a <span className='text-mono-fg'>real sync machine</span>{' '}
+          whose states are the stages, whose{' '}
           <code className='text-mono-yellow font-mono'>after AUTO</code> transition
-          advances every 6 seconds, and whose{' '}
+          advances every {ROADMAP_AUTO_DELAY_MS / 1000} seconds, and whose{' '}
           <code className='text-mono-yellow font-mono'>NEXT</code> /{' '}
           <code className='text-mono-yellow font-mono'>PREV</code> events are bound
           to the buttons.

@@ -2,11 +2,11 @@ import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { useCallback, useEffect, useRef, type PointerEvent } from 'react';
 
-import type { StageName } from '../../-data';
+import type { StageName } from '../../../-data';
 
 export const useHooks = () => {
   const service = useRouteContext({
-    from: '/roadmap/',
+    from: '__root__',
     select: s => s.roadmapService,
   });
 

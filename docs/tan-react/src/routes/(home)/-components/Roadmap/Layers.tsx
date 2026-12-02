@@ -3,7 +3,7 @@ import { ArrowRight } from 'lucide-react';
 
 import type { FC } from '#types';
 
-import { LAYERS_CONTENT } from '../-data';
+import { LAYERS_CONTENT } from '../../-data';
 
 export const LayersSection: FC = () => {
   return (
