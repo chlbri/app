@@ -15,10 +15,16 @@ tags:
 A guard is a named predicate that decides whether a transition may fire:
 
 ```ts
-guards: {
-  canAfford: { SELECT: ({ context, payload }) => context.credit >= payload.price },
-}
+machine.provideOptions(() => ({
+  guards: {
+    canAfford: { SELECT: ({ context, payload }) => context.credit >= payload.price },
+  },
+}));
 ```
+
+Guard implementations are supplied by the options callback — `provideOptions`,
+`addOptions`, or `createOptions` — not imported from the package. The built-in guard
+helpers below are injected the same way.
 
 Guards are pure. They read the current context and the event payload, and return a
 boolean. They must not assign context, send events or perform side effects. If a
@@ -97,6 +103,36 @@ The named guards are still plain predicates. Composition is evaluated by the run
 not written by hand in a mega-predicate. This keeps individual guards small and
 reusable.
 
+## Guard helpers
+
+Four helpers answer the common "is this context value what I expect?" questions, and
+one composes guards. They are injected by the options callback, like every other
+implementation:
+
+| Helper                                 | Answers                                                          |
+| -------------------------------------- | ---------------------------------------------------------------- |
+| [`isValue`](/docs/is-value)            | Does the path equal one of the supplied values?                  |
+| [`isNotValue`](/docs/is-not-value)     | Does the path equal none of the supplied values?                 |
+| [`isDefined`](/docs/is-defined)        | Is the path neither `undefined` nor `null`?                      |
+| [`isNotDefined`](/docs/is-not-defined) | Is the path `undefined` or `null`?                               |
+| [`guardBatch`](/docs/guard-batch)      | Do all the supplied guards pass, with nested `and` / `or` logic? |
+
+```ts
+machine.provideOptions(({ isDefined, isValue, guardBatch }) => ({
+  guards: {
+    hasToken: isDefined('pContext.token'),
+    isAdmin: isValue('context.role', 'admin'),
+    canPublish: guardBatch(isDefined('context.draft'), {
+      or: [isValue('context.role', 'admin'), isValue('context.role', 'editor')],
+    }),
+  },
+}));
+```
+
+Guard helper paths are absolute: `context.count`, `pContext.token`, `events`,
+`events.type`, or `events.payload`. This differs from action helpers such as
+`assign`, whose keys are relative to the context object.
+
 ## Guards versus `can`
 
 These two questions look similar but answer different things:
@@ -124,6 +160,7 @@ guard, consider whether that flag should be a state. Guards decide; states descr
 ## Where to go next
 
 - [Actions](/docs/actions) — what runs after a guard passes.
+- [Guard helpers](/docs/is-value) — one reference page per helper.
 - [Time: `after` and `always`](/docs/time) — guarded delayed and eventless
   transitions.
 - [ATM](/docs/machines/atm) — ordered PIN candidates and a withdrawal guard.

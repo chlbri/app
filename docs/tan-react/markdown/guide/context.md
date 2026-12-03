@@ -17,25 +17,32 @@ email typed into a form, a list of logs. This data is the **context** — typed 
 that live next to the machine and travel with every state.
 
 ```ts
-createMachine(config, {
+const vendingMachine = createMachine(config, {
   context: type({ credit: 'number', product: 'string', message: 'string' }),
   eventsMap: type({ INSERT: 'number', SELECT: { name: 'string', price: 'number' } }),
   sync: true,
 });
 ```
 
-The schema is not decoration. It types every callback:
+The schema is not decoration. It types every callback. The implementations are
+supplied by the options callback — `provideOptions` here, or `addOptions` /
+`createOptions` in other setups:
 
 ```ts
-guards: {
-  canAfford: { SELECT: ({ context, payload }) => context.credit >= payload.price },
-},
-actions: {
-  credit: assign('credit', {
-    INSERT: ({ context, payload }) => context.credit + payload,
-  }),
-},
+vendingMachine.provideOptions(({ assign }) => ({
+  guards: {
+    canAfford: { SELECT: ({ context, payload }) => context.credit >= payload.price },
+  },
+  actions: {
+    credit: assign('credit', {
+      INSERT: ({ context, payload }) => context.credit + payload,
+    }),
+  },
+}));
 ```
+
+`assign` is not imported from `@bemedev/app`. Like every action helper, it is
+injected as a parameter of the options callback.
 
 The compiler knows that `context.credit` is a number, that `payload` is a number for
 `INSERT`, and that `payload` has a `name` and a `price` for `SELECT`.
@@ -55,17 +62,17 @@ session with fresh values. The machine definition stays immutable and shareable.
 
 ## The assign forms
 
-`assign` is the only sanctioned way to change context. It comes in three shapes, and
+`assign` is the only sanctioned way to change context. It comes in four shapes, and
 the shape matters:
 
 ### 1. One key, a value function
 
 ```ts
-import { assign } from '@bemedev/app';
-
-actions: {
-  louder: assign('volume', ({ context }) => Math.min(10, context.volume + 1)),
-}
+vendingMachine.provideOptions(({ assign }) => ({
+  actions: {
+    louder: assign('volume', ({ context }) => Math.min(10, context.volume + 1)),
+  },
+}));
 ```
 
 The function receives the current context and returns the next value for that key.
@@ -73,11 +80,13 @@ The function receives the current context and returns the next value for that ke
 ### 2. One key, a payload-aware map
 
 ```ts
-actions: {
-  credit: assign('credit', {
-    INSERT: ({ context, payload }) => context.credit + payload,
-  }),
-}
+vendingMachine.provideOptions(({ assign }) => ({
+  actions: {
+    credit: assign('credit', {
+      INSERT: ({ context, payload }) => context.credit + payload,
+    }),
+  },
+}));
 ```
 
 The outer key narrows which event the update belongs to, so `payload` has the right
@@ -86,19 +95,34 @@ type. This is the form to use whenever the next value depends on an event payloa
 ### 3. A keyless function, returning the whole context
 
 ```ts
-actions: {
-  reset: assign(({ context }) => ({
-    ...context,
-    credit: 0,
-    product: '',
-    message: 'Refunded.',
-  })),
-}
+vendingMachine.provideOptions(({ assign }) => ({
+  actions: {
+    reset: assign(({ context }) => ({
+      ...context,
+      credit: 0,
+      product: '',
+      message: 'Refunded.',
+    })),
+  },
+}));
 ```
 
 A keyless `assign` must return the **entire** context object. That is why every
 keyless assignment in this guide starts with `...context`. Forgetting the spread
 silently deletes the other fields.
+
+### 4. Several keys, a tuple function
+
+```ts
+vendingMachine.provideOptions(({ assign }) => ({
+  actions: {
+    move: assign(['x', 'y'], ({ context }) => [context.x + 1, context.y + 1]),
+  },
+}));
+```
+
+The array of keys pairs each key with the value at the same position in the returned
+array.
 
 ## Context never mutates
 

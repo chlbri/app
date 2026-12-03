@@ -5,9 +5,12 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import {
   GUIDE_GROUPS,
   GUIDE_GROUP_META,
+  HELPERS_META,
+  HELPER_GROUPS,
   MACHINE_DOC_GROUPS,
   entriesOfGroup,
   findGuide,
+  isHelperGroup,
   machineGuide,
   type GuideEntry,
 } from '#/content/guide';
@@ -204,6 +207,8 @@ export const DocsNavigation: FC<NavigationProps> = ({
   label = 'Documentation',
 }) => {
   const overview = findGuide('machines');
+  const helperEntries = HELPER_GROUPS.flatMap(group => entriesOfGroup(group));
+  const helpersActive = helperEntries.some(entry => entry._meta.path === activePath);
 
   const isMachineActive = (slug: string) =>
     machineGuide(slug)?._meta.path === activePath;
@@ -217,6 +222,51 @@ export const DocsNavigation: FC<NavigationProps> = ({
   return (
     <nav aria-label={label} className='space-y-7'>
       {GUIDE_GROUPS.filter(group => group !== 'machines').map(group => {
+        if (isHelperGroup(group)) {
+          // The helper groups are rendered once, nested inside the single
+          // `Helpers` parent, at the position of the first helper group.
+          if (group !== HELPER_GROUPS[0]) return null;
+
+          return (
+            <NavigationGroup
+              key='helpers'
+              label={HELPERS_META.label}
+              count={helperEntries.length}
+              active={helpersActive}
+            >
+              {HELPER_GROUPS.map(helperGroup => {
+                const helperMeta = GUIDE_GROUP_META[helperGroup];
+                const helperGroupEntries = entriesOfGroup(helperGroup);
+
+                return (
+                  <NavigationGroup
+                    key={helperGroup}
+                    label={helperMeta.label}
+                    count={helperGroupEntries.length}
+                    level={3}
+                    active={helperGroupEntries.some(
+                      entry => entry._meta.path === activePath,
+                    )}
+                  >
+                    <ul className='space-y-0.5'>
+                      {helperGroupEntries.map(entry => (
+                        <li key={entry._meta.path}>
+                          <GuideLink
+                            entry={entry}
+                            active={entry._meta.path === activePath}
+                            onNavigate={onNavigate}
+                            compact
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </NavigationGroup>
+                );
+              })}
+            </NavigationGroup>
+          );
+        }
+
         const meta = GUIDE_GROUP_META[group];
         const entries = entriesOfGroup(group);
 

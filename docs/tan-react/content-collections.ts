@@ -26,9 +26,17 @@ const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
  * Sections of the structured documentation under `/docs`.
  *
  * `start` is the reading path, `concepts` and `flows` are the reference
- * chapters, and `machines` holds the per-machine walkthroughs.
+ * chapters, `action-helpers` and `guard-helpers` are the option-helper
+ * reference pages, and `machines` holds the per-machine walkthroughs.
  */
-const GUIDE_GROUPS = ['start', 'concepts', 'flows', 'machines'] as const;
+const GUIDE_GROUPS = [
+  'start',
+  'concepts',
+  'action-helpers',
+  'guard-helpers',
+  'flows',
+  'machines',
+] as const;
 
 type GuideGroup = (typeof GUIDE_GROUPS)[number];
 

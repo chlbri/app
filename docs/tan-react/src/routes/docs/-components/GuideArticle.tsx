@@ -11,8 +11,10 @@ import {
 
 import {
   GUIDE_GROUP_META,
+  HELPERS_META,
   guideNeighbours,
   guideReadingTime,
+  isHelperGroup,
   machineOfGuide,
   type GuideEntry,
 } from '#/content/guide';
@@ -102,6 +104,7 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
   useActiveHeading(entry._meta.path, entry.headings, service);
 
   const group = GUIDE_GROUP_META[entry.group];
+  const isHelper = isHelperGroup(entry.group);
   const machine = machineOfGuide(entry);
   const accent = ACCENT[machine?.accent ?? 'orange'];
   const Icon = machine?.icon;
@@ -123,6 +126,12 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
         {!isIndex ? (
           <>
             <ChevronRight aria-hidden='true' className='h-3 w-3' />
+            {isHelper ? (
+              <>
+                <span>{HELPERS_META.label}</span>
+                <ChevronRight aria-hidden='true' className='h-3 w-3' />
+              </>
+            ) : null}
             <span>{group.label}</span>
             {!isMachineIndex ? (
               <>

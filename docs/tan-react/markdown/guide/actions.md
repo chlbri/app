@@ -58,6 +58,49 @@ A plain action is fine for work that does not touch context. If it needs to affe
 the machine's future decisions, it should update context through `assign`; a guard
 can then read that change.
 
+## The action helper catalogue
+
+Every helper below is injected by the options callback. They are not imported from
+`@bemedev/app`; destructure the ones you need from the `provideOptions`, `addOptions`
+or `createOptions` parameter. Each has its own reference page.
+
+### Context
+
+| Helper                   | Effect                                                          |
+| ------------------------ | --------------------------------------------------------------- |
+| [`assign`](/docs/assign) | Writes one key, several keys, or the whole context              |
+| [`filter`](/docs/filter) | Keeps the array elements or record entries matching a predicate |
+| [`erase`](/docs/erase)   | Sets context keys to `undefined`, or clears the whole context   |
+
+### Composition and repetition
+
+| Helper                       | Effect                                                     |
+| ---------------------------- | ---------------------------------------------------------- |
+| [`action`](/docs/action)     | Runs a side effect and leaves context untouched            |
+| [`batch`](/docs/batch)       | Runs several actions in order as one action                |
+| [`_for`](/docs/for)          | Repeats one action a fixed or computed number of times     |
+| [`_while`](/docs/while)      | Repeats one action while a predicate holds (checked first) |
+| [`_doWhile`](/docs/do-while) | Repeats one action while a predicate holds (checked last)  |
+
+### Events and actors
+
+| Helper                          | Effect                                                         |
+| ------------------------------- | -------------------------------------------------------------- |
+| [`sendTo`](/docs/send-to)       | Sends an event to a child actor                                |
+| [`resend`](/docs/resend)        | Re-dispatches an event to this machine when it is not blocked  |
+| [`forceSend`](/docs/force-send) | Re-dispatches an event to this machine regardless of its state |
+
+### Activities and timers
+
+| Helper                                    | Effect                                           |
+| ----------------------------------------- | ------------------------------------------------ |
+| [`pauseActivity`](/docs/pause-activity)   | Freezes a running activity, preserving its state |
+| [`resumeActivity`](/docs/resume-activity) | Re-arms a paused activity                        |
+| [`stopActivity`](/docs/stop-activity)     | Disposes an activity for the current state visit |
+| [`pauseTimer`](/docs/pause-timer)         | Freezes a named timer                            |
+| [`resumeTimer`](/docs/resume-timer)       | Re-arms a paused timer                           |
+| [`stopTimer`](/docs/stop-timer)           | Disposes a named timer                           |
+
 ## Order
 
 Actions in an array run **in order**, and each receives the result of the previous
@@ -145,6 +188,7 @@ fake client and runnable in a browser with the real one.
 
 ## Where to go next
 
+- [Action helpers](/docs/assign) — one reference page per helper.
 - [Time: `after` and `always`](/docs/time) — actions driven by time rather than
   events.
 - [Services](/docs/services) — the lifecycle that runs these actions.

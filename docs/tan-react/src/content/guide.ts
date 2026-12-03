@@ -39,6 +39,18 @@ export const GUIDE_GROUP_META: Record<
     description:
       'The pieces of the model — states, events, context, guards, actions and time.',
   },
+  'action-helpers': {
+    label: 'Action Helpers',
+    kicker: '// helpers / actions',
+    description:
+      'The built-in helpers injected into the options callback to build actions.',
+  },
+  'guard-helpers': {
+    label: 'Guard Helpers',
+    kicker: '// helpers / guards',
+    description:
+      'The built-in helpers injected into the options callback to build guards.',
+  },
   flows: {
     label: 'Flows',
     kicker: '// flows',
@@ -59,9 +71,40 @@ export const GUIDE_GROUP_META: Record<
 export const GUIDE_GROUPS = [
   'start',
   'concepts',
+  'action-helpers',
+  'guard-helpers',
   'flows',
   'machines',
 ] as const satisfies readonly GuideGroup[];
+
+/**
+ * The helper reference groups nested inside the single `Helpers` navigation
+ * group.
+ */
+export const HELPER_GROUPS = [
+  'action-helpers',
+  'guard-helpers',
+] as const satisfies readonly GuideGroup[];
+
+type HelperGroup = (typeof HELPER_GROUPS)[number];
+
+/** Human-facing metadata of the parent `Helpers` navigation group. */
+export const HELPERS_META = {
+  label: 'Helpers',
+  kicker: '// helpers',
+  description:
+    'The helper functions injected into the options callback, grouped by what they build.',
+} as const;
+
+/**
+ * Checks whether a guide group belongs to the `Helpers` navigation group.
+ *
+ * @param group - Guide group to check.
+ *
+ * @returns `true` for the action and guard helper groups.
+ */
+export const isHelperGroup = (group: GuideGroup): group is HelperGroup =>
+  (HELPER_GROUPS as readonly GuideGroup[]).includes(group);
 
 const sortByOrder = (a: GuideEntry, b: GuideEntry) =>
   a.order - b.order || a.title.localeCompare(b.title, 'en');
@@ -184,6 +227,8 @@ export const machineGuide = (slug: string) => findGuide(`machines/${slug}`);
 export const GUIDE_READING_ORDER: readonly GuideEntry[] = [
   ...entriesOfGroup('start'),
   ...entriesOfGroup('concepts'),
+  ...entriesOfGroup('action-helpers'),
+  ...entriesOfGroup('guard-helpers'),
   ...entriesOfGroup('flows'),
   ...(findGuide('machines') ? [findGuide('machines')!] : []),
   ...MACHINES.map(machine => machineGuide(machine.slug)).filter(
