@@ -69,7 +69,7 @@ export const DocsOutline: FC<Props> = ({
                 aria-current={isActive ? 'location' : undefined}
                 className={cn(
                   'relative block rounded-md py-1 pr-2 text-xs transition-colors truncate',
-                  heading.level === 3 ? 'pl-6 text-2xs' : 'pl-3',
+                  heading.level === 3 ? 'pl-6 text-xs' : 'pl-3 font-thin',
                   isActive
                     ? 'text-mono-orange-light font-medium'
                     : 'text-mono-comment hover:text-mono-fg',
