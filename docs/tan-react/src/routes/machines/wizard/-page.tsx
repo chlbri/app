@@ -189,7 +189,10 @@ export const WizardPage: FC<Props> = ({ service }) => {
               </div>
             </div>
 
-            <div className='rounded-2xl bg-[#fbf8f1] p-6 text-[#1f2a30] shadow-2xl shadow-black/40 sm:p-8'>
+            <div
+              style={{ colorScheme: 'light' }}
+              className='rounded-2xl bg-[#fbf8f1] p-6 text-[#1f2a30] shadow-2xl shadow-black/40 sm:p-8'
+            >
               <div className='flex items-center justify-between border-b border-[#857e6c] pb-4'>
                 <div>
                   <p className='text-2xs font-mono tracking-[0.25em] text-[#6b6f68] uppercase'>
@@ -255,7 +258,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                                     })
                                   }
                                   autoFocus
-                                  className='mt-1 w-full rounded-lg border border-[#857e6c] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
+                                  className='mt-1 w-full rounded-lg border border-[#857e6c] bg-white px-3 py-2.5 font-sans text-sm focus:border-[#3f7a54] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f7a54]'
                                   placeholder='Bri'
                                 />
                                 <span className='text-3xs mt-1 block font-mono text-[#6f6b60]'>
@@ -291,7 +294,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                                     })
                                   }
                                   autoFocus
-                                  className='mt-1 w-full rounded-lg border border-[#857e6c] bg-white px-3 py-2.5 font-sans text-sm outline-none focus:border-[#3f7a54] focus:ring-2 focus:ring-[#3f7a54]/20'
+                                  className='mt-1 w-full rounded-lg border border-[#857e6c] bg-white px-3 py-2.5 font-sans text-sm focus:border-[#3f7a54] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f7a54]'
                                   placeholder='bri@beme.dev'
                                 />
                                 <span className='text-3xs mt-1 block font-mono text-[#6f6b60]'>

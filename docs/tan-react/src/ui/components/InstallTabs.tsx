@@ -157,6 +157,12 @@ export const InstallTabs = ({
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      select(event.key === 'Home' ? MANAGERS[0].id : MANAGERS.at(-1)!.id);
+      return;
+    }
+
     if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
 
     event.preventDefault();

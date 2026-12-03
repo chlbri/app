@@ -103,7 +103,7 @@ export const AuthPage: FC<Props> = ({ service }) => {
                       value={input}
                       onChange={event => setInput(event.target.value)}
                       disabled={disabled}
-                      className='focus:border-mono-purple/70 focus:ring-mono-purple/20 mt-2 w-full rounded-xl border border-[#7b6aa6] bg-[#130f1e] px-4 py-3 font-mono text-sm text-[#f0ecfa] transition outline-none focus:ring-2 disabled:opacity-50'
+                      className='focus:border-mono-purple/70 focus-visible:outline-mono-purple mt-2 w-full rounded-xl border border-[#7b6aa6] bg-[#130f1e] px-4 py-3 font-mono text-sm text-[#f0ecfa] transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50'
                       placeholder='you@example.dev'
                     />
                   )}
@@ -147,7 +147,7 @@ export const AuthPage: FC<Props> = ({ service }) => {
               <div className='mt-4 min-h-40 rounded-xl border border-[#2c2240] bg-[#0b0912] p-4 font-mono text-xs leading-relaxed'>
                 <Wrapper selector={s => s.context.email}>
                   {email => (
-                    <p className='text-[#6d6385]'>
+                    <p className='text-[#a39ab8]'>
                       $ session --email {email || '∅'}
                     </p>
                   )}

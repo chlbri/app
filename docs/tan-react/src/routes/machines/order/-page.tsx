@@ -153,7 +153,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
                                   ? 'border-mono-green bg-mono-green text-[#15120c]'
                                   : active
                                     ? 'border-mono-yellow bg-mono-yellow/10 text-mono-yellow'
-                                    : 'border-[#403a28] bg-[#15120c] text-[#6d6450]'
+                                    : 'border-[#403a28] bg-[#15120c] text-[#9b9177]'
                               }`}
                             >
                               {done ? (
@@ -168,7 +168,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
                                   ? 'text-mono-yellow'
                                   : done
                                     ? 'text-mono-green'
-                                    : 'text-[#6d6450]'
+                                    : 'text-[#9b9177]'
                               }`}
                             >
                               {step.label}
@@ -279,7 +279,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
                             className={
                               stepIndex <= index
                                 ? 'text-mono-green'
-                                : 'text-[#6d6450]'
+                                : 'text-[#9b9177]'
                             }
                           >
                             {label}
@@ -288,7 +288,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
                             className={
                               stepIndex <= index
                                 ? 'text-mono-green'
-                                : 'text-[#6d6450]'
+                                : 'text-[#9b9177]'
                             }
                           >
                             {stepIndex < index

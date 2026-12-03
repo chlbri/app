@@ -124,6 +124,21 @@ const rewriteDocLinks = (html: string) =>
         `href="https://github.com/chlbri/app/tree/main/packages/${path}"`,
     );
 
+/**
+ * Removes the leading `<h1>` from a compiled Q&A document.
+ *
+ * The top-level markdown sources start with an `# Title` heading, while the
+ * route already renders the frontmatter title as the page `<h1>`. Keeping both
+ * would put two `<h1>` elements on the same page, so the body copy drops its
+ * own heading.
+ *
+ * @param html - Compiled HTML of a Q&A document.
+ *
+ * @returns The HTML without its leading level-one heading.
+ */
+const stripLeadingH1 = (html: string) =>
+  html.replace(/^\s*<h1\b[^>]*>[\s\S]*?<\/h1>\s*/, '');
+
 const docs = defineCollection({
   name: 'docs',
   directory: 'markdown',
@@ -149,7 +164,7 @@ const docs = defineCollection({
       rehypePlugins: [rehypeSlug, rehypeA11y, rehypeHighlightCode],
     });
 
-    return { ...document, html: rewriteDocLinks(html) };
+    return { ...document, html: stripLeadingH1(rewriteDocLinks(html)) };
   },
 });
 

@@ -21,6 +21,7 @@ import type { FC } from '#types';
 export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const buttonId = useId();
   const panelId = useId();
 
@@ -34,8 +35,19 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+
     document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [open]);
 
   return (
@@ -46,6 +58,7 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
       <div className='mx-auto max-w-6xl'>
         <div ref={rootRef} className='relative'>
           <button
+            ref={buttonRef}
             id={buttonId}
             type='button'
             aria-expanded={open}
@@ -72,6 +85,7 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
             role='region'
             aria-labelledby={buttonId}
             aria-hidden={!open}
+            inert={!open}
             className={cn(
               'absolute inset-x-0 top-full z-50 grid pt-2 transition-[grid-template-rows] duration-500 ease-in-out motion-reduce:transition-none',
               open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',

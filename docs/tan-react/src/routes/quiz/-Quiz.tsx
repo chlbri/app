@@ -846,7 +846,10 @@ export function Quiz() {
               >
                 Review all {SESSION_SIZE} answers
               </summary>
-              <ol className='m-0 mt-1 grid list-none gap-4 px-[0.9rem] pb-[0.9rem]'>
+              <ol
+                role='list'
+                className='m-0 mt-1 grid list-none gap-4 px-[0.9rem] pb-[0.9rem]'
+              >
                 {session?.map((question, questionIndex) => {
                   const answer = answers[questionIndex];
                   const ok = answer?.choice === question.correct;
@@ -913,7 +916,7 @@ export function Quiz() {
 
             <div className='border-mono-line mt-8 border-t pt-6'>
               <h3 className='mb-3 text-[1.05rem] font-bold'>Go deeper</h3>
-              <ul className='m-0 grid list-none gap-2 p-0'>
+              <ul role='list' className='m-0 grid list-none gap-2 p-0'>
                 <li>
                   <a
                     className={cn(

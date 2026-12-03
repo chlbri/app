@@ -201,7 +201,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                           <div className='absolute inset-x-0 bottom-0 h-2 bg-[#2d1f17]' />
                           <Wrapper selector={s => s.context.recipe}>
                             {recipe => (
-                              <div className='text-3xs absolute inset-x-0 top-2 text-center font-mono tracking-[0.3em] text-[#4b3526]/60 uppercase'>
+                              <div className='text-3xs absolute inset-x-0 top-2 text-center font-mono tracking-[0.3em] text-[#6b5546] uppercase'>
                                 {recipe === 'none' ? 'empty' : recipe}
                               </div>
                             )}

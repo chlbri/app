@@ -120,7 +120,7 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                       {String(value).padStart(2, '0')}
                     </span>
                     <span className='h-px flex-1 bg-[#1a2c33]' />
-                    <span className='text-2xs mr-3 font-mono text-[#394f58]'>
+                    <span className='text-2xs mr-3 font-mono text-[#6f8f9a]'>
                       FL{value}
                     </span>
                   </div>
