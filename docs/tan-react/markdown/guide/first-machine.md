@@ -17,7 +17,7 @@ success state, an error state and a retry path.
 
 ```text
                   FETCH                  RESOLVE
-       idle ───────────────▶ loading ───────────────▶ success
+       idle ───────────────▶ loading ─────────────────▶ success
         ▲                     │  │                     │
         │       CANCEL        │  │ FAIL                │
         ├─────────────────────┘  ▼                     │

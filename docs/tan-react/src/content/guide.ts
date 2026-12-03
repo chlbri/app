@@ -167,6 +167,7 @@ export const guidePathFromPathname = (pathname: string) => {
   const clean = pathname.replace(/\/+$/, '');
 
   if (clean === '/docs') return 'index';
+
   if (!clean.startsWith('/docs/')) return undefined;
 
   const rest = clean.slice('/docs/'.length);
@@ -221,19 +222,33 @@ export const machineGuide = (slug: string) => findGuide(`machines/${slug}`);
 /**
  * The flat reading order used by the previous/next footer.
  *
+ * Helper reference pages are excluded on purpose: they form an isolated island
+ * (see `HELPER_READING_ORDER`), so the footer of a concept or flow chapter
+ * never jumps into the helper reference.
+ *
  * Machine walkthroughs follow the gallery order so the documentation and the
  * live gallery walk the same path.
  */
 export const GUIDE_READING_ORDER: readonly GuideEntry[] = [
   ...entriesOfGroup('start'),
   ...entriesOfGroup('concepts'),
-  ...entriesOfGroup('action-helpers'),
-  ...entriesOfGroup('guard-helpers'),
   ...entriesOfGroup('flows'),
   ...(findGuide('machines') ? [findGuide('machines')!] : []),
   ...MACHINES.map(machine => machineGuide(machine.slug)).filter(
     (entry): entry is GuideEntry => Boolean(entry),
   ),
+];
+
+/**
+ * The reading order of the helper reference pages.
+ *
+ * The action and guard helpers chain together. The island is bounded by the
+ * last core concept on the left and the first flow on the right, so a helper
+ * page still connects back to the surrounding guide.
+ */
+export const HELPER_READING_ORDER: readonly GuideEntry[] = [
+  ...entriesOfGroup('action-helpers'),
+  ...entriesOfGroup('guard-helpers'),
 ];
 
 /**
@@ -244,16 +259,23 @@ export const GUIDE_READING_ORDER: readonly GuideEntry[] = [
  * @returns The neighbouring documents, when they exist.
  */
 export const guideNeighbours = (entry: GuideEntry) => {
-  const index = GUIDE_READING_ORDER.findIndex(
+  const isHelper = isHelperGroup(entry.group);
+  const order = isHelper ? HELPER_READING_ORDER : GUIDE_READING_ORDER;
+
+  const index = order.findIndex(
     candidate => candidate._meta.path === entry._meta.path,
   );
 
+  const previous = index > 0 ? order[index - 1] : undefined;
+  const next = index >= 0 && index < order.length - 1 ? order[index + 1] : undefined;
+  if (!isHelper) return { previous, next };
+
+  const concepts = entriesOfGroup('concepts');
+  const flows = entriesOfGroup('flows');
+
   return {
-    previous: index > 0 ? GUIDE_READING_ORDER[index - 1] : undefined,
-    next:
-      index >= 0 && index < GUIDE_READING_ORDER.length - 1
-        ? GUIDE_READING_ORDER[index + 1]
-        : undefined,
+    previous: previous ?? concepts[concepts.length - 1],
+    next: next ?? flows[0],
   };
 };
 

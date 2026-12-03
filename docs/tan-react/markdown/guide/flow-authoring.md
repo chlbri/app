@@ -16,17 +16,26 @@ Every machine in this family follows the same path:
 
 ```text
  domain sentence
+
+      │
       │
       ▼
  config + schemas ──▶ types
+
+      │
       │
       ▼
  provideOptions ──▶ actions, guards, delays
+
+      │
       │
       ▼
  interpret ──▶ service
+
       │
+      |
       ├──▶ React / Solid bindings
+      |
       └──▶ Vitest sequences
 ```
 

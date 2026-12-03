@@ -27,9 +27,11 @@ export const RoadmapHero: FC = () => {
           <Badge variant='blue'>
             <Workflow className='size-3.5' /> live pipeline
           </Badge>
+          
           <Badge variant='purple'>
             <Repeat className='size-3.5' /> auto-advancing
           </Badge>
+          
           <hooks.Wrapper
             selector={({ status, context: { ticks } }) => {
               const isReady = status !== 'idle' && status !== 'stopped';
