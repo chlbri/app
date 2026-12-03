@@ -27,19 +27,54 @@ React app — and explains how the ten libraries fit together.
 
 ## 1. The pipeline at a glance
 
-```text
-*.contract.ts  ──(app-cli generate --contract)──▶  app.contract.gen.ts
-      │
-      ▼
-createOptions(contract).use(plugin)(...)   ──▶  options (actions, guards, …)
-      │
-      ▼
-createMachine(contract).provideOptions(...) ──▶  machine
-      │
-      ▼
-interpret(machine)  ──▶  service  ──▶  React / Solid bindings
-                                    └─▶  Vitest sequences
-```
+<figure style="margin:1.5rem 0">
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-hiw" role="img" viewBox="0 0 800 500" style="display:block;width:100%;height:auto">
+<title>Library pipeline from contract to app</title>
+<style>
+#diagram-hiw text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#diagram-hiw .box { fill: var(--color-mono-panel, #2e2f28); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-hiw .inner { fill: var(--color-mono-bg, #272822); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-hiw .state { fill: var(--color-mono-fg, #f8f8f2); font-size: 15px; font-weight: 600; }
+#diagram-hiw .small { fill: var(--color-mono-fg, #f8f8f2); font-size: 13px; font-weight: 600; }
+#diagram-hiw .event { fill: var(--color-mono-orange-light, #ffb86c); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
+#diagram-hiw .flow { fill: none; stroke: var(--color-mono-comment, #a09c88); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#diagram-hiw .arrow { fill: var(--color-mono-comment, #a09c88); }
+#diagram-hiw .note { fill: var(--color-mono-comment, #a09c88); font-size: 12px; }
+#diagram-hiw .code { fill: var(--color-mono-fg, #f8f8f2); font-size: 12.5px; }
+#diagram-hiw .accent { fill: var(--color-mono-orange-light, #ffb86c); font-size: 12.5px; }
+</style>
+<defs>
+<marker id="diagram-hiw-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="arrow" d="M0,0 L10,5 L0,10 Z"/>
+</marker>
+</defs>
+<rect class="box" x="20" y="20" width="760" height="54" rx="10"/>
+<rect class="box" x="20" y="110" width="760" height="54" rx="10"/>
+<rect class="box" x="20" y="200" width="760" height="54" rx="10"/>
+<rect class="box" x="20" y="290" width="760" height="54" rx="10"/>
+<text class="code" x="380" y="47" text-anchor="end" dominant-baseline="central">*.contract.ts</text>
+<path class="flow" d="M 400 47 H 476" marker-end="url(#diagram-hiw-arrow)"/>
+<text class="accent" x="500" y="47" text-anchor="start" dominant-baseline="central">app.contract.gen.ts</text>
+<text class="note" x="440" y="30" text-anchor="middle" dominant-baseline="central">app-cli generate --contract</text>
+<text class="code" x="380" y="137" text-anchor="end" dominant-baseline="central">createOptions(contract).use(plugin)(...)</text>
+<path class="flow" d="M 400 137 H 476" marker-end="url(#diagram-hiw-arrow)"/>
+<text class="accent" x="500" y="137" text-anchor="start" dominant-baseline="central">options (actions, guards, …)</text>
+<text class="code" x="380" y="227" text-anchor="end" dominant-baseline="central">createMachine(contract).provideOptions(...)</text>
+<path class="flow" d="M 400 227 H 476" marker-end="url(#diagram-hiw-arrow)"/>
+<text class="accent" x="500" y="227" text-anchor="start" dominant-baseline="central">machine</text>
+<text class="code" x="380" y="317" text-anchor="end" dominant-baseline="central">interpret(machine)</text>
+<path class="flow" d="M 400 317 H 476" marker-end="url(#diagram-hiw-arrow)"/>
+<text class="accent" x="500" y="317" text-anchor="start" dominant-baseline="central">service</text>
+<path class="flow" d="M 400 74 V 106" marker-end="url(#diagram-hiw-arrow)"/>
+<path class="flow" d="M 400 164 V 196" marker-end="url(#diagram-hiw-arrow)"/>
+<path class="flow" d="M 400 254 V 286" marker-end="url(#diagram-hiw-arrow)"/>
+<path class="flow" d="M 400 344 V 384 H 230"/>
+<path class="flow" d="M 400 384 H 570"/>
+<path class="flow" d="M 230 384 V 410" marker-end="url(#diagram-hiw-arrow)"/>
+<path class="flow" d="M 570 384 V 410" marker-end="url(#diagram-hiw-arrow)"/>
+<rect class="box" x="80" y="414" width="300" height="46" rx="10"/><text class="small" x="230.0" y="437.0" text-anchor="middle" dominant-baseline="central">React / Solid bindings</text>
+<rect class="box" x="420" y="414" width="300" height="46" rx="10"/><text class="small" x="570.0" y="437.0" text-anchor="middle" dominant-baseline="central">Vitest sequences</text></svg>
+</figure>
 
 Every arrow is a separate, replaceable step. The contract never imports the runtime;
 the options never hard-code the machine; the bindings never touch the config.

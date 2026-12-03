@@ -15,19 +15,47 @@ tags:
 We will model a small request flow: an idle screen, a loading phase with a timeout, a
 success state, an error state and a retry path.
 
-```text
-                  FETCH                  RESOLVE
-       idle ───────────────▶ loading ─────────────────▶ success
-        ▲                     │  │                     │
-        │       CANCEL        │  │ FAIL                │
-        ├─────────────────────┘  ▼                     │
-                               error                   │
-                                │ │                    │
-                                │ └─ RETRY ─▶ loading  │
-                                │                      │
-                                │ RESET                │ RESET
-        └───────────────────────┴──────────────────────┘
-```
+<figure style="margin:1.5rem 0">
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-fm" role="img" viewBox="0 0 680 360" style="display:block;width:100%;height:auto">
+<title>Request machine: idle, loading, success and error</title>
+<style>
+#diagram-fm text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#diagram-fm .box { fill: var(--color-mono-panel, #2e2f28); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-fm .inner { fill: var(--color-mono-bg, #272822); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-fm .state { fill: var(--color-mono-fg, #f8f8f2); font-size: 15px; font-weight: 600; }
+#diagram-fm .small { fill: var(--color-mono-fg, #f8f8f2); font-size: 13px; font-weight: 600; }
+#diagram-fm .event { fill: var(--color-mono-orange-light, #ffb86c); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
+#diagram-fm .flow { fill: none; stroke: var(--color-mono-comment, #a09c88); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#diagram-fm .arrow { fill: var(--color-mono-comment, #a09c88); }
+#diagram-fm .note { fill: var(--color-mono-comment, #a09c88); font-size: 12px; }
+#diagram-fm .code { fill: var(--color-mono-fg, #f8f8f2); font-size: 12.5px; }
+#diagram-fm .accent { fill: var(--color-mono-orange-light, #ffb86c); font-size: 12.5px; }
+</style>
+<defs>
+<marker id="diagram-fm-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="arrow" d="M0,0 L10,5 L0,10 Z"/>
+</marker>
+</defs>
+<rect class="box" x="40" y="40" width="100" height="48" rx="10"/><text class="state" x="90.0" y="64.0" text-anchor="middle" dominant-baseline="central">idle</text>
+<rect class="box" x="250" y="40" width="120" height="48" rx="10"/><text class="state" x="310.0" y="64.0" text-anchor="middle" dominant-baseline="central">loading</text>
+<rect class="box" x="500" y="40" width="120" height="48" rx="10"/><text class="state" x="560.0" y="64.0" text-anchor="middle" dominant-baseline="central">success</text>
+<rect class="box" x="255" y="230" width="110" height="48" rx="10"/><text class="state" x="310.0" y="254.0" text-anchor="middle" dominant-baseline="central">error</text>
+<path class="flow" d="M 140 64 H 244" marker-end="url(#diagram-fm-arrow)"/>
+<path class="flow" d="M 370 64 H 494" marker-end="url(#diagram-fm-arrow)"/>
+<text class="event" x="192" y="50" text-anchor="middle" dominant-baseline="central">FETCH</text>
+<text class="event" x="433" y="50" text-anchor="middle" dominant-baseline="central">RESOLVE</text>
+<path class="flow" d="M 90 320 V 94" marker-end="url(#diagram-fm-arrow)"/>
+<path class="flow" d="M 270 88 V 150 H 90"/>
+<text class="event" x="180" y="138" text-anchor="middle" dominant-baseline="central">CANCEL</text>
+<path class="flow" d="M 290 230 V 94" marker-end="url(#diagram-fm-arrow)"/>
+<text class="event" x="278" y="168" text-anchor="end" dominant-baseline="central">RETRY</text>
+<path class="flow" d="M 330 88 V 224" marker-end="url(#diagram-fm-arrow)"/>
+<text class="event" x="342" y="168" text-anchor="start" dominant-baseline="central">FAIL</text>
+<path class="flow" d="M 255 254 H 90"/>
+<text class="event" x="172" y="242" text-anchor="middle" dominant-baseline="central">RESET</text>
+<path class="flow" d="M 560 88 V 320 H 90"/>
+<text class="event" x="430" y="308" text-anchor="middle" dominant-baseline="central">RESET</text></svg>
+</figure>
 
 The shape is deliberately small, but it already contains the four ideas we need:
 events, context, a guard and a delayed transition.

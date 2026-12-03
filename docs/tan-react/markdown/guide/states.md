@@ -59,11 +59,35 @@ to that structure.
 In a flat machine, the active state is one name: `idle`, `loading`, `success`. In a
 compound machine, the active configuration is the path from the root to a leaf:
 
-```text
-alive                  ← parent is active
-|
-└── attacking          ← child is active
-```
+<figure style="margin:1.5rem 0">
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-states" role="img" viewBox="0 0 620 200" style="display:block;width:100%;height:auto">
+<title>Compound state active path: alive and attacking</title>
+<style>
+#diagram-states text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#diagram-states .box { fill: var(--color-mono-panel, #2e2f28); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-states .inner { fill: var(--color-mono-bg, #272822); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-states .state { fill: var(--color-mono-fg, #f8f8f2); font-size: 15px; font-weight: 600; }
+#diagram-states .small { fill: var(--color-mono-fg, #f8f8f2); font-size: 13px; font-weight: 600; }
+#diagram-states .event { fill: var(--color-mono-orange-light, #ffb86c); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
+#diagram-states .flow { fill: none; stroke: var(--color-mono-comment, #a09c88); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#diagram-states .arrow { fill: var(--color-mono-comment, #a09c88); }
+#diagram-states .note { fill: var(--color-mono-comment, #a09c88); font-size: 12px; }
+#diagram-states .code { fill: var(--color-mono-fg, #f8f8f2); font-size: 12.5px; }
+#diagram-states .accent { fill: var(--color-mono-orange-light, #ffb86c); font-size: 12.5px; }
+</style>
+<defs>
+<marker id="diagram-states-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="arrow" d="M0,0 L10,5 L0,10 Z"/>
+</marker>
+</defs>
+<rect class="box" x="40" y="20" width="300" height="160" rx="16"/>
+<text class="state" x="60" y="48" text-anchor="start" dominant-baseline="central">alive</text>
+<rect class="inner" x="80" y="90" width="220" height="48" rx="10"/><text class="state" x="190.0" y="114.0" text-anchor="middle" dominant-baseline="central">attacking</text>
+<path class="flow" d="M 340 44 H 362"/>
+<path class="flow" d="M 300 114 H 362"/>
+<text class="note" x="370" y="44" text-anchor="start" dominant-baseline="central">parent is active</text>
+<text class="note" x="370" y="114" text-anchor="start" dominant-baseline="central">child is active</text></svg>
+</figure>
 
 Both `alive` and `alive.attacking` are true at the same time. The parent's
 transitions remain available to the child unless the child declares the same event

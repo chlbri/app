@@ -22,14 +22,40 @@ sub-state.
 
 The machine models that directly:
 
-```text
-alive
-├── idle
-├── moving
-├── jumping
-└── attacking
-dead
-```
+<figure style="margin:1.5rem 0">
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-char" role="img" viewBox="0 0 720 220" style="display:block;width:100%;height:auto">
+<title>Character hierarchy: alive with four children, plus dead</title>
+<style>
+#diagram-char text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#diagram-char .box { fill: var(--color-mono-panel, #2e2f28); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-char .inner { fill: var(--color-mono-bg, #272822); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-char .state { fill: var(--color-mono-fg, #f8f8f2); font-size: 15px; font-weight: 600; }
+#diagram-char .small { fill: var(--color-mono-fg, #f8f8f2); font-size: 13px; font-weight: 600; }
+#diagram-char .event { fill: var(--color-mono-orange-light, #ffb86c); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
+#diagram-char .flow { fill: none; stroke: var(--color-mono-comment, #a09c88); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#diagram-char .arrow { fill: var(--color-mono-comment, #a09c88); }
+#diagram-char .note { fill: var(--color-mono-comment, #a09c88); font-size: 12px; }
+#diagram-char .code { fill: var(--color-mono-fg, #f8f8f2); font-size: 12.5px; }
+#diagram-char .accent { fill: var(--color-mono-orange-light, #ffb86c); font-size: 12.5px; }
+</style>
+<defs>
+<marker id="diagram-char-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="arrow" d="M0,0 L10,5 L0,10 Z"/>
+</marker>
+</defs>
+<rect class="box" x="200" y="20" width="160" height="48" rx="10"/><text class="state" x="280.0" y="44.0" text-anchor="middle" dominant-baseline="central">alive</text>
+<rect class="box" x="560" y="20" width="120" height="48" rx="10"/><text class="state" x="620.0" y="44.0" text-anchor="middle" dominant-baseline="central">dead</text>
+<rect class="box" x="30" y="140" width="100" height="48" rx="10"/><text class="state" x="80.0" y="164.0" text-anchor="middle" dominant-baseline="central">idle</text>
+<rect class="box" x="150" y="140" width="100" height="48" rx="10"/><text class="state" x="200.0" y="164.0" text-anchor="middle" dominant-baseline="central">moving</text>
+<rect class="box" x="270" y="140" width="100" height="48" rx="10"/><text class="state" x="320.0" y="164.0" text-anchor="middle" dominant-baseline="central">jumping</text>
+<rect class="box" x="400" y="140" width="100" height="48" rx="10"/><text class="state" x="450.0" y="164.0" text-anchor="middle" dominant-baseline="central">attacking</text>
+<path class="flow" d="M 280 68 V 100 H 80"/>
+<path class="flow" d="M 280 100 H 450"/>
+<path class="flow" d="M 80 100 V 136" marker-end="url(#diagram-char-arrow)"/>
+<path class="flow" d="M 200 100 V 136" marker-end="url(#diagram-char-arrow)"/>
+<path class="flow" d="M 320 100 V 136" marker-end="url(#diagram-char-arrow)"/>
+<path class="flow" d="M 450 100 V 136" marker-end="url(#diagram-char-arrow)"/></svg>
+</figure>
 
 `HIT` is declared once on `alive`, and every child inherits it.
 

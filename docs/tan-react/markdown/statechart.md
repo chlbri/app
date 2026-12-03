@@ -40,12 +40,41 @@ A **finite state machine** replaces the flags with one idea:
 > The system is in exactly **one state** at a time, and only declared **events** can
 > move it to another state.
 
-```text
-      FETCH              SUCCESS / ERROR
- idle ───────▶ loading ───────▶ success | error
-  ▲                │ CANCEL
-  └────────────────┘
-```
+<figure style="margin:1.5rem 0">
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-sc" role="img" viewBox="0 0 700 230" style="display:block;width:100%;height:auto">
+<title>One state at a time: idle, loading, success or error</title>
+<style>
+#diagram-sc text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#diagram-sc .box { fill: var(--color-mono-panel, #2e2f28); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-sc .inner { fill: var(--color-mono-bg, #272822); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-sc .state { fill: var(--color-mono-fg, #f8f8f2); font-size: 15px; font-weight: 600; }
+#diagram-sc .small { fill: var(--color-mono-fg, #f8f8f2); font-size: 13px; font-weight: 600; }
+#diagram-sc .event { fill: var(--color-mono-orange-light, #ffb86c); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
+#diagram-sc .flow { fill: none; stroke: var(--color-mono-comment, #a09c88); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#diagram-sc .arrow { fill: var(--color-mono-comment, #a09c88); }
+#diagram-sc .note { fill: var(--color-mono-comment, #a09c88); font-size: 12px; }
+#diagram-sc .code { fill: var(--color-mono-fg, #f8f8f2); font-size: 12.5px; }
+#diagram-sc .accent { fill: var(--color-mono-orange-light, #ffb86c); font-size: 12.5px; }
+</style>
+<defs>
+<marker id="diagram-sc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="arrow" d="M0,0 L10,5 L0,10 Z"/>
+</marker>
+</defs>
+<rect class="box" x="40" y="80" width="100" height="48" rx="10"/><text class="state" x="90.0" y="104.0" text-anchor="middle" dominant-baseline="central">idle</text>
+<rect class="box" x="250" y="80" width="120" height="48" rx="10"/><text class="state" x="310.0" y="104.0" text-anchor="middle" dominant-baseline="central">loading</text>
+<rect class="box" x="530" y="50" width="120" height="44" rx="10"/><text class="state" x="590.0" y="72.0" text-anchor="middle" dominant-baseline="central">success</text>
+<rect class="box" x="530" y="130" width="120" height="44" rx="10"/><text class="state" x="590.0" y="152.0" text-anchor="middle" dominant-baseline="central">error</text>
+<path class="flow" d="M 140 104 H 246" marker-end="url(#diagram-sc-arrow)"/>
+<text class="event" x="193" y="90" text-anchor="middle" dominant-baseline="central">FETCH</text>
+<path class="flow" d="M 370 104 H 450"/>
+<path class="flow" d="M 450 72 V 152"/>
+<path class="flow" d="M 450 72 H 526" marker-end="url(#diagram-sc-arrow)"/>
+<path class="flow" d="M 450 152 H 526" marker-end="url(#diagram-sc-arrow)"/>
+<text class="event" x="450" y="57" text-anchor="middle" dominant-baseline="central">SUCCESS / ERROR</text>
+<path class="flow" d="M 310 128 V 190 H 90 V 132" marker-end="url(#diagram-sc-arrow)"/>
+<text class="event" x="200" y="180" text-anchor="middle" dominant-baseline="central">CANCEL</text></svg>
+</figure>
 
 `idle && loading` is now **impossible by construction**. The set of legal situations
 is written down once, and TypeScript enforces it forever after.

@@ -1,0 +1,30 @@
+{
+  "id": "diagram-states-example",
+  "title": "Compound state active path: alive and attacking",
+  "kind": "graph",
+  "width": 620,
+  "height": 200,
+  "nodes": [
+    { "x": 40, "y": 20, "w": 300, "h": 160, "rx": 16 },
+    { "x": 80, "y": 90, "w": 220, "h": 48, "label": "attacking", "box": "inner" }
+  ],
+  "edges": [
+    {
+      "points": [
+        [340, 44],
+        [362, 44]
+      ]
+    },
+    {
+      "points": [
+        [300, 114],
+        [362, 114]
+      ]
+    }
+  ],
+  "labels": [
+    { "x": 60, "y": 48, "text": "alive", "class": "state", "anchor": "start" },
+    { "x": 370, "y": 44, "text": "parent is active", "class": "note" },
+    { "x": 370, "y": 114, "text": "child is active", "class": "note" }
+  ]
+}

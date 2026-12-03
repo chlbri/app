@@ -1,0 +1,9 @@
+{
+  "id": "diagram-char-example",
+  "title": "Character hierarchy: alive with four children, plus dead",
+  "kind": "hierarchy",
+  "roots": [
+    { "label": "alive", "children": ["idle", "moving", "jumping", "attacking"] },
+    { "label": "dead" }
+  ]
+}

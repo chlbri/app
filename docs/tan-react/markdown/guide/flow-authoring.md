@@ -14,30 +14,50 @@ tags:
 
 Every machine in this family follows the same path:
 
-```text
- domain sentence
-
-      │
-      │
-      ▼
- config + schemas ──▶ types
-
-      │
-      │
-      ▼
- provideOptions ──▶ actions, guards, delays
-
-      │
-      │
-      ▼
- interpret ──▶ service
-
-      │
-      |
-      ├──▶ React / Solid bindings
-      |
-      └──▶ Vitest sequences
-```
+<figure style="margin:1.5rem 0">
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-fa" role="img" viewBox="0 0 760 470" style="display:block;width:100%;height:auto">
+<title>Authoring pipeline from a domain sentence to a service</title>
+<style>
+#diagram-fa text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#diagram-fa .box { fill: var(--color-mono-panel, #2e2f28); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-fa .inner { fill: var(--color-mono-bg, #272822); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-fa .state { fill: var(--color-mono-fg, #f8f8f2); font-size: 15px; font-weight: 600; }
+#diagram-fa .small { fill: var(--color-mono-fg, #f8f8f2); font-size: 13px; font-weight: 600; }
+#diagram-fa .event { fill: var(--color-mono-orange-light, #ffb86c); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
+#diagram-fa .flow { fill: none; stroke: var(--color-mono-comment, #a09c88); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#diagram-fa .arrow { fill: var(--color-mono-comment, #a09c88); }
+#diagram-fa .note { fill: var(--color-mono-comment, #a09c88); font-size: 12px; }
+#diagram-fa .code { fill: var(--color-mono-fg, #f8f8f2); font-size: 12.5px; }
+#diagram-fa .accent { fill: var(--color-mono-orange-light, #ffb86c); font-size: 12.5px; }
+</style>
+<defs>
+<marker id="diagram-fa-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="arrow" d="M0,0 L10,5 L0,10 Z"/>
+</marker>
+</defs>
+<rect class="box" x="20" y="20" width="720" height="52" rx="10"/><text class="state" x="380.0" y="46.0" text-anchor="middle" dominant-baseline="central">domain sentence</text>
+<rect class="box" x="20" y="105" width="720" height="52" rx="10"/>
+<text class="code" x="320" y="131" text-anchor="end" dominant-baseline="central">config + schemas</text>
+<path class="flow" d="M 340 131 H 416" marker-end="url(#diagram-fa-arrow)"/>
+<text class="accent" x="440" y="131" text-anchor="start" dominant-baseline="central">types</text>
+<rect class="box" x="20" y="190" width="720" height="52" rx="10"/>
+<text class="code" x="320" y="216" text-anchor="end" dominant-baseline="central">provideOptions</text>
+<path class="flow" d="M 340 216 H 416" marker-end="url(#diagram-fa-arrow)"/>
+<text class="accent" x="440" y="216" text-anchor="start" dominant-baseline="central">actions, guards, delays</text>
+<rect class="box" x="20" y="275" width="720" height="52" rx="10"/>
+<text class="code" x="320" y="301" text-anchor="end" dominant-baseline="central">interpret</text>
+<path class="flow" d="M 340 301 H 416" marker-end="url(#diagram-fa-arrow)"/>
+<text class="accent" x="440" y="301" text-anchor="start" dominant-baseline="central">service</text>
+<path class="flow" d="M 380 72 V 101" marker-end="url(#diagram-fa-arrow)"/>
+<path class="flow" d="M 380 157 V 186" marker-end="url(#diagram-fa-arrow)"/>
+<path class="flow" d="M 380 242 V 271" marker-end="url(#diagram-fa-arrow)"/>
+<path class="flow" d="M 380 327 V 367 H 200"/>
+<path class="flow" d="M 380 367 H 560"/>
+<path class="flow" d="M 200 367 V 391" marker-end="url(#diagram-fa-arrow)"/>
+<path class="flow" d="M 560 367 V 391" marker-end="url(#diagram-fa-arrow)"/>
+<rect class="box" x="50" y="395" width="300" height="46" rx="10"/><text class="small" x="200.0" y="418.0" text-anchor="middle" dominant-baseline="central">React / Solid bindings</text>
+<rect class="box" x="410" y="395" width="300" height="46" rx="10"/><text class="small" x="560.0" y="418.0" text-anchor="middle" dominant-baseline="central">Vitest sequences</text></svg>
+</figure>
 
 Each arrow is a separate, replaceable step. The config never imports the runtime
 implementations; the options never hard-code the machine; the bindings never touch

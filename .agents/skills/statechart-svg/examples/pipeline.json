@@ -1,0 +1,12 @@
+{
+  "id": "diagram-fa-example",
+  "title": "Authoring pipeline from a domain sentence to a service",
+  "kind": "pipeline",
+  "stages": [
+    { "label": "domain sentence" },
+    { "source": "config + schemas", "result": "types" },
+    { "source": "provideOptions", "result": "actions, guards, delays" },
+    { "source": "interpret", "result": "service" }
+  ],
+  "outputs": ["React / Solid bindings", "Vitest sequences"]
+}

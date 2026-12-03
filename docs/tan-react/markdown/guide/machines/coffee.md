@@ -18,12 +18,37 @@ tags:
 Brewing coffee is not one action. It is a small recipe with an order: grind, extract,
 pour. The coffee machine models that order with a **compound state**:
 
-```text
-brewing
-├── grinding
-├── extracting
-└── pouring
-```
+<figure style="margin:1.5rem 0">
+<svg xmlns="http://www.w3.org/2000/svg" id="diagram-coffee" role="img" viewBox="0 0 540 200" style="display:block;width:100%;height:auto">
+<title>Coffee machine: brewing with grinding, extracting and pouring</title>
+<style>
+#diagram-coffee text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+#diagram-coffee .box { fill: var(--color-mono-panel, #2e2f28); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-coffee .inner { fill: var(--color-mono-bg, #272822); stroke: var(--color-mono-line, #49483e); stroke-width: 1.6; }
+#diagram-coffee .state { fill: var(--color-mono-fg, #f8f8f2); font-size: 15px; font-weight: 600; }
+#diagram-coffee .small { fill: var(--color-mono-fg, #f8f8f2); font-size: 13px; font-weight: 600; }
+#diagram-coffee .event { fill: var(--color-mono-orange-light, #ffb86c); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
+#diagram-coffee .flow { fill: none; stroke: var(--color-mono-comment, #a09c88); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#diagram-coffee .arrow { fill: var(--color-mono-comment, #a09c88); }
+#diagram-coffee .note { fill: var(--color-mono-comment, #a09c88); font-size: 12px; }
+#diagram-coffee .code { fill: var(--color-mono-fg, #f8f8f2); font-size: 12.5px; }
+#diagram-coffee .accent { fill: var(--color-mono-orange-light, #ffb86c); font-size: 12.5px; }
+</style>
+<defs>
+<marker id="diagram-coffee-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+<path class="arrow" d="M0,0 L10,5 L0,10 Z"/>
+</marker>
+</defs>
+<rect class="box" x="190" y="20" width="160" height="48" rx="10"/><text class="state" x="270.0" y="44.0" text-anchor="middle" dominant-baseline="central">brewing</text>
+<rect class="box" x="20" y="130" width="140" height="48" rx="10"/><text class="state" x="90.0" y="154.0" text-anchor="middle" dominant-baseline="central">grinding</text>
+<rect class="box" x="200" y="130" width="140" height="48" rx="10"/><text class="state" x="270.0" y="154.0" text-anchor="middle" dominant-baseline="central">extracting</text>
+<rect class="box" x="380" y="130" width="140" height="48" rx="10"/><text class="state" x="450.0" y="154.0" text-anchor="middle" dominant-baseline="central">pouring</text>
+<path class="flow" d="M 270 68 V 95 H 90"/>
+<path class="flow" d="M 270 95 H 450"/>
+<path class="flow" d="M 90 95 V 126" marker-end="url(#diagram-coffee-arrow)"/>
+<path class="flow" d="M 270 95 V 126" marker-end="url(#diagram-coffee-arrow)"/>
+<path class="flow" d="M 450 95 V 126" marker-end="url(#diagram-coffee-arrow)"/></svg>
+</figure>
 
 The child states only exist while `brewing` is active. Cancelling the brew leaves the
 parent, which exits all three and cancels whatever timer was pending. This is the
