@@ -37,12 +37,12 @@ export const CoffeePage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#f2e7d5] text-[#2a1d14]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#f2e7d5] text-[#2a1d14]'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[#c98b58]/25 blur-3xl'
         />
-        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+        <div className='relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'

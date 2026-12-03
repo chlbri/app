@@ -68,7 +68,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#15120c] text-[#f8f2e4]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#15120c] text-[#f8f2e4]'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 opacity-[0.16]'
@@ -77,7 +77,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
               'repeating-linear-gradient(-45deg, #e6db74 0 2px, transparent 2px 22px)',
           }}
         />
-        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+        <div className='relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'

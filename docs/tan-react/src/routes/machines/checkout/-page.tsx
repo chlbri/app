@@ -64,7 +64,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#101812] text-[#eef4ea]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#101812] text-[#eef4ea]'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 opacity-[0.12]'
@@ -73,7 +73,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
               'repeating-linear-gradient(45deg, transparent 0 18px, #a6e22e 18px 19px)',
           }}
         />
-        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+        <div className='relative mx-auto max-w-7xl px-4 py-10 sm:px-8 sm:py-14'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'
@@ -96,7 +96,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                 <br />
                 <span className='text-mono-green'>in order.</span>
               </h1>
-              <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#a8bda9]'>
+              <p className='mt-3 max-w-5xl font-sans text-sm leading-relaxed text-[#a8bda9]'>
                 Every step exists only after the previous one completed. The cart
                 cannot jump to payment, and processing waits for exactly one outcome.
               </p>
@@ -173,7 +173,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
             }}
           </Wrapper>
 
-          <div className='mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]'>
+          <div className='mt-6 grid w-full max-w-7xl grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]'>
             <div className='rounded-2xl border border-[#2e4433] bg-[#152119] p-5 sm:p-6'>
               <p className='text-2xs font-mono tracking-widest text-[#8da08f] uppercase'>
                 shelf

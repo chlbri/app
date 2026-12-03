@@ -30,7 +30,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#0c0f12] text-[#f3f6f8]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#0c0f12] text-[#f3f6f8]'>
         <Wrapper
           selector={({ value }) => {
             const state = String(value);
@@ -51,7 +51,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
             />
           )}
         </Wrapper>
-        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+        <div className='relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'

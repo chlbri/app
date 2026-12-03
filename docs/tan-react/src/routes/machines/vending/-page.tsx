@@ -61,7 +61,7 @@ export const VendingPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='text-mono-fg relative overflow-hidden bg-[#120f1a]'>
+      <div className='text-mono-fg relative flex flex-1 flex-col justify-center overflow-hidden bg-[#120f1a]'>
         <div
           aria-hidden='true'
           className='bg-mono-purple/20 pointer-events-none absolute -top-32 left-1/2 h-96 w-2xl -translate-x-1/2 rounded-full blur-3xl'

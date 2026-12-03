@@ -34,7 +34,7 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#0b1114] text-[#dbe9ee]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#0b1114] text-[#dbe9ee]'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 opacity-30'

@@ -54,7 +54,7 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='text-mono-fg relative overflow-hidden bg-[#141510]'>
+      <div className='text-mono-fg relative flex flex-1 flex-col justify-center overflow-hidden bg-[#141510]'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 bg-[#20211b]'
@@ -65,7 +65,7 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
           }}
         />
 
-        <div className='relative z-5 mx-auto max-w-7xl bg-yellow-900/10 px-4 py-10 backdrop-blur-md sm:px-8 sm:py-14'>
+        <div className='relative z-5 mx-auto max-w-7xl flex-1 bg-yellow-900/10 px-4 py-10 backdrop-blur-md sm:px-8 sm:py-14'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'

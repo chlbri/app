@@ -62,14 +62,14 @@ export const Route = createFileRoute('/machines')({
     const { previous, next, current } = useHooks();
 
     return (
-      <>
-        <div className='grid min-h-dvh flex-1 grid-rows-[auto_1fr]'>
+      <div className='flex flex-1 flex-col'>
+        <div className='flex grow flex-col'>
           <Outlet />
         </div>
         {previous && next && current ? (
           <MachineFooter previous={previous} next={next} current={current} />
         ) : null}
-      </>
+      </div>
     );
   },
 });

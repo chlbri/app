@@ -52,7 +52,7 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#0f141b] text-[#eef2f6]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#0f141b] text-[#eef2f6]'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute inset-x-0 top-0 h-40 bg-linear-to-b from-[#16324a]/60 to-transparent'

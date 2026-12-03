@@ -130,7 +130,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#0a0710] text-[#f5eefc]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#0a0710] text-[#f5eefc]'>
         <Wrapper selector={s => trackAt(s.context.track).tone}>
           {tone => (
             <div
@@ -139,7 +139,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
             />
           )}
         </Wrapper>
-        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+        <div className='relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <Link
               to='/machines'

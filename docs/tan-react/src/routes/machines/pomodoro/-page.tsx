@@ -43,7 +43,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#170b0d] text-[#fff1ed]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#170b0d] text-[#fff1ed]'>
         <div
           aria-hidden='true'
           className='bg-mono-red/10 pointer-events-none absolute top-16 left-1/2 h-136 w-136 -translate-x-1/2 rounded-full blur-3xl'

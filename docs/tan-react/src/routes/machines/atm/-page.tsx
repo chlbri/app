@@ -58,7 +58,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#07120d] text-[#d9f7e6]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#07120d] text-[#d9f7e6]'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 opacity-20'

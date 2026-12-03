@@ -58,7 +58,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#11100d] text-[#f4f2ea]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#11100d] text-[#f4f2ea]'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 opacity-20'

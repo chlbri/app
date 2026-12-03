@@ -59,7 +59,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
 
   return (
     <>
-      <div className='relative overflow-hidden bg-[#080b14] text-[#eef2ff]'>
+      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#080b14] text-[#eef2ff]'>
         <div
           aria-hidden='true'
           className='pointer-events-none absolute inset-0 opacity-60'
