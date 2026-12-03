@@ -53,7 +53,7 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
   return (
     <section
       aria-label='Machine configuration'
-      className='sticky top-22 z-40 border-white/10 bg-[#171812] px-4 py-2 sm:top-16 sm:px-8'
+      className='sticky top-25 z-40 border-white/10 bg-[#171812] px-4 py-2 sm:top-15 sm:px-8'
     >
       <div className='mx-auto max-w-6xl'>
         <div ref={rootRef} className='relative'>

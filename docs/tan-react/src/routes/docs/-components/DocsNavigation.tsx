@@ -84,6 +84,9 @@ const GuideLink: FC<LinkProps> = ({
     onClick: onNavigate,
     className,
     'aria-current': active ? ('page' as const) : undefined,
+    // `Link` also marks ancestors with `aria-current`, so the rail needs its own
+    // marker to reveal the link of the current document.
+    'data-active': active ? '' : undefined,
   };
 
   if (entry._meta.path === 'index') {
