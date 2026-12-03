@@ -61,6 +61,7 @@ compound machine, the active configuration is the path from the root to a leaf:
 
 ```text
 alive                  ← parent is active
+|
 └── attacking          ← child is active
 ```
 
