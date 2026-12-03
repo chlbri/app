@@ -1,7 +1,19 @@
+import { fileURLToPath } from 'node:url';
+
 import { defineConfig } from 'vite-plus';
 
+const machinesDir = (name: string) =>
+  fileURLToPath(new URL(`../${name}/src`, import.meta.url));
+
 export default defineConfig({
-  resolve: { tsconfigPaths: true },
+  resolve: {
+    tsconfigPaths: true,
+    alias: {
+      '#machines/helpers': machinesDir('helpers'),
+      '#machines/sync': machinesDir('sync'),
+      '#machines/async': machinesDir('async'),
+    },
+  },
 
   test: {
     bail: 100,

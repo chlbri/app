@@ -5,6 +5,23 @@
 <details>
 <summary>
 
+## **[4.1.2] - 03/12/2026** => _16:38_
+
+</summary>
+
+### Refactor
+
+- **Simpler helpers**: drop the `useCallback` wrappers around `state`, `effect`,
+  `wrap` and `noParams` in `useService`, so they are returned as plain functions
+  instead of memoised ones.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.1] - 01/12/2026** => _11:30_
 
 </summary>

@@ -75,21 +75,21 @@ catalog:
 
   # Build, lint and test tooling
   '@size-limit/file': '^14.3.0'
-  '@vitest/coverage-v8': 5.1.1
-  '@vitest/ui': 5.1.1
+  '@vitest/coverage-v8': 5.1.2
+  '@vitest/ui': 5.1.2
   glob: ^15.0.0
   globals: ^17.15.0
   husky: '^9.1.7'
   onchange: '^7.1.0'
-  prettier: '^3.10.1'
+  prettier: ^3.10.2
   pretty-quick: '^4.2.2'
   rimraf: '^6.1.4'
   size-limit: '^14.3.0'
   tslib: '^2.9.1'
   tsx: '^4.23.15'
   typescript: 6.0.3
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vite-plus: 1.8.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
   vitest: 5.1.2
   zx: '^8.8.5'
 
@@ -105,9 +105,9 @@ catalog:
   valibot: ^1.5.0
 
   # Apps
-  '@content-collections/core': '^0.15.3'
+  '@content-collections/core': ^0.15.5
   '@content-collections/markdown': '^0.1.4'
-  '@content-collections/vite': '^0.3.1'
+  '@content-collections/vite': ^0.3.2
   '@faker-js/faker': '^10.6.0'
   '@solid-primitives/storage': ^5.0.1
   '@tailwindcss/typography': '^0.5.20'
@@ -126,8 +126,8 @@ catalog:
   clsx: '^2.1.1'
   cn: '^0.5.2'
   jsdom: '^31.0.1'
-  lucide-react: ^1.86.0
-  lucide-solid: ^1.86.0
+  lucide-react: ^1.87.0
+  lucide-solid: ^1.87.0
   nitro: '3.0.261103-rc'
   react: '^19.3.1'
   react-dom: '^19.3.1'

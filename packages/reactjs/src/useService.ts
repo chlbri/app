@@ -1,7 +1,7 @@
 import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
 import { expandFn, type NOmit } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
-import { useCallback, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 
 import { effect as _effect, EffectOptions } from './effect';
 import type { UseStateOptions } from './types';
@@ -79,16 +79,9 @@ export function useService<const Ct extends Contract = Contract>(service: {
     can: useCan(service),
     isInside: useIsInside(service),
     Wrapper,
-    state: useCallback<typeof state>(state, []),
-
-    effect: useCallback(
-      (options?: EffectOptions<Ct>) => _effect(service, options),
-      [],
-    ),
-
-    wrap: expandFn(useCallback<typeof wrap>(wrap, []), {
-      noParams: useCallback<typeof noParams>(noParams, []),
-    }),
+    state,
+    effect: (options?: EffectOptions<Ct>) => _effect(service, options),
+    wrap: expandFn(wrap, { noParams }),
   };
 }
 
