@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router';
 
 import { findGuideByPathname } from '#/content/guide';
+import { createOutlineService } from '#/machines/outline';
 import { cn } from '#/ui/cn';
 
 import { DocsMobileMenu } from './-components/DocsMobileMenu';
@@ -20,6 +21,8 @@ import { DocsSidebar } from './-components/DocsSidebar';
  * Below `lg`, the navigation and outline collapse into a disclosure menu.
  */
 export const Route = createFileRoute('/docs')({
+  context: () => ({ outlineService: createOutlineService() }),
+
   head: () => ({
     meta: [
       { title: 'Documentation — @bemedev/app*' },
@@ -31,8 +34,8 @@ export const Route = createFileRoute('/docs')({
     ],
   }),
 
-  component: function DocsLayout() {
-    const pathname = useRouterState({ select: state => state.location.pathname });
+  component: () => {
+    const pathname = useRouterState({ select: s => s.location.pathname });
     const entry = findGuideByPathname(pathname);
     const hasOutline = Boolean(entry?.headings.length);
 
@@ -72,7 +75,11 @@ export const Route = createFileRoute('/docs')({
             </div>
           </div>
 
-          <DocsOutlineRail headings={entry?.headings} title={entry?.title} />
+          <DocsOutlineRail
+            page={entry?._meta.path}
+            headings={entry?.headings}
+            title={entry?.title}
+          />
         </div>
       </div>
     );

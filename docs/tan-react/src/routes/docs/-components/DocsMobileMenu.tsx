@@ -5,6 +5,7 @@ import type { FC } from '#types';
 
 import { DocsNavigation } from './DocsNavigation';
 import { DocsOutline } from './DocsOutline';
+import { useOutlineActive } from './useOutlineActive';
 
 type Props = {
   activePath?: string;
@@ -19,6 +20,8 @@ type Props = {
  * navigation/outline components are reused so both layouts stay in sync.
  */
 export const DocsMobileMenu: FC<Props> = ({ activePath, headings, title }) => {
+  const active = useOutlineActive(activePath, headings ?? []);
+
   return (
     <details className='group border-mono-line bg-mono-panel/40 mx-4 mt-4 rounded-xl border lg:hidden'>
       <summary className='flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden'>
@@ -33,7 +36,9 @@ export const DocsMobileMenu: FC<Props> = ({ activePath, headings, title }) => {
 
       <div className='border-mono-line border-t px-4 pt-5 pb-6'>
         <DocsNavigation activePath={activePath} label='Documentation menu' />
-        {headings?.length ? <DocsOutline headings={headings} title={title} /> : null}
+        {headings?.length ? (
+          <DocsOutline headings={headings} active={active} title={title} />
+        ) : null}
       </div>
     </details>
   );

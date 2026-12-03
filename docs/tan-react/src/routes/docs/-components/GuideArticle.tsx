@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useRouteContext } from '@tanstack/react-router';
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,6 +21,8 @@ import { cn } from '#/ui/cn';
 import { InstallTabs } from '#/ui/components/InstallTabs';
 import { Markdown } from '#/ui/components/Markdown';
 import type { FC } from '#types';
+
+import { useActiveHeading } from './useActiveHeading';
 
 type Props = { entry: GuideEntry };
 
@@ -88,10 +90,17 @@ const Neighbour: FC<NeighbourProps> = ({ direction, entry }) => {
  * Renders a guide document: its hero header, optional machine banner, compiled
  * markdown body and the previous/next pagination.
  *
- * The left-hand outline is rendered by the `/docs` layout from the same
- * document metadata, so the article and the outline can never drift apart.
+ * The outline of the page is rendered by the `/docs` layout from the same
+ * document metadata, so the article and the outline can never drift apart. The
+ * article also reports the section being read to that outline.
  */
 export const GuideArticle: FC<Props> = ({ entry }) => {
+  const service = useRouteContext({
+    from: '/docs',
+    select: state => state.outlineService,
+  });
+  useActiveHeading(entry._meta.path, entry.headings, service);
+
   const group = GUIDE_GROUP_META[entry.group];
   const machine = machineOfGuide(entry);
   const accent = ACCENT[machine?.accent ?? 'orange'];
