@@ -412,9 +412,7 @@ const createConsumer = (dir, pm, target) => {
     `${JSON.stringify(consumerPackageJson(pm, target), null, 2)}\n`,
   );
 
-  if (pm === 'yarn') {
-    writeFileSync(join(dir, '.yarnrc.yml'), 'nodeLinker: node-modules\n');
-  }
+  if (pm === 'yarn') writeYarnConfig(dir, new Set());
 
   writeFileSync(
     join(dir, 'entries.json'),
@@ -473,6 +471,46 @@ const installArgs = (pm, specs) => {
   }
 };
 
+/**
+ * Yarn 4 refuses versions newer than `npmMinimalAgeGate` (1440 minutes by
+ * default) and reports them as quarantined:
+ *
+ *   YN0016: │ @scope/pkg@npm:^1.2.3: All versions satisfying "^1.2.3" are quarantined
+ *
+ * Collect the package names so they can be preapproved for a retry.
+ */
+const stripAnsi = value => value.replace(/\u001B\[[0-9;]*m/g, '');
+
+const quarantinedPackages = output => {
+  const names = new Set();
+  const pattern = /YN0016:[^\n]*?([^\s│|]+)@npm:[^\n]*?are quarantined/gi;
+
+  for (const match of stripAnsi(output).matchAll(pattern)) names.add(match[1]);
+  return [...names];
+};
+
+const writeYarnConfig = (dir, preapproved) => {
+  const lines = ['nodeLinker: node-modules'];
+
+  if (preapproved.size) {
+    lines.push('npmPreapprovedPackages:');
+    for (const name of [...preapproved].sort()) {
+      lines.push(`  - ${JSON.stringify(name)}`);
+    }
+  }
+
+  writeFileSync(join(dir, '.yarnrc.yml'), `${lines.join('\n')}\n`);
+};
+
+const ageGateDetails = gate => [
+  `preapproved: ${gate.packages.join(', ')}`,
+  ...stripAnsi(gate.error)
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(line => /YN0016|quarantin/i.test(line))
+    .slice(0, 3),
+];
+
 const parseChecks = result => {
   const index = result.stdout.indexOf(CHECK_MARKER);
   if (index === -1) return null;
@@ -489,7 +527,37 @@ const parseChecks = result => {
 const runScenario = ({ pm, stage, dir, specs, target, timeout }) => {
   createConsumer(dir, pm, target);
 
-  const install = run(pm, installArgs(pm, specs), dir, timeout);
+  let install = run(pm, installArgs(pm, specs), dir, timeout);
+  let ageGate = null;
+
+  if (pm === 'yarn') {
+    const preapproved = new Set();
+    let attempts = 0;
+
+    while (!install.ok && attempts < 3) {
+      const quarantined = quarantinedPackages(outputOf(install));
+      const fresh = quarantined.filter(name => !preapproved.has(name));
+      if (!fresh.length) break;
+
+      attempts += 1;
+      const previous = outputOf(install).trim().slice(-4000);
+      for (const name of fresh) preapproved.add(name);
+      writeYarnConfig(dir, preapproved);
+
+      ageGate = {
+        reason: 'npmMinimalAgeGate',
+        packages: [...preapproved].sort(),
+        attempts,
+        error: previous,
+        bypassed: false,
+      };
+
+      install = run(pm, installArgs(pm, specs), dir, timeout);
+    }
+
+    if (ageGate) ageGate.bypassed = install.ok;
+  }
+
   const installed = existsSync(
     join(dir, 'node_modules', target.name, 'package.json'),
   );
@@ -518,6 +586,7 @@ const runScenario = ({ pm, stage, dir, specs, target, timeout }) => {
     installed,
     installOutput: outputOf(install).trim().slice(-8000),
     peerWarnings: peerWarningsOf(outputOf(install)),
+    ageGate,
     checkOk: check.ok,
     runtimeFailures,
     results,
@@ -697,7 +766,23 @@ const main = () => {
     const scenario = data.install;
     const prefix = `${pm}/install`;
 
-    if (!scenario.installOk) addIssue('failure', prefix, 'install failed');
+    if (scenario.ageGate?.bypassed) {
+      addIssue(
+        'warning',
+        prefix,
+        'npmMinimalAgeGate bypassed',
+        ageGateDetails(scenario.ageGate),
+      );
+    }
+
+    if (!scenario.installOk) {
+      addIssue(
+        'failure',
+        prefix,
+        'install failed',
+        scenario.ageGate ? ageGateDetails(scenario.ageGate) : [],
+      );
+    }
 
     if (!scenario.installed) {
       addIssue('failure', prefix, 'package not in node_modules');
@@ -783,9 +868,12 @@ const main = () => {
 
       const scenario = data.install;
       const failed = scenario.runtimeFailures.length;
+      const gate = scenario.ageGate
+        ? ` ageGate=${scenario.ageGate.bypassed ? 'bypassed' : 'active'}`
+        : '';
       console.log(`\n${pm} ${data.version}`);
       console.log(
-        `  install=${scenario.installOk ? 'ok' : 'FAIL'} imports=${scenario.results.length - failed}/${scenario.results.length} peerWarnings=${scenario.peerWarnings.length}`,
+        `  install=${scenario.installOk ? 'ok' : 'FAIL'} imports=${scenario.results.length - failed}/${scenario.results.length} peerWarnings=${scenario.peerWarnings.length}${gate}`,
       );
       for (const failure of scenario.runtimeFailures.slice(0, 5)) {
         console.log(

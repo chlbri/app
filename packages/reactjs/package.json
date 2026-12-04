@@ -128,6 +128,7 @@
     "@bemedev/app": "workspace:^",
     "@bemedev/app-contract": "workspace:^",
     "@bemedev/decompose": "catalog:",
+    "@types/react": "catalog:",
     "react": "catalog:"
   },
   "engines": {

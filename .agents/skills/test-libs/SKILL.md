@@ -27,6 +27,12 @@ External peers are installed **before** the imports are checked, so a missing
 discovers them from the packed `peerDependencies` and resolves required peers of
 peers from the registry.
 
+Yarn 4.19 also refuses dependency versions published less than 24 hours ago
+(`npmMinimalAgeGate`) with `YN0016 … are quarantined`. The harness retries that
+install after adding the quarantined package names to `npmPreapprovedPackages` in the
+throwaway consumer's `.yarnrc.yml`. A successful retry is reported as a warning, not
+a failure (see [Yarn `npmMinimalAgeGate`](#yarn-npmminimalagegate)).
+
 Both ESM (`import`) and CommonJS (`require`) entry points are exercised. Type-only
 subpaths are checked for the presence of their `.d.ts` file in the packed tarball.
 
@@ -283,7 +289,10 @@ sub-agents finish:
    - **unresolvable peer** — the harness could not install a declared peer (for
      example an unpublished version); investigate the manifest;
    - **advisory peer notice** — the package manager still reports incorrectly met
-     peers even though every external peer is installed (for example Yarn `YN0086`).
+     peers even though every external peer is installed (for example Yarn `YN0086`);
+   - **age-gate bypass** — Yarn quarantined a freshly published version and the
+     harness retried with `npmPreapprovedPackages`; install and imports then pass, so
+     the library is `PASS_WITH_WARNINGS`, not `FAIL`.
 6. Point to the results directory and offer to delete it.
 
 ## Reading the reports
@@ -296,23 +305,26 @@ Each run writes two files:
 
 `report.json` fields:
 
-| Field                   | Meaning                                                         |
-| ----------------------- | --------------------------------------------------------------- |
-| `verdict`               | `PASS`, `PASS_WITH_WARNINGS` or `FAIL`                          |
-| `entries`               | every export subpath with `hasImport`, `hasRequire`, `typeOnly` |
-| `typeOnly`              | subpaths that only expose types (runtime import skipped)        |
-| `missingSources`        | build output referenced by `exports` but absent in the package  |
-| `packedCheck.missing`   | referenced files absent from the packed tarball (hard failure)  |
-| `internalClosure`       | workspace packages packed alongside the library                 |
-| `externalPeers`         | external peers installed before the import checks               |
-| `pms.<pm>.install`      | install status, peer warnings, per-subpath import results       |
-| `warnings` / `failures` | pre-aggregated verdict inputs (scope + message strings)         |
-| `warningDetails`        | numbered warning scopes, messages and raw warning lines         |
-| `failureDetails`        | numbered failure scopes, messages and raw error lines           |
+| Field                      | Meaning                                                         |
+| -------------------------- | --------------------------------------------------------------- |
+| `verdict`                  | `PASS`, `PASS_WITH_WARNINGS` or `FAIL`                          |
+| `entries`                  | every export subpath with `hasImport`, `hasRequire`, `typeOnly` |
+| `typeOnly`                 | subpaths that only expose types (runtime import skipped)        |
+| `missingSources`           | build output referenced by `exports` but absent in the package  |
+| `packedCheck.missing`      | referenced files absent from the packed tarball (hard failure)  |
+| `internalClosure`          | workspace packages packed alongside the library                 |
+| `externalPeers`            | external peers installed before the import checks               |
+| `pms.<pm>.install`         | install status, peer warnings, per-subpath import results       |
+| `pms.yarn.install.ageGate` | Yarn quarantine metadata: packages, attempts, error, bypassed   |
+| `warnings` / `failures`    | pre-aggregated verdict inputs (scope + message strings)         |
+| `warningDetails`           | numbered warning scopes, messages and raw warning lines         |
+| `failureDetails`           | numbered failure scopes, messages and raw error lines           |
 
 `FAIL` means the library could not install or one of its runtime exports threw.
 Because every external peer is installed up front, any remaining peer warning is
-either a real conflict or an advisory notice from the package manager.
+either a real conflict or an advisory notice from the package manager. A bypassed
+Yarn `npmMinimalAgeGate` is a warning: the retried install succeeded and every export
+imported.
 
 ## Script options
 
@@ -347,6 +359,45 @@ harness therefore:
 
 This is why the test never needs to publish and works before a release.
 
+## Yarn `npmMinimalAgeGate`
+
+Yarn 4 enforces `npmMinimalAgeGate` (1440 minutes by default): a dependency version
+published less than 24 hours ago is considered quarantined and resolution fails
+before anything is installed:
+
+```text
+YN0016: │ @scope/pkg@npm:^1.2.3: All versions satisfying "^1.2.3" are quarantined
+```
+
+Because the harness installs the packed manifest's real dependency ranges, a freshly
+published release can hit this gate even when the library itself is valid. When the
+Yarn install output contains quarantined packages, `test-lib.mjs`:
+
+1. extracts every package name from the `YN0016` lines;
+2. writes `npmPreapprovedPackages` with those names into the throwaway consumer's
+   `.yarnrc.yml` (no repository file is touched);
+3. retries the install, up to three times to cover cascading quarantines.
+
+The retry is recorded under `pms.yarn.install.ageGate`:
+
+| Field      | Meaning                                                |
+| ---------- | ------------------------------------------------------ |
+| `reason`   | always `npmMinimalAgeGate`                             |
+| `packages` | package names preapproved for the retry                |
+| `attempts` | number of retries performed                            |
+| `error`    | original Yarn output containing the `YN0016` lines     |
+| `bypassed` | `true` when the retry installed and the imports passed |
+
+When `bypassed` is `true`, the run is `PASS_WITH_WARNINGS`: the report keeps a
+`yarn/install` → `npmMinimalAgeGate bypassed` marker with the preapproved names and
+the original `YN0016` line. When the retry still fails, the run stays `FAIL` and the
+same details are attached to the failure.
+
+This gate is specific to Yarn; npm, pnpm and bun install the same version
+immediately. To reproduce the raw failure, run `yarn add` in the generated consumer
+without the injected `npmPreapprovedPackages` entry, or wait 24 hours after the
+version was published.
+
 ## Adapting to another repository
 
 - The scripts use Node built-ins only; no workspace install is required.
@@ -361,5 +412,7 @@ This is why the test never needs to publish and works before a release.
 
 - The only file written inside the repository is `packages.json`, and only with
   `--update --yes`.
+- The Yarn `npmPreapprovedPackages` override is written only to the throwaway
+  consumer's `.yarnrc.yml` under `--out`, never to the repository.
 - Installs, tarballs and logs are written under `--out`, outside the repo.
 - Do not run `--clean` before reading the reports.
