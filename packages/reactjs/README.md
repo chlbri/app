@@ -22,7 +22,7 @@ npm install @bemedev/app-reactjs
 pnpm add @bemedev/app-reactjs
 ```
 
-> **Requirements:** Node.js ≥ 24 · `@bemedev/app` ≥ 2.0.0 · React ≥ 18.0.0
+> **Requirements:** Node.js ≥ 24 · `@bemedev/app` ^4.1.3 · React ^19.3.1
 
 <br/>
 
@@ -37,7 +37,8 @@ const service = interpret(myMachine, { context: { count: 0 } });
 service.start();
 
 function MyComponent() {
-  // `useService` returns the `state`, `can` and `isInside` helpers.
+  // `useService` returns the `state`, `can`, `isInside`, `effect`, `wrap` and
+  // `Wrapper` helpers.
   const hooks = useService(service);
 
   // 1. Select a specific slice of context
@@ -68,11 +69,28 @@ function MyComponent() {
 
 ## Available Hooks
 
-The package also exports `useState`, `useCan`, and `useIsInside`. They accept the
-same service object as `useService`:
+`useService` is the main entry. The package also exposes the standalone hooks
+`useState`, `useCan` and `useIsInside`, plus the building blocks used internally.
+Every module is reachable through a subpath:
+
+| Import                             | Exports                                               |
+| ---------------------------------- | ----------------------------------------------------- |
+| `@bemedev/app-reactjs`             | `useService`, `createHooks`, `useState` and types     |
+| `@bemedev/app-reactjs/useService`  | `useService`, `createHooks`                           |
+| `@bemedev/app-reactjs/useState`    | `useState`                                            |
+| `@bemedev/app-reactjs/useCan`      | `useCan`                                              |
+| `@bemedev/app-reactjs/useIsInside` | `useIsInside`                                         |
+| `@bemedev/app-reactjs/effect`      | `effect`                                              |
+| `@bemedev/app-reactjs/wrap`        | `wrap`                                                |
+| `@bemedev/app-reactjs/Wrapper`     | `Wrapper` and its prop types                          |
+| `@bemedev/app-reactjs/types`       | `UseStateOptions`, `WrapperOptions`, ... (types only) |
+
+The standalone hooks accept the same service object as `useService`:
 
 ```typescript
-import { useCan, useIsInside, useState } from '@bemedev/app-reactjs';
+import { useState } from '@bemedev/app-reactjs';
+import { useCan } from '@bemedev/app-reactjs/useCan';
+import { useIsInside } from '@bemedev/app-reactjs/useIsInside';
 
 const count = useState(service, { selector: state => state.context.count });
 const canIncrement = useCan(service)('INCREMENT');
@@ -86,6 +104,8 @@ const canLoad = useCan(service).or('FETCH', 'RETRY');
 const insideLoading = useIsInside(service).and('authenticated', 'loading');
 ```
 
+All subpath entries are ESM-only (`import` and `types` conditions).
+
 <br/>
 
 ## API Reference
@@ -94,6 +114,8 @@ const insideLoading = useIsInside(service).and('authenticated', 'loading');
 
 Creates the service helpers that re-render whenever the interpreter transitions,
 using deep comparison to prevent unnecessary renders.
+
+`useService` is also exported as `createHooks`.
 
 | Property   | Type                                | Description                                                              |
 | ---------- | ----------------------------------- | ------------------------------------------------------------------------ |

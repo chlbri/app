@@ -5,6 +5,27 @@
 <details>
 <summary>
 
+## **[4.1.3] - 04/12/2026** => _07:22_
+
+</summary>
+
+### Fixes
+
+- **Package exports**: drop the `require` condition from the package exports so the
+  CLI resolves through its ESM entry only.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.1.3 to align with the workspace
+  release of `@bemedev/app`.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.0] - 01/12/2026** => _02:17_
 
 </summary>

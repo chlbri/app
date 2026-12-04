@@ -1,11 +1,7 @@
 import { interpret } from '@bemedev/app';
-import {
-  createHooks,
-  useCan,
-  useIsInside,
-  useService,
-  useState,
-} from '@bemedev/app-reactjs';
+import { createHooks, useService, useState } from '@bemedev/app-reactjs';
+import { useCan } from '@bemedev/app-reactjs/useCan';
+import { useIsInside } from '@bemedev/app-reactjs/useIsInside';
 import { act, renderHook } from '@testing-library/react';
 import { describe, expect, test } from 'vite-plus/test';
 

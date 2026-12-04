@@ -60,7 +60,7 @@ catalog:
   '@bemedev/hook-wrapper': ^1.2.0
   '@bemedev/interval2': '^1.2.1'
   '@bemedev/pipe': '^1.6.1'
-  '@bemedev/react-sync': '^0.1.1'
+  '@bemedev/react-sync': ^1.0.2
   '@bemedev/rx-pausable': '^1.2.0'
   '@bemedev/scheduler': '^1.2.1'
   '@bemedev/sequence': '^1.0.0'

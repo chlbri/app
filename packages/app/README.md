@@ -582,6 +582,12 @@ const sub = service.subscribe((prev, curr) => {
 sub.unsubscribe();
 ```
 
+A subscription is seeded with the current state, so it observes only transitions that
+happen **after** registration. Subscribers registered before the first
+`service.start()` receive the initial state once at that start; later subscriptions
+do not. Read `service.state` whenever you need the current value without waiting for
+a transition.
+
 ### Subscribe to specific events
 
 React only to named events with an object subscriber:

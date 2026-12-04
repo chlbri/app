@@ -5,6 +5,41 @@
 <details>
 <summary>
 
+## **[4.1.3] - 04/12/2026** => _07:56_
+
+</summary>
+
+### Breaking Changes
+
+- **Root exports**: `useCan` and `useIsInside` are no longer re-exported from the
+  package root. Import them from `@bemedev/app-reactjs/useCan` and
+  `@bemedev/app-reactjs/useIsInside`.
+- **Effect options**: `hooks.effect` no longer accepts the `firstTime` option. A
+  subscriber registered before the first `service.start()` receives the initial state
+  once at that start, then observes only subsequent changes.
+
+### Features
+
+- **Subpath exports**: expose every module through the package `exports` map
+  (`./Wrapper`, `./effect`, `./types`, `./useCan`, `./useIsInside`, `./useService`,
+  `./useState`, `./wrap`), with `./types` as a type-only entry.
+
+### Documentation
+
+- **Hooks and imports**: document the subpath imports and the `createHooks` alias,
+  and correct the peer requirements (React 19) in the README.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump to 4.1.3 to align the workspace release.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.2] - 03/12/2026** => _16:38_
 
 </summary>

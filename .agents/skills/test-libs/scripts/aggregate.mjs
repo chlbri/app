@@ -64,11 +64,26 @@ const splitWarning = warning => {
 const enrichDetails = (report, entry) => {
   if (entry.details?.length) return [...new Set(entry.details)];
 
+  const [pm, stage] = entry.scope.split('/');
+
+  if (entry.message === 'install failed') {
+    const output = report.pms?.[pm]?.[stage]?.installOutput ?? '';
+
+    return [
+      ...new Set(
+        output
+          .split('\n')
+          .map(line => line.trim())
+          .filter(line => /YN\d{4}|ERR|error|quarantin/i.test(line))
+          .slice(0, 3),
+      ),
+    ];
+  }
+
   const match = entry.message.match(/^(\S+) (import|require) -> /);
   if (!match) return [];
 
   const [, subpath, kind] = match;
-  const [pm, stage] = entry.scope.split('/');
   const failures = report.pms?.[pm]?.[stage]?.runtimeFailures ?? [];
 
   return [

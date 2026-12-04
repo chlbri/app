@@ -8,6 +8,45 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.1.3] - 04/12/2026** => _07:22_
+
+</summary>
+
+### Breaking Changes
+
+- **Subscriber options**: remove the `firstTime` option from `subscribe`. Subscribers
+  are now seeded with the current state, so a subscription only observes transitions
+  that happen after registration.
+
+### Features
+
+- **Initial emission**: emit the initial state exactly once when the interpreter
+  performs its first `start()`. Subscribers registered before that start receive the
+  initial state; later subscriptions do not.
+- **Frozen emissions**: deliver a frozen clone of the state to every subscriber so
+  listeners cannot mutate interpreter state.
+
+### Fixes
+
+- **Inner subscribers**: reuse an existing inner subscriber when the same `id` is
+  subscribed twice instead of registering a duplicate.
+
+### Documentation
+
+- **Subscriptions**: document the initial-emission semantics in the README.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump to 4.1.3 to align the workspace release. No
+  runtime change beyond the items above.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.0] - 01/12/2026** => _02:17_
 
 </summary>
