@@ -1,3 +1,5 @@
+import { DEFAULT_DELIMITER } from '#constants';
+
 /**
  * Function signature for retrieving child paths that start with a prefix path string.
  *
@@ -15,21 +17,6 @@ export type GetChildren_F = (str: string, ...keys: string[]) => string[];
  * @returns An array of keys that include the given string, excluding the string itself.
  */
 export const getChildren: GetChildren_F = (str, ...keys) => {
-  const hasKeys = keys.length > 0;
-  const out: string[] = [];
-
-  /* v8 ignore else -- @preserve */
-  if (hasKeys) {
-    keys.forEach(key => {
-      const notMatch = str !== key;
-      const check3 = key.startsWith(str);
-
-      const check4 = notMatch && check3;
-      if (check4) {
-        out.push(key);
-      }
-    });
-  }
-
-  return out;
+  const prefix = `${str}${DEFAULT_DELIMITER}`;
+  return keys.filter(key => key !== str && key.startsWith(prefix));
 };
