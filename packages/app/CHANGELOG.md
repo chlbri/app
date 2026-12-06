@@ -8,6 +8,26 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.1.4] - 06/12/2026** => _21:44_
+
+</summary>
+
+### Fixes
+
+- **State prefix collisions**: `getChildren` now requires the path delimiter after
+  the prefix, so a sibling state such as `/opened` is no longer treated as a child of
+  `/open`.
+- **Regression coverage**: add a test covering sibling prefix collisions during
+  interpretation, including stopping while an entry action is still pending.
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.3] - 04/12/2026** => _07:22_
 
 </summary>
