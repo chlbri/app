@@ -107,6 +107,7 @@ catalog:
   valibot: ^1.6.0
 
   # Apps
+  '@content-collections/cli': ^0.1.10
   '@content-collections/core': ^0.15.5
   '@content-collections/markdown': '^0.1.4'
   '@content-collections/vite': ^0.3.2
