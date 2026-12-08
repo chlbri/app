@@ -11,7 +11,7 @@ import {
   createRoadmapService,
   type RootRouterContext,
 } from '#/docs.services';
-import { LOCALE_EVENT } from '#/machines/locale';
+import { LOCALE_CHANGE } from '#/machines/locale';
 import { useStartMachine } from '#/ui/helpers';
 import { readStoredLocale } from '#locale';
 
@@ -57,12 +57,14 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
 
   shellComponent: ({ children }) => {
     const service = Route.useRouteContext({ select: s => s.localeService });
-
     useStartMachine(service);
 
     useEffect(() => {
-      const stored = readStoredLocale();
-      if (stored !== service.value) service.send(LOCALE_EVENT[stored]);
+      const payload = readStoredLocale();
+
+      if (payload !== service.context) {
+        service.send({ type: LOCALE_CHANGE, payload });
+      }
     }, [service]);
 
     return (

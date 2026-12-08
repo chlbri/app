@@ -4,8 +4,9 @@ import { useCallback, useEffect } from 'react';
 
 import {
   DEFAULT_LOCALE,
-  LOCALE_EVENT,
+  LOCALE_CHANGE,
   LOCALES,
+  persistLocale,
   type Locale,
 } from '#/machines/locale';
 import { useStartMachine } from '#/ui/helpers';
@@ -37,11 +38,14 @@ export const useLocale = () => {
     select: s => s.localeService,
   });
   const hooks = useService(service);
-  const locale = hooks.state({ selector: ({ value }) => value as Locale });
+  const locale = hooks.state({ selector: ({ context }) => context as Locale });
 
   const setLocale = useCallback(
     (next: Locale) => {
-      service.send(LOCALE_EVENT[next]);
+      // Persist before dispatching so the cookie changes in the same tick as
+      // the user action, even if the service has not started yet.
+      persistLocale(next);
+      service.send({ type: LOCALE_CHANGE, payload: next });
     },
     [service],
   );
@@ -65,7 +69,8 @@ export const LocaleSync = () => {
 
   useEffect(() => {
     const stored = readStoredLocale();
-    if (stored !== service.value) service.send(LOCALE_EVENT[stored]);
+    if (stored !== service.context)
+      service.send({ type: LOCALE_CHANGE, payload: stored });
   }, [service]);
 
   return null;

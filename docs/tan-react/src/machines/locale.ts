@@ -10,43 +10,46 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
-export const LOCALE_EVENTS = ['EN', 'FR', 'ES'] as const;
+/** Event that selects a locale; its payload is the locale itself. */
+export const LOCALE_CHANGE = 'CHANGE' as const;
 
 /**
- * Locale selection as a state machine: one state per language.
+ * Writes the locale to the document synchronously: the `<html lang>` attribute
+ * and the persistence cookie.
+ *
+ * It is exported so callers can persist the choice immediately, even before the
+ * machine processes the event.
+ *
+ * @param locale - Locale to persist.
+ */
+export const persistLocale = (locale: Locale) => {
+  if (typeof document === 'undefined') return;
+
+  document.documentElement.lang = locale;
+  document.cookie = `locale=${locale}; path=/; max-age=31536000; samesite=lax`;
+};
+
+/**
+ * Locale selection as an atomic machine: the current locale lives in the
+ * machine context, so switching it re-renders every subscriber immediately.
  *
  * The `persist` action runs after every switch and stores the choice in a
  * cookie, so the next request can render the same language.
  */
 export const localeMachine = createMachine(
-  {
-    initial: 'en',
-    on: {
-      EN: { target: '/en', actions: 'persist' },
-      FR: { target: '/fr-FR', actions: 'persist' },
-      ES: { target: '/es-ES', actions: 'persist' },
-    },
-    states: { en: {}, 'fr-FR': {}, 'es-ES': {} },
-  },
-  { eventsMap: type({ EN: 'never', FR: 'never', ES: 'never' }), sync: true },
-).provideOptions(({ action }) => ({
-  actions: {
-    persist: action(({ value }) => {
-      if (typeof document === 'undefined') return;
+  { on: { CHANGE: { actions: ['setLocale', 'persist'] } } },
 
-      const locale = value as Locale;
-      document.documentElement.lang = locale;
-      document.cookie = `locale=${locale}; path=/; max-age=31536000; samesite=lax`;
-    }),
+  {
+    context: type('string'),
+    eventsMap: type(({ litterals }) => ({ CHANGE: litterals(...LOCALES) })),
+    sync: true,
+  },
+).provideOptions(({ action, assign }) => ({
+  actions: {
+    setLocale: assign({ CHANGE: ({ payload }) => payload }),
+    persist: action({ CHANGE: ({ payload }) => persistLocale(payload) }),
   },
 }));
 
 export type LocaleService = SyncInterpreterFrom<typeof localeMachine>;
 export type LocaleEvent = ContractEventKeys<(typeof localeMachine)['contract']>;
-
-/** Event that selects each locale. */
-export const LOCALE_EVENT: Record<Locale, LocaleEvent> = {
-  en: 'EN',
-  'fr-FR': 'FR',
-  'es-ES': 'ES',
-};
