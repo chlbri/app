@@ -10,7 +10,9 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-rocket.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import { CONSO } from './-machine';
@@ -56,6 +58,7 @@ const isAborted = (state: string) => state === 'aborted';
 export const RocketPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -79,12 +82,13 @@ export const RocketPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-orange inline-flex items-center gap-2 font-mono text-xs text-[#7c86a3] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('header.allMachines').to(locale)}
             </Link>
             <Wrapper selector={s => String(s.value)}>
               {value => (
                 <span className='text-2xs rounded-full border border-[#2d354a] bg-[#0e1422] px-3 py-1 font-mono tracking-widest text-[#9aa6c4] uppercase'>
-                  sequence · {value}
+                  {translate('header.sequence').to(locale)} · {value}
                 </span>
               )}
             </Wrapper>
@@ -93,18 +97,19 @@ export const RocketPage: FC<Props> = ({ service }) => {
           <div className='mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[0.95fr_1.05fr]'>
             <div>
               <p className='text-mono-orange font-mono text-xs tracking-[0.3em] uppercase'>
-                // launch complex 07
+                {translate('hero.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-sans text-5xl leading-[0.95] font-extrabold tracking-tight sm:text-7xl'>
-                T-minus
+                {translate('hero.titleLead').to(locale)}
                 <br />
-                <span className='text-mono-orange'>is a state.</span>
+                <span className='text-mono-orange'>
+                  {translate('hero.titleState').to(locale)}
+                </span>
               </h1>
               <p className='mt-4 max-w-lg font-sans text-sm leading-relaxed text-[#9aa6c4]'>
-                The counter is context in motion. A delayed self-transition
-                decrements it, and an{' '}
-                <code className='text-mono-yellow font-mono'>always</code> guard
-                takes over at zero. Abort is available until ignition.
+                {translate('hero.descriptionLead').to(locale)}
+                <code className='text-mono-yellow font-mono'>always</code>
+                {translate('hero.descriptionTail').to(locale)}
               </p>
 
               <div className='mt-8 flex items-end gap-4'>
@@ -117,7 +122,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
                 </Wrapper>
                 <div className='pb-4'>
                   <p className='text-2xs font-mono tracking-[0.3em] text-[#7c86a3] uppercase'>
-                    seconds
+                    {translate('hero.seconds').to(locale)}
                   </p>
                   <Wrapper selector={s => s.context.message}>
                     {message => (
@@ -140,7 +145,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
                   {({ fuel, isNotEnough }) => (
                     <div>
                       <div className='text-2xs flex justify-between font-mono text-[#7c86a3]'>
-                        <span>fuel</span>
+                        <span>{translate('fuel.label').to(locale)}</span>
                         <span>{fuel}%</span>
                       </div>
                       <div className='mt-1 h-2 overflow-hidden rounded-full bg-[#1a2133]'>
@@ -180,7 +185,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
                             : 'bg-mono-orange hover:bg-[#ffad4d]',
                         )}
                       >
-                        BEGIN PREFLIGHT
+                        {translate('controls.preflight').to(locale)}
                       </button>
                     )}
                   </Wrapper>
@@ -270,10 +275,10 @@ export const RocketPage: FC<Props> = ({ service }) => {
                       </div>
                       <p className='text-2xs mt-6 text-center font-mono tracking-[0.3em] text-[#7c86a3] uppercase'>
                         {state === 'orbit'
-                          ? 'orbit achieved'
+                          ? translate('vehicle.orbitAchieved').to(locale)
                           : flying
-                            ? 'ascent'
-                            : 'vehicle standing by'}
+                            ? translate('vehicle.ascent').to(locale)
+                            : translate('vehicle.standingBy').to(locale)}
                       </p>
                     </div>
                   );
@@ -289,10 +294,16 @@ export const RocketPage: FC<Props> = ({ service }) => {
                     <div className='text-2xs absolute top-5 left-5 space-y-1 font-mono text-[#7c86a3]'>
                       <p>PAD 07 · 28.6°N</p>
                       <p className={counting ? 'text-mono-yellow' : ''}>
-                        COUNTDOWN {counting ? 'ACTIVE' : 'IDLE'}
+                        {translate('telemetry.countdown').to(locale)}{' '}
+                        {translate(
+                          counting ? 'telemetry.active' : 'telemetry.idle',
+                        ).to(locale)}
                       </p>
                       <p className={flying ? 'text-mono-cyan' : ''}>
-                        TELEMETRY {flying ? 'LIVE' : 'STANDBY'}
+                        {translate('telemetry.channel').to(locale)}{' '}
+                        {translate(
+                          flying ? 'telemetry.live' : 'telemetry.standby',
+                        ).to(locale)}
                       </p>
                     </div>
                   );

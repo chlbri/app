@@ -2,7 +2,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Banknote, Coins, PackageCheck, RotateCcw } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-vending.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { VendingService } from './-service';
@@ -58,6 +60,7 @@ const PRODUCTS = [
 export const VendingPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -73,30 +76,32 @@ export const VendingPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='text-mono-comment hover:text-mono-purple inline-flex items-center gap-2 font-mono text-xs transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('common.allMachines').to(locale)}
             </Link>
             <span className='border-mono-purple/30 bg-mono-purple/10 text-mono-purple text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'>
-              credit → selection → drop
+              {translate('hero.badge').to(locale)}
             </span>
           </div>
 
           <header className='mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <p className='text-mono-purple font-mono text-xs tracking-[0.3em] uppercase'>
-                // slot 4-C
+                {translate('hero.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
-                Vending
-                <span className='text-mono-purple'> machine</span>
+                {translate('hero.titleLead').to(locale)}
+                <span className='text-mono-purple'>
+                  {translate('hero.titleTail').to(locale)}
+                </span>
               </h1>
               <p className='text-mono-dim mt-3 max-w-xl font-sans text-sm leading-relaxed'>
-                Insert credit. The machine refuses a selection only when the price
-                guard says no — the UI does not decide for it.
+                {translate('hero.description').to(locale)}
               </p>
             </div>
             <div className='border-mono-purple/30 rounded-2xl border bg-[#1a1424] px-5 py-3 text-right'>
               <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                credit
+                {translate('credit.label').to(locale)}
               </p>
               <Wrapper selector={s => s.context.credit}>
                 {credit => (
@@ -190,7 +195,7 @@ export const VendingPage: FC<Props> = ({ service }) => {
               <div className='mt-4 flex items-center justify-between rounded-xl border border-[#3a2d52] bg-[#0f0b16] px-4 py-3'>
                 <div>
                   <p className='text-mono-comment text-2xs font-mono uppercase'>
-                    selection
+                    {translate('selection.label').to(locale)}
                   </p>
                   <Wrapper selector={s => s.context.product}>
                     {product => (
@@ -220,7 +225,7 @@ export const VendingPage: FC<Props> = ({ service }) => {
                 <div className='text-mono-yellow flex items-center gap-2'>
                   <Coins className='h-4 w-4' />
                   <span className='text-2xs font-mono tracking-widest uppercase'>
-                    transaction
+                    {translate('transaction.label').to(locale)}
                   </span>
                 </div>
                 <Wrapper selector={s => s.context.message}>
@@ -231,7 +236,9 @@ export const VendingPage: FC<Props> = ({ service }) => {
                   )}
                 </Wrapper>
                 <div className='mt-4 flex items-center justify-between border-t border-[#3a2d52] pt-3 font-mono text-xs'>
-                  <span className='text-mono-comment'>purchases</span>
+                  <span className='text-mono-comment'>
+                    {translate('transaction.purchases').to(locale)}
+                  </span>
                   <Wrapper selector={s => s.context.purchases}>
                     {purchases => (
                       <span className='text-mono-green inline-flex items-center gap-1.5'>
@@ -244,7 +251,7 @@ export const VendingPage: FC<Props> = ({ service }) => {
 
               <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424] p-5'>
                 <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                  controls
+                  {translate('controls.label').to(locale)}
                 </p>
                 <div className='mt-3 space-y-2'>
                   <button
@@ -252,27 +259,29 @@ export const VendingPage: FC<Props> = ({ service }) => {
                     onClick={() => service.send('ACK')}
                     className='border-mono-green/40 bg-mono-green/10 text-mono-green hover:bg-mono-green/20 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm transition-colors'
                   >
-                    <Banknote className='h-4 w-4' /> ACK / RESUME
+                    <Banknote className='h-4 w-4' />{' '}
+                    {translate('controls.ack').to(locale)}
                   </button>
                   <button
                     type='button'
                     onClick={() => service.send('CANCEL')}
                     className='border-mono-line text-mono-dim hover:bg-mono-raise flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm transition-colors'
                   >
-                    <RotateCcw className='h-4 w-4' /> CANCEL / REFUND
+                    <RotateCcw className='h-4 w-4' />{' '}
+                    {translate('controls.cancel').to(locale)}
                   </button>
                 </div>
               </div>
 
               <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424]/60 p-5'>
                 <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                  the guard
+                  {translate('guard.title').to(locale)}
                 </p>
                 <p className='text-mono-dim mt-2 font-sans text-xs leading-relaxed'>
-                  <code className='text-mono-yellow'>canAfford</code> reads the
-                  SELECT payload and the current credit. The fallback transition
-                  leads to a real <code className='text-mono-red'>error</code> state,
-                  not a toast.
+                  <code className='text-mono-yellow'>canAfford</code>
+                  {translate('guard.bodyMiddle').to(locale)}
+                  <code className='text-mono-red'>error</code>
+                  {translate('guard.bodyTail').to(locale)}
                 </p>
               </div>
             </aside>

@@ -6,9 +6,12 @@ import {
 
 import {
   createDocsService,
+  createLocaleService,
   createRoadmapService,
   type RootRouterContext,
 } from '#/docs.services';
+import { useStartMachine } from '#/ui/helpers';
+import { readLocaleCookie } from '#locale';
 
 import Footer from '../ui/components/Footer';
 import Header from '../ui/components/Header';
@@ -44,14 +47,21 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
     ],
   }),
 
-  context: () => ({
-    docsService: createDocsService(),
-    roadmapService: createRoadmapService(),
-  }),
+  context: () => {
+    const locale = readLocaleCookie();
+    return {
+      docsService: createDocsService(),
+      roadmapService: createRoadmapService(),
+      localeService: createLocaleService(locale),
+    };
+  },
 
   shellComponent: ({ children }) => {
+    const service = Route.useRouteContext({ select: s => s.localeService });
+    useStartMachine(service);
+
     return (
-      <html lang='en' suppressHydrationWarning>
+      <html lang={service.context} suppressHydrationWarning>
         <head>
           <HeadContent />
         </head>

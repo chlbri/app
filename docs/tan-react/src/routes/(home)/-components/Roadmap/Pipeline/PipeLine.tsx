@@ -3,18 +3,22 @@ import { cn } from 'cn';
 import { ChevronLeft, ChevronRight, Pause, PlayCircle, Timer } from 'lucide-react';
 import { type CSSProperties } from 'react';
 
+import { translate } from '#/routes/(home)/-i18n/home.i18n';
 import { Badge } from '#/ui/components/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '#/ui/components/card';
 import { CodeBlock } from '#/ui/components/CodeBlock';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import { ROADMAP_STAGES, STAGE_ARC, STAGES, type StageName } from '../../../-data';
 import { ROADMAP_AUTO_DELAY_MS, stageAngle, stagePosition } from '../../../-helpers';
-import { InspectorCell } from './InpectorCell';
+import { InspectorCell } from './InspectorCell';
 import { useHooks } from './Pipeline.hooks';
 
 export const Pipeline: FC = () => {
   const { pause, resume, prev, next, goTo, Wrapper, switcher } = useHooks();
+  const { locale } = useLocale();
+  const stages = translate('roadmap.stages').to(locale);
 
   return (
     <section className='space-y-8'>
@@ -136,22 +140,29 @@ export const Pipeline: FC = () => {
                     {isReady ? (
                       <>
                         <span className='text-mono-comment text-2xs font-mono font-bold tracking-widest uppercase'>
-                          stage 0{index + 1} / 0{ROADMAP_STAGES.length}
+                          {translate('roadmap.pipeline.stageCounter', {
+                            index: index + 1,
+                            total: ROADMAP_STAGES.length,
+                          }).to(locale)}
                         </span>
                         <span className='text-mono-orange-light mt-1 font-mono text-2xl font-bold break-all'>
                           {String(stage)}
                         </span>
                         <span className='text-mono-comment text-2xs mt-3 flex items-center gap-1.5 font-mono'>
                           <Timer className='text-mono-orange-light h-3 w-3' />
-                          after AUTO — advancing in {delay}s
+                          {translate('roadmap.pipeline.afterAuto', {
+                            seconds: delay,
+                          }).to(locale)}
                         </span>
                         <span className='text-mono-dim text-2xs mt-1 font-mono'>
-                          ticks: <span className='text-mono-purple'>{ticks}</span>
+                          {translate('roadmap.pipeline.ticks', { count: ticks }).to(
+                            locale,
+                          )}
                         </span>
                       </>
                     ) : (
                       <span className='text-mono-comment font-mono text-xs'>
-                        waiting for the service…
+                        {translate('roadmap.pipeline.waiting').to(locale)}
                       </span>
                     )}
                   </div>
@@ -245,10 +256,12 @@ export const Pipeline: FC = () => {
                     <CardTitle className='flex-wrap justify-between gap-3'>
                       <span className='flex flex-wrap items-center gap-3'>
                         <span className='text-mono-orange-light font-mono text-xs font-bold tracking-widest uppercase'>
-                          stage 0{activeIndex + 1}
+                          {translate('roadmap.pipeline.stageShort', {
+                            index: activeIndex + 1,
+                          }).to(locale)}
                         </span>
                         <span className='text-mono-fg font-sans text-xl font-bold'>
-                          {content.title}
+                          {stages[stage as StageName].title}
                         </span>
                       </span>
 
@@ -260,7 +273,7 @@ export const Pipeline: FC = () => {
                           className='border-mono-line bg-mono-raise text-mono-dim hover:bg-mono-line hover:text-mono-fg focus-visible:outline-mono-orange-light inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-lg border px-3 font-mono text-xs font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40'
                         >
                           <ChevronLeft className='size-4' />
-                          PREV
+                          {translate('roadmap.pipeline.prev').to(locale)}
                         </button>
 
                         <Wrapper selector={s => s.status === 'paused'}>
@@ -277,7 +290,9 @@ export const Pipeline: FC = () => {
                                     : 'from-orange-200 via-blue-200 to-blue-400',
                                 )}
                               >
-                                {show ? 'RESUME' : 'PAUSE'}
+                                {show
+                                  ? translate('roadmap.pipeline.resume').to(locale)
+                                  : translate('roadmap.pipeline.pause').to(locale)}
                                 {show ? (
                                   <PlayCircle className='size-4' />
                                 ) : (
@@ -293,14 +308,14 @@ export const Pipeline: FC = () => {
                           onClick={() => next()}
                           className='from-mono-orange to-mono-orange-light text-mono-bg focus-visible:outline-mono-orange-light inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-lg bg-linear-to-r px-3 font-mono text-xs font-bold transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40'
                         >
-                          NEXT
+                          {translate('roadmap.pipeline.next').to(locale)}
                           <ChevronRight className='size-4' />
                         </button>
                       </span>
                     </CardTitle>
 
                     <p className='text-mono-dim font-sans text-sm leading-relaxed'>
-                      {content.lead}
+                      {stages[stage as StageName].lead}
                     </p>
                   </CardHeader>
 
@@ -315,7 +330,7 @@ export const Pipeline: FC = () => {
 
                     <div className='flex shrink-0 flex-wrap items-center gap-2'>
                       <span className='text-mono-comment font-mono text-xs'>
-                        handled by:
+                        {translate('roadmap.pipeline.handledBy').to(locale)}
                       </span>
                       {content.packages.map(pkg => (
                         <Badge key={pkg} variant='secondary' className='font-mono'>
@@ -367,11 +382,18 @@ export const Pipeline: FC = () => {
       </Wrapper>
 
       <p className='text-mono-comment font-mono text-xs leading-relaxed'>
-        <span className='text-mono-red'>note</span> — clicking a stage sends repeated{' '}
-        <span className='text-mono-yellow'>NEXT</span> events through the machine;
-        the buttons send single ones. There is no hidden carousel state: every move
-        you see is a transition, counted by the{' '}
-        <span className='text-mono-yellow'>tick</span> assign action.
+        <span className='text-mono-red'>
+          {translate('roadmap.pipeline.noteLabel').to(locale)}
+        </span>
+        {translate('roadmap.pipeline.noteLead').to(locale)}
+        <span className='text-mono-yellow'>
+          {translate('roadmap.pipeline.next').to(locale)}
+        </span>
+        {translate('roadmap.pipeline.noteMiddle').to(locale)}
+        <span className='text-mono-yellow'>
+          {translate('roadmap.pipeline.tick').to(locale)}
+        </span>
+        {translate('roadmap.pipeline.noteTail').to(locale)}
       </p>
     </section>
   );

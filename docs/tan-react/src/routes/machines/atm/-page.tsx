@@ -11,7 +11,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+import { translate } from '#/routes/machines/-i18n/machine-atm.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { AtmService } from './-service';
@@ -38,6 +40,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'enter'
  */
 export const AtmPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
+  const { locale } = useLocale();
   const { Wrapper } = useService(service);
   // `useService` builds a new `Wrapper` component on each render ; keeping one
   // identity alive prevents a PIN key press from remounting every subscription.
@@ -73,24 +76,29 @@ export const AtmPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-green inline-flex items-center gap-2 font-mono text-xs text-[#6f9a80] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('nav.allMachines').to(locale)}
             </Link>
             <span className='text-2xs border-[#2f4d3a] bg-[#0c1d14] px-3 py-1 font-mono tracking-widest text-[#7bbf8d] uppercase'>
-              secure terminal / local demo
+              {translate('hero.badge').to(locale)}
             </span>
           </div>
 
           <header className='mt-10'>
             <p className='font-mono text-xs tracking-[0.3em] text-[#7bbf8d] uppercase'>
-              // branch 0247
+              {translate('hero.kicker').to(locale)}
             </p>
             <h1 className='mt-2 font-mono text-4xl font-bold tracking-tight sm:text-6xl'>
-              AUTH <span className='text-mono-green'>→</span> CASH
+              {translate('hero.titleLead').to(locale)}
+              <span className='text-mono-green'>→</span>
+              {translate('hero.titleTail').to(locale)}
             </h1>
             <p className='mt-3 max-w-2xl font-sans text-sm leading-relaxed text-[#8bb79b]'>
-              The card reader, the PIN pad and the cash dispenser are one machine.
-              Three wrong PINs do not show an error toast — they move the session to
-              a terminal <span className='text-mono-red'>locked</span> state.
+              {translate('hero.bodyLead').to(locale)}
+              <span className='text-mono-red'>
+                {translate('hero.bodyLocked').to(locale)}
+              </span>
+              {translate('hero.bodyTail').to(locale)}
             </p>
           </header>
 
@@ -140,10 +148,10 @@ export const AtmPage: FC<Props> = ({ service }) => {
                     {({ locked, menu, balance }) => (
                       <p className='text-mono-green font-mono text-3xl font-bold'>
                         {locked
-                          ? 'CARD RETAINED'
+                          ? translate('terminal.cardRetained').to(locale)
                           : menu
                             ? `€ ${balance.toFixed(2)}`
-                            : 'WELCOME'}
+                            : translate('terminal.welcome').to(locale)}
                       </p>
                     )}
                   </Wrapper>
@@ -157,7 +165,9 @@ export const AtmPage: FC<Props> = ({ service }) => {
 
                   <div className='text-2xs mt-5 grid grid-cols-3 gap-2 font-mono'>
                     <div className='border border-[#244330] p-2'>
-                      <p className='text-[#5f8e70]'>attempts</p>
+                      <p className='text-[#5f8e70]'>
+                        {translate('terminal.attempts').to(locale)}
+                      </p>
                       <Wrapper selector={s => s.context.attempts}>
                         {attempts => (
                           <p className='text-mono-yellow text-lg'>{attempts}/3</p>
@@ -165,7 +175,9 @@ export const AtmPage: FC<Props> = ({ service }) => {
                       </Wrapper>
                     </div>
                     <div className='border border-[#244330] p-2'>
-                      <p className='text-[#5f8e70]'>staged</p>
+                      <p className='text-[#5f8e70]'>
+                        {translate('terminal.staged').to(locale)}
+                      </p>
                       <Wrapper selector={s => s.context.amount}>
                         {amount => (
                           <p className='text-mono-cyan text-lg'>€{amount}</p>
@@ -173,9 +185,15 @@ export const AtmPage: FC<Props> = ({ service }) => {
                       </Wrapper>
                     </div>
                     <div className='border border-[#244330] p-2'>
-                      <p className='text-[#5f8e70]'>session</p>
+                      <p className='text-[#5f8e70]'>
+                        {translate('terminal.session').to(locale)}
+                      </p>
                       <Wrapper
-                        selector={s => (String(s.value) === 'idle' ? '—' : 'open')}
+                        selector={s =>
+                          String(s.value) === 'idle'
+                            ? '—'
+                            : translate('terminal.sessionOpen').to(locale)
+                        }
                       >
                         {session => (
                           <p className='text-mono-purple text-lg'>{session}</p>
@@ -187,14 +205,17 @@ export const AtmPage: FC<Props> = ({ service }) => {
 
                 <div className='mt-3 flex items-center justify-between border-t border-[#1d3626] pt-3'>
                   <span className='text-2xs font-mono text-[#5f8e70]'>
-                    {pin ? `PIN ${'•'.repeat(pin.length)}` : 'PIN ____'}
+                    {pin
+                      ? `PIN ${'•'.repeat(pin.length)}`
+                      : translate('terminal.pinPlaceholder').to(locale)}
                   </span>
                   <button
                     type='button'
                     onClick={() => service.send('INSERT_CARD')}
                     className='text-2xs text-mono-green inline-flex cursor-pointer items-center gap-2 rounded border border-[#3d6b4e] px-3 py-1.5 font-mono transition hover:bg-[#102a1b]'
                   >
-                    <CreditCard className='h-3.5 w-3.5' /> INSERT CARD
+                    <CreditCard className='h-3.5 w-3.5' />{' '}
+                    {translate('terminal.insertCard').to(locale)}
                   </button>
                 </div>
               </div>
@@ -202,7 +223,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
               <div className='mt-4 grid grid-cols-2 gap-4'>
                 <div>
                   <p className='text-2xs mb-2 font-mono tracking-widest text-[#5f8e70] uppercase'>
-                    keypad
+                    {translate('terminal.keypad').to(locale)}
                   </p>
                   <Wrapper selector={s => String(s.value) !== 'authenticating'}>
                     {disabled => (
@@ -231,7 +252,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
 
                 <div>
                   <p className='text-2xs mb-2 font-mono tracking-widest text-[#5f8e70] uppercase'>
-                    cash
+                    {translate('terminal.cash').to(locale)}
                   </p>
                   <Wrapper selector={s => String(s.value) !== 'menu'}>
                     {disabled => (
@@ -267,7 +288,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                     onClick={() => service.send('EJECT')}
                     className='text-mono-red mt-2 w-full cursor-pointer rounded border border-[#5a3340] bg-[#1c0d14] py-2 font-mono text-xs transition hover:bg-[#2a1420]'
                   >
-                    EJECT CARD
+                    {translate('terminal.ejectCard').to(locale)}
                   </button>
                 </div>
               </div>
@@ -278,7 +299,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                 <div className='text-mono-green flex items-center gap-2'>
                   <ShieldCheck className='h-4 w-4' />
                   <span className='text-2xs font-mono tracking-widest uppercase'>
-                    guard map
+                    {translate('guards.title').to(locale)}
                   </span>
                 </div>
                 <ul className='text-2xs mt-3 space-y-2 font-mono text-[#7bbf8d]'>
@@ -296,8 +317,9 @@ export const AtmPage: FC<Props> = ({ service }) => {
                   </li>
                 </ul>
                 <p className='mt-3 font-sans text-xs leading-relaxed text-[#8bb79b]'>
-                  Demo PIN: <span className='text-mono-yellow font-mono'>1984</span>.
-                  The balance starts at €240.
+                  {translate('guards.demoLead').to(locale)}
+                  <span className='text-mono-yellow font-mono'>1984</span>
+                  {translate('guards.demoTail').to(locale)}
                 </p>
               </div>
 
@@ -305,21 +327,23 @@ export const AtmPage: FC<Props> = ({ service }) => {
                 <div className='text-mono-yellow flex items-center gap-2'>
                   <Banknote className='h-4 w-4' />
                   <span className='text-2xs font-mono tracking-widest uppercase'>
-                    dispense delay
+                    {translate('delay.title').to(locale)}
                   </span>
                 </div>
                 <p className='mt-2 font-sans text-xs leading-relaxed text-[#8bb79d]'>
-                  Withdrawals enter{' '}
-                  <span className='text-mono-cyan font-mono'>dispensing</span> for
-                  1.1 seconds. The balance only changes when that delayed transition
-                  fires.
+                  {translate('delay.bodyLead').to(locale)}
+                  <span className='text-mono-cyan font-mono'>
+                    {translate('delay.bodyState').to(locale)}
+                  </span>
+                  {translate('delay.bodyTail').to(locale)}
                 </p>
                 <button
                   type='button'
                   onClick={() => service.send('CANCEL')}
                   className='text-2xs hover:text-mono-green mt-4 inline-flex cursor-pointer items-center gap-2 font-mono text-[#5f8e70]'
                 >
-                  <Lock className='h-3.5 w-3.5' /> cancel session
+                  <Lock className='h-3.5 w-3.5' />{' '}
+                  {translate('delay.cancel').to(locale)}
                 </button>
               </div>
 
@@ -330,19 +354,19 @@ export const AtmPage: FC<Props> = ({ service }) => {
                       <div className='text-mono-red flex items-center gap-2'>
                         <Lock className='h-4 w-4' />
                         <span className='text-2xs font-mono tracking-widest uppercase'>
-                          terminal blocked
+                          {translate('locked.title').to(locale)}
                         </span>
                       </div>
                       <p className='mt-2 font-sans text-xs leading-relaxed text-[#c99aa4]'>
-                        Three wrong PINs retained the card. Reset the terminal to
-                        clear the session and start again.
+                        {translate('locked.body').to(locale)}
                       </p>
                       <button
                         type='button'
                         onClick={() => service.send('RESET')}
                         className='text-mono-red mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded border border-[#7a3a4a] bg-[#2a1420] py-2.5 font-mono text-xs font-bold transition hover:bg-[#3a1b2a]'
                       >
-                        <RotateCcw className='h-4 w-4' /> RESET TERMINAL
+                        <RotateCcw className='h-4 w-4' />{' '}
+                        {translate('locked.reset').to(locale)}
                       </button>
                     </div>
                   ) : null

@@ -9,6 +9,7 @@ import { defineConfig, lazyPlugins } from 'vite-plus';
 const config = defineConfig({
   server: { port: 3012 },
   resolve: { tsconfigPaths: true, dedupe: ['react', 'react-dom'] },
+  fmt: { ignorePatterns: ['**/*.gen.ts'] },
   ssr: { noExternal: ['@bemedev/app', '@bemedev/app-reactjs'] },
 
   plugins: lazyPlugins(() => {
@@ -20,7 +21,7 @@ const config = defineConfig({
       tailwindcss(),
       // TanStack Start enumerates every env var during config resolution, so
       // CI-only vars like ACTIONS_ORCHESTRATION_ID invalidate the task cache.
-      ...(isTest ? [] : [tanstackStart()]),
+      ...(isTest ? [] : [tanstackStart({ router: { routeFileIgnorePrefix: '-' } })]),
       nitro(),
       viteReact(),
     ];

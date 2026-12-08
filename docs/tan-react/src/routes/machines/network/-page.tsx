@@ -11,7 +11,9 @@ import {
   Wifi,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-network.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { NetworkService } from './-service';
@@ -40,6 +42,7 @@ const SIGNAL = [26, 40, 54, 68, 82, 96];
 export const NetworkPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#071110] text-[#dbfff5]'>
@@ -58,12 +61,13 @@ export const NetworkPage: FC<Props> = ({ service }) => {
             to='/machines'
             className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#6f958f] transition-colors'
           >
-            <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            <ArrowLeft className='h-3.5 w-3.5' />{' '}
+            {translate('common.allMachines').to(locale)}
           </Link>
           <Wrapper selector={s => String(s.value)}>
             {state => (
               <span className='text-2xs rounded-full border border-[#243d3b] bg-[#0c1a19] px-3 py-1 font-mono tracking-widest text-[#8fbdb5] uppercase'>
-                handshake · {state}
+                {translate('header.handshake', { state }).to(locale)}
               </span>
             )}
           </Wrapper>
@@ -72,16 +76,18 @@ export const NetworkPage: FC<Props> = ({ service }) => {
         <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
-              // uplink 42
+              {translate('hero.kicker').to(locale)}
             </p>
             <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
-              Success
+              {translate('hero.titleLead').to(locale)}
               <br />
-              or <span className='text-mono-cyan'>timeout.</span>
+              {translate('hero.titleArticle').to(locale)}
+              <span className='text-mono-cyan'>
+                {translate('hero.titleAccent').to(locale)}
+              </span>
             </h1>
             <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#8fbdb5]'>
-              The handshake is a race. Either an event arrives before the deadline,
-              or the delayed transition wins. Leaving the state cancels the loser.
+              {translate('hero.description').to(locale)}
             </p>
           </div>
           <Wrapper
@@ -113,7 +119,13 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                   );
                 })}
                 <span className='ml-2 font-mono text-xs text-[#8fbdb5]'>
-                  {online ? 'excellent' : connecting ? 'searching' : 'none'}
+                  {translate(
+                    online
+                      ? 'signal.excellent'
+                      : connecting
+                        ? 'signal.searching'
+                        : 'signal.none',
+                  ).to(locale)}
                 </span>
               </div>
             )}
@@ -163,13 +175,20 @@ export const NetworkPage: FC<Props> = ({ service }) => {
               }}
             >
               {({ online, connecting, offline }) =>
-                [
-                  { x: '11%', y: '50%', label: 'laptop', on: !offline },
-                  { x: '50%', y: '50%', label: 'router', on: online || connecting },
-                  { x: '82%', y: '50%', label: 'edge', on: online },
-                  { x: '50%', y: '24%', label: 'dns', on: online },
-                  { x: '50%', y: '75%', label: 'cdn', on: online },
-                ].map(node => (
+                (
+                  [
+                    { x: '11%', y: '50%', label: 'nodes.laptop', on: !offline },
+                    {
+                      x: '50%',
+                      y: '50%',
+                      label: 'nodes.router',
+                      on: online || connecting,
+                    },
+                    { x: '82%', y: '50%', label: 'nodes.edge', on: online },
+                    { x: '50%', y: '24%', label: 'nodes.dns', on: online },
+                    { x: '50%', y: '75%', label: 'nodes.cdn', on: online },
+                  ] as const
+                ).map(node => (
                   <div
                     key={node.label}
                     className='absolute -translate-x-1/2 -translate-y-1/2 text-center'
@@ -185,7 +204,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                       <Cable className='h-6 w-6' />
                     </div>
                     <p className='text-3xs mt-2 font-mono text-[#6f958f] uppercase'>
-                      {node.label}
+                      {translate(node.label).to(locale)}
                     </p>
                   </div>
                 ))
@@ -198,7 +217,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                   <div className='absolute inset-x-5 bottom-5 flex items-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] p-3'>
                     <TimerOff className='text-mono-red h-4 w-4' />
                     <p className='text-2xs font-mono text-[#ff9db5]'>
-                      handshake deadline exceeded · error
+                      {translate('diagram.error').to(locale)}
                     </p>
                   </div>
                 ) : null
@@ -209,7 +228,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
           <aside className='space-y-4'>
             <div className='rounded-2xl border border-[#243d3b] bg-[#0c1a19] p-5'>
               <p className='text-2xs font-mono tracking-widest text-[#6f958f] uppercase'>
-                socket controls
+                {translate('controls.title').to(locale)}
               </p>
               <div className='mt-3 grid grid-cols-2 gap-2'>
                 <Wrapper
@@ -294,7 +313,9 @@ export const NetworkPage: FC<Props> = ({ service }) => {
 
             <div className='grid grid-cols-3 gap-2 text-center font-mono'>
               <div className='rounded-xl border border-[#243d3b] bg-[#0c1a19] p-3'>
-                <p className='text-2xs text-[#6f958f] uppercase'>attempts</p>
+                <p className='text-2xs text-[#6f958f] uppercase'>
+                  {translate('stats.attempts').to(locale)}
+                </p>
                 <Wrapper selector={s => s.context.attempts}>
                   {attempts => (
                     <p className='text-mono-yellow mt-1 text-xl font-bold'>
@@ -304,7 +325,9 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                 </Wrapper>
               </div>
               <div className='rounded-xl border border-[#243d3b] bg-[#0c1a19] p-3'>
-                <p className='text-2xs text-[#6f958f] uppercase'>packets</p>
+                <p className='text-2xs text-[#6f958f] uppercase'>
+                  {translate('stats.packets').to(locale)}
+                </p>
                 <Wrapper selector={s => s.context.packets}>
                   {packets => (
                     <p className='text-mono-green mt-1 text-xl font-bold'>
@@ -314,7 +337,9 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                 </Wrapper>
               </div>
               <div className='rounded-xl border border-[#243d3b] bg-[#0c1a19] p-3'>
-                <p className='text-2xs text-[#6f958f] uppercase'>latency</p>
+                <p className='text-2xs text-[#6f958f] uppercase'>
+                  {translate('stats.latency').to(locale)}
+                </p>
                 <Wrapper selector={s => s.context.latency}>
                   {latency => (
                     <p className='text-mono-cyan mt-1 text-xl font-bold'>
@@ -327,7 +352,7 @@ export const NetworkPage: FC<Props> = ({ service }) => {
 
             <div className='rounded-2xl border border-[#243d3b] bg-[#0c1a19] p-5'>
               <p className='text-2xs font-mono tracking-widest text-[#6f958f] uppercase'>
-                socket log
+                {translate('log.title').to(locale)}
               </p>
               <Wrapper selector={s => s.context.message}>
                 {message => (
@@ -348,13 +373,15 @@ export const NetworkPage: FC<Props> = ({ service }) => {
               >
                 {({ online, connecting, error }) => (
                   <p className='text-3xs mt-3 font-mono text-[#6f958f]'>
-                    {online
-                      ? 'socket open · keepalive armed'
-                      : connecting
-                        ? 'deadline 2.8s · timer armed'
-                        : error
-                          ? 'timer fired · retry guarded'
-                          : 'no descriptors held'}
+                    {translate(
+                      online
+                        ? 'log.online'
+                        : connecting
+                          ? 'log.connecting'
+                          : error
+                            ? 'log.error'
+                            : 'log.offline',
+                    ).to(locale)}
                   </p>
                 )}
               </Wrapper>

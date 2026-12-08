@@ -12,7 +12,9 @@ import {
   Warehouse,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-order.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { OrderService } from './-service';
@@ -26,14 +28,14 @@ type Props = { service: OrderService };
 
 /**
  * The five fulfilment milestones in order, each pairing a machine state key
- * with its label and icon for the progress tracker.
+ * with its icon for the progress tracker.
  */
 const STEPS = [
-  { key: 'placed', label: 'Placed', icon: Warehouse },
-  { key: 'picking', label: 'Picking', icon: Box },
-  { key: 'packed', label: 'Packed', icon: PackageCheck },
-  { key: 'shipped', label: 'Shipped', icon: Truck },
-  { key: 'delivered', label: 'Delivered', icon: MapPin },
+  { key: 'placed', icon: Warehouse },
+  { key: 'picking', icon: Box },
+  { key: 'packed', icon: PackageCheck },
+  { key: 'shipped', icon: Truck },
+  { key: 'delivered', icon: MapPin },
 ] as const;
 
 /**
@@ -65,6 +67,8 @@ const stepIndexOf = (value: unknown) => {
 export const OrderPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
+  const steps = translate('steps').to(locale);
 
   return (
     <>
@@ -83,31 +87,35 @@ export const OrderPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-yellow inline-flex items-center gap-2 font-mono text-xs text-[#9b9177] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('header.allMachines').to(locale)}
             </Link>
             <span className='text-2xs rounded-full border border-[#403a28] bg-[#1d1911] px-3 py-1 font-mono tracking-widest text-[#c9bf9f] uppercase'>
-              tracking · ORD-2048
+              {translate('header.tracking').to(locale)} · ORD-2048
             </span>
           </div>
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <p className='text-mono-yellow font-mono text-xs tracking-[0.3em] uppercase'>
-                // fulfilment line
+                {translate('header.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
-                Every stop
+                {translate('hero.titleLine1').to(locale)}
                 <br />
-                is a <span className='text-mono-yellow'>state</span>.
+                {translate('hero.titleLead').to(locale)}
+                <span className='text-mono-yellow'>
+                  {translate('hero.titleState').to(locale)}
+                </span>
+                {translate('hero.titleTail').to(locale)}
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#c9bf9f]'>
-                The parcel cannot skip the packing table. Delays push it forward on
-                their own, and the manual buttons send the same transitions.
+                {translate('hero.description').to(locale)}
               </p>
             </div>
             <div className='rounded-2xl border border-[#403a28] bg-[#1d1911] px-5 py-4 text-right'>
               <p className='text-2xs font-mono tracking-widest text-[#9b9177] uppercase'>
-                observed moves
+                {translate('hero.observedMoves').to(locale)}
               </p>
               <Wrapper selector={s => s.context.moves}>
                 {moves => (
@@ -171,7 +179,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
                                     : 'text-[#9b9177]'
                               }`}
                             >
-                              {step.label}
+                              {steps[step.key]}
                             </span>
                           </div>
                         );
@@ -185,7 +193,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
             <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1.1fr_0.9fr]'>
               <div className='rounded-2xl border border-[#403a28] bg-[#15120c] p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#9b9177] uppercase'>
-                  parcel log
+                  {translate('log.title').to(locale)}
                 </p>
                 <Wrapper selector={s => s.context.message}>
                   {message => (
@@ -248,7 +256,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
               <div className='rounded-2xl border border-[#403a28] bg-[#15120c] p-5'>
                 <div className='flex items-center justify-between'>
                   <span className='text-2xs font-mono tracking-widest text-[#9b9177] uppercase'>
-                    current state
+                    {translate('log.currentState').to(locale)}
                   </span>
                   <Wrapper selector={s => String(s.value)}>
                     {state => (
@@ -266,13 +274,13 @@ export const OrderPage: FC<Props> = ({ service }) => {
                   {index => (
                     <div className='text-2xs mt-4 space-y-2 font-mono'>
                       {[
-                        'after PICK',
-                        'after PACK',
-                        'after SHIP',
-                        'after DELIVER',
+                        translate('log.afterPick').to(locale),
+                        translate('log.afterPack').to(locale),
+                        translate('log.afterShip').to(locale),
+                        translate('log.afterDeliver').to(locale),
                       ].map((label, stepIndex) => (
                         <div
-                          key={label}
+                          key={stepIndex}
                           className='flex items-center justify-between border-b border-[#2b2619] pb-1.5 last:border-0'
                         >
                           <span
@@ -292,9 +300,9 @@ export const OrderPage: FC<Props> = ({ service }) => {
                             }
                           >
                             {stepIndex < index
-                              ? 'fired'
+                              ? translate('log.fired').to(locale)
                               : stepIndex === index
-                                ? 'armed'
+                                ? translate('log.armed').to(locale)
                                 : '—'}
                           </span>
                         </div>

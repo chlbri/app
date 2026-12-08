@@ -58,6 +58,8 @@ catalog:
   '@bemedev/dev-utils': '^1.6.2'
   '@bemedev/function-swap': '^0.2.5'
   '@bemedev/hook-wrapper': ^1.2.0
+  '@bemedev/i18n': '^1.1.0'
+  '@bemedev/i18n-cli': '^1.1.0'
   '@bemedev/interval2': '^1.2.1'
   '@bemedev/pipe': '^1.6.1'
   '@bemedev/react-sync': ^1.0.2
@@ -77,7 +79,7 @@ catalog:
   '@size-limit/file': '^14.3.0'
   '@vitest/coverage-v8': 5.1.2
   '@vitest/ui': 5.1.2
-  glob: ^15.0.0
+  glob: ^15.0.2
   globals: ^17.15.0
   husky: '^9.1.7'
   onchange: '^7.1.0'
@@ -105,6 +107,7 @@ catalog:
   valibot: ^1.6.0
 
   # Apps
+  '@content-collections/cli': ^0.1.10
   '@content-collections/core': ^0.15.5
   '@content-collections/markdown': '^0.1.4'
   '@content-collections/vite': ^0.3.2
@@ -126,13 +129,13 @@ catalog:
   clsx: '^2.1.1'
   cn: '^0.5.2'
   jsdom: '^31.0.1'
-  lucide-react: ^1.88.0
-  lucide-solid: ^1.88.0
+  lucide-react: ^1.89.0
+  lucide-solid: ^1.89.0
   nitro: '3.0.261103-rc'
   react: '^19.3.1'
   react-dom: '^19.3.1'
   react-virtuoso: '^4.18.24'
-  react-window: '^2.5.4'
+  react-window: ^2.5.5
   reactflow: 11.11.4
   rehype-slug: '^6.0.0'
   remark-gfm: '^4.0.1'

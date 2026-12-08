@@ -3,42 +3,60 @@ import type { FormEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '#/ui/cn';
+import { useLocale } from '#locale';
 
+import { translate as translateQuestions } from './-i18n/quiz-questions.i18n';
+import { translate } from './-i18n/quiz.i18n';
 import { createSession, SESSION_SIZE, type SessionQuestion } from './-questions';
 
 type Screen = 'intro' | 'quiz' | 'result';
 
 type AnswerState = { choice: number | null; locked: boolean };
 
-type Tier = { min: number; name: string; blurb: string; tip: string };
+type TierId = 'architect' | 'engineer' | 'apprentice' | 'refugee';
+
+type Tier = { min: number; id: TierId };
 
 const TIERS: readonly Tier[] = [
-  {
-    min: SESSION_SIZE,
-    name: 'Statechart Architect',
-    blurb:
-      'Impossible states never make it to review. You model behavior instead of tracking flags.',
-    tip: 'Read the interpreter lifecycle, then ship a machine with `after` and `always`.',
-  },
-  {
-    min: 12,
-    name: 'Transition Engineer',
-    blurb: 'The model is in your head. A couple of guards still need tightening.',
-    tip: 'Skim `after` and `always`: timed and eventless transitions.',
-  },
-  {
-    min: 8,
-    name: 'Guard Apprentice',
-    blurb: 'You see the path. The edges are still a little fuzzy.',
-    tip: 'Start with the statechart concept, then follow the contract pipeline.',
-  },
-  {
-    min: 0,
-    name: 'Boolean Refugee',
-    blurb: 'Good news: the documentation starts exactly where you are.',
-    tip: 'Start from zero: states, events, guards and context.',
-  },
+  { min: SESSION_SIZE, id: 'architect' },
+  { min: 12, id: 'engineer' },
+  { min: 8, id: 'apprentice' },
+  { min: 0, id: 'refugee' },
 ];
+
+type QuestionCopy = {
+  prompt: string;
+  answer: string;
+  distractors: readonly string[];
+  why: string;
+};
+
+/**
+ * Replaces the English copy of a session question with its translated copy.
+ *
+ * The shuffled option order and the `correct` index come from the base bank,
+ * so translated options are mapped back through the English source strings and
+ * the answer rank stays valid.
+ */
+function localiseQuestion(
+  question: SessionQuestion,
+  bank: Record<string, QuestionCopy>,
+): SessionQuestion {
+  const copy = bank[question.id];
+  if (!copy) return question;
+
+  const source = [question.answer, ...question.distractors];
+  const translated = [copy.answer, ...copy.distractors];
+
+  return {
+    ...question,
+    prompt: copy.prompt,
+    why: copy.why,
+    options: question.options.map(
+      option => translated[source.indexOf(option)] ?? option,
+    ),
+  };
+}
 
 const FOCUS_RING =
   'focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-mono-cyan';
@@ -76,24 +94,52 @@ const INLINE_LINK = cn(
   'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow',
 );
 
-/** Renders backtick-delimited text as inline code without `innerHTML`. */
+/** Renders backtick code spans and `[label](/docs/page)` links without `innerHTML`. */
 function Inline({ text }: { text: string }) {
-  const parts = text.split('`');
+  // The capturing group keeps the code spans and links in the split output;
+  // without it, `split` would drop the delimiters and erase them from the text.
+  const parts = text.split(/(`[^`]*`|\[[^\]]+\]\([^)]+\))/g).filter(Boolean);
 
   return (
     <>
-      {parts.map((part, index) =>
-        index % 2 === 1 ? (
-          <code
-            key={index}
-            className='border-mono-line bg-mono-raise text-mono-yellow rounded-[0.35rem] border px-[0.35em] py-[0.08em] font-mono text-[0.88em] wrap-anywhere'
-          >
-            {part}
-          </code>
-        ) : (
-          <span key={index}>{part}</span>
-        ),
-      )}
+      {parts.map((part, index) => {
+        if (part.startsWith('`') && part.endsWith('`')) {
+          return (
+            <code
+              key={index}
+              className='border-mono-line bg-mono-raise text-mono-yellow rounded-[0.35rem] border px-[0.35em] py-[0.08em] font-mono text-[0.88em] wrap-anywhere'
+            >
+              {part.slice(1, -1)}
+            </code>
+          );
+        }
+
+        const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+
+        if (link) {
+          const [, label, href] = link;
+          const docsPage = href.startsWith('/docs/')
+            ? href.slice('/docs/'.length)
+            : null;
+
+          return docsPage ? (
+            <Link
+              key={index}
+              to='/docs/$pageId'
+              params={{ pageId: docsPage }}
+              className={INLINE_LINK}
+            >
+              {label}
+            </Link>
+          ) : (
+            <a key={index} href={href} className={INLINE_LINK}>
+              {label}
+            </a>
+          );
+        }
+
+        return <span key={index}>{part}</span>;
+      })}
     </>
   );
 }
@@ -129,6 +175,12 @@ function legacyCopy(text: string): boolean {
 
 export function Quiz() {
   const { challenge } = useSearch({ from: '/quiz/' });
+  const { locale } = useLocale();
+  const tiers = translate('tiers').to(locale);
+  const bank = translateQuestions('questions').to(locale) as Record<
+    string,
+    QuestionCopy
+  >;
 
   const [screen, setScreen] = useState<Screen>('intro');
   const [session, setSession] = useState<SessionQuestion[] | null>(null);
@@ -145,8 +197,13 @@ export function Quiz() {
   const statusTimer = useRef<number | undefined>(undefined);
 
   const currentQuestion = session?.[index];
+  const displayQuestion = currentQuestion
+    ? localiseQuestion(currentQuestion, bank)
+    : undefined;
   const currentAnswer = answers[index];
   const tier = currentTier(score);
+  const tierCopy = tiers[tier.id];
+  const tierName = tierCopy.name;
 
   // The sample and option order are generated on the client only, so the SSR
   // markup and the first client render match during hydration.
@@ -156,13 +213,20 @@ export function Quiz() {
 
   useEffect(() => {
     if (screen === 'quiz') {
-      document.title = `Question ${index + 1} of ${SESSION_SIZE} — State Machine IQ`;
+      document.title = translate('meta.question', {
+        current: index + 1,
+        total: SESSION_SIZE,
+      }).to(locale);
     } else if (screen === 'result') {
-      document.title = `${score}/${SESSION_SIZE} — ${tier.name} — State Machine IQ`;
+      document.title = translate('meta.result', {
+        score,
+        total: SESSION_SIZE,
+        tier: tierName,
+      }).to(locale);
     } else {
-      document.title = 'State Machine IQ — the @bemedev/app quiz';
+      document.title = translate('meta.title').to(locale);
     }
-  }, [screen, index, score, tier.name]);
+  }, [screen, index, score, tierName, locale]);
 
   useEffect(() => {
     return () => window.clearTimeout(statusTimer.current);
@@ -202,7 +266,7 @@ export function Quiz() {
     if (!currentQuestion || !currentAnswer || currentAnswer.locked) return;
 
     if (currentAnswer.choice === null) {
-      setFormError('Pick an answer before locking it in.');
+      setFormError(translate('errors.pick').to(locale));
       optionsRef.current?.querySelector<HTMLInputElement>('input')?.focus();
       return;
     }
@@ -294,12 +358,14 @@ export function Quiz() {
 
   function shareText() {
     return [
-      `🧠 State Machine IQ: I scored ${score}/${SESSION_SIZE} — ${tier.name}.`,
+      translate('share.headline', { score, total: SESSION_SIZE, tier: tierName }).to(
+        locale,
+      ),
       '',
-      `Can you beat me? ${SESSION_SIZE} questions, about 3 minutes:`,
+      translate('share.challenge', { total: SESSION_SIZE }).to(locale),
       challengeUrl(),
       '',
-      '@bemedev/app — type-safe state machines, from contract to app.',
+      translate('share.tagline').to(locale),
     ].join('\n');
   }
 
@@ -314,12 +380,12 @@ export function Quiz() {
 
     try {
       await navigator.clipboard.writeText(text);
-      setStatus('Result copied — paste it in your channel or chat.');
+      setStatus(translate('status.copied').to(locale));
     } catch {
       if (legacyCopy(text)) {
-        setStatus('Result copied — paste it in your channel or chat.');
+        setStatus(translate('status.copied').to(locale));
       } else {
-        setStatus('Copy failed. Long-press the result to select it manually.');
+        setStatus(translate('status.copyFailed').to(locale));
       }
     }
   }
@@ -329,7 +395,7 @@ export function Quiz() {
 
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'State Machine IQ', text });
+        await navigator.share({ title: translate('meta.title').to(locale), text });
         return;
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') return;
@@ -346,15 +412,15 @@ export function Quiz() {
   return (
     <div className='text-mono-fg px-4 py-8 sm:px-8'>
       <div className='mx-auto max-w-4xl'>
-        <h1 className='sr-only'>State Machine IQ — the @bemedev/app quiz</h1>
+        <h1 className='sr-only'>{translate('meta.title').to(locale)}</h1>
 
         <noscript>
           <p className='border-mono-red/45 bg-mono-red/8 text-mono-red mb-6 rounded-[0.8rem] border px-4 py-[0.85rem]'>
-            This quiz needs JavaScript. The documentation works without it:{' '}
+            {translate('noscript.lead').to(locale)}
             <a href='https://bemedev-app-docs.vercel.app'>
               bemedev-app-docs.vercel.app
             </a>
-            .
+            {translate('noscript.tail').to(locale)}
           </p>
         </noscript>
 
@@ -364,26 +430,30 @@ export function Quiz() {
             aria-labelledby='intro-title'
           >
             <p className='text-mono-orange-light mb-[0.65rem] font-mono text-[0.72rem] font-semibold tracking-[0.18em] uppercase'>
-              The 3-minute challenge
+              {translate('intro.kicker').to(locale)}
             </p>
             <h2
               id='intro-title'
               className='mb-4 text-[clamp(2.6rem,10vw,4.75rem)] leading-[0.95] font-extrabold tracking-tighter text-balance'
             >
-              State Machine{' '}
+              {translate('intro.titleLead').to(locale)}
               <span className='text-mono-orange-light [text-shadow:0_0_42px_rgb(255_184_108/0.28)]'>
-                IQ
+                {translate('intro.titleAccent').to(locale)}
               </span>
             </h2>
             <p className='text-mono-dim max-w-152 text-[clamp(1.05rem,2.6vw,1.2rem)] text-pretty'>
-              Fifteen questions, drawn at random from a bank of one hundred, to find
-              out whether you think in <strong>states</strong> — or in a pile of
-              booleans.
+              {translate('intro.descriptionLead').to(locale)}
+              <strong>{translate('intro.descriptionStates').to(locale)}</strong>
+              {translate('intro.descriptionTail').to(locale)}
             </p>
 
             {challenge !== undefined ? (
               <p className='border-mono-cyan/35 bg-mono-cyan/8 text-mono-cyan mt-5 flex items-center gap-2.5 rounded-[0.9rem] border px-4 py-[0.8rem] font-semibold text-pretty'>
-                🎯 A friend scored {challenge}/{SESSION_SIZE}. Beat it.
+                🎯{' '}
+                {translate('intro.challenge', {
+                  score: challenge,
+                  total: SESSION_SIZE,
+                }).to(locale)}
               </p>
             ) : null}
 
@@ -395,8 +465,7 @@ export function Quiz() {
                 aria-labelledby='quiz-flow-title'
               >
                 <title id='quiz-flow-title'>
-                  A state machine moves from idle to loading when it receives FETCH.
-                  Loading then resolves to success or fails to error.
+                  {translate('diagram.aria').to(locale)}
                 </title>
                 <defs>
                   <marker
@@ -528,18 +597,19 @@ export function Quiz() {
               </svg>
 
               <p className='text-mono-comment mt-3 px-2 text-[0.82rem] text-pretty'>
-                This idle → loading → success/error shape is the whole quiz in
-                miniature. The{' '}
+                {translate('diagram.captionLead').to(locale)}
                 <Link to='/machines' className={INLINE_LINK}>
-                  machine gallery
-                </Link>{' '}
-                has twenty more, with controls you can actually press.
+                  {translate('diagram.gallery').to(locale)}
+                </Link>
+                {translate('diagram.captionTail').to(locale)}
               </p>
             </div>
 
             <button type='button' className={BUTTON_WIDE} onClick={startQuiz}>
               <span>
-                {challenge !== undefined ? 'Accept the challenge' : 'Start the quiz'}
+                {challenge !== undefined
+                  ? translate('intro.accept').to(locale)
+                  : translate('intro.start').to(locale)}
               </span>
               <svg
                 className={BUTTON_ICON}
@@ -557,33 +627,37 @@ export function Quiz() {
             </button>
 
             <p className='text-mono-comment mt-[0.9rem] text-[0.8rem]'>
-              No tracking. Everything runs in your browser.
+              {translate('intro.noTracking').to(locale)}
             </p>
             <p className='text-mono-comment mt-[1.6rem] text-[0.86rem] text-pretty'>
-              Built with{' '}
+              {translate('intro.builtLead').to(locale)}
               <a className={FOCUS_RING} href='https://github.com/chlbri/app'>
-                @bemedev/app
-              </a>{' '}
-              — machines as pure data, types derived from the contract. The questions
-              follow the same ideas as the{' '}
+                {translate('intro.appName').to(locale)}
+              </a>
+              {translate('intro.builtMiddle').to(locale)}
               <Link to='/docs' className={INLINE_LINK}>
-                handbook
+                {translate('intro.handbook').to(locale)}
               </Link>
-              .
+              {translate('intro.builtTail').to(locale)}
             </p>
           </section>
         ) : null}
 
-        {screen === 'quiz' && currentQuestion && currentAnswer ? (
+        {screen === 'quiz' && displayQuestion && currentAnswer ? (
           <section
             className='animate-quiz-rise motion-reduce:animate-none'
             aria-labelledby='question-title'
           >
             <div className='text-mono-comment mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 font-mono text-[0.76rem] tracking-[0.08em] uppercase'>
               <span id='quiz-progress-label'>
-                Question {index + 1} of {SESSION_SIZE}
+                {translate('progress.label', {
+                  current: index + 1,
+                  total: SESSION_SIZE,
+                }).to(locale)}
               </span>
-              <span className='text-mono-line'>State Machine IQ</span>
+              <span className='text-mono-line'>
+                {translate('progress.brand').to(locale)}
+              </span>
             </div>
             <progress
               className='bg-mono-raise [&::-webkit-progress-bar]:bg-mono-raise block h-[0.45rem] w-full appearance-none overflow-hidden rounded-full border-0 [&::-moz-progress-bar]:rounded-full [&::-moz-progress-bar]:bg-[linear-gradient(90deg,#fd971f,#ffb86c)] [&::-webkit-progress-bar]:rounded-full [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-[linear-gradient(90deg,#fd971f,#ffb86c)] [&::-webkit-progress-value]:transition-[width] [&::-webkit-progress-value]:duration-300 motion-reduce:[&::-webkit-progress-value]:transition-none'
@@ -591,7 +665,10 @@ export function Quiz() {
               value={index + 1}
               aria-labelledby='quiz-progress-label'
             >
-              {index + 1} of {SESSION_SIZE}
+              {translate('progress.short', {
+                current: index + 1,
+                total: SESSION_SIZE,
+              }).to(locale)}
             </progress>
 
             <form
@@ -603,31 +680,33 @@ export function Quiz() {
                 className='m-0 min-w-0 border-0 p-0'
                 disabled={currentAnswer.locked}
               >
-                <legend className='sr-only'>Choose one answer</legend>
+                <legend className='sr-only'>
+                  {translate('question.legend').to(locale)}
+                </legend>
                 <h2
                   id='question-title'
                   className='mt-[0.15rem] mb-[1.35rem] text-[clamp(1.25rem,4.5vw,1.6rem)] leading-[1.35] font-bold tracking-[-0.02em] text-pretty'
                   ref={questionTitleRef}
                   tabIndex={-1}
                 >
-                  <Inline text={currentQuestion.prompt} />
+                  <Inline text={displayQuestion.prompt} />
                 </h2>
 
                 <div className='grid gap-2.5' ref={optionsRef}>
-                  {currentQuestion.options.map((option, optionIndex) => {
+                  {displayQuestion.options.map((option, optionIndex) => {
                     const selected = currentAnswer.choice === optionIndex;
                     const correct =
                       currentAnswer.locked &&
-                      optionIndex === currentQuestion.correct;
+                      optionIndex === displayQuestion.correct;
                     const wrong =
                       currentAnswer.locked &&
                       selected &&
-                      optionIndex !== currentQuestion.correct;
+                      optionIndex !== displayQuestion.correct;
                     const locked = currentAnswer.locked;
 
                     return (
                       <label
-                        key={`${currentQuestion.id}-${optionIndex}`}
+                        key={`${displayQuestion.id}-${optionIndex}`}
                         className={cn(
                           'relative flex min-h-13 items-start gap-[0.8rem] rounded-[0.9rem] border bg-[rgb(39_40_34/0.45)] px-4 py-[0.85rem] transition-[border-color,background-color] duration-150 has-focus-visible:outline-[3px] has-focus-visible:outline-offset-[3px] has-focus-visible:outline-mono-cyan motion-reduce:transition-none',
                           'border-mono-line',
@@ -676,12 +755,12 @@ export function Quiz() {
                         </span>
                         {correct ? (
                           <span className='text-mono-green ml-auto shrink-0 self-start rounded-[0.35rem] border border-current px-[0.45rem] py-[0.22rem] font-mono text-[0.62rem] font-bold tracking-[0.08em] whitespace-nowrap uppercase'>
-                            Correct
+                            {translate('question.correct').to(locale)}
                           </span>
                         ) : null}
                         {wrong ? (
                           <span className='text-mono-red ml-auto shrink-0 self-start rounded-[0.35rem] border border-current px-[0.45rem] py-[0.22rem] font-mono text-[0.62rem] font-bold tracking-[0.08em] whitespace-nowrap uppercase'>
-                            Your answer
+                            {translate('question.yourAnswer').to(locale)}
                           </span>
                         ) : null}
                       </label>
@@ -703,7 +782,7 @@ export function Quiz() {
                 <div
                   className={cn(
                     'mt-[1.1rem] rounded-[0.9rem] border p-4 focus:outline-none',
-                    currentAnswer.choice === currentQuestion.correct
+                    currentAnswer.choice === displayQuestion.correct
                       ? 'border-mono-green/45 bg-mono-green/[0.07]'
                       : 'border-mono-red/45 bg-mono-red/[0.07]',
                   )}
@@ -714,17 +793,17 @@ export function Quiz() {
                   <p
                     className={cn(
                       'mb-1.5 font-mono text-[0.76rem] font-bold tracking-[0.12em] uppercase',
-                      currentAnswer.choice === currentQuestion.correct
+                      currentAnswer.choice === displayQuestion.correct
                         ? 'text-mono-green'
                         : 'text-mono-red',
                     )}
                   >
-                    {currentAnswer.choice === currentQuestion.correct
-                      ? 'Correct'
-                      : 'Not quite'}
+                    {currentAnswer.choice === displayQuestion.correct
+                      ? translate('question.feedbackCorrect').to(locale)
+                      : translate('question.feedbackWrong').to(locale)}
                   </p>
                   <p className='text-mono-dim m-0 text-[0.95rem] text-pretty'>
-                    <Inline text={currentQuestion.why} />
+                    <Inline text={displayQuestion.why} />
                   </p>
                 </div>
               ) : null}
@@ -732,15 +811,15 @@ export function Quiz() {
               <div className='mt-5 flex items-center gap-3'>
                 {index > 0 ? (
                   <button type='button' className={BUTTON_GHOST} onClick={goBack}>
-                    Back
+                    {translate('question.back').to(locale)}
                   </button>
                 ) : null}
                 <button type='submit' className={cn(BUTTON_PRIMARY, 'flex-1')}>
                   {currentAnswer.locked
                     ? index === SESSION_SIZE - 1
-                      ? 'See my score'
-                      : 'Next question'
-                    : 'Lock in answer'}
+                      ? translate('question.seeScore').to(locale)
+                      : translate('question.next').to(locale)
+                    : translate('question.lock').to(locale)}
                 </button>
               </div>
             </form>
@@ -753,7 +832,7 @@ export function Quiz() {
             aria-labelledby='result-title'
           >
             <p className='text-mono-orange-light mb-[0.65rem] font-mono text-[0.72rem] font-semibold tracking-[0.18em] uppercase'>
-              Your result
+              {translate('result.kicker').to(locale)}
             </p>
 
             <div className='mt-4 flex flex-wrap items-center gap-[clamp(1rem,4vw,1.75rem)]'>
@@ -776,20 +855,22 @@ export function Quiz() {
                   tabIndex={-1}
                 >
                   <span className='sr-only'>
-                    You scored {score} out of {SESSION_SIZE}.{' '}
+                    {translate('result.srScore', { score, total: SESSION_SIZE }).to(
+                      locale,
+                    )}{' '}
                   </span>
-                  {tier.name}
+                  {tierName}
                 </h2>
                 <p className='text-mono-dim max-w-152 text-[clamp(1.05rem,2.6vw,1.2rem)] text-pretty'>
-                  {tier.blurb}
+                  {tierCopy.blurb}
                 </p>
               </div>
             </div>
 
             <p className='border-mono-orange-light bg-mono-panel text-mono-dim mt-[1.4rem] rounded-r-[0.8rem] border-l-[3px] px-[1.1rem] py-4 text-pretty'>
-              <strong>Next step. </strong>
+              <strong>{translate('result.nextStep').to(locale)}</strong>
               <span>
-                <Inline text={tier.tip} />
+                <Inline text={tierCopy.tip} />
               </span>
             </p>
 
@@ -799,7 +880,7 @@ export function Quiz() {
                 className={cn(BUTTON_PRIMARY, 'col-span-2 max-xs:col-span-1')}
                 onClick={shareResult}
               >
-                Share my score
+                {translate('result.share').to(locale)}
                 <svg
                   className={BUTTON_ICON}
                   viewBox='0 0 24 24'
@@ -822,10 +903,10 @@ export function Quiz() {
                 className={BUTTON_SECONDARY}
                 onClick={copyResult}
               >
-                Copy result
+                {translate('result.copy').to(locale)}
               </button>
               <button type='button' className={BUTTON_GHOST} onClick={resetQuiz}>
-                Try again
+                {translate('result.retry').to(locale)}
               </button>
             </div>
 
@@ -844,7 +925,7 @@ export function Quiz() {
                   FOCUS_RING,
                 )}
               >
-                Review all {SESSION_SIZE} answers
+                {translate('review.summary', { count: SESSION_SIZE }).to(locale)}
               </summary>
               <ol
                 role='list'
@@ -853,6 +934,7 @@ export function Quiz() {
                 {session?.map((question, questionIndex) => {
                   const answer = answers[questionIndex];
                   const ok = answer?.choice === question.correct;
+                  const copy = localiseQuestion(question, bank);
 
                   return (
                     <li
@@ -864,17 +946,17 @@ export function Quiz() {
                           {String(questionIndex + 1).padStart(2, '0')}
                         </span>
                         <span>
-                          <Inline text={question.prompt} />
+                          <Inline text={copy.prompt} />
                         </span>
                       </p>
                       <p className='text-mono-dim my-[0.15rem] text-[0.9rem] text-pretty'>
-                        Your answer:{' '}
+                        {translate('review.yourAnswer').to(locale)}
                         <span className={ok ? 'text-mono-green' : 'text-mono-red'}>
                           <Inline
                             text={
                               answer?.choice == null
                                 ? '—'
-                                : question.options[answer.choice]
+                                : copy.options[answer.choice]
                             }
                           />
                         </span>
@@ -885,14 +967,16 @@ export function Quiz() {
                           )}
                         >
                           <span aria-hidden='true'>{ok ? '✓ ' : '✗ '}</span>
-                          {ok ? 'correct' : 'incorrect'}
+                          {ok
+                            ? translate('review.correctLabel').to(locale)
+                            : translate('review.incorrect').to(locale)}
                         </span>
                       </p>
                       {!ok ? (
                         <p className='text-mono-dim my-[0.15rem] text-[0.9rem] text-pretty'>
-                          Correct:{' '}
+                          {translate('review.correctAnswer').to(locale)}
                           <span className='text-mono-green'>
-                            <Inline text={question.options[question.correct]} />
+                            <Inline text={copy.options[question.correct]} />
                           </span>
                         </p>
                       ) : null}
@@ -903,19 +987,21 @@ export function Quiz() {
             </details>
 
             <p className='text-mono-dim mt-8 text-[0.95rem] text-pretty'>
-              Now connect the dots: the{' '}
+              {translate('links.closingLead').to(locale)}
               <Link to='/q-a' className={INLINE_LINK}>
-                Q&amp;A
-              </Link>{' '}
-              covers the edge cases behind these answers, and the{' '}
+                {translate('links.qa').to(locale)}
+              </Link>
+              {translate('links.closingMiddle').to(locale)}
               <Link to='/' className={INLINE_LINK}>
-                overview
-              </Link>{' '}
-              shows where the whole contract-to-app pipeline fits.
+                {translate('links.overview').to(locale)}
+              </Link>
+              {translate('links.closingTail').to(locale)}
             </p>
 
             <div className='border-mono-line mt-8 border-t pt-6'>
-              <h3 className='mb-3 text-[1.05rem] font-bold'>Go deeper</h3>
+              <h3 className='mb-3 text-[1.05rem] font-bold'>
+                {translate('links.deeper').to(locale)}
+              </h3>
               <ul role='list' className='m-0 grid list-none gap-2 p-0'>
                 <li>
                   <a
@@ -927,7 +1013,7 @@ export function Quiz() {
                     target='_blank'
                     rel='noreferrer'
                   >
-                    Read the documentation
+                    {translate('links.docs').to(locale)}
                     <span aria-hidden='true'>↗</span>
                   </a>
                 </li>
@@ -941,7 +1027,7 @@ export function Quiz() {
                     target='_blank'
                     rel='noreferrer'
                   >
-                    Star the repository
+                    {translate('links.repo').to(locale)}
                     <span aria-hidden='true'>↗</span>
                   </a>
                 </li>
@@ -955,7 +1041,7 @@ export function Quiz() {
                     target='_blank'
                     rel='noreferrer'
                   >
-                    Install @bemedev/app
+                    {translate('links.install').to(locale)}
                     <span aria-hidden='true'>↗</span>
                   </a>
                 </li>

@@ -11,7 +11,9 @@ import {
   Undo2,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-kanban.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { KanbanService } from './-service';
@@ -25,22 +27,30 @@ type Props = { service: KanbanService };
 
 /**
  * The five board columns in workflow order, each pairing a machine state key
- * with its label and accent colors.
+ * with the translation key of its label and accent colors.
  */
 const COLUMNS = [
-  { key: 'backlog', label: 'Backlog', color: 'border-[#4a4a4a] text-[#b9b9b9]' },
+  {
+    key: 'backlog',
+    label: 'columns.backlog',
+    color: 'border-[#4a4a4a] text-[#b9b9b9]',
+  },
   {
     key: 'inProgress',
-    label: 'In progress',
+    label: 'columns.inProgress',
     color: 'border-mono-cyan text-mono-cyan',
   },
-  { key: 'blocked', label: 'Blocked', color: 'border-mono-red text-mono-red' },
+  {
+    key: 'blocked',
+    label: 'columns.blocked',
+    color: 'border-mono-red text-mono-red',
+  },
   {
     key: 'inReview',
-    label: 'In review',
+    label: 'columns.inReview',
     color: 'border-mono-yellow text-mono-yellow',
   },
-  { key: 'done', label: 'Done', color: 'border-mono-green text-mono-green' },
+  { key: 'done', label: 'columns.done', color: 'border-mono-green text-mono-green' },
 ] as const;
 
 /**
@@ -55,6 +65,7 @@ const COLUMNS = [
 export const KanbanPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -73,31 +84,34 @@ export const KanbanPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-orange inline-flex items-center gap-2 font-mono text-xs text-[#8f8a7c] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('common.allMachines').to(locale)}
             </Link>
             <span className='text-2xs rounded-full border border-[#403b2d] bg-[#1b1912] px-3 py-1 font-mono tracking-widest text-[#c9c1a9] uppercase'>
-              card workflow · no jumps
+              {translate('hero.badge').to(locale)}
             </span>
           </div>
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <p className='text-mono-orange font-mono text-xs tracking-[0.3em] uppercase'>
-                // board · sprint 14
+                {translate('hero.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
-                The board is
+                {translate('hero.titleLead').to(locale)}
                 <br />
-                the <span className='text-mono-orange'>transition map.</span>
+                {translate('hero.titleArticle').to(locale)}
+                <span className='text-mono-orange'>
+                  {translate('hero.titleAccent').to(locale)}
+                </span>
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#bdb5a0]'>
-                One ticket, five columns. The card cannot jump to done; blocking is a
-                branch that only returns to progress, and review is a real gate.
+                {translate('hero.description').to(locale)}
               </p>
             </div>
             <div className='rounded-2xl border border-[#403b2d] bg-[#1b1912] px-5 py-4 text-right'>
               <p className='text-2xs font-mono tracking-widest text-[#8f8a7c] uppercase'>
-                column moves
+                {translate('stats.moves').to(locale)}
               </p>
               <Wrapper selector={s => s.context.moves}>
                 {moves => (
@@ -130,10 +144,12 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                           <span
                             className={`text-2xs font-mono tracking-widest uppercase ${isActive ? column.color.split(' ')[1] : 'text-[#8f8a7c]'}`}
                           >
-                            {column.label}
+                            {translate(column.label).to(locale)}
                           </span>
                           <span className='text-3xs font-mono text-[#6d6758]'>
-                            {columnIndex + 1}/5
+                            {translate('columns.position', {
+                              position: columnIndex + 1,
+                            }).to(locale)}
                           </span>
                         </div>
 
@@ -154,7 +170,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                                 )}
                               </Wrapper>
                               <p className='text-3xs mt-1 font-mono text-[#8f8a7c]'>
-                                assigned · bri
+                                {translate('card.assigned').to(locale)}
                               </p>
                               <div className='mt-3 h-1 overflow-hidden rounded-full bg-[#3a3426]'>
                                 <div
@@ -168,13 +184,13 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                           ) : isDone ? (
                             <div className='rounded-xl border border-dashed border-[#3a3426] p-3 opacity-40'>
                               <p className='text-3xs font-mono text-[#6d6758]'>
-                                moved from this column
+                                {translate('card.moved').to(locale)}
                               </p>
                             </div>
                           ) : (
                             <div className='rounded-xl border border-dashed border-[#332f22] p-3'>
                               <p className='text-3xs font-mono text-[#5f594b]'>
-                                empty lane
+                                {translate('card.empty').to(locale)}
                               </p>
                             </div>
                           )}
@@ -190,7 +206,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
           <div className='mt-6 grid grid-cols-1 gap-4 lg:grid-cols-[1fr_0.8fr]'>
             <div className='rounded-2xl border border-[#403b2d] bg-[#1b1912] p-5'>
               <p className='text-2xs font-mono tracking-widest text-[#8f8a7c] uppercase'>
-                ticket actions
+                {translate('actions.title').to(locale)}
               </p>
               <div className='mt-3 flex flex-wrap gap-2'>
                 <Wrapper selector={s => String(s.value) !== 'backlog'}>
@@ -279,7 +295,7 @@ export const KanbanPage: FC<Props> = ({ service }) => {
 
             <div className='rounded-2xl border border-[#403b2d] bg-[#1b1912] p-5'>
               <p className='text-2xs font-mono tracking-widest text-[#8f8a7c] uppercase'>
-                card log
+                {translate('log.title').to(locale)}
               </p>
               <Wrapper selector={s => s.context.message}>
                 {message => (

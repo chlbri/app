@@ -12,7 +12,9 @@ import {
   Zap,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-character.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { CharacterService } from './-service';
@@ -74,6 +76,7 @@ const poseOf = (value: StateValue) => {
  */
 export const CharacterPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
+  const { locale } = useLocale();
   const { Wrapper } = useService(service);
 
   return (
@@ -93,22 +96,25 @@ export const CharacterPage: FC<Props> = ({ service }) => {
             to='/machines'
             className='hover:text-mono-green inline-flex items-center gap-2 font-mono text-xs text-[#8b8197] transition-colors'
           >
-            <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            <ArrowLeft className='h-3.5 w-3.5' />{' '}
+            {translate('nav.allMachines').to(locale)}
           </Link>
           <span className='text-2xs rounded border border-[#3a2f48] bg-[#171120] px-3 py-1 font-mono tracking-widest text-[#c0b4d0] uppercase'>
-            alive is a parent state
+            {translate('hero.badge').to(locale)}
           </span>
         </div>
 
         <header className='mt-9 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
           <div>
             <p className='text-mono-green font-mono text-xs tracking-[0.3em] uppercase'>
-              // training grounds
+              {translate('hero.kicker').to(locale)}
             </p>
             <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-6xl'>
-              The hero is a
+              {translate('hero.titleLead').to(locale)}
               <br />
-              <span className='text-mono-green'>tree.</span>
+              <span className='text-mono-green'>
+                {translate('hero.titleTail').to(locale)}
+              </span>
             </h1>
           </div>
           <div className='grid grid-cols-3 gap-2 text-center font-mono'>
@@ -117,21 +123,27 @@ export const CharacterPage: FC<Props> = ({ service }) => {
               <Wrapper selector={s => s.context.hp}>
                 {hp => <p className='mt-1 text-lg font-bold'>{hp}</p>}
               </Wrapper>
-              <p className='text-3xs text-[#8b8197] uppercase'>hp</p>
+              <p className='text-3xs text-[#8b8197] uppercase'>
+                {translate('stats.hp').to(locale)}
+              </p>
             </div>
             <div className='rounded-lg border border-[#3a2f48] bg-[#171120] px-3 py-2'>
               <Zap className='text-mono-yellow mx-auto h-3.5 w-3.5' />
               <Wrapper selector={s => s.context.stamina}>
                 {stamina => <p className='mt-1 text-lg font-bold'>{stamina}</p>}
               </Wrapper>
-              <p className='text-3xs text-[#8b8197] uppercase'>stamina</p>
+              <p className='text-3xs text-[#8b8197] uppercase'>
+                {translate('stats.stamina').to(locale)}
+              </p>
             </div>
             <div className='rounded-lg border border-[#3a2f48] bg-[#171120] px-3 py-2'>
               <Sparkles className='text-mono-purple mx-auto h-3.5 w-3.5' />
               <Wrapper selector={s => s.context.xp}>
                 {xp => <p className='mt-1 text-lg font-bold'>{xp}</p>}
               </Wrapper>
-              <p className='text-3xs text-[#8b8197] uppercase'>xp</p>
+              <p className='text-3xs text-[#8b8197] uppercase'>
+                {translate('stats.xp').to(locale)}
+              </p>
             </div>
           </div>
         </header>
@@ -139,7 +151,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
         <div className='mt-9 grid grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]'>
           <div className='relative flex min-h-120 flex-col justify-between overflow-hidden rounded-3xl border border-[#3a2f48] bg-[#110d18] p-5'>
             <div className='text-2xs flex items-center justify-between font-mono text-[#8b8197]'>
-              <span>LV 07 · swordsman</span>
+              <span>{translate('hero.level').to(locale)}</span>
               <Wrapper
                 selector={({ value }) => ({
                   pose: poseOf(value),
@@ -222,7 +234,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                 {hp => (
                   <div>
                     <div className='text-2xs flex justify-between font-mono text-[#8b8197]'>
-                      <span>health</span>
+                      <span>{translate('stats.health').to(locale)}</span>
                       <span>{hp}/100</span>
                     </div>
                     <div className='mt-1 h-2.5 overflow-hidden rounded-full bg-[#2a2038]'>
@@ -238,7 +250,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                 {stamina => (
                   <div>
                     <div className='text-2xs flex justify-between font-mono text-[#8b8197]'>
-                      <span>stamina</span>
+                      <span>{translate('stats.stamina').to(locale)}</span>
                       <span>{stamina}/100</span>
                     </div>
                     <div className='mt-1 h-2 overflow-hidden rounded-full bg-[#2a2038]'>
@@ -256,7 +268,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
           <aside className='space-y-4'>
             <div className='rounded-2xl border border-[#3a2f48] bg-[#171120] p-5'>
               <p className='text-2xs font-mono tracking-widest text-[#8b8197] uppercase'>
-                actions
+                {translate('actions.title').to(locale)}
               </p>
               <div className='mt-3 grid grid-cols-2 gap-2'>
                 <Wrapper selector={s => statePathOf(s.value) !== 'alive.idle'}>
@@ -267,7 +279,8 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3a2f48] py-2.5 font-mono text-xs transition hover:bg-[#22182f] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      <Footprints className='text-mono-cyan h-4 w-4' /> MOVE
+                      <Footprints className='text-mono-cyan h-4 w-4' />{' '}
+                      {translate('actions.move').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -279,7 +292,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='cursor-pointer rounded-xl border border-[#3a2f48] py-2.5 font-mono text-xs transition hover:bg-[#22182f] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      RETURN
+                      {translate('actions.return').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -296,7 +309,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='cursor-pointer rounded-xl border border-[#3a2f48] py-2.5 font-mono text-xs transition hover:bg-[#22182f] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      JUMP
+                      {translate('actions.jump').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -308,7 +321,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='cursor-pointer rounded-xl border border-[#3a2f48] py-2.5 font-mono text-xs transition hover:bg-[#22182f] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      LAND
+                      {translate('actions.land').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -329,7 +342,8 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='bg-mono-green inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#0d0a12] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      <Swords className='h-4 w-4' /> ATTACK
+                      <Swords className='h-4 w-4' />{' '}
+                      {translate('actions.attack').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -345,7 +359,8 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='text-mono-yellow inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#4c4a2a] bg-[#242112] py-2.5 font-mono text-xs transition hover:bg-[#2f2b18] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      <Zap className='h-4 w-4' /> REFILL
+                      <Zap className='h-4 w-4' />{' '}
+                      {translate('actions.refill').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -357,7 +372,8 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a2d3a] bg-[#1c0f17] py-2.5 font-mono text-xs transition hover:bg-[#2a1620] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      <Shield className='h-4 w-4' /> TAKE HIT
+                      <Shield className='h-4 w-4' />{' '}
+                      {translate('actions.takeHit').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -369,7 +385,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='text-mono-green cursor-pointer rounded-xl border border-[#4c6b2a] bg-[#1c2a12] py-2.5 font-mono text-xs transition hover:bg-[#263a19] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      HEAL +30
+                      {translate('actions.heal').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -381,7 +397,8 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a2d3a] bg-[#1c0f17] py-2.5 font-mono text-xs transition hover:bg-[#2a1620] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      <Skull className='h-4 w-4' /> REVIVE
+                      <Skull className='h-4 w-4' />{' '}
+                      {translate('actions.revive').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -390,7 +407,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
 
             <div className='rounded-2xl border border-[#3a2f48] bg-[#171120] p-5'>
               <p className='text-2xs font-mono tracking-widest text-[#8b8197] uppercase'>
-                combat log
+                {translate('log.title').to(locale)}
               </p>
               <Wrapper selector={s => s.context.message}>
                 {message => (

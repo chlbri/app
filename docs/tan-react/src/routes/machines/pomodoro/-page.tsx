@@ -10,7 +10,9 @@ import {
   Timer,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-pomodoro.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { PomodoroService } from './-service';
@@ -40,6 +42,7 @@ const TOTAL = { focus: 25, short: 5, long: 15 };
 export const PomodoroPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -54,7 +57,8 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-red inline-flex items-center gap-2 font-mono text-xs text-[#a3797f] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('header.allMachines').to(locale)}
             </Link>
             <Wrapper
               selector={({ value }) => {
@@ -78,7 +82,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                   className='text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'
                   style={{ borderColor: `${accent}44`, color: accent }}
                 >
-                  {phase} · paused is a state
+                  {phase} · {translate('header.pausedNote').to(locale)}
                 </span>
               )}
             </Wrapper>
@@ -86,16 +90,18 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
 
           <header className='mt-10 text-center'>
             <p className='text-mono-red font-mono text-xs tracking-[0.3em] uppercase'>
-              // kitchen timer
+              {translate('hero.kicker').to(locale)}
             </p>
             <h1 className='mt-2 font-serif text-5xl font-bold tracking-tight sm:text-7xl'>
-              Twenty-five
+              {translate('hero.titleLead').to(locale)}
               <br />
-              <span className='text-mono-red italic'>honest</span> ticks.
+              <span className='text-mono-red italic'>
+                {translate('hero.titleAccent').to(locale)}
+              </span>
+              {translate('hero.titleTail').to(locale)}
             </h1>
             <p className='mx-auto mt-3 max-w-lg font-sans text-sm leading-relaxed text-[#c9a1a7]'>
-              The clock is not an interval in the component. It is the machine
-              counting down its own context, one delayed transition at a time.
+              {translate('hero.description').to(locale)}
             </p>
           </header>
 
@@ -162,7 +168,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                     )}
                   </Wrapper>
                   <p className='text-2xs font-mono tracking-[0.3em] text-[#a3797f] uppercase'>
-                    ticks remaining
+                    {translate('timer.ticksRemaining').to(locale)}
                   </p>
                   <Wrapper selector={s => s.context.sessions}>
                     {sessions => (
@@ -197,7 +203,8 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                         onClick={() => service.send('START')}
                         className='bg-mono-red col-span-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl py-4 font-sans text-base font-bold text-[#170b0d] transition hover:bg-[#ff9db5]'
                       >
-                        <Play className='h-5 w-5' /> Start focus block
+                        <Play className='h-5 w-5' />{' '}
+                        {translate('controls.start').to(locale)}
                       </button>
                     ) : paused ? (
                       <button
@@ -205,7 +212,8 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                         onClick={() => service.send('RESUME')}
                         className='bg-mono-green col-span-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl py-4 font-sans text-base font-bold text-[#170b0d] transition hover:bg-[#b9f054]'
                       >
-                        <Play className='h-5 w-5' /> Resume
+                        <Play className='h-5 w-5' />{' '}
+                        {translate('controls.resume').to(locale)}
                       </button>
                     ) : (
                       <button
@@ -213,7 +221,8 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                         onClick={() => service.send('PAUSE')}
                         className='border-mono-red/40 bg-mono-red/10 text-mono-red hover:bg-mono-red/20 col-span-2 inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border py-4 font-sans text-base font-bold transition'
                       >
-                        <Pause className='h-5 w-5' /> Pause
+                        <Pause className='h-5 w-5' />{' '}
+                        {translate('controls.pause').to(locale)}
                       </button>
                     )
                   }
@@ -237,7 +246,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
               <div className='rounded-2xl border border-[#4a2a30] bg-[#211013] p-5'>
                 <div className='flex items-center justify-between'>
                   <span className='text-2xs font-mono tracking-widest text-[#a3797f] uppercase'>
-                    sessions
+                    {translate('stats.sessions').to(locale)}
                   </span>
                   <Wrapper selector={s => s.context.sessions}>
                     {sessions => (
@@ -249,7 +258,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                 </div>
                 <div className='mt-4 flex items-center justify-between'>
                   <span className='text-2xs font-mono tracking-widest text-[#a3797f] uppercase'>
-                    focused ticks
+                    {translate('stats.focusedTicks').to(locale)}
                   </span>
                   <Wrapper selector={s => s.context.totalFocus}>
                     {totalFocus => (
@@ -273,12 +282,12 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
 
               <div className='rounded-2xl border border-[#4a2a30] bg-[#211013]/70 p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#a3797f] uppercase'>
-                  why pause is not a boolean
+                  {translate('explain.title').to(locale)}
                 </p>
                 <p className='mt-2 font-sans text-xs leading-relaxed text-[#c9a1a7]'>
-                  Leaving <code className='text-mono-yellow font-mono'>focus</code>{' '}
-                  cancels the tick timer. The paused state holds the remaining ticks
-                  until RESUME routes back to the right phase.
+                  {translate('explain.lead').to(locale)}
+                  <code className='text-mono-yellow font-mono'>focus</code>
+                  {translate('explain.tail').to(locale)}
                 </p>
               </div>
             </div>

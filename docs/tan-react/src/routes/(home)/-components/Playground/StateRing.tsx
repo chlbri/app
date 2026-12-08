@@ -3,6 +3,8 @@ import { useRouteContext } from '@tanstack/react-router';
 import { cn } from 'cn';
 import { useEffect, useState } from 'react';
 
+import { translate } from '#/routes/(home)/-i18n/home.i18n';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import { NODES, RING_RADIUS } from '../../-data';
@@ -11,6 +13,7 @@ import { nodePosition } from '../../-helpers';
 const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
   const [wiggle, setWiggle] = useState(false);
+  const { locale } = useLocale();
 
   useEffect(() => {
     if (!cannotRetry) setWiggle(false);
@@ -28,7 +31,7 @@ const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
           wiggle && 'motion-safe:animate-wiggle',
         )}
       >
-        retry is guarded
+        {translate('playground.retryGuarded').to(locale)}
       </span>
     )
   );
@@ -37,6 +40,7 @@ const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
 export const StateRing: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
   const hooks = useService(service);
+  const { locale } = useLocale();
 
   return (
     <div className='border-mono-line bg-mono-bg/40 relative mx-auto aspect-square w-full max-w-80 rounded-xl border p-2 md:max-w-100 lg:max-w-80 xl:max-w-96'>
@@ -126,7 +130,7 @@ export const StateRing: FC = () => {
           return (
             <div className='absolute inset-0 flex flex-col items-center justify-center px-9 text-center sm:px-11'>
               <span className='text-mono-comment text-3xs font-mono font-bold tracking-widest uppercase'>
-                current state
+                {translate('playground.currentState').to(locale)}
               </span>
               <span
                 className={cn(
@@ -147,7 +151,7 @@ export const StateRing: FC = () => {
                 ))}
               </span>
               <span className='text-mono-dim mt-1 font-mono text-xs'>
-                attempts{' '}
+                {translate('playground.attempts').to(locale)}{' '}
                 <span
                   className={cn(
                     'font-bold',
@@ -159,7 +163,8 @@ export const StateRing: FC = () => {
                 / 3
               </span>
               <span className='text-mono-comment text-3xs mt-0.5 font-mono'>
-                status <span className='text-mono-cyan'>{String(status)}</span>
+                {translate('playground.statusInline').to(locale)}{' '}
+                <span className='text-mono-cyan'>{String(status)}</span>
               </span>
               <Signal cannotRetry={cannotRetry} />
             </div>

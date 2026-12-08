@@ -2,6 +2,8 @@ import type { FileRouteTypes } from '@tanstack/react-router';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, ArrowRight, BookOpenText } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machines.i18n';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 /**
@@ -35,9 +37,12 @@ export const MachineFooter: FC<{
   next: MachineLink;
   current: MachineLink;
 }> = ({ previous, next, current }) => {
+  const { locale } = useLocale();
+  const titles = translate('titles').to(locale);
+
   return (
     <nav
-      aria-label='Machine gallery navigation'
+      aria-label={translate('footer.navAria').to(locale)}
       className='z-30 border-white/10 bg-[#171812] px-4 py-3 sm:px-8'
     >
       <div className='mx-auto mt-3 mb-5 flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-2 text-center'>
@@ -47,7 +52,7 @@ export const MachineFooter: FC<{
           className='border-mono-orange-light/40 bg-mono-orange-light/10 text-mono-orange-light hover:bg-mono-orange-light/20 inline-flex items-center gap-2 rounded-xl border px-4 py-1.5 font-mono text-xs font-semibold transition-colors'
         >
           <BookOpenText className='h-3.5 w-3.5' />
-          How this machine works ?
+          {translate('footer.how').to(locale)}
         </Link>
       </div>
 
@@ -59,10 +64,10 @@ export const MachineFooter: FC<{
           <ArrowLeft className='text-mono-orange-light h-5 w-5 shrink-0 transition-transform group-hover:-translate-x-1' />
           <span className='min-w-0'>
             <span className='text-mono-comment text-2xs block font-mono tracking-widest uppercase'>
-              Previous machine
+              {translate('footer.previous').to(locale)}
             </span>
             <span className='text-mono-fg block truncate font-sans text-sm font-semibold'>
-              {previous.title}
+              {titles[previous.slug as keyof typeof titles] ?? previous.title}
             </span>
           </span>
         </Link>
@@ -73,10 +78,10 @@ export const MachineFooter: FC<{
         >
           <span className='flex min-w-0 flex-col text-start'>
             <span className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-              Next machine
+              {translate('footer.next').to(locale)}
             </span>
             <span className='text-mono-fg truncate font-sans text-sm font-semibold'>
-              {next.title}
+              {titles[next.slug as keyof typeof titles] ?? next.title}
             </span>
           </span>
           <ArrowRight className='text-mono-orange-light h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1' />
@@ -88,7 +93,7 @@ export const MachineFooter: FC<{
           to='/machines'
           className='text-mono-comment hover:text-mono-orange-light inline-flex items-center gap-2 font-mono text-xs transition-colors'
         >
-          <ArrowLeft className='h-3.5 w-3.5' /> All twenty machines
+          <ArrowLeft className='h-3.5 w-3.5' /> {translate('footer.all').to(locale)}
         </Link>
       </div>
     </nav>

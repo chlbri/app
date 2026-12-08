@@ -2,7 +2,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { AlertTriangle, ArrowLeft, RotateCcw } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-traffic-light.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { TrafficLightService } from './-service';
@@ -42,14 +44,15 @@ const LIGHTS = [
 export const TrafficLightPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   const labels: Record<string, string> = {
-    red: 'STOP',
-    redAmber: 'PREPARE',
-    green: 'GO',
-    amber: 'CLEAR',
-    flashingOn: 'EMERGENCY',
-    flashingOff: 'EMERGENCY',
+    red: translate('instructions.stop').to(locale),
+    redAmber: translate('instructions.prepare').to(locale),
+    green: translate('instructions.go').to(locale),
+    amber: translate('instructions.clear').to(locale),
+    flashingOn: translate('instructions.emergency').to(locale),
+    flashingOff: translate('instructions.emergency').to(locale),
   };
 
   return (
@@ -71,26 +74,25 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='text-mono-comment hover:text-mono-yellow inline-flex items-center gap-2 font-mono text-xs transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('common.allMachines').to(locale)}
             </Link>
             <span className='border-mono-yellow/30 bg-mono-yellow/10 text-mono-yellow text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'>
-              machineService · route context
+              {translate('hero.badge').to(locale)}
             </span>
           </div>
 
           <header className='mt-10 max-w-3xl'>
             <p className='text-mono-red font-mono text-xs tracking-[0.3em] uppercase'>
-              // intersection 07
+              {translate('hero.kicker').to(locale)}
             </p>
             <h1 className='mt-3 font-sans text-5xl leading-none font-extrabold tracking-tight sm:text-7xl'>
-              The light
+              {translate('hero.titleLead').to(locale)}
               <br />
-              decides.
+              {translate('hero.titleTail').to(locale)}
             </h1>
             <p className='text-mono-dim mt-4 max-w-xl font-sans text-sm leading-relaxed sm:text-base'>
-              Four phases, one right of way. The clock advances the state every 3.2
-              seconds even if nobody presses anything — this page is a spectator, not
-              the driver.
+              {translate('hero.description').to(locale)}
             </p>
           </header>
 
@@ -145,7 +147,9 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                   >
                     {flashing => (
                       <span className='text-mono-comment text-2xs font-mono tracking-[0.25em] uppercase'>
-                        {flashing ? 'flashing amber' : 'sequence 4 / 4'}
+                        {translate(
+                          flashing ? 'sequence.flashing' : 'sequence.normal',
+                        ).to(locale)}
                       </span>
                     )}
                   </Wrapper>
@@ -158,7 +162,7 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                 <div className='flex items-start justify-between gap-4'>
                   <div>
                     <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                      current instruction
+                      {translate('counters.currentInstruction').to(locale)}
                     </p>
                     <Wrapper selector={s => String(s.value)}>
                       {state => (
@@ -180,7 +184,7 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                 <div className='mt-6 grid grid-cols-2 gap-3'>
                   <div className='rounded-xl border border-[#33342b] bg-[#141510] p-3'>
                     <p className='text-mono-comment text-2xs font-mono uppercase'>
-                      switches
+                      {translate('counters.switches').to(locale)}
                     </p>
                     <Wrapper selector={s => s.context.switches}>
                       {switches => (
@@ -192,7 +196,7 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                   </div>
                   <div className='rounded-xl border border-[#33342b] bg-[#141510] p-3'>
                     <p className='text-mono-comment text-2xs font-mono uppercase'>
-                      emergencies
+                      {translate('counters.emergencies').to(locale)}
                     </p>
                     <Wrapper selector={s => s.context.emergencies}>
                       {emergencies => (
@@ -210,7 +214,7 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                     onClick={() => service.send('NEXT')}
                     className='bg-mono-green/90 hover:bg-mono-green cursor-pointer rounded-xl px-4 py-2.5 font-mono text-sm font-bold text-[#141510] transition-colors'
                   >
-                    NEXT PHASE
+                    {translate('controls.nextPhase').to(locale)}
                   </button>
                   <button
                     type='button'
@@ -231,15 +235,21 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
 
               <div className='rounded-2xl border border-[#33342b] bg-[#1b1c16]/70 p-5'>
                 <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                  why it can never be green and red
+                  {translate('explainer.title').to(locale)}
                 </p>
                 <p className='text-mono-dim mt-2 font-sans text-sm leading-relaxed'>
-                  The active phase is one string. There is no <code>isRed</code> flag
-                  to fall out of sync with <code>isGreen</code>; the emergency branch
-                  is just another declared path.
+                  {translate('explainer.bodyLead').to(locale)}
+                  <code>isRed</code>
+                  {translate('explainer.bodyMiddle').to(locale)}
+                  <code>isGreen</code>
+                  {translate('explainer.bodyTail').to(locale)}
                 </p>
                 <div className='text-3xs mt-4 flex flex-wrap gap-2 font-mono'>
-                  {['after CYCLE', 'tags: stop/go', 'guarded branch'].map(item => (
+                  {[
+                    'after CYCLE',
+                    'tags: stop/go',
+                    translate('explainer.guardedBranch').to(locale),
+                  ].map(item => (
                     <span
                       key={item}
                       className='text-mono-comment rounded border border-[#44453a] px-2 py-1'

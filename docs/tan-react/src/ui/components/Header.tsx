@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { Boxes } from 'lucide-react';
 
+import { LocaleSwitcher } from '#locale';
+
 export default function Header() {
   return (
     <header className='border-mono-line bg-mono-bg/85 sticky top-0 z-50 border-b px-4 backdrop-blur-xl'>
@@ -58,6 +60,8 @@ export default function Header() {
           >
             Q&amp;A
           </Link>
+          <LocaleSwitcher />
+
           <a
             href='https://github.com/chlbri/app'
             target='_blank'

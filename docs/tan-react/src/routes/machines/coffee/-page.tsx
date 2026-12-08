@@ -2,7 +2,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Coffee, Droplets, Power, Sparkles, X } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-coffee.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { CoffeeService } from './-service';
@@ -34,6 +36,7 @@ const CUP_LIQUID = {
 export const CoffeePage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -48,33 +51,34 @@ export const CoffeePage: FC<Props> = ({ service }) => {
               to='/machines'
               className='inline-flex items-center gap-2 font-mono text-xs text-[#7a6453] transition-colors hover:text-[#2a1d14]'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('nav.allMachines').to(locale)}
             </Link>
             <span className='text-2xs rounded-full border border-[#b99a7c] bg-white/40 px-3 py-1 font-mono tracking-widest text-[#7a6453] uppercase'>
-              brewing is a compound state
+              {translate('hero.badge').to(locale)}
             </span>
           </div>
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <p className='font-mono text-xs tracking-[0.3em] text-[#7a3f1c] uppercase'>
-                // barista station
+                {translate('hero.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-serif text-5xl font-bold tracking-tight sm:text-7xl'>
-                Slow coffee,
+                {translate('hero.titleLead').to(locale)}
                 <br />
-                <span className='text-[#7a3f1c] italic'>explicit</span> states.
+                <span className='text-[#7a3f1c] italic'>
+                  {translate('hero.titleAccent').to(locale)}
+                </span>
+                {translate('hero.titleTail').to(locale)}
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#6b5546]'>
-                Grinding, extracting and pouring are children of the same parent.
-                Cancel from anywhere inside the brew and the whole ritual is
-                discarded — the cup jolts. Drink a finished cup and it leaves the
-                tray for three seconds before returning, empty.
+                {translate('hero.description').to(locale)}
               </p>
             </div>
             <div className='rounded-2xl border border-[#d6c0a5] bg-white/50 px-5 py-4 text-center'>
               <p className='text-2xs font-mono tracking-widest text-[#5f4c3c] uppercase'>
-                cups pulled
+                {translate('stats.cupsPulled').to(locale)}
               </p>
               <Wrapper selector={s => s.context.cups}>
                 {cups => (
@@ -115,16 +119,16 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     />
                     <span className='text-2xs font-mono tracking-wider text-[#6f5743] uppercase'>
                       {off
-                        ? 'power off'
+                        ? translate('status.off').to(locale)
                         : cleaning
-                          ? 'descaling'
+                          ? translate('status.descaling').to(locale)
                           : maintenance
-                            ? 'needs stock'
+                            ? translate('status.needsStock').to(locale)
                             : drinking
-                              ? 'sipping'
+                              ? translate('status.sipping').to(locale)
                               : brewing
-                                ? 'brewing'
-                                : 'ready'}
+                                ? translate('status.brewing').to(locale)
+                                : translate('status.ready').to(locale)}
                     </span>
                   </div>
                 )}
@@ -140,7 +144,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     <div className='self-center text-center'>
                       <Coffee className='mx-auto h-8 w-8 text-[#d8b18b]' />
                       <p className='text-3xs mt-1 font-mono tracking-widest text-[#bda282] uppercase'>
-                        group head
+                        {translate('machine.groupHead').to(locale)}
                       </p>
                     </div>
                     <div className='h-1.5 rounded bg-[#6b4a33]' />
@@ -202,7 +206,9 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                           <Wrapper selector={s => s.context.recipe}>
                             {recipe => (
                               <div className='text-3xs absolute inset-x-0 top-2 text-center font-mono tracking-[0.3em] text-[#6b5546] uppercase'>
-                                {recipe === 'none' ? 'empty' : recipe}
+                                {recipe === 'none'
+                                  ? translate('recipe.empty').to(locale)
+                                  : recipe}
                               </div>
                             )}
                           </Wrapper>
@@ -229,17 +235,17 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     brewing ? (
                       <div className='text-2xs mt-4 flex gap-2 font-mono text-[#7a3f1c]'>
                         <span className={grinding ? 'font-bold' : 'text-[#5f4c3c]'}>
-                          grind
+                          {translate('pipeline.grind').to(locale)}
                         </span>
                         <span aria-hidden='true'>→</span>
                         <span
                           className={extracting ? 'font-bold' : 'text-[#5f4c3c]'}
                         >
-                          extract
+                          {translate('pipeline.extract').to(locale)}
                         </span>
                         <span aria-hidden='true'>→</span>
                         <span className={pouring ? 'font-bold' : 'text-[#5f4c3c]'}>
-                          pour
+                          {translate('pipeline.pour').to(locale)}
                         </span>
                       </div>
                     ) : (
@@ -257,7 +263,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                 <div className='flex items-center gap-2 text-[#7a3f1c]'>
                   <Sparkles className='h-4 w-4' />
                   <span className='text-2xs font-mono tracking-widest uppercase'>
-                    recipe
+                    {translate('recipe.label').to(locale)}
                   </span>
                 </div>
                 <Wrapper
@@ -273,7 +279,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                         onClick={() => service.send('ESPRESSO')}
                         className='cursor-pointer rounded-xl bg-[#3b2a1f] px-4 py-3 font-sans text-sm font-semibold text-[#f4eadc] transition hover:bg-[#5b402d] disabled:opacity-40'
                       >
-                        Espresso
+                        {translate('recipe.espresso').to(locale)}
                       </button>
                       <button
                         type='button'
@@ -281,7 +287,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                         onClick={() => service.send('LATTE')}
                         className='cursor-pointer rounded-xl border border-[#b99a7c] bg-[#eadbc6] px-4 py-3 font-sans text-sm font-semibold text-[#3b2a1f] transition hover:bg-[#f4eadc] disabled:opacity-40'
                       >
-                        Latte
+                        {translate('recipe.latte').to(locale)}
                       </button>
                     </div>
                   )}
@@ -293,14 +299,15 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     onClick={() => service.send('CANCEL')}
                     className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#cbb49a] px-3 py-2 font-mono text-xs text-[#6b5546] transition hover:bg-white/60'
                   >
-                    <X className='h-3.5 w-3.5' /> cancel brew
+                    <X className='h-3.5 w-3.5' />{' '}
+                    {translate('controls.cancelBrew').to(locale)}
                   </button>
                   <button
                     type='button'
                     onClick={() => service.send('CLEAN')}
                     className='cursor-pointer rounded-xl border border-[#cbb49a] px-3 py-2 font-mono text-xs text-[#6b5546] transition hover:bg-white/60'
                   >
-                    clean
+                    {translate('controls.clean').to(locale)}
                   </button>
                 </div>
 
@@ -319,10 +326,10 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     >
                       <Coffee className='h-3.5 w-3.5' />
                       {drinking
-                        ? 'sipping…'
+                        ? translate('controls.sipping').to(locale)
                         : full
-                          ? 'drink the cup'
-                          : 'drink (brew first)'}
+                          ? translate('controls.drink').to(locale)
+                          : translate('controls.drinkDisabled').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -334,7 +341,8 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     <>
                       <div className='flex items-center justify-between'>
                         <span className='text-2xs inline-flex items-center gap-2 font-mono tracking-widest text-[#5f4c3c] uppercase'>
-                          <Droplets className='h-4 w-4' /> water
+                          <Droplets className='h-4 w-4' />{' '}
+                          {translate('tanks.water').to(locale)}
                         </span>
                         <span className='font-mono text-sm font-bold text-[#3b2a1f]'>
                           {water}/6
@@ -354,7 +362,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     <>
                       <div className='mt-4 flex items-center justify-between'>
                         <span className='text-2xs font-mono tracking-widest text-[#5f4c3c] uppercase'>
-                          beans
+                          {translate('tanks.beans').to(locale)}
                         </span>
                         <span className='font-mono text-sm font-bold text-[#3b2a1f]'>
                           {beans}/6
@@ -374,7 +382,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                   onClick={() => service.send('RESTOCK')}
                   className='mt-4 w-full cursor-pointer rounded-xl bg-[#7a3f1c] px-4 py-2.5 font-mono text-xs font-bold text-[#f8ecdc] transition hover:bg-[#8a4a23]'
                 >
-                  RESTOCK TANKS
+                  {translate('tanks.restock').to(locale)}
                 </button>
               </div>
 
@@ -390,7 +398,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                   type='button'
                   onClick={() => service.send('POWER')}
                   className='inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#cbb49a] p-2.5 text-[#6b5546] transition hover:bg-white/60'
-                  aria-label='Toggle power'
+                  aria-label={translate('controls.togglePowerAria').to(locale)}
                 >
                   <Power className='h-4 w-4' />
                 </button>

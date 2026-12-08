@@ -22,5 +22,5 @@ export const useStartMachine = (service: ManagedService) => {
   useEffect(() => {
     service.start();
     return service.stop;
-  }, []);
+  }, [service]);
 };

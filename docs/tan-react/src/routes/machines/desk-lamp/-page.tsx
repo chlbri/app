@@ -2,7 +2,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Lightbulb, Power, RotateCcw } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-desk-lamp.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { DeskLampService } from './-service';
@@ -13,14 +15,14 @@ import type { DeskLampService } from './-service';
  */
 type Props = { service: DeskLampService };
 
-/** Human-readable label for each brightness level index. */
-const LEVEL_LABEL: Record<number, string> = {
-  0: 'off',
-  1: 'low',
-  2: 'medium',
-  3: 'high',
-  4: 'max',
-};
+/** Translation key of the brightness label, indexed by level. */
+const LEVEL_KEYS = [
+  'meter.off',
+  'meter.low',
+  'meter.medium',
+  'meter.high',
+  'meter.max',
+] as const;
 
 /** Background glow opacity indexed by brightness level. */
 const GLOW_OPACITY = [0, 0.2, 0.4, 0.6, 0.85];
@@ -40,6 +42,7 @@ const METER_STEPS = [1, 2, 3, 4];
 export const DeskLampPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -50,12 +53,14 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-yellow inline-flex items-center gap-2 font-mono text-xs text-[#8e9585] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('nav.allMachines').to(locale)}
             </Link>
             <Wrapper selector={s => String(s.value)}>
               {state => (
                 <span className='text-2xs rounded-full border border-[#3b4034] bg-[#171a12] px-3 py-1 font-mono tracking-widest text-[#aeb59f] uppercase'>
-                  switch · {state}
+                  {translate('header.stateLead').to(locale)}
+                  {state}
                 </span>
               )}
             </Wrapper>
@@ -64,22 +69,22 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <p className='text-mono-yellow font-mono text-xs tracking-[0.3em] uppercase'>
-                // one switch, five states
+                {translate('hero.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
-                Flip.
+                {translate('hero.titleLead').to(locale)}
                 <br />
-                <span className='text-[#f8e71c]'>Glow.</span>
+                <span className='text-[#f8e71c]'>
+                  {translate('hero.titleAccent').to(locale)}
+                </span>
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#aeb59f]'>
-                TOGGLE cycles off, low, medium, high and max. Brightness is never a
-                boolean the page flips on its own: it is exactly the state the lamp
-                is in.
+                {translate('hero.description').to(locale)}
               </p>
             </div>
             <div className='rounded-xl border border-[#3b4034] bg-[#171a12] px-4 py-3 text-center'>
               <p className='text-2xs font-mono tracking-widest text-[#8e9585] uppercase'>
-                switches
+                {translate('stats.switches').to(locale)}
               </p>
               <Wrapper selector={s => s.context.switches}>
                 {switches => (
@@ -138,7 +143,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
                         />
                       ))}
                       <span className='ml-2 font-mono text-xs tracking-widest text-[#8e9585] uppercase'>
-                        {LEVEL_LABEL[level]}
+                        {translate(LEVEL_KEYS[level] ?? LEVEL_KEYS[0]).to(locale)}
                       </span>
                     </div>
                   )}
@@ -168,24 +173,16 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
             <aside className='space-y-4'>
               <div className='rounded-2xl border border-[#3b4034] bg-[#171a12] p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#8e9585] uppercase'>
-                  switch
+                  {translate('controls.title').to(locale)}
                 </p>
                 <div className='mt-3 space-y-2'>
                   <Wrapper
                     selector={({ context }) => {
                       const level = context.level;
-                      return {
-                        off: level === 0,
-                        label:
-                          level === 0
-                            ? 'TURN ON'
-                            : level === 4
-                              ? 'TURN OFF'
-                              : 'BRIGHTER',
-                      };
+                      return { off: level === 0, max: level === 4 };
                     }}
                   >
-                    {({ off, label }) => (
+                    {({ off, max }) => (
                       <button
                         type='button'
                         onClick={() => service.send('TOGGLE')}
@@ -196,7 +193,13 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
                         ) : (
                           <Power className='h-4 w-4' />
                         )}
-                        {label}
+                        {translate(
+                          off
+                            ? 'controls.turnOn'
+                            : max
+                              ? 'controls.turnOff'
+                              : 'controls.brighter',
+                        ).to(locale)}
                       </button>
                     )}
                   </Wrapper>
@@ -208,7 +211,8 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
                         disabled={off}
                         className='inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#3b4034] py-2.5 font-mono text-xs text-[#aeb59f] transition hover:bg-[#20251a] disabled:cursor-not-allowed disabled:opacity-30'
                       >
-                        <RotateCcw className='h-4 w-4' /> TURN OFF
+                        <RotateCcw className='h-4 w-4' />{' '}
+                        {translate('controls.turnOff').to(locale)}
                       </button>
                     )}
                   </Wrapper>
@@ -217,7 +221,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
 
               <div className='rounded-2xl border border-[#3b4034] bg-[#171a12] p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#8e9585] uppercase'>
-                  current message
+                  {translate('message.label').to(locale)}
                 </p>
                 <Wrapper selector={s => s.context.message}>
                   {message => (
@@ -230,12 +234,12 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
 
               <div className='rounded-2xl border border-[#3b4034] bg-[#171a12]/60 p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#8e9585] uppercase'>
-                  why it is simple
+                  {translate('why.title').to(locale)}
                 </p>
                 <p className='mt-2 font-sans text-xs leading-relaxed text-[#aeb59f]'>
-                  Five states, two events, zero delays. The whole behaviour fits in a
-                  glance, and the glow you see is just a projection of{' '}
-                  <code className='text-mono-yellow font-mono'>service.value</code>.
+                  {translate('why.bodyLead').to(locale)}
+                  <code className='text-mono-yellow font-mono'>service.value</code>
+                  {translate('why.bodyTail').to(locale)}
                 </p>
               </div>
             </aside>

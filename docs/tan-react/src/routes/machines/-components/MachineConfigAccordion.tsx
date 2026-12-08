@@ -2,7 +2,9 @@ import { ChevronDown, FileJson2 } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { highlightCode } from '#/content/highlight';
+import { translate } from '#/routes/machines/-i18n/machines.i18n';
 import { cn } from '#/ui/cn';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 /**
@@ -19,6 +21,7 @@ import type { FC } from '#types';
  * @returns A sticky disclosure button with an animated overlay panel.
  */
 export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
+  const { locale } = useLocale();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -52,7 +55,7 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
 
   return (
     <section
-      aria-label='Machine configuration'
+      aria-label={translate('config.aria').to(locale)}
       className='sticky top-25 z-40 border-white/10 bg-[#171812] px-4 py-2 sm:top-15 sm:px-8'
     >
       <div className='mx-auto max-w-6xl'>
@@ -69,7 +72,7 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
             <span className='flex items-center gap-2'>
               <FileJson2 className='text-mono-orange-light h-4 w-4 shrink-0' />
               <span className='text-mono-fg font-mono text-xs font-semibold tracking-widest uppercase'>
-                Machine config
+                {translate('config.label').to(locale)}
               </span>
             </span>
             <ChevronDown
@@ -100,7 +103,7 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
               <pre
                 tabIndex={0}
                 role='region'
-                aria-label='Machine configuration JSON'
+                aria-label={translate('config.jsonAria').to(locale)}
                 className='text-mono-dim markdown-content max-h-[70dvh] overflow-auto p-4 font-mono text-xs leading-relaxed sm:p-6'
               >
                 <code>

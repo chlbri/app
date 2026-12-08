@@ -27,6 +27,7 @@ export default defineConfig({
       'publish_npm',
       'lib',
       '**/routeTree.gen.ts',
+      '**/*.gen.ts',
     ],
   },
 
@@ -211,6 +212,9 @@ export default defineConfig({
             'vite.config.ts',
             'packages/**/src/**',
             'apps/*/src/**',
+            'docs/tan-react/src/**',
+            'docs/tan-react/content-collections.ts',
+            'docs/tan-react/markdown/**',
             '!**/.DS_Store',
             '!**/*.gen.ts',
           ],
