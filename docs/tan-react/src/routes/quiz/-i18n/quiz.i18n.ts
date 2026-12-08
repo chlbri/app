@@ -118,7 +118,7 @@ export const machine = create(
         name: 'Statechart Architect',
         blurb:
           'Impossible states never make it to review. You model behavior instead of tracking flags.',
-        tip: 'Read the interpreter lifecycle, then ship a machine with `after` and `always`.',
+        tip: 'Read the [interpreter lifecycle](/docs/services), then ship a machine with `after` and `always`.',
       },
       engineer: {
         name: 'Transition Engineer',
@@ -256,7 +256,7 @@ export const machine = create(
         name: 'Architecte de statecharts',
         blurb:
           'Les états impossibles n’arrivent jamais en revue. Vous modélisez le comportement au lieu de traquer des drapeaux.',
-        tip: 'Lisez le cycle de vie de l’interpréteur, puis livrez une machine avec `after` et `always`.',
+        tip: 'Lisez le [cycle de vie de l’interpréteur](/docs/services), puis livrez une machine avec `after` et `always`.',
       },
       engineer: {
         name: 'Ingénieur des transitions',
@@ -387,7 +387,7 @@ export const machine = create(
         name: 'Arquitecto de statecharts',
         blurb:
           'Los estados imposibles nunca llegan a la revisión. Modelas el comportamiento en lugar de perseguir banderas.',
-        tip: 'Lee el ciclo de vida del intérprete y luego entrega una máquina con `after` y `always`.',
+        tip: 'Lee el [ciclo de vida del intérprete](/docs/services) y luego entrega una máquina con `after` y `always`.',
       },
       engineer: {
         name: 'Ingeniero de transiciones',

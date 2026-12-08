@@ -1667,7 +1667,7 @@ export const machine = create(
       },
       q069: {
         prompt: 'Quand le délai d’une activité dynamique est-il réévalué ?',
-        answer: 'Avant chaque passe',
+        answer: 'Avant chaque passage',
         distractors: [
           'Une seule fois à la création de la machine',
           'Uniquement au démarrage du service',

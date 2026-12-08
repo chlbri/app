@@ -94,24 +94,52 @@ const INLINE_LINK = cn(
   'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow',
 );
 
-/** Renders backtick-delimited text as inline code without `innerHTML`. */
+/** Renders backtick code spans and `[label](/docs/page)` links without `innerHTML`. */
 function Inline({ text }: { text: string }) {
-  const parts = text.split('`');
+  // The capturing group keeps the code spans and links in the split output;
+  // without it, `split` would drop the delimiters and erase them from the text.
+  const parts = text.split(/(`[^`]*`|\[[^\]]+\]\([^)]+\))/g).filter(Boolean);
 
   return (
     <>
-      {parts.map((part, index) =>
-        index % 2 === 1 ? (
-          <code
-            key={index}
-            className='border-mono-line bg-mono-raise text-mono-yellow rounded-[0.35rem] border px-[0.35em] py-[0.08em] font-mono text-[0.88em] wrap-anywhere'
-          >
-            {part}
-          </code>
-        ) : (
-          <span key={index}>{part}</span>
-        ),
-      )}
+      {parts.map((part, index) => {
+        if (part.startsWith('`') && part.endsWith('`')) {
+          return (
+            <code
+              key={index}
+              className='border-mono-line bg-mono-raise text-mono-yellow rounded-[0.35rem] border px-[0.35em] py-[0.08em] font-mono text-[0.88em] wrap-anywhere'
+            >
+              {part.slice(1, -1)}
+            </code>
+          );
+        }
+
+        const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
+
+        if (link) {
+          const [, label, href] = link;
+          const docsPage = href.startsWith('/docs/')
+            ? href.slice('/docs/'.length)
+            : null;
+
+          return docsPage ? (
+            <Link
+              key={index}
+              to='/docs/$pageId'
+              params={{ pageId: docsPage }}
+              className={INLINE_LINK}
+            >
+              {label}
+            </Link>
+          ) : (
+            <a key={index} href={href} className={INLINE_LINK}>
+              {label}
+            </a>
+          );
+        }
+
+        return <span key={index}>{part}</span>;
+      })}
     </>
   );
 }
