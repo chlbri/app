@@ -47,11 +47,14 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
     ],
   }),
 
-  context: () => ({
-    docsService: createDocsService(),
-    roadmapService: createRoadmapService(),
-    localeService: createLocaleService(readLocaleCookie()),
-  }),
+  context: () => {
+    const locale = readLocaleCookie();
+    return {
+      docsService: createDocsService(),
+      roadmapService: createRoadmapService(),
+      localeService: createLocaleService(locale),
+    };
+  },
 
   shellComponent: ({ children }) => {
     const service = Route.useRouteContext({ select: s => s.localeService });
