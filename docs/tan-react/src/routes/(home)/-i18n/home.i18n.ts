@@ -274,7 +274,7 @@ export const machine = create(
         ' — une bibliothèque de machines à états TypeScript déclarative et entièrement typée. La machine définit ',
       descriptionWhat: 'ce qui peut arriver',
       descriptionMiddle: ', l’interpréteur ',
-      descriptionHow: 'le fait arriver',
+      descriptionHow: "l'exécute",
       descriptionTail: ', et chaque type est dérivé du contrat, jamais redéclaré.',
       esmOnly: 'ESM uniquement',
       primaryCta: 'Du contrat à l’application',
@@ -288,7 +288,7 @@ export const machine = create(
       items: {
         defines: {
           title: 'La machine définit ce qui peut arriver',
-          lead: 'L’interpréteur le fait arriver.',
+          lead: "L’interpréteur l'exécute.",
           body: 'Une machine est purement déclarative : noms d’états, transitions, noms de gardes, noms d’actions — des données simples, sérialisables et testables isolément. L’interpréteur reçoit la machine et la fait vivre à l’exécution.',
         },
         names: {

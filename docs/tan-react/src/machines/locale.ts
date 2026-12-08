@@ -3,15 +3,24 @@ import { type } from '@bemedev/app-contract/typings';
 import type { ContractEventKeys } from '@bemedev/app/contract';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
 
-/** Locales supported by the documentation site. */
 export const LOCALES = ['en', 'fr-FR', 'es-ES'] as const;
-
 export type Locale = (typeof LOCALES)[number];
-
 export const DEFAULT_LOCALE: Locale = 'en';
-
-/** Event that selects a locale; its payload is the locale itself. */
 export const LOCALE_CHANGE = 'CHANGE' as const;
+export const LOCALE_COOKIE = 'locale';
+const ONE_YEAR = 31536000;
+
+/**
+ * Adds or updates only the `locale` cookie.
+ *
+ * Writing to `document.cookie` never replaces the whole cookie jar: the browser
+ * parses the assignment as a single cookie and replaces only the entry with the
+ * same name and path, so every other cookie stays untouched.
+ */
+const writeLocaleCookie = (locale: Locale): void => {
+  const value = encodeURIComponent(locale);
+  document.cookie = `${LOCALE_COOKIE}=${value}; path=/; max-age=${ONE_YEAR}; samesite=lax`;
+};
 
 /**
  * Writes the locale to the document synchronously: the `<html lang>` attribute
@@ -22,11 +31,11 @@ export const LOCALE_CHANGE = 'CHANGE' as const;
  *
  * @param locale - Locale to persist.
  */
-export const persistLocale = (locale: Locale) => {
+export const persistLocale = (locale: Locale): void => {
   if (typeof document === 'undefined') return;
 
   document.documentElement.lang = locale;
-  document.cookie = `locale=${locale}; path=/; max-age=31536000; samesite=lax`;
+  return writeLocaleCookie(locale);
 };
 
 /**
