@@ -5,8 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cn } from '#/ui/cn';
 import { useLocale } from '#locale';
 
-import { translate as translateQuestionsA } from './-i18n/quiz-questions-a.i18n';
-import { translate as translateQuestionsB } from './-i18n/quiz-questions-b.i18n';
+import { translate as translateQuestions } from './-i18n/quiz-questions.i18n';
 import { translate } from './-i18n/quiz.i18n';
 import { createSession, SESSION_SIZE, type SessionQuestion } from './-questions';
 
@@ -150,10 +149,10 @@ export function Quiz() {
   const { challenge } = useSearch({ from: '/quiz/' });
   const { locale } = useLocale();
   const tiers = translate('tiers').to(locale);
-  const bank = {
-    ...translateQuestionsA('questions').to(locale),
-    ...translateQuestionsB('questions').to(locale),
-  } as Record<string, QuestionCopy>;
+  const bank = translateQuestions('questions').to(locale) as Record<
+    string,
+    QuestionCopy
+  >;
 
   const [screen, setScreen] = useState<Screen>('intro');
   const [session, setSession] = useState<SessionQuestion[] | null>(null);
