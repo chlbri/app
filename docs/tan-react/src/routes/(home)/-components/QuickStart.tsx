@@ -1,7 +1,9 @@
 import { Link } from '@tanstack/react-router';
 
+import { translate } from '#/routes/(home)/-i18n/home.i18n';
 import { CodeBlock } from '#/ui/components/CodeBlock';
 import { InstallTabs } from '#/ui/components/InstallTabs';
+import { useLocale } from '#locale';
 
 import { QUICK_START } from '../-data';
 import { Kicker } from './Kicker';
@@ -9,31 +11,27 @@ import { Kicker } from './Kicker';
 const LINK_CLASS =
   'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow';
 
-const STEPS = [
-  'Declare the contract — pure data plus schemas.',
-  'Create a machine and interpret it.',
-  'Send events and read state — everything typed.',
-  'Dispose cleanly with asyncDispose.',
-];
-
 export const QuickStartSection = () => {
+  const { locale } = useLocale();
+  const steps = translate('quickStart.steps').to(locale);
+
   return (
     <section className='space-y-6'>
-      <Kicker>// 02 — quick start</Kicker>
+      <Kicker>{translate('quickStart.kicker').to(locale)}</Kicker>
       <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>
-        A working machine in twenty-five lines
+        {translate('quickStart.title').to(locale)}
       </h2>
 
       <div className='flex flex-col gap-5 lg:flex-row lg:justify-evenly'>
         <div className='space-y-3'>
           <p className='text-mono-dim text-sm italic'>
-            Install the runtime and its React bindings with your package manager :
+            {translate('quickStart.installReact').to(locale)}
           </p>
           <InstallTabs createProject />
         </div>
         <div className='space-y-3'>
           <p className='text-mono-dim text-sm italic'>
-            Install the runtime and its Solidjs bindings with your package manager :
+            {translate('quickStart.installSolid').to(locale)}
           </p>
           <InstallTabs
             createProject
@@ -47,7 +45,7 @@ export const QuickStartSection = () => {
 
         <div className='space-y-4'>
           <ol role='list' className='list-none space-y-4 p-0'>
-            {STEPS.map((step, i) => (
+            {steps.map((step, i) => (
               <li
                 key={i}
                 className='border-mono-line bg-mono-panel/60 flex items-start gap-3 rounded-xl border p-4'
@@ -65,20 +63,18 @@ export const QuickStartSection = () => {
             <span className='text-mono-red'>await</span>{' '}
             <span className='text-mono-cyan'>service</span>.
             <span className='text-mono-yellow'>send</span>(
-            <span className='text-mono-yellow'>'START'</span>) — events are the only
-            way to trigger work.
+            <span className='text-mono-yellow'>'START'</span>)
+            {translate('quickStart.eventsOnly').to(locale)}
           </div>
         </div>
       </div>
 
       <p className='text-mono-comment font-sans text-sm leading-relaxed'>
-        This is the smallest machine the family can describe. To see the same four
-        steps stretched into a full project — options, actors, delays, tests and
-        framework bindings — follow the{' '}
+        {translate('quickStart.footerLead').to(locale)}
         <Link to='/docs' className={LINK_CLASS}>
-          handbook
+          {translate('quickStart.handbook').to(locale)}
         </Link>
-        .
+        {translate('quickStart.footerTail').to(locale)}
       </p>
     </section>
   );

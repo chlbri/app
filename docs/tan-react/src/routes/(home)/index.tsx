@@ -1,5 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router';
 
+import { translate } from '#/routes/(home)/-i18n/home.i18n';
+import { useLocale } from '#locale';
+
 import { PlaygroundSection } from './-components';
 import { FamilySection } from './-components/Family';
 import { HeroSection } from './-components/Hero';
@@ -13,6 +16,7 @@ import { Pipeline } from './-components/Roadmap/Pipeline';
 export const Route = createFileRoute('/(home)/')({
   component: () => {
     const service = Route.useRouteContext({ select: s => s.docsService });
+    const { locale } = useLocale();
 
     return (
       <div className='px-4 py-8 sm:px-8'>
@@ -24,7 +28,7 @@ export const Route = createFileRoute('/(home)/')({
           {service ? <PlaygroundSection /> : null}
 
           <section id='roadmap' className='scroll-mt-24 space-y-8'>
-            <Kicker>// 05 — the pipeline</Kicker>
+            <Kicker>{translate('roadmap.kicker').to(locale)}</Kicker>
 
             <div className='space-y-16'>
               <RoadmapHero />

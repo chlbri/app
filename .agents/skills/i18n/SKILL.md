@@ -270,10 +270,32 @@ Pass `<translation>.config` to `provideTranslation`, not the callable itself:
 invokes it with `dt` and throws (`key.split is not a function`). See
 `references/light-mode.md` for the complete rationale.
 
+### Generate the registry now — mandatory for named machines
+
+Every `create('name', ...)` machine is typed through the generated registry. Run the
+CLI **before** wiring components or running the typechecker:
+
+```bash
+cd <package-with-the-cli>
+pnpm exec i18n-cli generate --cwd src/i18n
+```
+
+Expected output: `[i18n-cli] Written: i18n.gen.ts (1 machine(s))`.
+
+Without this step:
+
+- `create('home', ...)` does not type-check;
+- `translate('hero.title')` loses key and argument checking;
+- a stale registry keeps deleted keys alive.
+
+Re-run after adding or renaming a machine, and after changing keys or parameters.
+Never hand-edit `i18n.gen.ts`. Step 5 covers the full CLI options and package
+scripts.
+
 ## Step 4 — Replace strings in `.tsx`
 
-Import from the composed module (full mode: the machine file; light mode: `quiz.ts`),
-never from an individual locale file.
+The registry from Step 3 must already exist. Import from the composed module (full
+mode: the machine file; light mode: `quiz.ts`), never from an individual locale file.
 
 Minimal, fully typed usage:
 
@@ -306,10 +328,15 @@ Rules:
 - Rich text with links/`<strong>` cannot be one translated string: split at the
   element boundary into keys around the element, or keep the markup and translate the
   fragments. Never inject HTML.
-- If the app already has a locale provider/hook, use it. Do not add a second one.
+- If the app already has a locale provider/hook, use it. Do not add a second one. In
+  a `@bemedev/app` project, prefer a locale **state machine** and a `useLocale` hook
+  over a React context provider; see `references/react.md` for both shapes.
   Otherwise, copy the minimal provider from `references/react.md`.
 
-## Step 5 — Generate the registry
+## Step 5 — Registry generation reference
+
+Step 3 already generated the registry. Use this section for the full CLI options and
+to add reusable scripts.
 
 Add scripts to the **package that owns the `.tsx` files** (the one with
 `@bemedev/i18n-cli` in its devDependencies), not necessarily the monorepo root:

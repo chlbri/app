@@ -154,16 +154,40 @@ translation workflow, prefer `--light`, which makes missing keys a compile error
 
 ## CLI
 
+A named machine (`create('quiz', ...)`) is typed through the generated registry. The
+CLI must run **before** any component imports `translate` or the typechecker runs:
+
 ```bash
-i18n-cli generate --cwd src/i18n
+cd <package-with-the-cli>
+pnpm exec i18n-cli generate --cwd src/i18n
 ```
+
+Expected output:
+
+```text
+[i18n-cli] Written: i18n.gen.ts (1 machine(s))
+```
+
+If the CLI reports `0 machine(s)` or writes nothing, `--cwd` points at the wrong
+folder, or the machine was not written as `create('name', ...)`.
 
 Only the base config of `create('quiz', ...)` is registered; the `provideTranslation`
 chain is ignored by the extractor. That is expected: the registry describes the
 key/parameter shape, which is identical across locales.
 
+Order of operations for a new page:
+
+1. Write `page.i18n.ts` (base config + every locale).
+2. Run `i18n-cli generate --cwd src/i18n`.
+3. Wire `translate(key, args).to(locale)` into the `.tsx` files.
+4. Run the typechecker.
+
+Re-run step 2 after changing keys or parameters; a stale `i18n.gen.ts` keeps deleted
+keys alive and rejects new ones.
+
 The named `create` call only type-checks after `i18n.gen.ts` exists and is included
-in the program. On first setup: write the machine, run the CLI, then typecheck.
+in the program. On first setup: write the machine, run the CLI, then typecheck. The
+same applies after renaming the machine or changing a key/parameter.
 
 ## Checklist
 

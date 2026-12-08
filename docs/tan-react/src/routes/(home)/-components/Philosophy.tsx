@@ -1,33 +1,38 @@
 import { cn } from 'cn';
 
+import { translate } from '#/routes/(home)/-i18n/home.i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '#/ui/components/card';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import { PHILOSOPHY } from '../-data';
 import { Kicker } from './Kicker';
 
 export const PhilosophySection: FC = () => {
+  const { locale } = useLocale();
+  const items = translate('philosophy.items').to(locale);
+
   return (
     <section className='space-y-6'>
-      <Kicker>// 01 — the philosophy</Kicker>
+      <Kicker>{translate('philosophy.kicker').to(locale)}</Kicker>
       <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>
-        Three rules the whole family follows
+        {translate('philosophy.title').to(locale)}
       </h2>
 
       <div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
         {PHILOSOPHY.map(item => (
-          <Card key={item.title}>
+          <Card key={item.id}>
             <CardHeader>
               <CardTitle className={cn('font-mono text-base', item.accent)}>
-                {item.title}
+                {items[item.id].title}
               </CardTitle>
             </CardHeader>
             <CardContent className='space-y-3'>
               <p className='text-mono-orange-light font-sans text-sm font-semibold'>
-                {item.lead}
+                {items[item.id].lead}
               </p>
               <p className='text-mono-dim font-sans text-sm leading-relaxed'>
-                {item.body}
+                {items[item.id].body}
               </p>
             </CardContent>
           </Card>

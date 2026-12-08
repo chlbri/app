@@ -8,7 +8,8 @@
       "#/*": ["./src/*"],
       "@/*": ["./src/*"],
       "#types": ["./src/ui/components/types.ts"],
-      "content-collections": ["./.content-collections/generated"]
+      "content-collections": ["./.content-collections/generated"],
+      "#locale": ["./src/ui/components/locale.tsx"]
     },
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["vite/client"],

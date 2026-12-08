@@ -2,8 +2,10 @@ import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { Cpu, Repeat, Workflow } from 'lucide-react';
 
+import { translate } from '#/routes/(home)/-i18n/home.i18n';
 import { Badge } from '#/ui/components/badge';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import { ROADMAP_AUTO_DELAY_MS } from '../../-helpers';
@@ -16,6 +18,7 @@ export const RoadmapHero: FC = () => {
 
   useStartMachine(service);
   const hooks = useService(service);
+  const { locale } = useLocale();
 
   return (
     <section className='border-mono-line from-mono-panel to-mono-bg relative overflow-hidden rounded-3xl border bg-linear-to-b p-8 shadow-2xl sm:p-12'>
@@ -25,11 +28,13 @@ export const RoadmapHero: FC = () => {
       <div className='rise-in relative z-10 space-y-6'>
         <div className='flex flex-wrap items-center gap-2'>
           <Badge variant='blue'>
-            <Workflow className='size-3.5' /> live pipeline
+            <Workflow className='size-3.5' />{' '}
+            {translate('roadmap.hero.livePipeline').to(locale)}
           </Badge>
 
           <Badge variant='purple'>
-            <Repeat className='size-3.5' /> auto-advancing
+            <Repeat className='size-3.5' />{' '}
+            {translate('roadmap.hero.autoAdvancing').to(locale)}
           </Badge>
 
           <hooks.Wrapper
@@ -41,29 +46,43 @@ export const RoadmapHero: FC = () => {
             {({ isReady, ticks }) => (
               <Badge variant={isReady ? 'active' : 'secondary'}>
                 <Cpu className='size-3.5' />
-                live machine — {ticks} transition{ticks === 1 ? '' : 's'} observed
+                {translate('roadmap.hero.liveMachine', { count: ticks }).to(locale)}
               </Badge>
             )}
           </hooks.Wrapper>
         </div>
 
         <h2 className='max-w-4xl font-sans text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl'>
-          <span className='text-mono-fg'>From </span>
-          <span className='text-mono-green'>contract</span>
-          <span className='text-mono-fg'> to </span>
-          <span className='text-mono-orange-light'>app</span>
-          <span className='text-mono-fg'>, everything in its place</span>
+          <span className='text-mono-fg'>
+            {translate('roadmap.hero.titleLead').to(locale)}
+          </span>
+          <span className='text-mono-green'>
+            {translate('roadmap.hero.titleContract').to(locale)}
+          </span>
+          <span className='text-mono-fg'>
+            {translate('roadmap.hero.titleTo').to(locale)}
+          </span>
+          <span className='text-mono-orange-light'>
+            {translate('roadmap.hero.titleApp').to(locale)}
+          </span>
+          <span className='text-mono-fg'>
+            {translate('roadmap.hero.titleTail').to(locale)}
+          </span>
         </h2>
 
         <p className='text-mono-dim max-w-2xl font-sans text-base leading-relaxed'>
-          Six stages, one structure. This section does not animate a mockup: the
-          stepper below is a <span className='text-mono-fg'>real sync machine</span>{' '}
-          whose states are the stages, whose{' '}
-          <code className='text-mono-yellow font-mono'>after AUTO</code> transition
-          advances every {ROADMAP_AUTO_DELAY_MS / 1000} seconds, and whose{' '}
+          {translate('roadmap.hero.bodyLead').to(locale)}
+          <span className='text-mono-fg'>
+            {translate('roadmap.hero.realMachine').to(locale)}
+          </span>
+          {translate('roadmap.hero.bodyAfterMachine').to(locale)}
+          <code className='text-mono-yellow font-mono'>after AUTO</code>
+          {translate('roadmap.hero.bodyAfterAuto', {
+            seconds: ROADMAP_AUTO_DELAY_MS / 1000,
+          }).to(locale)}
           <code className='text-mono-yellow font-mono'>NEXT</code> /{' '}
-          <code className='text-mono-yellow font-mono'>PREV</code> events are bound
-          to the buttons.
+          <code className='text-mono-yellow font-mono'>PREV</code>
+          {translate('roadmap.hero.bodyTail').to(locale)}
         </p>
       </div>
     </section>

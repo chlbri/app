@@ -3,12 +3,15 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 
 import {
   createDocsService,
+  createLocaleService,
   createRoadmapService,
   type RootRouterContext,
 } from '#/docs.services';
+import { LocaleSync } from '#locale';
 
 import Footer from '../ui/components/Footer';
 import Header from '../ui/components/Header';
@@ -47,29 +50,33 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
   context: () => ({
     docsService: createDocsService(),
     roadmapService: createRoadmapService(),
+    localeService: createLocaleService(),
   }),
 
-  shellComponent: ({ children }) => {
-    return (
-      <html lang='en' suppressHydrationWarning>
-        <head>
-          <HeadContent />
-        </head>
-        <body className='bg-mono-bg text-mono-fg selection:bg-mono-orange-light/30 selection:text-mono-fg flex min-h-screen flex-col font-sans antialiased'>
-          <a href='#main-content' className='skip-link'>
-            Skip to content
-          </a>
-          <Header />
-          <main id='main-content' tabIndex={-1} className='flex flex-1 flex-col'>
-            {children}
-          </main>
-          <Footer />
-          <Scripts />
-        </body>
-      </html>
-    );
-  },
+  shellComponent: RootShell,
 });
+
+function RootShell({ children }: { children: ReactNode }) {
+  return (
+    <html lang='en' suppressHydrationWarning>
+      <head>
+        <HeadContent />
+      </head>
+      <body className='bg-mono-bg text-mono-fg selection:bg-mono-orange-light/30 selection:text-mono-fg flex min-h-screen flex-col font-sans antialiased'>
+        <LocaleSync />
+        <a href='#main-content' className='skip-link'>
+          Skip to content
+        </a>
+        <Header />
+        <main id='main-content' tabIndex={-1} className='flex flex-1 flex-col'>
+          {children}
+        </main>
+        <Footer />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
 
 declare module '@tanstack/router-core' {
   interface StaticDataRouteOption {

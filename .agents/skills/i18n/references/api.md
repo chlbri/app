@@ -372,7 +372,11 @@ typing only and are `undefined` at runtime. Do not use them in application code;
 
 ## Quick gotcha list
 
-1. Named machines need the generated registry before they type-check.
+A named machine only type-checks after `i18n-cli generate` has written its registry
+entry. Write the machine, run the CLI, then wire `translate` and typecheck.
+
+1. `i18n.gen.ts` must be in the TypeScript program; otherwise the module augmentation
+   never applies and named keys are `string`.
 2. `translation.fromMachine<typeof namedMachine>` degrades to `never`; use the
    exported `Machine` alias.
 3. Pass `.config` to `provideTranslation`, not the translator callable.
