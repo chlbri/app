@@ -20,6 +20,7 @@
     "@bemedev/app": "workspace:^",
     "@bemedev/app-reactjs": "workspace:^",
     "@bemedev/hook-wrapper": "catalog:",
+    "@bemedev/i18n": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@tanstack/react-devtools": "catalog:",
     "@tanstack/react-router": "catalog:",
@@ -39,6 +40,7 @@
     "@bemedev/typings": "catalog:"
   },
   "devDependencies": {
+    "@bemedev/i18n-cli": "catalog:",
     "@content-collections/core": "catalog:",
     "@content-collections/markdown": "catalog:",
     "@content-collections/vite": "catalog:",

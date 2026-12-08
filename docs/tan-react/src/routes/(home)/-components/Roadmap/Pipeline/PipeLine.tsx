@@ -10,7 +10,7 @@ import type { FC } from '#types';
 
 import { ROADMAP_STAGES, STAGE_ARC, STAGES, type StageName } from '../../../-data';
 import { ROADMAP_AUTO_DELAY_MS, stageAngle, stagePosition } from '../../../-helpers';
-import { InspectorCell } from './InpectorCell';
+import { InspectorCell } from './InspectorCell';
 import { useHooks } from './Pipeline.hooks';
 
 export const Pipeline: FC = () => {
