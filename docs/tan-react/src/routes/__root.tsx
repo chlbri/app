@@ -3,7 +3,6 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from '@tanstack/react-router';
-import { useEffect } from 'react';
 
 import {
   createDocsService,
@@ -11,9 +10,8 @@ import {
   createRoadmapService,
   type RootRouterContext,
 } from '#/docs.services';
-import { LOCALE_CHANGE } from '#/machines/locale';
 import { useStartMachine } from '#/ui/helpers';
-import { readStoredLocale } from '#locale';
+import { readLocaleCookie } from '#locale';
 
 import Footer from '../ui/components/Footer';
 import Header from '../ui/components/Header';
@@ -52,23 +50,15 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
   context: () => ({
     docsService: createDocsService(),
     roadmapService: createRoadmapService(),
-    localeService: createLocaleService(),
+    localeService: createLocaleService(readLocaleCookie()),
   }),
 
   shellComponent: ({ children }) => {
     const service = Route.useRouteContext({ select: s => s.localeService });
     useStartMachine(service);
 
-    useEffect(() => {
-      const payload = readStoredLocale();
-
-      if (payload !== service.context) {
-        service.send({ type: LOCALE_CHANGE, payload });
-      }
-    }, [service]);
-
     return (
-      <html suppressHydrationWarning>
+      <html lang={service.context} suppressHydrationWarning>
         <head>
           <HeadContent />
         </head>

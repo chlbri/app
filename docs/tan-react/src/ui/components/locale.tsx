@@ -1,6 +1,8 @@
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
-import { useCallback, useEffect } from 'react';
+import { createIsomorphicFn } from '@tanstack/react-start';
+import { getCookie } from '@tanstack/react-start/server';
+import { useCallback } from 'react';
 
 import {
   DEFAULT_LOCALE,
@@ -30,6 +32,19 @@ export const readStoredLocale = (): Locale => {
 
   return isLocale(value) ? value : DEFAULT_LOCALE;
 };
+
+/**
+ * Reads the persisted locale in both environments.
+ *
+ * On the server the browser sends the cookie as a request header; on the client
+ * it is read from `document.cookie`.
+ */
+export const readLocaleCookie = createIsomorphicFn()
+  .server((): Locale => {
+    const value = getCookie('locale');
+    return isLocale(value) ? value : DEFAULT_LOCALE;
+  })
+  .client((): Locale => readStoredLocale());
 
 /** Current locale and the event that switches it, read from `localeMachine`. */
 export const useLocale = () => {
@@ -66,13 +81,6 @@ export const LocaleSync = () => {
   });
 
   useStartMachine(service);
-
-  useEffect(() => {
-    const stored = readStoredLocale();
-    if (stored !== service.context)
-      service.send({ type: LOCALE_CHANGE, payload: stored });
-  }, [service]);
-
   return null;
 };
 

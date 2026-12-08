@@ -1,7 +1,7 @@
 import { interpret } from '@bemedev/app';
 
 import { docsMachine } from './machines/docs';
-import { DEFAULT_LOCALE, localeMachine } from './machines/locale';
+import { DEFAULT_LOCALE, localeMachine, type Locale } from './machines/locale';
 import { roadmapMachine } from './machines/roadmap';
 
 export const createDocsService = () =>
@@ -10,8 +10,8 @@ export const createDocsService = () =>
 export const createRoadmapService = () =>
   interpret(roadmapMachine, { context: { ticks: 0 } });
 
-export const createLocaleService = () =>
-  interpret(localeMachine, { context: DEFAULT_LOCALE });
+export const createLocaleService = (locale: Locale = DEFAULT_LOCALE) =>
+  interpret(localeMachine, { context: locale });
 
 export type RootRouterContext = {
   docsService?: ReturnType<typeof createDocsService>;
