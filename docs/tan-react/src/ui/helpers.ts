@@ -1,3 +1,4 @@
+import { useRouter } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 /**
@@ -23,4 +24,10 @@ export const useStartMachine = (service: ManagedService) => {
     service.start();
     return service.stop;
   }, [service]);
+};
+
+export const usePathStartWith = (...values: string[]) => {
+  const router = useRouter();
+  const path = router.latestLocation.pathname;
+  return values.some(v => path.startsWith(v));
 };
