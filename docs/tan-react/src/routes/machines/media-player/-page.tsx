@@ -12,7 +12,9 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import { translate } from '#/routes/machines/-i18n/machine-media-player.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { MediaPlayerService } from './-service';
@@ -63,6 +65,7 @@ type TrackProgressProps = { value: string; track: number };
  * rewinds it.
  */
 const TrackProgress: FC<TrackProgressProps> = ({ value, track }) => {
+  const { locale } = useLocale();
   const duration = trackAt(track).duration;
   const playing = value === 'playing';
   const stopped = value === 'stopped';
@@ -93,8 +96,13 @@ const TrackProgress: FC<TrackProgressProps> = ({ value, track }) => {
   }, [playing, duration]);
 
   const progress = duration > 0 ? (elapsed / duration) * 100 : 0;
-  const label =
-    value === 'playing' ? '›› rolling' : value === 'paused' ? '‖ held' : '■ stopped';
+  const label = translate(
+    value === 'playing'
+      ? 'progress.rolling'
+      : value === 'paused'
+        ? 'progress.held'
+        : 'progress.stopped',
+  ).to(locale);
 
   return (
     <>
@@ -127,6 +135,7 @@ const TrackProgress: FC<TrackProgressProps> = ({ value, track }) => {
 export const MediaPlayerPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -145,17 +154,13 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-purple inline-flex items-center gap-2 font-mono text-xs text-[#8f82a3] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('common.allMachines').to(locale)}
             </Link>
             <Wrapper selector={s => String(s.value)}>
               {value => (
                 <span className='text-2xs rounded-full border border-[#38294c] bg-[#160f21] px-3 py-1 font-mono tracking-widest text-[#c0aee0] uppercase'>
-                  transport ·{' '}
-                  {value === 'playing'
-                    ? 'playing'
-                    : value === 'paused'
-                      ? 'paused'
-                      : 'stopped'}
+                  {translate('header.transport', { state: value }).to(locale)}
                 </span>
               )}
             </Wrapper>
@@ -163,12 +168,14 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
 
           <header className='mt-10'>
             <p className='text-mono-purple font-mono text-xs tracking-[0.3em] uppercase'>
-              // now spinning
+              {translate('hero.kicker').to(locale)}
             </p>
             <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
-              Music is context.
+              {translate('hero.titleLead').to(locale)}
               <br />
-              <span className='text-mono-purple'>Playing is a state.</span>
+              <span className='text-mono-purple'>
+                {translate('hero.titleAccent').to(locale)}
+              </span>
             </h1>
           </header>
 
@@ -203,7 +210,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                         )}
                       </Wrapper>
                       <p className='text-2xs absolute bottom-6 left-6 font-mono tracking-[0.3em] text-white/60 uppercase'>
-                        side a · 33 ⅓
+                        {translate('art.side').to(locale)}
                       </p>
                     </div>
                   </div>
@@ -266,7 +273,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                 <div className='mt-6 flex items-center justify-center gap-4'>
                   <button
                     type='button'
-                    aria-label='Previous track'
+                    aria-label={translate('controls.previous').to(locale)}
                     onClick={() => service.send('PREV_TRACK')}
                     className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#38294c] text-[#c0aee0] transition hover:bg-[#1d1529]'
                   >
@@ -276,7 +283,9 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                     {playing => (
                       <button
                         type='button'
-                        aria-label={playing ? 'Pause' : 'Play'}
+                        aria-label={translate(
+                          playing ? 'controls.pause' : 'controls.play',
+                        ).to(locale)}
                         onClick={() => service.send(playing ? 'PAUSE' : 'PLAY')}
                         className='bg-mono-purple shadow-mono-purple/30 flex h-16 w-16 cursor-pointer items-center justify-center rounded-full text-[#0a0710] shadow-lg transition hover:bg-[#c2a0ff]'
                       >
@@ -290,7 +299,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                   </Wrapper>
                   <button
                     type='button'
-                    aria-label='Stop'
+                    aria-label={translate('controls.stop').to(locale)}
                     onClick={() => service.send('STOP')}
                     className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#38294c] text-[#c0aee0] transition hover:bg-[#1d1529]'
                   >
@@ -298,7 +307,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                   </button>
                   <button
                     type='button'
-                    aria-label='Next track'
+                    aria-label={translate('controls.next').to(locale)}
                     onClick={() => service.send('NEXT_TRACK')}
                     className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#38294c] text-[#c0aee0] transition hover:bg-[#1d1529]'
                   >
@@ -309,7 +318,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                 <div className='mt-5 flex items-center justify-between rounded-xl border border-[#38294c] bg-[#0f0a16] px-4 py-3'>
                   <button
                     type='button'
-                    aria-label='Volume down'
+                    aria-label={translate('controls.volumeDown').to(locale)}
                     onClick={() => service.send('VOLUME_DOWN')}
                     className='cursor-pointer text-[#8f82a3] transition hover:text-[#f5eefc]'
                   >
@@ -338,7 +347,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                   </Wrapper>
                   <button
                     type='button'
-                    aria-label='Volume up'
+                    aria-label={translate('controls.volumeUp').to(locale)}
                     onClick={() => service.send('VOLUME_UP')}
                     className='cursor-pointer text-[#8f82a3] transition hover:text-[#f5eefc]'
                   >
@@ -350,7 +359,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
               <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
                 <div className='rounded-2xl border border-[#38294c] bg-[#140e1e] p-4'>
                   <p className='text-2xs font-mono tracking-widest text-[#8f82a3] uppercase'>
-                    plays started
+                    {translate('stats.plays').to(locale)}
                   </p>
                   <Wrapper selector={s => s.context.plays}>
                     {plays => (
@@ -362,7 +371,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                 </div>
                 <div className='rounded-2xl border border-[#38294c] bg-[#140e1e] p-4'>
                   <p className='text-2xs font-mono tracking-widest text-[#8f82a3] uppercase'>
-                    last event
+                    {translate('stats.lastEvent').to(locale)}
                   </p>
                   <Wrapper selector={s => s.context.message}>
                     {message => (

@@ -10,7 +10,9 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-wizard.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { WizardService } from './-service';
@@ -26,10 +28,10 @@ type Props = { service: WizardService };
  * Steps displayed in the progress rail, in the order the machine walks them.
  */
 const STEPS = [
-  { key: 'step1', label: 'Identity' },
-  { key: 'step2', label: 'Contact' },
-  { key: 'step3', label: 'Role' },
-  { key: 'review', label: 'Review' },
+  { key: 'step1' },
+  { key: 'step2' },
+  { key: 'step3' },
+  { key: 'review' },
 ] as const;
 
 /**
@@ -44,6 +46,14 @@ const STEPS = [
 export const WizardPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
+
+  const stepLabels = {
+    step1: translate('steps.identity').to(locale),
+    step2: translate('steps.contact').to(locale),
+    step3: translate('steps.role').to(locale),
+    review: translate('steps.review').to(locale),
+  };
 
   return (
     <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#141a1f] text-[#edf3f7]'>
@@ -62,32 +72,35 @@ export const WizardPage: FC<Props> = ({ service }) => {
             to='/machines'
             className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#8097a3] transition-colors'
           >
-            <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            <ArrowLeft className='h-3.5 w-3.5' />{' '}
+            {translate('common.allMachines').to(locale)}
           </Link>
           <span className='text-2xs rounded-full border border-[#2b3a43] bg-[#182229] px-3 py-1 font-mono tracking-widest text-[#a9c0ca] uppercase'>
-            step is a state · NEXT is guarded
+            {translate('hero.badge').to(locale)}
           </span>
         </div>
 
         <header className='mt-10 max-w-3xl'>
           <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
-            // profile onboarding
+            {translate('hero.kicker').to(locale)}
           </p>
           <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
-            A form that
+            {translate('hero.titleLead').to(locale)}
             <br />
-            <span className='text-mono-cyan'>cannot skip</span> ahead.
+            <span className='text-mono-cyan'>
+              {translate('hero.titleEmphasis').to(locale)}
+            </span>
+            {translate('hero.titleTail').to(locale)}
           </h1>
           <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#a9c0ca]'>
-            Each step is a state, each validator is a guard. The machine refuses NEXT
-            until the active step is valid — the disabled button is only a hint.
+            {translate('hero.description').to(locale)}
           </p>
         </header>
 
         <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[0.9fr_1.1fr]'>
           <div className='rounded-2xl border border-[#2b3a43] bg-[#182229] p-5'>
             <p className='text-2xs font-mono tracking-widest text-[#8097a3] uppercase'>
-              progress
+              {translate('progress.title').to(locale)}
             </p>
             <Wrapper
               selector={({ value }) => {
@@ -133,11 +146,11 @@ export const WizardPage: FC<Props> = ({ service }) => {
                               : 'font-sans text-sm text-[#a9c0ca]'
                           }
                         >
-                          {step.label}
+                          {stepLabels[step.key]}
                         </span>
                         {active ? (
                           <span className='text-3xs text-mono-cyan ml-auto font-mono'>
-                            current
+                            {translate('progress.current').to(locale)}
                           </span>
                         ) : null}
                       </div>
@@ -149,7 +162,8 @@ export const WizardPage: FC<Props> = ({ service }) => {
 
             <div className='mt-5 rounded-xl border border-[#2b3a43] bg-[#141a1f] p-4'>
               <div className='text-2xs flex items-center gap-2 font-mono text-[#8097a3] uppercase'>
-                <ShieldCheck className='text-mono-green h-4 w-4' /> guards
+                <ShieldCheck className='text-mono-green h-4 w-4' />{' '}
+                {translate('guards.title').to(locale)}
               </div>
               <Wrapper
                 selector={({ context }) => ({
@@ -173,7 +187,9 @@ export const WizardPage: FC<Props> = ({ service }) => {
                         <span
                           className={valid ? 'text-mono-green' : 'text-mono-red'}
                         >
-                          {valid ? 'pass' : 'block'}
+                          {translate(valid ? 'guards.pass' : 'guards.block').to(
+                            locale,
+                          )}
                         </span>
                       </li>
                     ))}
@@ -193,7 +209,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                   onboarding.md
                 </p>
                 <h2 className='mt-1 font-sans text-2xl font-bold tracking-tight'>
-                  Tell us about you
+                  {translate('form.title').to(locale)}
                 </h2>
               </div>
               <ClipboardCheck className='h-6 w-6 text-[#3f7a54]' />
@@ -205,7 +221,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                   <div className='py-12 text-center'>
                     <Sparkles className='mx-auto h-10 w-10 text-[#c98b58]' />
                     <p className='mt-4 font-sans text-2xl font-bold'>
-                      Profile submitted
+                      {translate('form.submittedTitle').to(locale)}
                     </p>
                     <Wrapper selector={s => s.context.submittedAt}>
                       {submittedAt => (
@@ -215,15 +231,15 @@ export const WizardPage: FC<Props> = ({ service }) => {
                       )}
                     </Wrapper>
                     <p className='mx-auto mt-3 max-w-sm font-sans text-sm leading-relaxed text-[#5d675f]'>
-                      The machine reached its terminal state. A reset returns to step
-                      one and clears every context field through assign.
+                      {translate('form.submittedBody').to(locale)}
                     </p>
                     <button
                       type='button'
                       onClick={() => service.send('RESET')}
                       className='mt-6 inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#1f2a30] px-4 py-2.5 font-mono text-xs text-[#fbf8f1] transition hover:bg-[#34444d]'
                     >
-                      <RotateCcw className='h-4 w-4' /> START OVER
+                      <RotateCcw className='h-4 w-4' />{' '}
+                      {translate('form.startOver').to(locale)}
                     </button>
                   </div>
                 ) : (
@@ -239,7 +255,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                           visible ? (
                             <label className='block'>
                               <span className='text-2xs font-mono tracking-widest text-[#6b6f68] uppercase'>
-                                your name
+                                {translate('fields.name').to(locale)}
                               </span>
                               <input
                                 name='name'
@@ -256,7 +272,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                                 placeholder='Bri'
                               />
                               <span className='text-3xs mt-1 block font-mono text-[#6f6b60]'>
-                                at least two characters
+                                {translate('fields.nameHint').to(locale)}
                               </span>
                             </label>
                           ) : null
@@ -273,7 +289,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                           visible ? (
                             <label className='block'>
                               <span className='text-2xs font-mono tracking-widest text-[#6b6f68] uppercase'>
-                                email
+                                {translate('fields.email').to(locale)}
                               </span>
                               <input
                                 name='email'
@@ -292,7 +308,7 @@ export const WizardPage: FC<Props> = ({ service }) => {
                                 placeholder='bri@beme.dev'
                               />
                               <span className='text-3xs mt-1 block font-mono text-[#6f6b60]'>
-                                a valid email address
+                                {translate('fields.emailHint').to(locale)}
                               </span>
                             </label>
                           ) : null
@@ -309,30 +325,32 @@ export const WizardPage: FC<Props> = ({ service }) => {
                           visible ? (
                             <div>
                               <span className='text-2xs font-mono tracking-widest text-[#6b6f68] uppercase'>
-                                role
+                                {translate('fields.role').to(locale)}
                               </span>
                               <div className='mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3'>
-                                {['Architect', 'Developer', 'Curious'].map(
-                                  option => (
-                                    <button
-                                      key={option}
-                                      type='button'
-                                      onClick={() =>
-                                        service.send({
-                                          type: 'SET_ROLE',
-                                          payload: option,
-                                        })
-                                      }
-                                      className={`cursor-pointer rounded-lg border px-3 py-3 font-sans text-sm transition ${
-                                        role === option
-                                          ? 'border-[#3f7a54] bg-[#e4efe6] font-semibold text-[#1f2a30]'
-                                          : 'border-[#857e6c] bg-white text-[#5d675f] hover:border-[#b9b3a3]'
-                                      }`}
-                                    >
-                                      {option}
-                                    </button>
-                                  ),
-                                )}
+                                {[
+                                  translate('roles.architect').to(locale),
+                                  translate('roles.developer').to(locale),
+                                  translate('roles.curious').to(locale),
+                                ].map(option => (
+                                  <button
+                                    key={option}
+                                    type='button'
+                                    onClick={() =>
+                                      service.send({
+                                        type: 'SET_ROLE',
+                                        payload: option,
+                                      })
+                                    }
+                                    className={`cursor-pointer rounded-lg border px-3 py-3 font-sans text-sm transition ${
+                                      role === option
+                                        ? 'border-[#3f7a54] bg-[#e4efe6] font-semibold text-[#1f2a30]'
+                                        : 'border-[#857e6c] bg-white text-[#5d675f] hover:border-[#b9b3a3]'
+                                    }`}
+                                  >
+                                    {option}
+                                  </button>
+                                ))}
                               </div>
                             </div>
                           ) : null
@@ -353,19 +371,19 @@ export const WizardPage: FC<Props> = ({ service }) => {
                             <dl className='space-y-3 text-sm'>
                               <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
                                 <dt className='text-2xs font-mono text-[#6b6f68] uppercase'>
-                                  name
+                                  {translate('review.name').to(locale)}
                                 </dt>
                                 <dd className='font-medium'>{name || '—'}</dd>
                               </div>
                               <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
                                 <dt className='text-2xs font-mono text-[#6b6f68] uppercase'>
-                                  email
+                                  {translate('review.email').to(locale)}
                                 </dt>
                                 <dd className='font-medium'>{email || '—'}</dd>
                               </div>
                               <div className='flex justify-between border-b border-[#e5e0d3] pb-2'>
                                 <dt className='text-2xs font-mono text-[#6b6f68] uppercase'>
-                                  role
+                                  {translate('review.role').to(locale)}
                                 </dt>
                                 <dd className='font-medium'>{role || '—'}</dd>
                               </div>
@@ -418,7 +436,8 @@ export const WizardPage: FC<Props> = ({ service }) => {
                       onClick={() => service.send('RESET')}
                       className='text-2xs mt-2 inline-flex cursor-pointer items-center gap-2 font-mono text-[#6f6b60] hover:text-[#5d675f]'
                     >
-                      <RotateCcw className='h-3 w-3' /> reset form
+                      <RotateCcw className='h-3 w-3' />{' '}
+                      {translate('form.reset').to(locale)}
                     </button>
                   </>
                 )

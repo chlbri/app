@@ -12,7 +12,9 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 
+import { translate } from '#/routes/machines/-i18n/machine-auth.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { AuthService } from './-service';
@@ -34,6 +36,7 @@ type Props = { service: AuthService };
  */
 export const AuthPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
+  const { locale } = useLocale();
   const { Wrapper } = useService(service);
 
   const [input, setInput] = useState('bri@beme.dev');
@@ -55,27 +58,34 @@ export const AuthPage: FC<Props> = ({ service }) => {
             to='/machines'
             className='hover:text-mono-purple inline-flex items-center gap-2 font-mono text-xs text-[#8b83a3] transition-colors'
           >
-            <ArrowLeft className='h-3.5 w-3.5' /> All machines
+            <ArrowLeft className='h-3.5 w-3.5' />{' '}
+            {translate('nav.allMachines').to(locale)}
           </Link>
           <span className='text-2xs rounded-full border border-[#3b2e55] bg-[#171225] px-3 py-1 font-mono tracking-widest text-[#b9a8e6] uppercase'>
-            session · route context
+            {translate('hero.badge').to(locale)}
           </span>
         </div>
 
         <div className='mt-10 grid grid-cols-1 gap-8 lg:grid-cols-[0.95fr_1.05fr]'>
           <div className='flex flex-col justify-center'>
             <p className='text-mono-purple font-mono text-xs tracking-[0.3em] uppercase'>
-              // sign-in protocol
+              {translate('hero.kicker').to(locale)}
             </p>
             <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-6xl'>
-              Waiting is
-              <br />a <span className='text-mono-purple'>state</span>.
+              {translate('hero.titleLead').to(locale)}
+              <br />
+              {translate('hero.titleArticle').to(locale)}
+              <span className='text-mono-purple'>
+                {translate('hero.titleState').to(locale)}
+              </span>
+              {translate('hero.titleTail').to(locale)}
             </h1>
             <p className='mt-4 max-w-lg font-sans text-sm leading-relaxed text-[#a39ab8]'>
-              The page does not own a{' '}
-              <code className='text-mono-yellow font-mono'>loading</code> flag. It
-              enters <code className='text-mono-yellow font-mono'>signingIn</code>{' '}
-              and waits for the network to send exactly one outcome.
+              {translate('hero.bodyLead').to(locale)}
+              <code className='text-mono-yellow font-mono'>loading</code>
+              {translate('hero.bodyMiddle').to(locale)}
+              <code className='text-mono-yellow font-mono'>signingIn</code>
+              {translate('hero.bodyTail').to(locale)}
             </p>
 
             <form
@@ -89,7 +99,7 @@ export const AuthPage: FC<Props> = ({ service }) => {
                 htmlFor='auth-email'
                 className='text-2xs font-mono tracking-widest text-[#8b83a3] uppercase'
               >
-                email
+                {translate('hero.emailLabel').to(locale)}
               </label>
               <Wrapper selector={s => String(s.value) !== 'signedOut'}>
                 {disabled => (
@@ -114,7 +124,8 @@ export const AuthPage: FC<Props> = ({ service }) => {
                     disabled={disabled || input.trim() === ''}
                     className='bg-mono-purple mt-3 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl py-3 font-sans text-sm font-bold text-[#0b0912] transition hover:bg-[#c2a0ff] disabled:cursor-not-allowed disabled:opacity-40'
                   >
-                    <KeyRound className='h-4 w-4' /> Start login
+                    <KeyRound className='h-4 w-4' />{' '}
+                    {translate('hero.startLogin').to(locale)}
                   </button>
                 )}
               </Wrapper>
@@ -156,7 +167,7 @@ export const AuthPage: FC<Props> = ({ service }) => {
                 {signedIn =>
                   signedIn ? (
                     <p className='text-mono-green mt-3'>
-                      token: 4f1c…9a2e · expires in 3600s
+                      {translate('session.tokenExpiry').to(locale)}
                     </p>
                   ) : null
                 }
@@ -169,7 +180,9 @@ export const AuthPage: FC<Props> = ({ service }) => {
               >
                 {({ error, attempts }) =>
                   error ? (
-                    <p className='text-mono-red mt-3'>attempt {attempts}/3</p>
+                    <p className='text-mono-red mt-3'>
+                      {translate('session.attempt', { count: attempts }).to(locale)}
+                    </p>
                   ) : null
                 }
               </Wrapper>
@@ -184,7 +197,8 @@ export const AuthPage: FC<Props> = ({ service }) => {
                     onClick={() => service.send('SUCCESS')}
                     className='border-mono-green/40 bg-mono-green/10 text-mono-green hover:bg-mono-green/20 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
                   >
-                    <CheckCircle2 className='h-4 w-4' /> SUCCESS
+                    <CheckCircle2 className='h-4 w-4' />{' '}
+                    {translate('actions.success').to(locale)}
                   </button>
                 )}
               </Wrapper>
@@ -196,7 +210,8 @@ export const AuthPage: FC<Props> = ({ service }) => {
                     onClick={() => service.send('FAILURE')}
                     className='border-mono-red/40 bg-mono-red/10 text-mono-red hover:bg-mono-red/20 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
                   >
-                    <XCircle className='h-4 w-4' /> FAILURE
+                    <XCircle className='h-4 w-4' />{' '}
+                    {translate('actions.failure').to(locale)}
                   </button>
                 )}
               </Wrapper>
@@ -216,7 +231,8 @@ export const AuthPage: FC<Props> = ({ service }) => {
                     onClick={() => service.send('RETRY')}
                     className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#7b6aa6] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428] disabled:cursor-not-allowed disabled:opacity-30'
                   >
-                    <RotateCcw className='h-4 w-4' /> RETRY
+                    <RotateCcw className='h-4 w-4' />{' '}
+                    {translate('actions.retry').to(locale)}
                   </button>
                 )}
               </Wrapper>
@@ -228,7 +244,9 @@ export const AuthPage: FC<Props> = ({ service }) => {
                     className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#7b6aa6] py-2.5 font-mono text-xs text-[#b9a8e6] transition hover:bg-[#1a1428]'
                   >
                     <LogOut className='h-4 w-4' />
-                    {signedIn ? 'LOGOUT' : 'CANCEL'}
+                    {signedIn
+                      ? translate('actions.logout').to(locale)
+                      : translate('actions.cancel').to(locale)}
                   </button>
                 )}
               </Wrapper>
@@ -237,10 +255,11 @@ export const AuthPage: FC<Props> = ({ service }) => {
             <div className='mt-4 flex items-start gap-2 rounded-xl border border-[#3b2e55] bg-[#171225] p-3'>
               <ShieldAlert className='text-mono-yellow mt-0.5 h-4 w-4 shrink-0' />
               <p className='font-sans text-xs leading-relaxed text-[#a39ab8]'>
-                Nobody is talking to a server here. The{' '}
-                <code className='text-mono-yellow font-mono'>SUCCESS</code> and{' '}
-                <code className='text-mono-yellow font-mono'>FAILURE</code> buttons
-                stand in for external events; the machine cannot tell the difference.
+                {translate('note.lead').to(locale)}
+                <code className='text-mono-yellow font-mono'>SUCCESS</code>
+                {translate('note.middle').to(locale)}
+                <code className='text-mono-yellow font-mono'>FAILURE</code>
+                {translate('note.tail').to(locale)}
               </p>
             </div>
           </div>

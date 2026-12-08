@@ -8,7 +8,9 @@ import {
   RotateCcw,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-elevator.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { ElevatorService } from './-service';
@@ -31,6 +33,7 @@ const FLOORS = [5, 4, 3, 2, 1] as const;
 export const ElevatorPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -49,32 +52,35 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#6f8f9a] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('nav.allMachines').to(locale)}
             </Link>
             <span className='text-2xs rounded-full border border-[#28414b] bg-[#101a1e] px-3 py-1 font-mono tracking-widest text-[#8db4c2] uppercase'>
-              direction is a state
+              {translate('header.badge').to(locale)}
             </span>
           </div>
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
-                // shaft b · 5 floors
+                {translate('hero.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-6xl'>
-                Up, down,
+                {translate('hero.titleLead').to(locale)}
                 <br />
-                <span className='text-mono-cyan'>or doors.</span>
+                <span className='text-mono-cyan'>
+                  {translate('hero.titleAccent').to(locale)}
+                </span>
               </h1>
               <p className='mt-3 max-w-lg font-sans text-sm leading-relaxed text-[#8db4c2]'>
-                A cabin is never &ldquo;moving and waiting&rdquo;. Calls retarget the
-                current trip, arrivals are delayed transitions, and an emergency
-                freezes the whole shaft.
+                {translate('hero.description').to(locale)}
               </p>
             </div>
             <div className='grid grid-cols-3 gap-2 text-center'>
               <div className='border border-[#28414b] bg-[#101a1e] px-3 py-2'>
-                <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>floor</p>
+                <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>
+                  {translate('stats.floor').to(locale)}
+                </p>
                 <Wrapper selector={s => s.context.floor}>
                   {floor => (
                     <p className='text-mono-cyan font-mono text-2xl font-bold'>
@@ -84,7 +90,9 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                 </Wrapper>
               </div>
               <div className='border border-[#28414b] bg-[#101a1e] px-3 py-2'>
-                <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>target</p>
+                <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>
+                  {translate('stats.target').to(locale)}
+                </p>
                 <Wrapper selector={s => s.context.target}>
                   {target => (
                     <p className='text-mono-yellow font-mono text-2xl font-bold'>
@@ -94,7 +102,9 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                 </Wrapper>
               </div>
               <div className='border border-[#28414b] bg-[#101a1e] px-3 py-2'>
-                <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>trips</p>
+                <p className='text-2xs font-mono text-[#6f8f9a] uppercase'>
+                  {translate('stats.trips').to(locale)}
+                </p>
                 <Wrapper selector={s => s.context.trips}>
                   {trips => (
                     <p className='text-mono-green font-mono text-2xl font-bold'>
@@ -121,7 +131,8 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                     </span>
                     <span className='h-px flex-1 bg-[#1a2c33]' />
                     <span className='text-2xs mr-3 font-mono text-[#6f8f9a]'>
-                      FL{value}
+                      {translate('shaft.floorShort').to(locale)}
+                      {value}
                     </span>
                   </div>
                 ))}
@@ -161,7 +172,13 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                             )}
                           </Wrapper>
                           <Wrapper selector={s => String(s.value) === 'doorsOpen'}>
-                            {open => <span>{open ? 'OPEN' : 'CABIN'}</span>}
+                            {open => (
+                              <span>
+                                {translate(open ? 'shaft.open' : 'shaft.cabin').to(
+                                  locale,
+                                )}
+                              </span>
+                            )}
                           </Wrapper>
                         </div>
                         <Wrapper selector={s => String(s.value) === 'doorsOpen'}>
@@ -183,7 +200,7 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                               />
                               {open ? (
                                 <span className='text-2xs text-mono-green absolute inset-0 flex items-center justify-center font-mono tracking-widest'>
-                                  DOORS OPEN
+                                  {translate('shaft.doorsOpen').to(locale)}
                                 </span>
                               ) : null}
                             </div>
@@ -215,7 +232,13 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                       ) : (
                         <span className='bg-mono-cyan h-1.5 w-1.5 rounded-full' />
                       )}
-                      {direction}
+                      {translate(
+                        direction === 'up'
+                          ? 'direction.up'
+                          : direction === 'down'
+                            ? 'direction.down'
+                            : 'direction.still',
+                      ).to(locale)}
                     </span>
                   )}
                 </Wrapper>
@@ -228,7 +251,7 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
             <aside className='space-y-4'>
               <div className='rounded-2xl border border-[#28414b] bg-[#0e171b] p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#6f8f9a] uppercase'>
-                  call panel
+                  {translate('panel.title').to(locale)}
                 </p>
                 <Wrapper selector={s => s.context.floor}>
                   {floor => (
@@ -258,14 +281,15 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                     onClick={() => service.send('CLOSE')}
                     className='cursor-pointer rounded-lg border border-[#28414b] py-2.5 font-mono text-xs text-[#9fc5d1] transition hover:bg-[#133039]'
                   >
-                    CLOSE DOORS
+                    {translate('panel.closeDoors').to(locale)}
                   </button>
                   <button
                     type='button'
                     onClick={() => service.send('EMERGENCY')}
                     className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#5c2c35] bg-[#1e0e12] py-2.5 font-mono text-xs transition hover:bg-[#2a141a]'
                   >
-                    <AlertOctagon className='h-4 w-4' /> STOP
+                    <AlertOctagon className='h-4 w-4' />{' '}
+                    {translate('panel.stop').to(locale)}
                   </button>
                 </div>
                 <button
@@ -273,18 +297,17 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                   onClick={() => service.send('RESET')}
                   className='mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#2a4650] py-2.5 font-mono text-xs text-[#8db4c2] transition hover:bg-[#133039]'
                 >
-                  <RotateCcw className='h-4 w-4' /> RESET SERVICE
+                  <RotateCcw className='h-4 w-4' />{' '}
+                  {translate('panel.reset').to(locale)}
                 </button>
               </div>
 
               <div className='rounded-2xl border border-[#28414b] bg-[#0e171b] p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#6f8f9a] uppercase'>
-                  why two moving states
+                  {translate('why.title').to(locale)}
                 </p>
                 <p className='mt-2 font-sans text-sm leading-relaxed text-[#8db4c2]'>
-                  Direction guards read the CALL payload against the current floor.
-                  Same-floor calls open the doors; others start an up or down trip.
-                  The cabin cannot be in both.
+                  {translate('why.body').to(locale)}
                 </p>
               </div>
             </aside>

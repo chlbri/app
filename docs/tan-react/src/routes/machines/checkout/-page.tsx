@@ -11,7 +11,9 @@ import {
   X,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-checkout.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { CheckoutService } from './-service';
@@ -27,26 +29,38 @@ type Props = { service: CheckoutService };
 const STEPS = ['cart', 'shipping', 'payment', 'processing', 'success'] as const;
 
 /**
- * Human-readable labels for each machine state, shown in the tracker and
- * receipt.
+ * Machine states with a human-readable label; other states keep their raw
+ * name in the receipt.
  */
-const LABELS: Record<string, string> = {
-  cart: 'Basket',
-  shipping: 'Shipping',
-  payment: 'Payment',
-  processing: 'Processing',
-  success: 'Success',
-  failed: 'Declined',
-};
+const LABELED = [
+  'cart',
+  'shipping',
+  'payment',
+  'processing',
+  'success',
+  'failed',
+] as const;
+
+type Labeled = (typeof LABELED)[number];
+
+/**
+ * Checks whether a machine state has a translated label.
+ *
+ * @param state - Machine state name.
+ *
+ * @returns `true` when the state belongs to {@linkcode LABELED}.
+ */
+const hasLabel = (state: string): state is Labeled =>
+  (LABELED as readonly string[]).includes(state);
 
 /**
  * Catalog shown on the shelf; each entry's `price` is sent with the `ADD`
- * event.
+ * event and its `id` selects the translated name.
  */
 const PRODUCTS = [
-  { name: 'Field notebook', price: 18 },
-  { name: 'Mechanical pencil', price: 9 },
-  { name: 'Desk lamp', price: 32 },
+  { id: 'notebook', price: 18 },
+  { id: 'pencil', price: 9 },
+  { id: 'lamp', price: 32 },
 ] as const;
 
 /**
@@ -60,7 +74,10 @@ const PRODUCTS = [
  */
 export const CheckoutPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
+  const { locale } = useLocale();
   const { Wrapper } = useService(service);
+  const labels = translate('tracker.labels').to(locale);
+  const products = translate('shelf.products').to(locale);
 
   return (
     <>
@@ -79,31 +96,33 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-green inline-flex items-center gap-2 font-mono text-xs text-[#8da08f] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('nav.allMachines').to(locale)}
             </Link>
             <span className='text-2xs rounded-full border border-[#2e4433] bg-[#152119] px-3 py-1 font-mono tracking-widest text-[#a8c3a9] uppercase'>
-              no skippable holes
+              {translate('hero.badge').to(locale)}
             </span>
           </div>
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <p className='text-mono-green font-mono text-xs tracking-[0.3em] uppercase'>
-                // order desk
+                {translate('hero.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
-                A purchase,
+                {translate('hero.titleLead').to(locale)}
                 <br />
-                <span className='text-mono-green'>in order.</span>
+                <span className='text-mono-green'>
+                  {translate('hero.titleTail').to(locale)}
+                </span>
               </h1>
               <p className='mt-3 max-w-5xl font-sans text-sm leading-relaxed text-[#a8bda9]'>
-                Every step exists only after the previous one completed. The cart
-                cannot jump to payment, and processing waits for exactly one outcome.
+                {translate('hero.body').to(locale)}
               </p>
             </div>
             <div className='text-right'>
               <p className='text-2xs font-mono tracking-widest text-[#8da08f] uppercase'>
-                total
+                {translate('summary.total').to(locale)}
               </p>
               <Wrapper selector={s => s.context.total}>
                 {total => (
@@ -115,7 +134,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
               <Wrapper selector={s => s.context.items}>
                 {items => (
                   <p className='text-2xs font-mono text-[#8da08f]'>
-                    {items} item(s)
+                    {translate('summary.items', { count: items }).to(locale)}
                   </p>
                 )}
               </Wrapper>
@@ -159,7 +178,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                             {done ? <Check className='h-3 w-3' /> : index + 1}
                           </span>
                           <span className='text-2xs truncate font-mono text-[#c9dbc9]'>
-                            {LABELS[step]}
+                            {labels[step]}
                           </span>
                         </div>
                         {index < STEPS.length - 1 ? (
@@ -176,12 +195,12 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
           <div className='mt-6 grid w-full max-w-7xl grid-cols-1 gap-6 lg:grid-cols-[1.05fr_0.95fr]'>
             <div className='rounded-2xl border border-[#2e4433] bg-[#152119] p-5 sm:p-6'>
               <p className='text-2xs font-mono tracking-widest text-[#8da08f] uppercase'>
-                shelf
+                {translate('shelf.title').to(locale)}
               </p>
               <div className='mt-3 space-y-2'>
                 {PRODUCTS.map(product => (
                   <button
-                    key={product.name}
+                    key={product.id}
                     type='button'
                     onClick={() =>
                       service.send({ type: 'ADD', payload: product.price })
@@ -190,10 +209,10 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                   >
                     <span>
                       <span className='block font-sans text-sm font-semibold'>
-                        {product.name}
+                        {products[product.id]}
                       </span>
                       <span className='text-2xs font-mono text-[#8da08f]'>
-                        add to basket
+                        {translate('shelf.addToBasket').to(locale)}
                       </span>
                     </span>
                     <span className='text-mono-yellow font-mono text-sm'>
@@ -217,7 +236,8 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#2e4433] py-2.5 font-mono text-xs text-[#a8bda9] transition hover:bg-[#17261b] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      <ArrowLeft className='h-4 w-4' /> BACK
+                      <ArrowLeft className='h-4 w-4' />{' '}
+                      {translate('shelf.back').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -231,7 +251,8 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='bg-mono-green inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#b9f054] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      NEXT <ArrowRight className='h-4 w-4' />
+                      {translate('shelf.next').to(locale)}{' '}
+                      <ArrowRight className='h-4 w-4' />
                     </button>
                   )}
                 </Wrapper>
@@ -243,7 +264,8 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='bg-mono-yellow inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#101812] transition hover:bg-[#f1e894] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      <CreditCard className='h-4 w-4' /> PAY
+                      <CreditCard className='h-4 w-4' />{' '}
+                      {translate('shelf.pay').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -263,7 +285,10 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                       disabled={disabled}
                       className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5c3038] py-2.5 font-mono text-xs transition hover:bg-[#2a151a] disabled:cursor-not-allowed disabled:opacity-30'
                     >
-                      <X className='h-4 w-4' /> {failed ? 'RETRY' : 'FAIL'}
+                      <X className='h-4 w-4' />{' '}
+                      {failed
+                        ? translate('shelf.retry').to(locale)
+                        : translate('shelf.fail').to(locale)}
                     </button>
                   )}
                 </Wrapper>
@@ -273,7 +298,8 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                 onClick={() => service.send('RESET')}
                 className='mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#2e4433] py-2.5 font-mono text-xs text-[#8da08f] transition hover:bg-[#17261b]'
               >
-                <RotateCcw className='h-4 w-4' /> NEW BASKET
+                <RotateCcw className='h-4 w-4' />{' '}
+                {translate('shelf.newBasket').to(locale)}
               </button>
             </div>
 
@@ -288,31 +314,43 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                 </div>
                 <div className='mt-4 space-y-2 text-xs'>
                   <div className='flex justify-between'>
-                    <span className='text-[#6f7368]'>items</span>
+                    <span className='text-[#6f7368]'>
+                      {translate('receipt.items').to(locale)}
+                    </span>
                     <Wrapper selector={s => s.context.items}>
                       {items => <span>{items}</span>}
                     </Wrapper>
                   </div>
                   <div className='flex justify-between'>
-                    <span className='text-[#6f7368]'>shipping</span>
+                    <span className='text-[#6f7368]'>
+                      {translate('receipt.shipping').to(locale)}
+                    </span>
                     <Wrapper
-                      selector={s => (String(s.value) === 'cart' ? '—' : 'free')}
+                      selector={s =>
+                        String(s.value) === 'cart'
+                          ? '—'
+                          : translate('receipt.free').to(locale)
+                      }
                     >
                       {shipping => <span>{shipping}</span>}
                     </Wrapper>
                   </div>
                   <div className='flex justify-between'>
-                    <span className='text-[#6f7368]'>status</span>
-                    <Wrapper
-                      selector={s => LABELS[String(s.value)] ?? String(s.value)}
-                    >
-                      {status => <span>{status}</span>}
+                    <span className='text-[#6f7368]'>
+                      {translate('receipt.status').to(locale)}
+                    </span>
+                    <Wrapper selector={s => String(s.value)}>
+                      {status => (
+                        <span>{hasLabel(status) ? labels[status] : status}</span>
+                      )}
                     </Wrapper>
                   </div>
                 </div>
                 <div className='my-4 border-t border-dashed border-[#b9b5a6]' />
                 <div className='flex items-end justify-between'>
-                  <span className='text-2xs tracking-widest uppercase'>total</span>
+                  <span className='text-2xs tracking-widest uppercase'>
+                    {translate('summary.total').to(locale)}
+                  </span>
                   <Wrapper selector={s => s.context.total}>
                     {total => <span className='text-3xl font-bold'>€{total}</span>}
                   </Wrapper>
@@ -335,7 +373,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                 </Wrapper>
                 <div className='text-3xs mt-5 flex items-center justify-between text-[#6f7368]'>
                   <Package className='h-4 w-4' />
-                  <span>thank you · come again</span>
+                  <span>{translate('receipt.thanks').to(locale)}</span>
                 </div>
               </div>
             </div>

@@ -9,15 +9,16 @@ import {
 import { useState } from 'react';
 
 import { cn } from '#/ui/cn';
+import { useLocale } from '#locale';
 
 import {
   ACCENT,
-  FAMILY_META,
   MACHINE_FAMILIES,
   MACHINES,
   machinesOfFamily,
   type MachineFamily,
 } from './-data';
+import { translate } from './-i18n/machines.i18n';
 
 const LINK_CLASS =
   'text-mono-orange-light font-semibold underline decoration-mono-orange-light/40 decoration-2 underline-offset-4 transition-colors hover:text-mono-yellow';
@@ -42,6 +43,8 @@ export const Route = createFileRoute('/machines/')({
     ],
   }),
   component: () => {
+    const { locale } = useLocale();
+    const families = translate('families').to(locale);
     const [filter, setFilter] = useState<Filter>('all');
     const visibleFamilies =
       filter === 'all'
@@ -67,54 +70,56 @@ export const Route = createFileRoute('/machines/')({
             <header className='max-w-4xl'>
               <div className='text-mono-orange-light flex items-center gap-2 font-mono text-xs tracking-widest uppercase'>
                 <Boxes className='h-4 w-4' />
-                // examples / machine gallery
+                {translate('gallery.kicker').to(locale)}
               </div>
 
               <h1 className='text-mono-fg mt-4 font-sans text-4xl leading-[0.98] font-extrabold tracking-tight sm:text-6xl lg:text-7xl'>
-                Twenty machines.
+                {translate('gallery.titleLead').to(locale)}
                 <br />
-                <span className='text-mono-orange-light'>Twenty ways</span> to be
-                explicit.
+                <span className='text-mono-orange-light'>
+                  {translate('gallery.titleAccent').to(locale)}
+                </span>
+                {translate('gallery.titleTail').to(locale)}
               </h1>
 
               <p className='text-mono-dim mt-5 max-w-2xl font-sans text-base leading-relaxed sm:text-lg'>
-                Every page below is a real interpreter created in its route context.
-                The machine defines what can happen; the page is only one projection
-                of that truth. The visuals change with the subject — the semantics
-                never do.
+                {translate('gallery.description').to(locale)}
               </p>
 
               <p className='text-mono-comment mt-3 max-w-2xl font-sans text-sm leading-relaxed'>
-                If you want the theory behind a page, the{' '}
+                {translate('gallery.theoryLead').to(locale)}
                 <Link to='/docs' className={LINK_CLASS}>
-                  handbook
-                </Link>{' '}
-                walks through each machine; if you want the bigger picture, the{' '}
+                  {translate('gallery.handbook').to(locale)}
+                </Link>
+                {translate('gallery.theoryMiddle').to(locale)}
                 <Link to='/' className={LINK_CLASS}>
-                  overview
-                </Link>{' '}
-                traces how a contract becomes an app.
+                  {translate('gallery.overview').to(locale)}
+                </Link>
+                {translate('gallery.theoryTail').to(locale)}
               </p>
 
               <div className='mt-7 flex flex-wrap gap-2.5'>
                 <span className='border-mono-line bg-mono-panel/70 text-mono-dim inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs'>
                   <Layers3 className='text-mono-cyan h-3.5 w-3.5' />
-                  {MACHINES.length} machines · {STATE_COUNT} states
+                  {translate('stats.machines', {
+                    machines: MACHINES.length,
+                    states: STATE_COUNT,
+                  }).to(locale)}
                 </span>
                 <span className='border-mono-line bg-mono-panel/70 text-mono-dim inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs'>
                   <MousePointerClick className='text-mono-green h-3.5 w-3.5' />
-                  {EVENT_COUNT} typed events
+                  {translate('stats.events', { count: EVENT_COUNT }).to(locale)}
                 </span>
                 <span className='border-mono-line bg-mono-panel/70 text-mono-dim inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 font-mono text-xs'>
                   <span className='bg-mono-orange-light h-2 w-2 rounded-full motion-safe:animate-pulse' />
-                  route-owned service in context
+                  {translate('stats.routeOwned').to(locale)}
                 </span>
               </div>
             </header>
 
             <div className='border-mono-line mt-10 flex flex-wrap gap-2 border-t pt-6'>
               <FilterChip active={filter === 'all'} onClick={() => setFilter('all')}>
-                All · {MACHINES.length}
+                {translate('filters.all', { count: MACHINES.length }).to(locale)}
               </FilterChip>
               {MACHINE_FAMILIES.map(family => (
                 <FilterChip
@@ -122,14 +127,13 @@ export const Route = createFileRoute('/machines/')({
                   active={filter === family}
                   onClick={() => setFilter(family)}
                 >
-                  {FAMILY_META[family].label} · {machinesOfFamily(family).length}
+                  {families[family].label} · {machinesOfFamily(family).length}
                 </FilterChip>
               ))}
             </div>
 
             <div className='mt-10 space-y-14'>
               {visibleFamilies.map(family => {
-                const meta = FAMILY_META[family];
                 const machines = machinesOfFamily(family);
 
                 return (
@@ -137,17 +141,17 @@ export const Route = createFileRoute('/machines/')({
                     <div className='mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between'>
                       <div>
                         <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                          {meta.kicker}
+                          {families[family].kicker}
                         </p>
                         <h2
                           id={`family-${family}`}
                           className='text-mono-fg font-sans text-2xl font-bold tracking-tight'
                         >
-                          {meta.label}
+                          {families[family].label}
                         </h2>
                       </div>
                       <p className='text-mono-comment max-w-xl font-sans text-xs leading-relaxed'>
-                        {meta.description}
+                        {families[family].description}
                       </p>
                     </div>
 
@@ -167,35 +171,33 @@ export const Route = createFileRoute('/machines/')({
 
             <aside className='border-mono-line bg-mono-panel/50 mt-16 rounded-2xl border p-6 sm:p-8'>
               <p className='text-mono-orange-light text-2xs font-mono tracking-widest uppercase'>
-                // how to read the gallery
+                {translate('aside.kicker').to(locale)}
               </p>
               <h2 className='text-mono-fg mt-2 font-sans text-xl font-bold tracking-tight'>
-                Each page is a different projection, one same runtime.
+                {translate('aside.title').to(locale)}
               </h2>
               <p className='text-mono-dim mt-2 max-w-3xl font-sans text-sm leading-relaxed'>
-                Controls use the honest API:{' '}
+                {translate('aside.bodyApiLead').to(locale)}
                 <code className='text-mono-yellow font-mono text-xs'>
                   service.send
                 </code>
-                ,{' '}
+                {translate('aside.bodyApiMiddle').to(locale)}
                 <code className='text-mono-yellow font-mono text-xs'>
                   useService
-                </code>{' '}
-                selectors and guards. No local state imitates the machine; if a
-                button looks unavailable, the active state does not declare the
-                event.
+                </code>
+                {translate('aside.bodyApiTail').to(locale)}
               </p>
 
               <p className='text-mono-comment mt-3 max-w-3xl font-sans text-sm leading-relaxed'>
-                That honesty is also the quickest way to test yourself: keep the{' '}
+                {translate('aside.quizLead').to(locale)}
                 <Link to='/q-a' className={LINK_CLASS}>
-                  Q&amp;A
-                </Link>{' '}
-                open for the short answers, or take the{' '}
+                  {translate('aside.qa').to(locale)}
+                </Link>
+                {translate('aside.quizMiddle').to(locale)}
                 <Link to='/quiz' className={LINK_CLASS}>
-                  quiz
-                </Link>{' '}
-                and predict the next state before you click.
+                  {translate('aside.quiz').to(locale)}
+                </Link>
+                {translate('aside.quizTail').to(locale)}
               </p>
             </aside>
           </div>
@@ -280,8 +282,14 @@ function MachineCard({
   index: number;
   machine: (typeof MACHINES)[number];
 }) {
+  const { locale } = useLocale();
   const accent = ACCENT[machine.accent];
   const Icon = machine.icon;
+  const families = translate('families').to(locale);
+  const titles = translate('titles').to(locale);
+  const taglines = translate('taglines').to(locale);
+  const descriptions = translate('descriptions').to(locale);
+  const concepts = translate('concepts').to(locale);
 
   return (
     <article className='group border-mono-line bg-mono-panel/60 hover:border-mono-orange-light/40 relative flex flex-col overflow-hidden rounded-2xl border p-5 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:shadow-2xl hover:shadow-black/40'>
@@ -313,26 +321,26 @@ function MachineCard({
         <p
           className={cn('font-mono text-2xs tracking-widest uppercase', accent.text)}
         >
-          {FAMILY_META[machine.family].label}
+          {families[machine.family].label}
         </p>
         <h3 className='text-mono-fg mt-1 font-sans text-xl font-bold tracking-tight'>
           <Link
             to={`/machines/${machine.slug}`}
             className='hover:text-mono-orange-light transition-colors'
           >
-            {machine.title}
+            {titles[machine.slug]}
           </Link>
         </h3>
         <p className='text-mono-dim mt-1 font-sans text-sm leading-snug font-medium'>
-          {machine.tagline}
+          {taglines[machine.slug]}
         </p>
         <p className='text-mono-comment mt-2 font-sans text-xs leading-relaxed'>
-          {machine.description}
+          {descriptions[machine.slug]}
         </p>
       </div>
 
       <div className='relative mt-4 flex flex-wrap gap-1.5'>
-        {machine.concepts.map(concept => (
+        {concepts[machine.slug].map(concept => (
           <span
             key={concept}
             className='border-mono-line bg-mono-bg/70 text-mono-comment text-3xs rounded-md border px-2 py-0.5 font-mono'
@@ -347,7 +355,7 @@ function MachineCard({
           to={`/machines/${machine.slug}`}
           className='text-mono-fg hover:text-mono-orange-light text-2xs inline-flex items-center gap-1.5 font-mono font-semibold transition-colors'
         >
-          Open machine
+          {translate('card.open').to(locale)}
           <ArrowUpRight className='h-3.5 w-3.5' />
         </Link>
 
@@ -357,14 +365,18 @@ function MachineCard({
           className='border-mono-cyan/30 bg-mono-cyan/10 text-mono-cyan hover:bg-mono-cyan/20 text-2xs inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono font-semibold transition-colors'
         >
           <BookOpenText className='h-3.5 w-3.5' />
-          Explanation
+          {translate('card.explanation').to(locale)}
         </Link>
       </div>
 
       <div className='text-mono-comment text-2xs relative mt-2 flex items-center gap-3 font-mono'>
-        <span>{machine.states.length} states</span>
+        <span>
+          {translate('card.states', { count: machine.states.length }).to(locale)}
+        </span>
         <span aria-hidden='true'>·</span>
-        <span>{machine.events.length} events</span>
+        <span>
+          {translate('card.events', { count: machine.events.length }).to(locale)}
+        </span>
       </div>
     </article>
   );

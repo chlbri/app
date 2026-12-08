@@ -2,7 +2,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Fan, Flame, Minus, Plus, Power, Snowflake } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-thermostat.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { ThermostatService } from './-service';
@@ -27,6 +29,7 @@ type Props = { service: ThermostatService };
 export const ThermostatPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -57,7 +60,8 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='inline-flex items-center gap-2 font-mono text-xs text-[#7f8b93] transition-colors hover:text-[#f3f6f8]'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('header.allMachines').to(locale)}
             </Link>
             <Wrapper
               selector={({ value }) => {
@@ -90,7 +94,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                   className='text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'
                   style={{ borderColor: `${accent}44`, color: accent }}
                 >
-                  mode · {mode}
+                  {translate('header.mode').to(locale)} · {mode}
                 </span>
               )}
             </Wrapper>
@@ -98,10 +102,10 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
 
           <header className='mt-10 text-center'>
             <p className='font-mono text-xs tracking-[0.3em] text-[#7f8b93] uppercase'>
-              // climate control
+              {translate('hero.kicker').to(locale)}
             </p>
             <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
-              The room is a{' '}
+              {translate('hero.titleLead').to(locale)}
               <Wrapper
                 selector={({ value }) => {
                   const state = String(value);
@@ -114,14 +118,16 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                         : '#a6e22e';
                 }}
               >
-                {accent => <span style={{ color: accent }}>state</span>}
+                {accent => (
+                  <span style={{ color: accent }}>
+                    {translate('hero.titleState').to(locale)}
+                  </span>
+                )}
               </Wrapper>
-              .
+              {translate('hero.titleTail').to(locale)}
             </h1>
             <p className='mx-auto mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#9aa6ad]'>
-              Target and reality are separate. Heating and cooling live in different
-              states, and a delayed transition settles the room when the work is
-              done.
+              {translate('hero.description').to(locale)}
             </p>
           </header>
 
@@ -162,7 +168,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                 <div className='absolute inset-8 rounded-full border border-white/10 bg-[#11161a] shadow-2xl shadow-black/60' />
                 <div className='relative text-center'>
                   <p className='text-2xs font-mono tracking-[0.3em] text-[#7f8b93] uppercase'>
-                    target
+                    {translate('dial.target').to(locale)}
                   </p>
                   <Wrapper selector={s => s.context.target}>
                     {target => (
@@ -175,14 +181,14 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                   <Wrapper selector={s => s.context.current}>
                     {current => (
                       <p className='mt-1 font-mono text-xs text-[#7f8b93]'>
-                        room {current.toFixed(1)} °C
+                        {translate('dial.room').to(locale)} {current.toFixed(1)} °C
                       </p>
                     )}
                   </Wrapper>
                   <div className='mt-5 flex items-center justify-center gap-3'>
                     <button
                       type='button'
-                      aria-label='Lower target'
+                      aria-label={translate('dial.lowerTarget').to(locale)}
                       onClick={() => service.send('COOLER')}
                       className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
                     >
@@ -190,7 +196,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                     </button>
                     <button
                       type='button'
-                      aria-label='Raise target'
+                      aria-label={translate('dial.raiseTarget').to(locale)}
                       onClick={() => service.send('WARMER')}
                       className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
                     >
@@ -215,8 +221,12 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                       }`}
                     >
                       <Flame className='text-mono-red h-5 w-5' />
-                      <p className='mt-8 font-sans text-lg font-semibold'>Heat</p>
-                      <p className='text-2xs font-mono text-[#7f8b93]'>to target</p>
+                      <p className='mt-8 font-sans text-lg font-semibold'>
+                        {translate('modes.heat').to(locale)}
+                      </p>
+                      <p className='text-2xs font-mono text-[#7f8b93]'>
+                        {translate('modes.toTarget').to(locale)}
+                      </p>
                     </button>
                   )}
                 </Wrapper>
@@ -232,8 +242,12 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                       }`}
                     >
                       <Snowflake className='text-mono-cyan h-5 w-5' />
-                      <p className='mt-8 font-sans text-lg font-semibold'>Cool</p>
-                      <p className='text-2xs font-mono text-[#7f8b93]'>to target</p>
+                      <p className='mt-8 font-sans text-lg font-semibold'>
+                        {translate('modes.cool').to(locale)}
+                      </p>
+                      <p className='text-2xs font-mono text-[#7f8b93]'>
+                        {translate('modes.toTarget').to(locale)}
+                      </p>
                     </button>
                   )}
                 </Wrapper>
@@ -259,7 +273,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
               <div className='rounded-2xl border border-white/10 bg-[#11161a] p-5'>
                 <div className='flex items-center justify-between'>
                   <span className='text-2xs font-mono tracking-widest text-[#7f8b93] uppercase'>
-                    cycles settled
+                    {translate('stats.cyclesSettled').to(locale)}
                   </span>
                   <Wrapper
                     selector={({ value, context }) => {

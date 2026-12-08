@@ -2,7 +2,9 @@ import { useService } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowDown, ArrowLeft, ArrowUp, Warehouse } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-garage-door.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { GarageDoorService } from './-service';
@@ -15,23 +17,27 @@ import type { GarageDoorService } from './-service';
 type Props = { service: GarageDoorService };
 
 /**
- * Visual description of each door state: how far the panel has travelled and
- * which indicator colour names that position.
+ * Visual description of each door state: how far the panel has travelled, the
+ * translation key of its indicator label and the colour naming that position.
  */
-const PANEL: Record<string, { transform: string; label: string; dot: string }> = {
-  closed: { transform: 'translateY(0%)', label: 'closed', dot: 'bg-mono-red' },
+const PANEL = {
+  closed: { transform: 'translateY(0%)', label: 'panel.closed', dot: 'bg-mono-red' },
   opening: {
     transform: 'translateY(-100%)',
-    label: 'opening',
+    label: 'panel.opening',
     dot: 'bg-mono-yellow animate-pulse motion-reduce:animate-none',
   },
-  opened: { transform: 'translateY(-100%)', label: 'open', dot: 'bg-mono-green' },
+  opened: {
+    transform: 'translateY(-100%)',
+    label: 'panel.open',
+    dot: 'bg-mono-green',
+  },
   closing: {
     transform: 'translateY(0%)',
-    label: 'closing',
+    label: 'panel.closing',
     dot: 'bg-mono-yellow animate-pulse motion-reduce:animate-none',
   },
-};
+} as const;
 
 /** Horizontal slats drawn on the moving garage panel. */
 const SLATS = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -49,6 +55,7 @@ const SLATS = [1, 2, 3, 4, 5, 6, 7, 8];
 export const GarageDoorPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
 
   return (
     <>
@@ -63,13 +70,14 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#8d9bab] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('common.allMachines').to(locale)}
             </Link>
             <Wrapper selector={s => String(s.value)}>
               {state => (
                 <span className='text-2xs inline-flex items-center gap-2 rounded-full border border-[#2f3a47] bg-[#141b24] px-3 py-1 font-mono tracking-widest text-[#aab6c2] uppercase'>
                   <Warehouse className='text-mono-cyan h-3.5 w-3.5' />
-                  door · {state}
+                  {translate('header.door', { state }).to(locale)}
                 </span>
               )}
             </Wrapper>
@@ -78,22 +86,22 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
-                // up · down · reverse
+                {translate('hero.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
-                Up.
+                {translate('hero.titleUp').to(locale)}
                 <br />
-                <span className='text-mono-green'>Down.</span>
+                <span className='text-mono-green'>
+                  {translate('hero.titleDown').to(locale)}
+                </span>
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#aab6c2]'>
-                Four states, two events, one delay. The door travels for 1.5 seconds,
-                and a command sent in flight reverses it instead of waiting for the
-                trip to finish.
+                {translate('hero.description').to(locale)}
               </p>
             </div>
             <div className='rounded-xl border border-[#2f3a47] bg-[#141b24] px-4 py-3 text-center'>
               <p className='text-2xs font-mono tracking-widest text-[#8d9bab] uppercase'>
-                openings
+                {translate('stats.openings').to(locale)}
               </p>
               <Wrapper selector={s => s.context.opens}>
                 {opens => (
@@ -140,7 +148,8 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
 
                   <Wrapper selector={s => String(s.value)}>
                     {state => {
-                      const panel = PANEL[state] ?? PANEL.closed;
+                      const panel =
+                        PANEL[state as keyof typeof PANEL] ?? PANEL.closed;
                       return (
                         <div
                           aria-hidden='true'
@@ -160,14 +169,15 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
 
                   <Wrapper selector={s => String(s.value)}>
                     {state => {
-                      const panel = PANEL[state] ?? PANEL.closed;
+                      const panel =
+                        PANEL[state as keyof typeof PANEL] ?? PANEL.closed;
                       return (
                         <div className='absolute top-3 left-3 z-20 flex items-center gap-2'>
                           <span
                             className={`h-2.5 w-2.5 rounded-full ${panel.dot}`}
                           />
                           <span className='text-2xs font-mono tracking-widest text-[#b7c2ce] uppercase'>
-                            {panel.label}
+                            {translate(panel.label).to(locale)}
                           </span>
                         </div>
                       );
@@ -179,14 +189,14 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
               </div>
 
               <p className='relative mt-5 font-mono text-xs text-[#6f7d8c]'>
-                the panel waits 1.5s before it reaches the other state
+                {translate('panel.note').to(locale)}
               </p>
             </div>
 
             <aside className='space-y-4'>
               <div className='rounded-2xl border border-[#2f3a47] bg-[#141b24] p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#8d9bab] uppercase'>
-                  remote control
+                  {translate('remote.title').to(locale)}
                 </p>
                 <div className='mt-3 grid grid-cols-2 gap-2'>
                   <Wrapper selector={s => s.value === 'opened'}>
@@ -216,14 +226,13 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
                   </Wrapper>
                 </div>
                 <p className='mt-3 font-sans text-xs leading-relaxed text-[#8d9bab]'>
-                  Both commands stay live while the door travels. Send the opposite
-                  one to reverse it mid-flight.
+                  {translate('remote.note').to(locale)}
                 </p>
               </div>
 
               <div className='rounded-2xl border border-[#2f3a47] bg-[#141b24] p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#8d9bab] uppercase'>
-                  current message
+                  {translate('message.title').to(locale)}
                 </p>
                 <Wrapper selector={s => s.context.message}>
                   {message => (
@@ -239,15 +248,18 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
 
               <div className='rounded-2xl border border-[#2f3a47] bg-[#141b24]/60 p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#8d9bab] uppercase'>
-                  why it is simple
+                  {translate('why.title').to(locale)}
                 </p>
                 <p className='mt-2 font-sans text-xs leading-relaxed text-[#aab6c2]'>
-                  The position is not a number. It is one of{' '}
-                  <code className='text-mono-cyan font-mono'>closed</code>,{' '}
-                  <code className='text-mono-cyan font-mono'>opening</code>,{' '}
-                  <code className='text-mono-cyan font-mono'>opened</code> or{' '}
-                  <code className='text-mono-cyan font-mono'>closing</code>, so the
-                  panel cannot render an impossible pose.
+                  {translate('why.lead').to(locale)}
+                  <code className='text-mono-cyan font-mono'>closed</code>
+                  {translate('why.separator').to(locale)}
+                  <code className='text-mono-cyan font-mono'>opening</code>
+                  {translate('why.separator').to(locale)}
+                  <code className='text-mono-cyan font-mono'>opened</code>
+                  {translate('why.disjunction').to(locale)}
+                  <code className='text-mono-cyan font-mono'>closing</code>
+                  {translate('why.tail').to(locale)}
                 </p>
               </div>
             </aside>

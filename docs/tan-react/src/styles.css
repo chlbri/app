@@ -85,7 +85,7 @@
    * Provide an outline-based indicator so focus stays visible in high contrast. */
   @media (forced-colors: active) {
     :focus-visible {
-      @apply outline-2 outline-offset-2 outline-[color:CanvasText];
+      @apply outline-2 outline-offset-2 outline-[CanvasText];
     }
   }
 }
@@ -95,7 +95,7 @@
   @apply sr-only;
 
   &:focus {
-    @apply bg-mono-panel text-mono-fg outline-mono-orange-light not-sr-only fixed top-2 left-2 z-[100] rounded-lg px-4 py-2 font-mono text-sm outline-2 outline-offset-2;
+    @apply bg-mono-panel text-mono-fg outline-mono-orange-light not-sr-only fixed top-2 left-2 z-100 rounded-lg px-4 py-2 font-mono text-sm outline-2 outline-offset-2;
   }
 }
 
@@ -110,7 +110,7 @@
   @apply relative overflow-hidden;
 
   &::before {
-    @apply from-mono-comment motion-safe:animate-flow-dash absolute inset-0 bg-linear-to-r from-40% to-transparent to-40% bg-[length:12px_1px] bg-repeat-x will-change-transform content-[''];
+    @apply from-mono-comment motion-safe:animate-flow-dash absolute inset-0 bg-linear-to-r from-40% to-transparent to-40% bg-size-[12px_1px] bg-repeat-x will-change-transform content-[''];
   }
 }
 

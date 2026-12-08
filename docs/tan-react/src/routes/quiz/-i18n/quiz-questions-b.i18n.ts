@@ -1,0 +1,1435 @@
+import { create } from '@bemedev/i18n';
+
+/**
+ * Quiz bank, questions `q051` to `q100` — English, French and Spanish.
+ *
+ * The base config (`en`) mirrors `-questions.ts` verbatim; the other locales
+ * keep the same key tree, the same three distractors and every backticked
+ * code fragment untouched.
+ *
+ * Braces are reserved for message placeholders by `@bemedev/i18n`, so code
+ * samples that would contain `{ ... }` are expressed as prose here.
+ */
+export const machine = create(
+  'quiz-questions-b',
+
+  _dt => ({
+    questions: {
+      q051: {
+        prompt: 'What does `batch` do?',
+        answer: 'Runs several actions as one grouped action',
+        distractors: [
+          'Runs several machines at once',
+          'Batches HTTP requests',
+          'Merges two contexts permanently',
+        ],
+        why: '`batch` groups actions so they are applied together as a single option entry.',
+      },
+      q052: {
+        prompt: 'What are `_for`, `_while` and `_doWhile`?',
+        answer: 'Loop helpers for actions',
+        distractors: ['State node types', 'Delay bounds', 'CLI flags'],
+        why: 'They provide bounded loop constructs inside the action helper surface.',
+      },
+      q053: {
+        prompt: 'What do `filter` and `erase` operate on?',
+        answer: 'Context data',
+        distractors: [
+          'The route tree',
+          'The active state path',
+          'The plugin registry',
+        ],
+        why: 'They are context helpers: `filter` keeps matching entries and `erase` removes them.',
+      },
+      q054: {
+        prompt: 'What does `pauseActivity` need to identify an activity?',
+        answer: 'The activity path, such as `/polling::POLL`',
+        distractors: [
+          'Only the activity name, such as `POLL`',
+          "The machine's version number",
+          'The event payload',
+        ],
+        why: 'Activity lifecycle actions take the `state::activity` path to target the right schedule.',
+      },
+      q055: {
+        prompt: 'What is `guardBatch` used for?',
+        answer: 'Composing guards with logical operators',
+        distractors: [
+          'Running guards in parallel threads',
+          'Replacing the context',
+          'Creating a new contract',
+        ],
+        why: '`guardBatch` builds `and`/`or` combinations while keeping guards as pure predicates.',
+      },
+      q056: {
+        prompt: 'Which of these is a built-in guard helper?',
+        answer: '`isDefined`',
+        distractors: ['`isOnline`', '`isMounted`', '`isAuthenticated`'],
+        why: 'The default guard helpers include `isValue`, `isNotValue`, `isDefined` and `isNotDefined`. Others are custom.',
+      },
+      q057: {
+        prompt: 'Do guards mutate context?',
+        answer: 'No, guards are pure predicates',
+        distractors: [
+          'Yes, guards assign context',
+          'Only async guards do',
+          'Only guards in `always` do',
+        ],
+        why: 'Guards answer a question; actions perform effects. Keeping that separation makes transitions predictable.',
+      },
+      q058: {
+        prompt: 'If two guarded candidates exist for one event, which runs?',
+        answer: 'The first one, top-to-bottom, whose guards pass',
+        distractors: [
+          'The one with the most actions',
+          'Both, in parallel',
+          'The one declared last',
+        ],
+        why: 'Order is semantic. Put specific guards first and a fallback without guards last.',
+      },
+      q059: {
+        prompt: "What does `service.can('LOGIN')` check?",
+        answer: 'Whether the active state declares a `LOGIN` transition',
+        distractors: [
+          'Whether every guard for `LOGIN` passes',
+          'Whether `LOGIN` was sent before',
+          'Whether the context is valid',
+        ],
+        why: '`can` covers the structural half. Guards are evaluated only when the event is actually sent.',
+      },
+      q060: {
+        prompt: 'What happens when an event has no matching transition?',
+        answer: 'It is ignored, with no crash and no side effect',
+        distractors: [
+          'It throws in every mode',
+          'It restarts the machine',
+          'It is automatically re-sent',
+        ],
+        why: 'Unmatched events are dropped. `can` lets you check beforehand.',
+      },
+      q061: {
+        prompt: 'How should context be updated?',
+        answer: 'Through `assign` actions',
+        distractors: [
+          'By mutating `service.context` directly',
+          'By editing the contract object',
+          'By sending a context event',
+        ],
+        why: "`assign` is the supported write path. Direct mutation bypasses the machine's update and notification flow.",
+      },
+      q062: {
+        prompt: 'What is `pContext`?',
+        answer: 'Private context, often mapped from a child actor',
+        distractors: [
+          "The parent's public context",
+          'A list of plugins',
+          'A deprecated config option',
+        ],
+        why: "`pContext` is the private side of context. Child public context can be mapped into the parent's `pContext`.",
+      },
+      q063: {
+        prompt: "What does `assign('logs', …)` do with per-event handlers?",
+        answer: 'Dispatches on the received event, with an `else` fallback',
+        distractors: [
+          'Assigns an array of logs only',
+          'Creates a new state named `logs`',
+          'Runs the action only once',
+        ],
+        why: 'The object form maps event types to updaters and uses `else` for unmatched events.',
+      },
+      q064: {
+        prompt: 'Which async helper options are available on async machines?',
+        answer: '`max`, `then` and `catch`',
+        distractors: [
+          '`retry`, `timeout` and `fallback`',
+          '`signal`, `abort` and `queue`',
+          '`sync`, `block` and `yield`',
+        ],
+        why: 'Async `assign`, `action` and `sendTo` accept `max`, `then` and `catch` to control awaited work.',
+      },
+      q065: {
+        prompt: 'Is `swap` a default helper?',
+        answer: 'No, it comes from an optional plugin',
+        distractors: [
+          'Yes, it is always available',
+          'Yes, but only in sync machines',
+          'No, it was removed from the family',
+        ],
+        why: '`swap` lives in `@bemedev/app-bemedev-plugins` and must be opted into with `use`.',
+      },
+      q066: {
+        prompt: 'With several `after` delays, which one wins?',
+        answer: 'The shortest delay whose guard passes',
+        distractors: [
+          'The longest delay',
+          'The first declared delay, regardless of guards',
+          'All of them, in order',
+        ],
+        why: '`after` candidates are evaluated by time and guards; the earliest passing candidate fires.',
+      },
+      q067: {
+        prompt: 'What happens with a circular `always` chain, A → B → A?',
+        answer: 'It is treated as a no-op',
+        distractors: [
+          'It throws a stack overflow',
+          'It loops forever',
+          'It stops the service permanently',
+        ],
+        why: 'The interpreter detects circular eventless transitions and avoids an infinite loop.',
+      },
+      q068: {
+        prompt: 'Which package backs activity intervals?',
+        answer: '`@bemedev/interval3`',
+        distractors: [
+          '`@bemedev/app-cli`',
+          '`@bemedev/sleep`',
+          '`@bemedev/app-valibot`',
+        ],
+        why: '`interval3` is a cancellable interval whose delay is recomputed on every pass, enabling dynamic cadence.',
+      },
+      q069: {
+        prompt: 'When is a dynamic activity delay re-evaluated?',
+        answer: 'Before every pass',
+        distractors: [
+          'Only once at machine creation',
+          'Only when the service starts',
+          'Only after an error',
+        ],
+        why: 'Because the delay is read again before each tick, context changes such as backoff are honored.',
+      },
+      q070: {
+        prompt: 'What happens when an activity delay is below the minimum?',
+        answer: 'The activity is paused and a warning is recorded',
+        distractors: [
+          'The delay is clamped silently',
+          'The service throws and exits',
+          'The activity runs immediately in a tight loop',
+        ],
+        why: 'Out-of-range delays are rejected; the activity pauses and the warning is collected instead of arming a bad timer.',
+      },
+      q071: {
+        prompt: 'What happens when an activity delay exceeds the maximum?',
+        answer: 'The activity is paused and a warning is recorded',
+        distractors: [
+          'The delay is truncated to one hour',
+          'The activity becomes an emitter',
+          'The service restarts',
+        ],
+        why: 'The same bounds check applies at the top end. The activity does not arm an invalid timer.',
+      },
+      q072: {
+        prompt: 'What is the identifier format for an activity?',
+        answer: '`/<state>::<activity>`',
+        distractors: [
+          '`<activity>@<state>`',
+          '`<state>.<activity>`',
+          '`<activity>#<state>`',
+        ],
+        why: 'Lifecycle actions target activities by the state path plus `::` plus the activity name, for example `/polling::POLL`.',
+      },
+      q073: {
+        prompt: "What is an emitter's lifecycle tied to?",
+        answer: 'The state that declares it',
+        distractors: [
+          'The whole process lifetime',
+          'The React component tree',
+          'The package installation',
+        ],
+        why: 'State-scoped emitters subscribe on entry and unsubscribe on exit, so streams do not leak.',
+      },
+      q074: {
+        prompt: 'When does a state-scoped emitter start?',
+        answer: 'When its state is entered',
+        distractors: [
+          'When the module is imported',
+          'When the service is disposed',
+          'When a guard fails',
+        ],
+        why: "Emitter startup follows the state's lifetime. Entering starts the source; exiting stops it.",
+      },
+      q075: {
+        prompt: 'How are emitter notifications handled?',
+        answer: 'Like events, through `next`, `error` and `complete` handlers',
+        distractors: [
+          'By mutating the config directly',
+          'By restarting the interpreter',
+          'By throwing an exception',
+        ],
+        why: "Emitter output is mapped into the machine's event handling, keeping the runtime model uniform.",
+      },
+      q076: {
+        prompt: 'Which methods does `Pausable<T>` expose?',
+        answer: '`subscribe`, `start`, `stop`, `pause` and `resume`',
+        distractors: [
+          '`then`, `catch` and `finally`',
+          '`open`, `close` and `flush`',
+          '`get`, `set` and `delete`',
+        ],
+        why: '`Pausable` is the framework-agnostic contract for emitter sources, including buffering while paused.',
+      },
+      q077: {
+        prompt: 'What does pausing an emitter do with incoming values?',
+        answer: 'Buffers them until resume',
+        distractors: [
+          'Drops them',
+          'Sends them to the parent as errors',
+          'Converts them into activities',
+        ],
+        why: "Pause stops delivery but keeps the source's values buffered; resume replays the buffer and continues.",
+      },
+      q078: {
+        prompt: "How can a child's public context reach the parent?",
+        answer:
+          "Through the child's `contexts` mapping into the parent's `pContext`",
+        distractors: [
+          "By reading the child's DOM",
+          'By writing to `localStorage`',
+          'Only by re-creating the child',
+        ],
+        why: "The `contexts` mapping projects child context into the parent's private context, giving a typed communication channel.",
+      },
+      q079: {
+        prompt: 'What is `sendTo` used for?',
+        answer: 'Sending an event to a child actor',
+        distractors: [
+          'Sending an email',
+          'Sending context to `localStorage`',
+          'Sending a transition to a guard',
+        ],
+        why: 'It is the parent-to-child event API. Child events can be declared in `actorsMap` for typing.',
+      },
+      q080: {
+        prompt: 'Where are actor implementations attached?',
+        answer: 'In the options `actors` section',
+        distractors: [
+          "In the config's `states`",
+          'In the `package.json` scripts',
+          'In the generated route tree',
+        ],
+        why: 'The config declares actor names and handlers; the options attach the actual emitter or child source.',
+      },
+      q081: {
+        prompt: 'Which files does the CLI scan for machines by default?',
+        answer: '`*.machine.ts` and `*.fsm.ts`',
+        distractors: [
+          '`*.contract.ts` only',
+          '`*.component.tsx`',
+          '`*.test.ts` only',
+        ],
+        why: 'Machine generation is the default pass and discovers `*.machine.ts` and `*.fsm.ts` files.',
+      },
+      q082: {
+        prompt: 'What does `app-cli generate --contract` produce?',
+        answer: '`app.contract.gen.ts` from `*.contract.ts` files',
+        distractors: [
+          '`app.gen.ts` from machine files',
+          'A new `package.json`',
+          'A compiled JavaScript bundle',
+        ],
+        why: 'The `--contract` flag switches to the contract-only pass and writes contract types.',
+      },
+      q083: {
+        prompt: 'What is the default output of `app-cli generate`?',
+        answer: '`app.gen.ts`',
+        distractors: ['`app.contract.gen.ts`', '`index.html`', '`tsconfig.json`'],
+        why: 'Machine registrations go to `app.gen.ts`; contract registrations use the opt-in `--contract` pass.',
+      },
+      q084: {
+        prompt: 'Which command is an alias for `app-cli watch`?',
+        answer: '`app-cli dev`',
+        distractors: ['`app-cli serve`', '`app-cli start`', '`app-cli build`'],
+        why: '`dev` is the watch alias, useful during development.',
+      },
+      q085: {
+        prompt: 'How does the CLI parse machine files?',
+        answer: 'With an AST, through `parseTree` and `ts-morph`',
+        distractors: [
+          'By executing every file',
+          'With a regular expression only',
+          'With a browser DOM parser',
+        ],
+        why: 'Static AST analysis lets the CLI extract names, paths, events and options reliably without running user code.',
+      },
+      q086: {
+        prompt: 'Why are generated ambient types useful?',
+        answer:
+          'A machine or contract name resolves its full typing surface without an import chain',
+        distractors: [
+          'They remove the need for TypeScript',
+          'They make runtime checks faster',
+          'They replace `package.json` exports',
+        ],
+        why: 'The generated files augment the `Register` interface, so a name is enough to resolve events, context, tags and paths.',
+      },
+      q087: {
+        prompt: 'What is the shape of a contract?',
+        answer: 'The keys `config`, `types`, `descriptions` and `describe`',
+        distractors: [
+          'The keys `service`, `state` and `context`',
+          'The keys `atoms`, `molecules` and `organisms`',
+          'The keys `routes`, `loaders` and `components`',
+        ],
+        why: 'The contract bundles the pure config, its types, and description metadata. It exposes no runtime.',
+      },
+      q088: {
+        prompt: 'What is `describe` for?',
+        answer:
+          'Attaching human- and agent-facing prose without polluting the config',
+        distractors: [
+          'Generating CSS',
+          'Running validations',
+          'Starting the interpreter',
+        ],
+        why: 'Descriptions are metadata. They make machine definitions more readable for people and AI agents while keeping config pure.',
+      },
+      q089: {
+        prompt: 'Does `createOptions` need a machine instance?',
+        answer: 'No, it builds from the contract alone',
+        distractors: [
+          'Yes, it requires `interpret`',
+          'Only for sync machines',
+          'Only when plugins are used',
+        ],
+        why: 'The contract carries the config and types, which is enough to build the options surface.',
+      },
+      q090: {
+        prompt: 'When two plugins define the same utility, which one wins?',
+        answer: 'The later plugin',
+        distractors: [
+          'The earlier plugin',
+          'The one with fewer dependencies',
+          'Neither; the build fails',
+        ],
+        why: 'Plugins apply in order, and later utilities replace earlier plugin utilities with the same name.',
+      },
+      q091: {
+        prompt: 'Can a plugin replace the default `assign` helper?',
+        answer: 'No, it throws at build time',
+        distractors: [
+          'Yes, if it is applied last',
+          'Yes, but only in sync mode',
+          'Yes, after calling `erase`',
+        ],
+        why: 'Default helpers are protected. Plugins extend the surface but cannot override core addons such as `assign`.',
+      },
+      q092: {
+        prompt: 'What is `createUtilities` used for?',
+        answer: 'Defining a plugin and its utilities',
+        distractors: [
+          'Creating a new machine',
+          'Compiling TypeScript',
+          'Validating a config',
+        ],
+        why: '`createUtilities` is the plugin factory exported by `@bemedev/app-plugins` and re-exported for convenience.',
+      },
+      q093: {
+        prompt: 'Which React hook selects state or a context slice?',
+        answer: '`useState` from `@bemedev/app-reactjs`',
+        distractors: [
+          '`useReducer` from React',
+          '`useMachineState`',
+          '`useContextSlice`',
+        ],
+        why: 'The React `useState` hook takes the service and a selector, and re-renders only when the selected slice changes.',
+      },
+      q094: {
+        prompt: 'Which React hook checks whether an event can be accepted?',
+        answer: '`useCan`',
+        distractors: ['`useSend`', '`useEvent`', '`useGuard`'],
+        why: "`useCan(service)('INCREMENT')` returns a reactive boolean, with `.and` and `.or` composition.",
+      },
+      q095: {
+        prompt: 'Which React hook checks state hierarchy?',
+        answer: '`useIsInside`',
+        distractors: ['`useStateValue`', '`useTags`', '`useMachine`'],
+        why: "`useIsInside(service)('authenticated')` asks whether the machine is inside a state path.",
+      },
+      q096: {
+        prompt: 'Which Solid primitive creates the service helpers?',
+        answer: '`createService`',
+        distractors: ['`useService`', '`createMachine`', '`createStore`'],
+        why: '`createService(service)` returns reactive `state`, `can` and `isInside` primitives.',
+      },
+      q097: {
+        prompt: 'Which Solid primitive creates a reactive state accessor?',
+        answer: '`createState`',
+        distractors: ['`createSignal`', '`createEffect`', '`createMemo`'],
+        why: 'The Solid `createState` primitive takes the service and a selector and returns an accessor that tracks the selected state.',
+      },
+      q098: {
+        prompt: 'Which helper generates declarative Vitest sequences?',
+        answer: '`constructTests`',
+        distractors: ['`createTests`', '`testMachine`', '`useTests`'],
+        why: '`constructTests(service)` returns spreadable tuples such as `start`, `send` and `useStateValue` for Vitest.',
+      },
+      q099: {
+        prompt: 'Which function validates a machine config and throws on failure?',
+        answer: '`validateMachine` (alias `validate`)',
+        distractors: ['`checkMachine`', '`parseConfig`', '`createConfig`'],
+        why: '`@bemedev/app-valibot` exports `validateMachine`; its `.safe` variant returns a success/issues result instead of throwing.',
+      },
+      q100: {
+        prompt: 'How many libraries are published in the `@bemedev/app*` family?',
+        answer: 'Ten',
+        distractors: ['Three', 'Seven', 'Twenty'],
+        why: 'The family ships ten published libraries: core, contract, options, plugins, bemedev plugins, CLI, React, Solid, Valibot and Vitest.',
+      },
+    },
+  }),
+  'en',
+)
+  .provideTranslation('fr-FR', _dt => ({
+    questions: {
+      q051: {
+        prompt: 'Que fait `batch` ?',
+        answer: 'Exécute plusieurs actions comme une seule action groupée',
+        distractors: [
+          'Lance plusieurs machines en même temps',
+          'Regroupe les requêtes HTTP',
+          'Fusionne définitivement deux contextes',
+        ],
+        why: '`batch` regroupe des actions pour qu’elles soient appliquées ensemble, comme une seule entrée d’options.',
+      },
+      q052: {
+        prompt: 'Que sont `_for`, `_while` et `_doWhile` ?',
+        answer: 'Des assistants de boucle pour les actions',
+        distractors: [
+          'Des types de nœuds d’état',
+          'Des bornes de délai',
+          'Des options de la CLI',
+        ],
+        why: 'Ils fournissent des constructions de boucle bornées au sein de la surface d’assistants d’actions.',
+      },
+      q053: {
+        prompt: 'Sur quoi opèrent `filter` et `erase` ?',
+        answer: 'Les données du contexte',
+        distractors: [
+          'L’arbre de routes',
+          'Le chemin d’état actif',
+          'Le registre de plugins',
+        ],
+        why: 'Ce sont des assistants de contexte : `filter` conserve les entrées correspondantes et `erase` les supprime.',
+      },
+      q054: {
+        prompt:
+          'De quoi `pauseActivity` a-t-il besoin pour identifier une activité ?',
+        answer: 'Le chemin de l’activité, par exemple `/polling::POLL`',
+        distractors: [
+          'Uniquement le nom de l’activité, par exemple `POLL`',
+          'Le numéro de version de la machine',
+          'La charge utile de l’événement',
+        ],
+        why: 'Les actions de cycle de vie d’activité prennent le chemin `state::activity` pour cibler la bonne planification.',
+      },
+      q055: {
+        prompt: 'À quoi sert `guardBatch` ?',
+        answer: 'À composer des gardes avec des opérateurs logiques',
+        distractors: [
+          'À exécuter des gardes dans des threads parallèles',
+          'À remplacer le contexte',
+          'À créer un nouveau contrat',
+        ],
+        why: '`guardBatch` construit des combinaisons `and`/`or` tout en gardant les gardes comme des prédicats purs.',
+      },
+      q056: {
+        prompt: 'Lequel de ces éléments est un assistant de garde intégré ?',
+        answer: '`isDefined`',
+        distractors: ['`isOnline`', '`isMounted`', '`isAuthenticated`'],
+        why: 'Les assistants de garde par défaut incluent `isValue`, `isNotValue`, `isDefined` et `isNotDefined`. Les autres sont personnalisés.',
+      },
+      q057: {
+        prompt: 'Les gardes modifient-elles le contexte ?',
+        answer: 'Non, les gardes sont des prédicats purs',
+        distractors: [
+          'Oui, les gardes affectent le contexte',
+          'Seules les gardes asynchrones le font',
+          'Seules les gardes dans `always` le font',
+        ],
+        why: 'Les gardes répondent à une question ; les actions produisent des effets. Cette séparation rend les transitions prévisibles.',
+      },
+      q058: {
+        prompt:
+          'Si deux candidats gardés existent pour un même événement, lequel s’exécute ?',
+        answer: 'Le premier, de haut en bas, dont les gardes passent',
+        distractors: [
+          'Celui qui a le plus d’actions',
+          'Les deux, en parallèle',
+          'Celui déclaré en dernier',
+        ],
+        why: 'L’ordre est sémantique. Placez les gardes spécifiques en premier et un repli sans garde en dernier.',
+      },
+      q059: {
+        prompt: "Que vérifie `service.can('LOGIN')` ?",
+        answer: 'Si l’état actif déclare une transition `LOGIN`',
+        distractors: [
+          'Si toutes les gardes de `LOGIN` passent',
+          'Si `LOGIN` a déjà été envoyé',
+          'Si le contexte est valide',
+        ],
+        why: '`can` couvre la moitié structurelle. Les gardes ne sont évaluées que lorsque l’événement est réellement envoyé.',
+      },
+      q060: {
+        prompt:
+          'Que se passe-t-il lorsqu’un événement n’a aucune transition correspondante ?',
+        answer: 'Il est ignoré, sans plantage ni effet de bord',
+        distractors: [
+          'Il lève une erreur dans tous les modes',
+          'Il redémarre la machine',
+          'Il est renvoyé automatiquement',
+        ],
+        why: 'Les événements sans correspondance sont écartés. `can` vous permet de vérifier au préalable.',
+      },
+      q061: {
+        prompt: 'Comment le contexte doit-il être mis à jour ?',
+        answer: 'Par des actions `assign`',
+        distractors: [
+          'En mutant directement `service.context`',
+          'En modifiant l’objet de contrat',
+          'En envoyant un événement de contexte',
+        ],
+        why: '`assign` est le chemin d’écriture pris en charge. La mutation directe contourne le flux de mise à jour et de notification de la machine.',
+      },
+      q062: {
+        prompt: 'Qu’est-ce que `pContext` ?',
+        answer: 'Le contexte privé, souvent projeté depuis un acteur enfant',
+        distractors: [
+          'Le contexte public du parent',
+          'Une liste de plugins',
+          'Une option de configuration obsolète',
+        ],
+        why: '`pContext` est le côté privé du contexte. Le contexte public d’un enfant peut être projeté dans le `pContext` du parent.',
+      },
+      q063: {
+        prompt:
+          "Que fait `assign('logs', …)` avec des gestionnaires par événement ?",
+        answer: 'Il dispatche sur l’événement reçu, avec un repli `else`',
+        distractors: [
+          'Il affecte uniquement un tableau de journaux',
+          'Il crée un nouvel état nommé `logs`',
+          'Il exécute l’action une seule fois',
+        ],
+        why: 'La forme objet associe les types d’événements à des mises à jour et utilise `else` pour les événements sans correspondance.',
+      },
+      q064: {
+        prompt:
+          'Quelles options d’assistant asynchrone sont disponibles sur les machines asynchrones ?',
+        answer: '`max`, `then` et `catch`',
+        distractors: [
+          '`retry`, `timeout` et `fallback`',
+          '`signal`, `abort` et `queue`',
+          '`sync`, `block` et `yield`',
+        ],
+        why: '`assign`, `action` et `sendTo` asynchrones acceptent `max`, `then` et `catch` pour contrôler le travail attendu.',
+      },
+      q065: {
+        prompt: '`swap` est-il un assistant par défaut ?',
+        answer: 'Non, il provient d’un plugin optionnel',
+        distractors: [
+          'Oui, il est toujours disponible',
+          'Oui, mais uniquement dans les machines synchrones',
+          'Non, il a été retiré de la famille',
+        ],
+        why: '`swap` réside dans `@bemedev/app-bemedev-plugins` et doit être activé avec `use`.',
+      },
+      q066: {
+        prompt: 'Avec plusieurs délais `after`, lequel l’emporte ?',
+        answer: 'Le délai le plus court dont la garde passe',
+        distractors: [
+          'Le délai le plus long',
+          'Le premier délai déclaré, quelles que soient les gardes',
+          'Tous, dans l’ordre',
+        ],
+        why: 'Les candidats `after` sont évalués selon le temps et les gardes ; le candidat valide le plus précoce se déclenche.',
+      },
+      q067: {
+        prompt: 'Que se passe-t-il avec une chaîne `always` circulaire, A → B → A ?',
+        answer: 'Elle est traitée comme une absence d’opération',
+        distractors: [
+          'Elle provoque un débordement de pile',
+          'Elle boucle indéfiniment',
+          'Elle arrête définitivement le service',
+        ],
+        why: 'L’interpréteur détecte les transitions circulaires sans événement et évite une boucle infinie.',
+      },
+      q068: {
+        prompt: 'Quel paquet sous-tend les intervalles d’activité ?',
+        answer: '`@bemedev/interval3`',
+        distractors: [
+          '`@bemedev/app-cli`',
+          '`@bemedev/sleep`',
+          '`@bemedev/app-valibot`',
+        ],
+        why: '`interval3` est un intervalle annulable dont le délai est recalculé à chaque passe, ce qui permet une cadence dynamique.',
+      },
+      q069: {
+        prompt: 'Quand le délai d’une activité dynamique est-il réévalué ?',
+        answer: 'Avant chaque passe',
+        distractors: [
+          'Une seule fois à la création de la machine',
+          'Uniquement au démarrage du service',
+          'Uniquement après une erreur',
+        ],
+        why: 'Comme le délai est relu avant chaque tick, les changements de contexte tels que le backoff sont respectés.',
+      },
+      q070: {
+        prompt:
+          'Que se passe-t-il lorsqu’un délai d’activité est inférieur au minimum ?',
+        answer: 'L’activité est mise en pause et un avertissement est enregistré',
+        distractors: [
+          'Le délai est silencieusement ramené dans les bornes',
+          'Le service lève une erreur et quitte',
+          'L’activité s’exécute immédiatement en boucle serrée',
+        ],
+        why: 'Les délais hors limites sont rejetés ; l’activité se met en pause et l’avertissement est collecté au lieu d’armer un minuteur invalide.',
+      },
+      q071: {
+        prompt: 'Que se passe-t-il lorsqu’un délai d’activité dépasse le maximum ?',
+        answer: 'L’activité est mise en pause et un avertissement est enregistré',
+        distractors: [
+          'Le délai est tronqué à une heure',
+          'L’activité devient un émetteur',
+          'Le service redémarre',
+        ],
+        why: 'Le même contrôle de bornes s’applique à la limite haute. L’activité n’arme pas de minuteur invalide.',
+      },
+      q072: {
+        prompt: 'Quel est le format d’identifiant d’une activité ?',
+        answer: '`/<state>::<activity>`',
+        distractors: [
+          '`<activity>@<state>`',
+          '`<state>.<activity>`',
+          '`<activity>#<state>`',
+        ],
+        why: 'Les actions de cycle de vie ciblent les activités par le chemin d’état, puis `::`, puis le nom de l’activité, par exemple `/polling::POLL`.',
+      },
+      q073: {
+        prompt: 'À quoi est lié le cycle de vie d’un émetteur ?',
+        answer: 'À l’état qui le déclare',
+        distractors: [
+          'À toute la durée de vie du processus',
+          'À l’arbre de composants React',
+          'À l’installation du paquet',
+        ],
+        why: 'Les émetteurs liés à un état s’abonnent à l’entrée et se désabonnent à la sortie, de sorte que les flux ne fuient pas.',
+      },
+      q074: {
+        prompt: 'Quand un émetteur lié à un état démarre-t-il ?',
+        answer: 'Lorsque son état est entré',
+        distractors: [
+          'Lorsque le module est importé',
+          'Lorsque le service est libéré',
+          'Lorsqu’une garde échoue',
+        ],
+        why: 'Le démarrage de l’émetteur suit la durée de vie de l’état. Entrer démarre la source ; sortir l’arrête.',
+      },
+      q075: {
+        prompt: 'Comment les notifications d’émetteur sont-elles gérées ?',
+        answer:
+          'Comme des événements, via les gestionnaires `next`, `error` et `complete`',
+        distractors: [
+          'En mutant directement la configuration',
+          'En redémarrant l’interpréteur',
+          'En lançant une exception',
+        ],
+        why: 'La sortie de l’émetteur est projetée dans la gestion des événements de la machine, ce qui garde le modèle d’exécution uniforme.',
+      },
+      q076: {
+        prompt: 'Quelles méthodes `Pausable<T>` expose-t-il ?',
+        answer: '`subscribe`, `start`, `stop`, `pause` et `resume`',
+        distractors: [
+          '`then`, `catch` et `finally`',
+          '`open`, `close` et `flush`',
+          '`get`, `set` et `delete`',
+        ],
+        why: '`Pausable` est le contrat indépendant du framework pour les sources d’émetteurs, y compris la mise en tampon pendant la pause.',
+      },
+      q077: {
+        prompt: 'Que fait la mise en pause d’un émetteur des valeurs entrantes ?',
+        answer: 'Elle les met en tampon jusqu’à la reprise',
+        distractors: [
+          'Elle les ignore',
+          'Elle les envoie au parent comme erreurs',
+          'Elle les convertit en activités',
+        ],
+        why: 'La pause arrête la livraison mais conserve les valeurs de la source en tampon ; la reprise rejoue le tampon et continue.',
+      },
+      q078: {
+        prompt:
+          'Comment le contexte public d’un enfant peut-il atteindre le parent ?',
+        answer:
+          'Via la projection `contexts` de l’enfant vers le `pContext` du parent',
+        distractors: [
+          'En lisant le DOM de l’enfant',
+          'En écrivant dans `localStorage`',
+          'Uniquement en recréant l’enfant',
+        ],
+        why: 'La projection `contexts` projette le contexte de l’enfant dans le contexte privé du parent, offrant un canal de communication typé.',
+      },
+      q079: {
+        prompt: 'À quoi sert `sendTo` ?',
+        answer: 'À envoyer un événement à un acteur enfant',
+        distractors: [
+          'À envoyer un e-mail',
+          'À envoyer le contexte à `localStorage`',
+          'À envoyer une transition à une garde',
+        ],
+        why: 'C’est l’API d’événements du parent vers l’enfant. Les événements de l’enfant peuvent être déclarés dans `actorsMap` pour le typage.',
+      },
+      q080: {
+        prompt: 'Où les implémentations d’acteurs sont-elles attachées ?',
+        answer: 'Dans la section `actors` des options',
+        distractors: [
+          'Dans les `states` de la configuration',
+          'Dans les scripts de `package.json`',
+          'Dans l’arbre de routes généré',
+        ],
+        why: 'La configuration déclare les noms d’acteurs et les gestionnaires ; les options attachent l’émetteur ou la source enfant réelle.',
+      },
+      q081: {
+        prompt:
+          'Quels fichiers la CLI analyse-t-elle pour les machines par défaut ?',
+        answer: '`*.machine.ts` et `*.fsm.ts`',
+        distractors: [
+          '`*.contract.ts` uniquement',
+          '`*.component.tsx`',
+          '`*.test.ts` uniquement',
+        ],
+        why: 'La génération de machines est la passe par défaut et découvre les fichiers `*.machine.ts` et `*.fsm.ts`.',
+      },
+      q082: {
+        prompt: 'Que produit `app-cli generate --contract` ?',
+        answer: '`app.contract.gen.ts` à partir des fichiers `*.contract.ts`',
+        distractors: [
+          '`app.gen.ts` à partir des fichiers machines',
+          'Un nouveau `package.json`',
+          'Un bundle JavaScript compilé',
+        ],
+        why: 'L’option `--contract` bascule sur la passe dédiée aux contrats et écrit les types de contrats.',
+      },
+      q083: {
+        prompt: 'Quelle est la sortie par défaut de `app-cli generate` ?',
+        answer: '`app.gen.ts`',
+        distractors: ['`app.contract.gen.ts`', '`index.html`', '`tsconfig.json`'],
+        why: 'Les enregistrements de machines vont dans `app.gen.ts` ; les enregistrements de contrats utilisent la passe `--contract`, à activer explicitement.',
+      },
+      q084: {
+        prompt: 'Quelle commande est un alias de `app-cli watch` ?',
+        answer: '`app-cli dev`',
+        distractors: ['`app-cli serve`', '`app-cli start`', '`app-cli build`'],
+        why: '`dev` est l’alias de watch, utile pendant le développement.',
+      },
+      q085: {
+        prompt: 'Comment la CLI analyse-t-elle les fichiers de machines ?',
+        answer: 'Avec un AST, via `parseTree` et `ts-morph`',
+        distractors: [
+          'En exécutant chaque fichier',
+          'Avec une expression régulière uniquement',
+          'Avec un analyseur DOM de navigateur',
+        ],
+        why: 'L’analyse statique par AST permet à la CLI d’extraire les noms, chemins, événements et options de manière fiable, sans exécuter le code utilisateur.',
+      },
+      q086: {
+        prompt: 'Pourquoi les types ambiants générés sont-ils utiles ?',
+        answer:
+          'Un nom de machine ou de contrat résout toute sa surface de typage sans chaîne d’imports',
+        distractors: [
+          'Ils suppriment le besoin de TypeScript',
+          'Ils accélèrent les vérifications à l’exécution',
+          'Ils remplacent les exports de `package.json`',
+        ],
+        why: 'Les fichiers générés enrichissent l’interface `Register`, de sorte qu’un nom suffit à résoudre les événements, le contexte, les tags et les chemins.',
+      },
+      q087: {
+        prompt: 'Quelle est la forme d’un contrat ?',
+        answer: 'Les clés `config`, `types`, `descriptions` et `describe`',
+        distractors: [
+          'Les clés `service`, `state` et `context`',
+          'Les clés `atoms`, `molecules` et `organisms`',
+          'Les clés `routes`, `loaders` et `components`',
+        ],
+        why: 'Le contrat regroupe la configuration pure, ses types et les métadonnées de description. Il n’expose aucun runtime.',
+      },
+      q088: {
+        prompt: 'À quoi sert `describe` ?',
+        answer:
+          'À attacher une prose destinée aux humains et aux agents sans polluer la configuration',
+        distractors: [
+          'À générer du CSS',
+          'À exécuter des validations',
+          'À démarrer l’interpréteur',
+        ],
+        why: 'Les descriptions sont des métadonnées. Elles rendent les définitions de machines plus lisibles pour les personnes et les agents IA tout en gardant la configuration pure.',
+      },
+      q089: {
+        prompt: '`createOptions` a-t-il besoin d’une instance de machine ?',
+        answer: 'Non, il se construit à partir du contrat seul',
+        distractors: [
+          'Oui, il exige `interpret`',
+          'Uniquement pour les machines synchrones',
+          'Uniquement lorsque des plugins sont utilisés',
+        ],
+        why: 'Le contrat porte la configuration et les types, ce qui suffit pour construire la surface des options.',
+      },
+      q090: {
+        prompt:
+          'Lorsque deux plugins définissent le même utilitaire, lequel l’emporte ?',
+        answer: 'Le plugin le plus récent',
+        distractors: [
+          'Le plugin le plus ancien',
+          'Celui qui a le moins de dépendances',
+          'Aucun ; la compilation échoue',
+        ],
+        why: 'Les plugins s’appliquent dans l’ordre, et les utilitaires plus récents remplacent ceux des plugins précédents portant le même nom.',
+      },
+      q091: {
+        prompt: 'Un plugin peut-il remplacer l’assistant `assign` par défaut ?',
+        answer: 'Non, cela lève une erreur à la compilation',
+        distractors: [
+          'Oui, s’il est appliqué en dernier',
+          'Oui, mais uniquement en mode synchrone',
+          'Oui, après avoir appelé `erase`',
+        ],
+        why: 'Les assistants par défaut sont protégés. Les plugins étendent la surface mais ne peuvent pas remplacer les addons de base comme `assign`.',
+      },
+      q092: {
+        prompt: 'À quoi sert `createUtilities` ?',
+        answer: 'À définir un plugin et ses utilitaires',
+        distractors: [
+          'À créer une nouvelle machine',
+          'À compiler TypeScript',
+          'À valider une configuration',
+        ],
+        why: '`createUtilities` est la fabrique de plugins exportée par `@bemedev/app-plugins` et ré-exportée pour plus de commodité.',
+      },
+      q093: {
+        prompt: 'Quel hook React sélectionne l’état ou une tranche de contexte ?',
+        answer: '`useState` de `@bemedev/app-reactjs`',
+        distractors: [
+          '`useReducer` de React',
+          '`useMachineState`',
+          '`useContextSlice`',
+        ],
+        why: 'Le hook React `useState` prend le service et un sélecteur, et ne se re-rend que lorsque la tranche sélectionnée change.',
+      },
+      q094: {
+        prompt: 'Quel hook React vérifie si un événement peut être accepté ?',
+        answer: '`useCan`',
+        distractors: ['`useSend`', '`useEvent`', '`useGuard`'],
+        why: "`useCan(service)('INCREMENT')` renvoie un booléen réactif, avec la composition `.and` et `.or`.",
+      },
+      q095: {
+        prompt: 'Quel hook React vérifie la hiérarchie des états ?',
+        answer: '`useIsInside`',
+        distractors: ['`useStateValue`', '`useTags`', '`useMachine`'],
+        why: "`useIsInside(service)('authenticated')` demande si la machine se trouve dans un chemin d’état.",
+      },
+      q096: {
+        prompt: 'Quelle primitive Solid crée les assistants de service ?',
+        answer: '`createService`',
+        distractors: ['`useService`', '`createMachine`', '`createStore`'],
+        why: '`createService(service)` renvoie les primitives réactives `state`, `can` et `isInside`.',
+      },
+      q097: {
+        prompt: 'Quelle primitive Solid crée un accesseur d’état réactif ?',
+        answer: '`createState`',
+        distractors: ['`createSignal`', '`createEffect`', '`createMemo`'],
+        why: 'La primitive Solid `createState` prend le service et un sélecteur et renvoie un accesseur qui suit l’état sélectionné.',
+      },
+      q098: {
+        prompt: 'Quel assistant génère des séquences Vitest déclaratives ?',
+        answer: '`constructTests`',
+        distractors: ['`createTests`', '`testMachine`', '`useTests`'],
+        why: '`constructTests(service)` renvoie des tuples dépliables tels que `start`, `send` et `useStateValue` pour Vitest.',
+      },
+      q099: {
+        prompt:
+          'Quelle fonction valide une configuration de machine et lève une erreur en cas d’échec ?',
+        answer: '`validateMachine` (alias `validate`)',
+        distractors: ['`checkMachine`', '`parseConfig`', '`createConfig`'],
+        why: '`@bemedev/app-valibot` exporte `validateMachine` ; sa variante `.safe` renvoie un résultat succès/problèmes au lieu de lever une erreur.',
+      },
+      q100: {
+        prompt:
+          'Combien de bibliothèques sont publiées dans la famille `@bemedev/app*` ?',
+        answer: 'Dix',
+        distractors: ['Trois', 'Sept', 'Vingt'],
+        why: 'La famille fournit dix bibliothèques publiées : core, contract, options, plugins, plugins bemedev, CLI, React, Solid, Valibot et Vitest.',
+      },
+    },
+  }))
+  .provideTranslation('es-ES', _dt => ({
+    questions: {
+      q051: {
+        prompt: '¿Qué hace `batch`?',
+        answer: 'Ejecuta varias acciones como una sola acción agrupada',
+        distractors: [
+          'Ejecuta varias máquinas a la vez',
+          'Agrupa solicitudes HTTP',
+          'Fusiona dos contextos de forma permanente',
+        ],
+        why: '`batch` agrupa acciones para que se apliquen juntas como una única entrada de opciones.',
+      },
+      q052: {
+        prompt: '¿Qué son `_for`, `_while` y `_doWhile`?',
+        answer: 'Ayudantes de bucle para acciones',
+        distractors: [
+          'Tipos de nodo de estado',
+          'Límites de retardo',
+          'Opciones de la CLI',
+        ],
+        why: 'Proporcionan construcciones de bucle acotadas dentro de la superficie de ayudantes de acciones.',
+      },
+      q053: {
+        prompt: '¿Sobre qué operan `filter` y `erase`?',
+        answer: 'Los datos del contexto',
+        distractors: [
+          'El árbol de rutas',
+          'La ruta de estado activa',
+          'El registro de plugins',
+        ],
+        why: 'Son ayudantes de contexto: `filter` conserva las entradas que coinciden y `erase` las elimina.',
+      },
+      q054: {
+        prompt: '¿Qué necesita `pauseActivity` para identificar una actividad?',
+        answer: 'La ruta de la actividad, como `/polling::POLL`',
+        distractors: [
+          'Solo el nombre de la actividad, como `POLL`',
+          'El número de versión de la máquina',
+          'La carga útil del evento',
+        ],
+        why: 'Las acciones del ciclo de vida de la actividad toman la ruta `state::activity` para apuntar a la programación correcta.',
+      },
+      q055: {
+        prompt: '¿Para qué sirve `guardBatch`?',
+        answer: 'Para componer guardas con operadores lógicos',
+        distractors: [
+          'Para ejecutar guardas en hilos paralelos',
+          'Para reemplazar el contexto',
+          'Para crear un nuevo contrato',
+        ],
+        why: '`guardBatch` construye combinaciones `and`/`or` manteniendo las guardas como predicados puros.',
+      },
+      q056: {
+        prompt: '¿Cuál de estos es un ayudante de guarda integrado?',
+        answer: '`isDefined`',
+        distractors: ['`isOnline`', '`isMounted`', '`isAuthenticated`'],
+        why: 'Los ayudantes de guarda por defecto incluyen `isValue`, `isNotValue`, `isDefined` e `isNotDefined`. Los demás son personalizados.',
+      },
+      q057: {
+        prompt: '¿Modifican las guardas el contexto?',
+        answer: 'No, las guardas son predicados puros',
+        distractors: [
+          'Sí, las guardas asignan el contexto',
+          'Solo lo hacen las guardas asíncronas',
+          'Solo las guardas en `always`',
+        ],
+        why: 'Las guardas responden a una pregunta; las acciones producen efectos. Mantener esa separación hace que las transiciones sean predecibles.',
+      },
+      q058: {
+        prompt:
+          'Si existen dos candidatos con guardas para un mismo evento, ¿cuál se ejecuta?',
+        answer: 'El primero, de arriba abajo, cuyas guardas pasan',
+        distractors: [
+          'El que tiene más acciones',
+          'Ambos, en paralelo',
+          'El declarado al final',
+        ],
+        why: 'El orden es semántico. Pon las guardas específicas primero y un respaldo sin guardas al final.',
+      },
+      q059: {
+        prompt: "¿Qué comprueba `service.can('LOGIN')`?",
+        answer: 'Si el estado activo declara una transición `LOGIN`',
+        distractors: [
+          'Si todas las guardas de `LOGIN` pasan',
+          'Si `LOGIN` se envió antes',
+          'Si el contexto es válido',
+        ],
+        why: '`can` cubre la mitad estructural. Las guardas solo se evalúan cuando el evento se envía realmente.',
+      },
+      q060: {
+        prompt: '¿Qué ocurre cuando un evento no tiene transición correspondiente?',
+        answer: 'Se ignora, sin fallos ni efectos secundarios',
+        distractors: [
+          'Lanza un error en todos los modos',
+          'Reinicia la máquina',
+          'Se reenvía automáticamente',
+        ],
+        why: 'Los eventos sin coincidencia se descartan. `can` te permite comprobarlo de antemano.',
+      },
+      q061: {
+        prompt: '¿Cómo debería actualizarse el contexto?',
+        answer: 'Mediante acciones `assign`',
+        distractors: [
+          'Mutando `service.context` directamente',
+          'Editando el objeto de contrato',
+          'Enviando un evento de contexto',
+        ],
+        why: '`assign` es la vía de escritura admitida. La mutación directa omite el flujo de actualización y notificación de la máquina.',
+      },
+      q062: {
+        prompt: '¿Qué es `pContext`?',
+        answer: 'El contexto privado, a menudo mapeado desde un actor hijo',
+        distractors: [
+          'El contexto público del padre',
+          'Una lista de plugins',
+          'Una opción de configuración obsoleta',
+        ],
+        why: '`pContext` es el lado privado del contexto. El contexto público del hijo puede mapearse en el `pContext` del padre.',
+      },
+      q063: {
+        prompt: "¿Qué hace `assign('logs', …)` con manejadores por evento?",
+        answer: 'Despacha según el evento recibido, con un respaldo `else`',
+        distractors: [
+          'Asigna solo un array de registros',
+          'Crea un nuevo estado llamado `logs`',
+          'Ejecuta la acción una sola vez',
+        ],
+        why: 'La forma de objeto asigna tipos de evento a actualizadores y usa `else` para los eventos sin coincidencia.',
+      },
+      q064: {
+        prompt:
+          '¿Qué opciones de ayudante asíncrono están disponibles en las máquinas asíncronas?',
+        answer: '`max`, `then` y `catch`',
+        distractors: [
+          '`retry`, `timeout` y `fallback`',
+          '`signal`, `abort` y `queue`',
+          '`sync`, `block` y `yield`',
+        ],
+        why: '`assign`, `action` y `sendTo` asíncronos aceptan `max`, `then` y `catch` para controlar el trabajo en espera.',
+      },
+      q065: {
+        prompt: '¿Es `swap` un ayudante por defecto?',
+        answer: 'No, proviene de un plugin opcional',
+        distractors: [
+          'Sí, siempre está disponible',
+          'Sí, pero solo en máquinas síncronas',
+          'No, se eliminó de la familia',
+        ],
+        why: '`swap` vive en `@bemedev/app-bemedev-plugins` y debe activarse con `use`.',
+      },
+      q066: {
+        prompt: 'Con varios retardos `after`, ¿cuál gana?',
+        answer: 'El retardo más corto cuya guarda pasa',
+        distractors: [
+          'El retardo más largo',
+          'El primer retardo declarado, independientemente de las guardas',
+          'Todos, en orden',
+        ],
+        why: 'Los candidatos `after` se evalúan por tiempo y guardas; el candidato válido más temprano se dispara.',
+      },
+      q067: {
+        prompt: '¿Qué ocurre con una cadena `always` circular, A → B → A?',
+        answer: 'Se trata como una operación nula',
+        distractors: [
+          'Provoca un desbordamiento de pila',
+          'Se repite para siempre',
+          'Detiene el servicio de forma permanente',
+        ],
+        why: 'El intérprete detecta las transiciones circulares sin evento y evita un bucle infinito.',
+      },
+      q068: {
+        prompt: '¿Qué paquete respalda los intervalos de actividad?',
+        answer: '`@bemedev/interval3`',
+        distractors: [
+          '`@bemedev/app-cli`',
+          '`@bemedev/sleep`',
+          '`@bemedev/app-valibot`',
+        ],
+        why: '`interval3` es un intervalo cancelable cuyo retardo se recalcula en cada pasada, lo que permite una cadencia dinámica.',
+      },
+      q069: {
+        prompt: '¿Cuándo se reevalúa el retardo de una actividad dinámica?',
+        answer: 'Antes de cada pasada',
+        distractors: [
+          'Solo una vez al crear la máquina',
+          'Solo cuando arranca el servicio',
+          'Solo después de un error',
+        ],
+        why: 'Como el retardo se vuelve a leer antes de cada tick, se respetan los cambios de contexto como el backoff.',
+      },
+      q070: {
+        prompt:
+          '¿Qué ocurre cuando el retardo de una actividad está por debajo del mínimo?',
+        answer: 'La actividad se pausa y se registra una advertencia',
+        distractors: [
+          'El retardo se ajusta en silencio',
+          'El servicio lanza un error y termina',
+          'La actividad se ejecuta de inmediato en un bucle cerrado',
+        ],
+        why: 'Los retardos fuera de rango se rechazan; la actividad se pausa y la advertencia se recopila en lugar de armar un temporizador inválido.',
+      },
+      q071: {
+        prompt: '¿Qué ocurre cuando el retardo de una actividad supera el máximo?',
+        answer: 'La actividad se pausa y se registra una advertencia',
+        distractors: [
+          'El retardo se trunca a una hora',
+          'La actividad se convierte en un emisor',
+          'El servicio se reinicia',
+        ],
+        why: 'La misma comprobación de límites se aplica al extremo superior. La actividad no arma un temporizador no válido.',
+      },
+      q072: {
+        prompt: '¿Cuál es el formato del identificador de una actividad?',
+        answer: '`/<state>::<activity>`',
+        distractors: [
+          '`<activity>@<state>`',
+          '`<state>.<activity>`',
+          '`<activity>#<state>`',
+        ],
+        why: 'Las acciones del ciclo de vida apuntan a las actividades mediante la ruta de estado más `::` más el nombre de la actividad, por ejemplo `/polling::POLL`.',
+      },
+      q073: {
+        prompt: '¿A qué está ligado el ciclo de vida de un emisor?',
+        answer: 'Al estado que lo declara',
+        distractors: [
+          'A toda la vida del proceso',
+          'Al árbol de componentes de React',
+          'A la instalación del paquete',
+        ],
+        why: 'Los emisores con alcance de estado se suscriben al entrar y se desuscriben al salir, para que los flujos no se filtren.',
+      },
+      q074: {
+        prompt: '¿Cuándo arranca un emisor con alcance de estado?',
+        answer: 'Cuando se entra en su estado',
+        distractors: [
+          'Cuando se importa el módulo',
+          'Cuando se libera el servicio',
+          'Cuando falla una guarda',
+        ],
+        why: 'El arranque del emisor sigue la vida del estado. Entrar inicia la fuente; salir la detiene.',
+      },
+      q075: {
+        prompt: '¿Cómo se gestionan las notificaciones del emisor?',
+        answer:
+          'Como eventos, mediante los manejadores `next`, `error` y `complete`',
+        distractors: [
+          'Mutando la configuración directamente',
+          'Reiniciando el intérprete',
+          'Lanzando una excepción',
+        ],
+        why: 'La salida del emisor se mapea en el manejo de eventos de la máquina, lo que mantiene uniforme el modelo de ejecución.',
+      },
+      q076: {
+        prompt: '¿Qué métodos expone `Pausable<T>`?',
+        answer: '`subscribe`, `start`, `stop`, `pause` y `resume`',
+        distractors: [
+          '`then`, `catch` y `finally`',
+          '`open`, `close` y `flush`',
+          '`get`, `set` y `delete`',
+        ],
+        why: '`Pausable` es el contrato independiente del framework para las fuentes de emisores, incluido el almacenamiento en búfer durante la pausa.',
+      },
+      q077: {
+        prompt: '¿Qué hace la pausa de un emisor con los valores entrantes?',
+        answer: 'Los almacena en búfer hasta la reanudación',
+        distractors: [
+          'Los descarta',
+          'Los envía al padre como errores',
+          'Los convierte en actividades',
+        ],
+        why: 'La pausa detiene la entrega pero mantiene en búfer los valores de la fuente; la reanudación reproduce el búfer y continúa.',
+      },
+      q078: {
+        prompt: '¿Cómo puede el contexto público de un hijo llegar al padre?',
+        answer:
+          'Mediante el mapeo `contexts` del hijo hacia el `pContext` del padre',
+        distractors: [
+          'Leyendo el DOM del hijo',
+          'Escribiendo en `localStorage`',
+          'Solo recreando el hijo',
+        ],
+        why: 'El mapeo `contexts` proyecta el contexto del hijo en el contexto privado del padre, lo que ofrece un canal de comunicación tipado.',
+      },
+      q079: {
+        prompt: '¿Para qué se usa `sendTo`?',
+        answer: 'Para enviar un evento a un actor hijo',
+        distractors: [
+          'Para enviar un correo electrónico',
+          'Para enviar el contexto a `localStorage`',
+          'Para enviar una transición a una guarda',
+        ],
+        why: 'Es la API de eventos del padre al hijo. Los eventos del hijo pueden declararse en `actorsMap` para el tipado.',
+      },
+      q080: {
+        prompt: '¿Dónde se conectan las implementaciones de actores?',
+        answer: 'En la sección `actors` de las opciones',
+        distractors: [
+          'En los `states` de la configuración',
+          'En los scripts de `package.json`',
+          'En el árbol de rutas generado',
+        ],
+        why: 'La configuración declara los nombres de los actores y los manejadores; las opciones conectan el emisor o la fuente hija real.',
+      },
+      q081: {
+        prompt:
+          '¿Qué archivos analiza la CLI para las máquinas de forma predeterminada?',
+        answer: '`*.machine.ts` y `*.fsm.ts`',
+        distractors: [
+          'Solo `*.contract.ts`',
+          '`*.component.tsx`',
+          'Solo `*.test.ts`',
+        ],
+        why: 'La generación de máquinas es la pasada predeterminada y descubre los archivos `*.machine.ts` y `*.fsm.ts`.',
+      },
+      q082: {
+        prompt: '¿Qué produce `app-cli generate --contract`?',
+        answer: '`app.contract.gen.ts` a partir de los archivos `*.contract.ts`',
+        distractors: [
+          '`app.gen.ts` a partir de los archivos de máquina',
+          'Un nuevo `package.json`',
+          'Un paquete JavaScript compilado',
+        ],
+        why: 'La opción `--contract` cambia a la pasada solo de contratos y escribe los tipos de contrato.',
+      },
+      q083: {
+        prompt: '¿Cuál es la salida predeterminada de `app-cli generate`?',
+        answer: '`app.gen.ts`',
+        distractors: ['`app.contract.gen.ts`', '`index.html`', '`tsconfig.json`'],
+        why: 'Los registros de máquinas van a `app.gen.ts`; los registros de contratos usan la pasada `--contract`, que es opcional.',
+      },
+      q084: {
+        prompt: '¿Qué comando es un alias de `app-cli watch`?',
+        answer: '`app-cli dev`',
+        distractors: ['`app-cli serve`', '`app-cli start`', '`app-cli build`'],
+        why: '`dev` es el alias de watch, útil durante el desarrollo.',
+      },
+      q085: {
+        prompt: '¿Cómo analiza la CLI los archivos de máquina?',
+        answer: 'Con un AST, mediante `parseTree` y `ts-morph`',
+        distractors: [
+          'Ejecutando cada archivo',
+          'Solo con una expresión regular',
+          'Con un analizador DOM de navegador',
+        ],
+        why: 'El análisis estático mediante AST permite a la CLI extraer nombres, rutas, eventos y opciones de forma fiable sin ejecutar el código del usuario.',
+      },
+      q086: {
+        prompt: '¿Por qué son útiles los tipos ambientales generados?',
+        answer:
+          'Un nombre de máquina o de contrato resuelve toda su superficie de tipado sin una cadena de importaciones',
+        distractors: [
+          'Eliminan la necesidad de TypeScript',
+          'Hacen más rápidas las comprobaciones en tiempo de ejecución',
+          'Reemplazan las exportaciones de `package.json`',
+        ],
+        why: 'Los archivos generados amplían la interfaz `Register`, así que un nombre basta para resolver eventos, contexto, etiquetas y rutas.',
+      },
+      q087: {
+        prompt: '¿Cuál es la forma de un contrato?',
+        answer: 'Las claves `config`, `types`, `descriptions` y `describe`',
+        distractors: [
+          'Las claves `service`, `state` y `context`',
+          'Las claves `atoms`, `molecules` y `organisms`',
+          'Las claves `routes`, `loaders` y `components`',
+        ],
+        why: 'El contrato agrupa la configuración pura, sus tipos y los metadatos de descripción. No expone ningún runtime.',
+      },
+      q088: {
+        prompt: '¿Para qué sirve `describe`?',
+        answer:
+          'Para adjuntar texto dirigido a personas y agentes sin contaminar la configuración',
+        distractors: [
+          'Para generar CSS',
+          'Para ejecutar validaciones',
+          'Para arrancar el intérprete',
+        ],
+        why: 'Las descripciones son metadatos. Hacen que las definiciones de máquina sean más legibles para las personas y los agentes de IA mientras mantienen pura la configuración.',
+      },
+      q089: {
+        prompt: '¿Necesita `createOptions` una instancia de máquina?',
+        answer: 'No, se construye solo a partir del contrato',
+        distractors: [
+          'Sí, requiere `interpret`',
+          'Solo para máquinas síncronas',
+          'Solo cuando se usan plugins',
+        ],
+        why: 'El contrato contiene la configuración y los tipos, lo que basta para construir la superficie de opciones.',
+      },
+      q090: {
+        prompt: 'Cuando dos plugins definen la misma utilidad, ¿cuál gana?',
+        answer: 'El plugin posterior',
+        distractors: [
+          'El plugin anterior',
+          'El que tiene menos dependencias',
+          'Ninguno; la compilación falla',
+        ],
+        why: 'Los plugins se aplican en orden, y las utilidades posteriores reemplazan a las de plugins anteriores con el mismo nombre.',
+      },
+      q091: {
+        prompt: '¿Puede un plugin reemplazar el ayudante `assign` por defecto?',
+        answer: 'No, lanza un error en tiempo de compilación',
+        distractors: [
+          'Sí, si se aplica al final',
+          'Sí, pero solo en modo síncrono',
+          'Sí, después de llamar a `erase`',
+        ],
+        why: 'Los ayudantes por defecto están protegidos. Los plugins amplían la superficie pero no pueden sobrescribir complementos base como `assign`.',
+      },
+      q092: {
+        prompt: '¿Para qué sirve `createUtilities`?',
+        answer: 'Para definir un plugin y sus utilidades',
+        distractors: [
+          'Para crear una nueva máquina',
+          'Para compilar TypeScript',
+          'Para validar una configuración',
+        ],
+        why: '`createUtilities` es la fábrica de plugins exportada por `@bemedev/app-plugins` y reexportada por comodidad.',
+      },
+      q093: {
+        prompt:
+          '¿Qué hook de React selecciona el estado o una porción del contexto?',
+        answer: '`useState` de `@bemedev/app-reactjs`',
+        distractors: [
+          '`useReducer` de React',
+          '`useMachineState`',
+          '`useContextSlice`',
+        ],
+        why: 'El hook React `useState` recibe el servicio y un selector, y solo se vuelve a renderizar cuando cambia la porción seleccionada.',
+      },
+      q094: {
+        prompt: '¿Qué hook de React comprueba si se puede aceptar un evento?',
+        answer: '`useCan`',
+        distractors: ['`useSend`', '`useEvent`', '`useGuard`'],
+        why: "`useCan(service)('INCREMENT')` devuelve un booleano reactivo, con composición `.and` y `.or`.",
+      },
+      q095: {
+        prompt: '¿Qué hook de React comprueba la jerarquía de estados?',
+        answer: '`useIsInside`',
+        distractors: ['`useStateValue`', '`useTags`', '`useMachine`'],
+        why: "`useIsInside(service)('authenticated')` pregunta si la máquina está dentro de una ruta de estado.",
+      },
+      q096: {
+        prompt: '¿Qué primitiva de Solid crea los ayudantes de servicio?',
+        answer: '`createService`',
+        distractors: ['`useService`', '`createMachine`', '`createStore`'],
+        why: '`createService(service)` devuelve las primitivas reactivas `state`, `can` e `isInside`.',
+      },
+      q097: {
+        prompt: '¿Qué primitiva de Solid crea un accesor de estado reactivo?',
+        answer: '`createState`',
+        distractors: ['`createSignal`', '`createEffect`', '`createMemo`'],
+        why: 'La primitiva Solid `createState` recibe el servicio y un selector y devuelve un accesor que rastrea el estado seleccionado.',
+      },
+      q098: {
+        prompt: '¿Qué ayudante genera secuencias declarativas de Vitest?',
+        answer: '`constructTests`',
+        distractors: ['`createTests`', '`testMachine`', '`useTests`'],
+        why: '`constructTests(service)` devuelve tuplas expandibles como `start`, `send` y `useStateValue` para Vitest.',
+      },
+      q099: {
+        prompt:
+          '¿Qué función valida una configuración de máquina y lanza un error si falla?',
+        answer: '`validateMachine` (alias `validate`)',
+        distractors: ['`checkMachine`', '`parseConfig`', '`createConfig`'],
+        why: '`@bemedev/app-valibot` exporta `validateMachine`; su variante `.safe` devuelve un resultado de éxito/problemas en lugar de lanzar un error.',
+      },
+      q100: {
+        prompt: '¿Cuántas bibliotecas se publican en la familia `@bemedev/app*`?',
+        answer: 'Diez',
+        distractors: ['Tres', 'Siete', 'Veinte'],
+        why: 'La familia incluye diez bibliotecas publicadas: core, contract, options, plugins, plugins de bemedev, CLI, React, Solid, Valibot y Vitest.',
+      },
+    },
+  }));
+
+export const { translate } = machine;

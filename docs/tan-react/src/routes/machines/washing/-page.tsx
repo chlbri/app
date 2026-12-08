@@ -12,7 +12,9 @@ import {
   Wind,
 } from 'lucide-react';
 
+import { translate } from '#/routes/machines/-i18n/machine-washing.i18n';
 import { useStartMachine } from '#/ui/helpers';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { WashingService } from './-service';
@@ -25,13 +27,13 @@ import type { WashingService } from './-service';
 type Props = { service: WashingService };
 
 /**
- * Ordered cycle phases, each with the label, icon and accent colour used by
- * the progress dots and phase cards.
+ * Ordered cycle phases, each with its icon and accent colour used by the
+ * progress dots and phase cards.
  */
 const PHASES = [
-  { key: 'washing', label: 'Wash', icon: Droplets, color: 'text-mono-cyan' },
-  { key: 'rinsing', label: 'Rinse', icon: Waves, color: 'text-mono-purple' },
-  { key: 'spinning', label: 'Spin', icon: Wind, color: 'text-mono-green' },
+  { key: 'washing', icon: Droplets, color: 'text-mono-cyan' },
+  { key: 'rinsing', icon: Waves, color: 'text-mono-purple' },
+  { key: 'spinning', icon: Wind, color: 'text-mono-green' },
 ] as const;
 
 /**
@@ -47,6 +49,13 @@ const PHASES = [
 export const WashingPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
+  const { locale } = useLocale();
+
+  const phaseLabels = {
+    washing: translate('phases.wash').to(locale),
+    rinsing: translate('phases.rinse').to(locale),
+    spinning: translate('phases.spin').to(locale),
+  };
 
   return (
     <>
@@ -61,32 +70,33 @@ export const WashingPage: FC<Props> = ({ service }) => {
               to='/machines'
               className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#78989c] transition-colors'
             >
-              <ArrowLeft className='h-3.5 w-3.5' /> All machines
+              <ArrowLeft className='h-3.5 w-3.5' />{' '}
+              {translate('common.allMachines').to(locale)}
             </Link>
             <span className='text-2xs rounded-full border border-[#274247] bg-[#0f1d20] px-3 py-1 font-mono tracking-widest text-[#a6c9ce] uppercase'>
-              linear cycle · door guard
+              {translate('hero.badge').to(locale)}
             </span>
           </div>
 
           <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
             <div>
               <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
-                // laundry 6 kg
+                {translate('hero.kicker').to(locale)}
               </p>
               <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
-                Wash. Rinse.
+                {translate('hero.titleFirst').to(locale)}
                 <br />
-                <span className='text-mono-cyan'>Spin.</span>
+                <span className='text-mono-cyan'>
+                  {translate('hero.titleLast').to(locale)}
+                </span>
               </h1>
               <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#a6c9ce]'>
-                The drum cannot skip a phase. A door guard turns a physical condition
-                into structure: with the door open, START is refused before anything
-                spins.
+                {translate('hero.description').to(locale)}
               </p>
             </div>
             <div className='rounded-2xl border border-[#274247] bg-[#0f1d20] px-5 py-4 text-right'>
               <p className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
-                completed cycles
+                {translate('stats.completedCycles').to(locale)}
               </p>
               <Wrapper selector={s => s.context.cycles}>
                 {cycles => (
@@ -102,7 +112,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
             <div className='rounded-4xl border border-[#2c4b51] bg-linear-to-b from-[#16282c] to-[#0c171a] p-6 shadow-2xl shadow-black/50'>
               <div className='flex items-center justify-between'>
                 <span className='font-mono text-xs tracking-[0.25em] text-[#a6c9ce] uppercase'>
-                  monokai washer
+                  {translate('machineName').to(locale)}
                 </span>
                 <Wrapper
                   selector={({ value }) => {
@@ -129,7 +139,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                         return (
                           <span
                             key={phase.key}
-                            title={phase.label}
+                            title={phaseLabels[phase.key]}
                             className={`h-2.5 w-2.5 rounded-full transition-colors ${
                               active
                                 ? 'bg-mono-cyan shadow-[0_0_10px_#66d9ef]'
@@ -236,7 +246,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                           <p
                             className={`text-2xs mt-1 font-mono ${active ? 'text-[#e5f7f8]' : 'text-[#78989c]'}`}
                           >
-                            {phase.label}
+                            {phaseLabels[phase.key]}
                           </p>
                         </div>
                       );
@@ -249,7 +259,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
             <aside className='space-y-4'>
               <div className='rounded-2xl border border-[#274247] bg-[#0f1d20] p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
-                  cycle controls
+                  {translate('controls.title').to(locale)}
                 </p>
                 <div className='mt-3 grid grid-cols-2 gap-2'>
                   <Wrapper
@@ -318,7 +328,9 @@ export const WashingPage: FC<Props> = ({ service }) => {
                         ) : (
                           <DoorClosed className='h-4 w-4' />
                         )}
-                        {doorOpen ? 'CLOSE DOOR' : 'OPEN DOOR'}
+                        {doorOpen
+                          ? translate('controls.closeDoor').to(locale)
+                          : translate('controls.openDoor').to(locale)}
                       </button>
                     )}
                   </Wrapper>
@@ -335,14 +347,16 @@ export const WashingPage: FC<Props> = ({ service }) => {
               <div className='rounded-2xl border border-[#274247] bg-[#0f1d20] p-5'>
                 <div className='flex items-center justify-between'>
                   <span className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
-                    door
+                    {translate('door.label').to(locale)}
                   </span>
                   <Wrapper selector={s => s.context.doorOpen}>
                     {doorOpen => (
                       <span
                         className={`text-2xs font-mono ${doorOpen ? 'text-mono-red' : 'text-mono-green'}`}
                       >
-                        {doorOpen ? 'open' : 'closed'}
+                        {doorOpen
+                          ? translate('door.open').to(locale)
+                          : translate('door.closed').to(locale)}
                       </span>
                     )}
                   </Wrapper>
@@ -358,15 +372,15 @@ export const WashingPage: FC<Props> = ({ service }) => {
 
               <div className='rounded-2xl border border-[#274247] bg-[#0f1d20]/60 p-5'>
                 <p className='text-2xs font-mono tracking-widest text-[#78989c] uppercase'>
-                  sequence
+                  {translate('sequence.label').to(locale)}
                 </p>
                 <p className='mt-2 font-mono text-xs leading-6 text-[#a6c9ce]'>
                   idle → washing → rinsing → spinning → done
                 </p>
                 <p className='mt-2 font-sans text-xs leading-relaxed text-[#78989c]'>
-                  Every arrow is declared with an{' '}
-                  <code className='text-mono-yellow'>after</code> delay. There is no
-                  timer variable in this component.
+                  {translate('sequence.arrowNoteLead').to(locale)}
+                  <code className='text-mono-yellow'>after</code>
+                  {translate('sequence.arrowNoteTail').to(locale)}
                 </p>
               </div>
             </aside>
