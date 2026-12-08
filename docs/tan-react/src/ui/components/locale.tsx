@@ -21,7 +21,7 @@ const LOCALE_LABELS: ReadonlyArray<{ value: Locale; label: string }> = [
 const isLocale = (value: unknown): value is Locale =>
   typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 
-const readStoredLocale = (): Locale => {
+export const readStoredLocale = (): Locale => {
   if (typeof document === 'undefined') return DEFAULT_LOCALE;
 
   const match = document.cookie.match(/(?:^|;\s*)locale=([^;]+)/);

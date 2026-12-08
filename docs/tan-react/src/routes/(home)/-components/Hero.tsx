@@ -2,7 +2,7 @@ import { ArrowRight, Cpu, GitBranch } from 'lucide-react';
 
 import { translate } from '#/routes/(home)/-i18n/home.i18n';
 import { Badge } from '#/ui/components/badge';
-import { useLocale } from '#/ui/components/locale';
+import { useLocale } from '#locale';
 
 export const HeroSection = () => {
   const { locale } = useLocale();

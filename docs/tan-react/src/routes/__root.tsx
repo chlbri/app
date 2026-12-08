@@ -3,7 +3,7 @@ import {
   Scripts,
   createRootRouteWithContext,
 } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 
 import {
   createDocsService,
@@ -11,7 +11,9 @@ import {
   createRoadmapService,
   type RootRouterContext,
 } from '#/docs.services';
-import { LocaleSync } from '#locale';
+import { LOCALE_EVENT } from '#/machines/locale';
+import { useStartMachine } from '#/ui/helpers';
+import { readStoredLocale } from '#locale';
 
 import Footer from '../ui/components/Footer';
 import Header from '../ui/components/Header';
@@ -53,30 +55,36 @@ export const Route = createRootRouteWithContext<RootRouterContext>()({
     localeService: createLocaleService(),
   }),
 
-  shellComponent: RootShell,
-});
+  shellComponent: ({ children }) => {
+    const service = Route.useRouteContext({ select: s => s.localeService });
 
-function RootShell({ children }: { children: ReactNode }) {
-  return (
-    <html lang='en' suppressHydrationWarning>
-      <head>
-        <HeadContent />
-      </head>
-      <body className='bg-mono-bg text-mono-fg selection:bg-mono-orange-light/30 selection:text-mono-fg flex min-h-screen flex-col font-sans antialiased'>
-        <LocaleSync />
-        <a href='#main-content' className='skip-link'>
-          Skip to content
-        </a>
-        <Header />
-        <main id='main-content' tabIndex={-1} className='flex flex-1 flex-col'>
-          {children}
-        </main>
-        <Footer />
-        <Scripts />
-      </body>
-    </html>
-  );
-}
+    useStartMachine(service);
+
+    useEffect(() => {
+      const stored = readStoredLocale();
+      if (stored !== service.value) service.send(LOCALE_EVENT[stored]);
+    }, [service]);
+
+    return (
+      <html suppressHydrationWarning>
+        <head>
+          <HeadContent />
+        </head>
+        <body className='bg-mono-bg text-mono-fg selection:bg-mono-orange-light/30 selection:text-mono-fg flex min-h-screen flex-col font-sans antialiased'>
+          <a href='#main-content' className='skip-link'>
+            Skip to content
+          </a>
+          <Header />
+          <main id='main-content' tabIndex={-1} className='flex flex-1 flex-col'>
+            {children}
+          </main>
+          <Footer />
+          <Scripts />
+        </body>
+      </html>
+    );
+  },
+});
 
 declare module '@tanstack/router-core' {
   interface StaticDataRouteOption {

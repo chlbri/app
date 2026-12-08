@@ -136,6 +136,21 @@ src/i18n/
 Use one machine per page or cohesive domain. Give it a unique, stable registry name:
 `quiz`, `home`, `machine-gallery`.
 
+The machine may also live next to its page. A `-` prefixed folder is ignored by the
+router, so this is safe:
+
+```text
+src/routes/(home)/
+  index.tsx
+  -i18n/
+    home.i18n.ts
+    i18n.gen.ts
+```
+
+Then point the CLI at that folder: `--cwd "src/routes/(home)/-i18n"`. Do not add a
+broad `routeFileIgnorePattern` to compensate; the `-` prefix is already the routing
+convention.
+
 ### `--light`
 
 ```text

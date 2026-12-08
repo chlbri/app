@@ -21,6 +21,21 @@ src/i18n/
 The file must end in `.i18n.ts` for the CLI to discover it. The machine name is the
 registry key and must be unique across the project.
 
+A machine can live next to its page in a `-` prefixed folder, which the router
+ignores:
+
+```text
+src/routes/(home)/
+  index.tsx
+  -i18n/
+    home.i18n.ts
+    i18n.gen.ts
+```
+
+Use `--cwd "src/routes/(home)/-i18n"` for that layout. The CLI writes `i18n.gen.ts`
+next to the machine, so the folder must be inside `tsconfig.include` (the default
+`**/*.ts` covers it).
+
 ## Template
 
 ```ts

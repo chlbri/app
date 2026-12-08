@@ -385,11 +385,14 @@ If the app already has a locale provider or a route-level locale, reuse it:
 ## Checklist
 
 - [ ] Locale union derived from the composed machine.
-- [ ] One locale context/provider, or the app's existing one.
+- [ ] In a `@bemedev/app` project, one locale **machine/service**; in a plain React
+      app, one context provider or the app's existing one.
 - [ ] `translate(key, args).to(locale)` used at call sites; no lossy generic `t`
       wrapper.
 - [ ] Locale switcher is accessible and persists the choice.
 - [ ] `<html lang>` updated with the locale.
-- [ ] SSR renders the stored locale; no `localStorage` read during render.
+- [ ] SSR renders the stored locale; no `localStorage` read during render. With a
+      locale machine, replay the cookie from an effect after hydration unless you
+      seed the service in `beforeLoad`.
 - [ ] `head`/`document.title` handled consistently.
 - [ ] Rich text split into keys, not injected as HTML.

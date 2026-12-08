@@ -3,7 +3,7 @@ import { cn } from 'cn';
 import { ArrowRight } from 'lucide-react';
 
 import { translate } from '#/routes/(home)/-i18n/home.i18n';
-import { useLocale } from '#/ui/components/locale';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import { LAYERS_CONTENT } from '../../-data';
