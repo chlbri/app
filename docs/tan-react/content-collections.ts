@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import * as v from 'valibot';
 
 import { rehypeHighlightCode } from './src/content/highlight';
+import { parseDocPath } from './src/content/locale';
 import { rehypeA11y } from './src/content/rehype-a11y';
 
 /**
@@ -15,8 +16,13 @@ import { rehypeA11y } from './src/content/rehype-a11y';
  * this folder, the source directory is `markdown/` — the written documentation
  * set of the family.
  *
+ * Every document exists once per locale, named `<path>.<locale>.md`: `en` is
+ * the reference version and `fr-FR` / `es-ES` are its translations. The
+ * `locale` and `basePath` fields added by the transforms let the site filter
+ * the collection by language while keeping one canonical path per document.
+ *
  * State-machine example files will land in `markdown/examples/` later; add
- * `examples/*.md` to `include` when they do.
+ * `examples/*.<locale>.md` to `include` when they do.
  */
 
 const KINDS = ['qa', 'guide', 'example'] as const;
@@ -81,10 +87,14 @@ const extractHeadings = (html: string): GuideHeading[] =>
  * question-oriented documents, while the guide is an ordered tree with a
  * navigation group, an order inside that group and an optional machine slug.
  */
+const DOC_LOCALES = ['en', 'fr-FR', 'es-ES'] as const;
+
+const LOCALE_INCLUDE = DOC_LOCALES.map(locale => `**/*.${locale}.md`);
+
 const guideDocs = defineCollection({
   name: 'guideDocs',
   directory: 'markdown/guide',
-  include: ['**/*.md'],
+  include: LOCALE_INCLUDE,
 
   schema: v.object({
     title: v.string(),
@@ -105,7 +115,9 @@ const guideDocs = defineCollection({
       rehypePlugins: [rehypeSlug, rehypeA11y, rehypeHighlightCode],
     });
 
-    return { ...document, html, headings: extractHeadings(html) };
+    const { basePath, locale } = parseDocPath(document._meta.path);
+
+    return { ...document, html, headings: extractHeadings(html), basePath, locale };
   },
 });
 
@@ -150,7 +162,7 @@ const stripLeadingH1 = (html: string) =>
 const docs = defineCollection({
   name: 'docs',
   directory: 'markdown',
-  include: ['*.md'],
+  include: DOC_LOCALES.map(locale => `*.${locale}.md`),
 
   schema: v.object({
     title: v.string(),
@@ -172,7 +184,14 @@ const docs = defineCollection({
       rehypePlugins: [rehypeSlug, rehypeA11y, rehypeHighlightCode],
     });
 
-    return { ...document, html: stripLeadingH1(rewriteDocLinks(html)) };
+    const { basePath, locale } = parseDocPath(document._meta.path);
+
+    return {
+      ...document,
+      html: stripLeadingH1(rewriteDocLinks(html)),
+      basePath,
+      locale,
+    };
   },
 });
 

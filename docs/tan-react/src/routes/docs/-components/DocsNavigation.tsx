@@ -15,6 +15,7 @@ import {
   type GuideEntry,
 } from '#/content/guide';
 import { cn } from '#/ui/cn';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 type NavigationProps = {
@@ -92,7 +93,7 @@ const GuideLink: FC<LinkProps> = ({
     'data-active': active ? '' : undefined,
   };
 
-  if (entry._meta.path === 'index') {
+  if (entry.basePath === 'index') {
     return (
       <Link to='/docs' {...common}>
         {content}
@@ -100,7 +101,7 @@ const GuideLink: FC<LinkProps> = ({
     );
   }
 
-  if (entry._meta.path === 'machines') {
+  if (entry.basePath === 'machines') {
     return (
       <Link to='/docs/machines' {...common}>
         {content}
@@ -121,7 +122,7 @@ const GuideLink: FC<LinkProps> = ({
   }
 
   return (
-    <Link to='/docs/$pageId' params={{ pageId: entry._meta.path }} {...common}>
+    <Link to='/docs/$pageId' params={{ pageId: entry.basePath }} {...common}>
       {content}
     </Link>
   );
@@ -206,15 +207,18 @@ export const DocsNavigation: FC<NavigationProps> = ({
   onNavigate,
   label = 'Documentation',
 }) => {
-  const overview = findGuide('machines');
-  const helperEntries = HELPER_GROUPS.flatMap(group => entriesOfGroup(group));
-  const helpersActive = helperEntries.some(entry => entry._meta.path === activePath);
+  const { locale } = useLocale();
+  const overview = findGuide('machines', locale);
+  const helperEntries = HELPER_GROUPS.flatMap(group =>
+    entriesOfGroup(group, locale),
+  );
+  const helpersActive = helperEntries.some(entry => entry.basePath === activePath);
 
   const isMachineActive = (slug: string) =>
-    machineGuide(slug)?._meta.path === activePath;
+    machineGuide(slug, locale)?.basePath === activePath;
 
   const machinesActive =
-    overview?._meta.path === activePath ||
+    overview?.basePath === activePath ||
     MACHINE_DOC_GROUPS.some(group =>
       group.machines.some(machine => isMachineActive(machine.slug)),
     );
@@ -236,7 +240,7 @@ export const DocsNavigation: FC<NavigationProps> = ({
             >
               {HELPER_GROUPS.map(helperGroup => {
                 const helperMeta = GUIDE_GROUP_META[helperGroup];
-                const helperGroupEntries = entriesOfGroup(helperGroup);
+                const helperGroupEntries = entriesOfGroup(helperGroup, locale);
 
                 return (
                   <NavigationGroup
@@ -245,15 +249,15 @@ export const DocsNavigation: FC<NavigationProps> = ({
                     count={helperGroupEntries.length}
                     level={3}
                     active={helperGroupEntries.some(
-                      entry => entry._meta.path === activePath,
+                      entry => entry.basePath === activePath,
                     )}
                   >
                     <ul className='space-y-0.5'>
                       {helperGroupEntries.map(entry => (
-                        <li key={entry._meta.path}>
+                        <li key={entry.basePath}>
                           <GuideLink
                             entry={entry}
-                            active={entry._meta.path === activePath}
+                            active={entry.basePath === activePath}
                             onNavigate={onNavigate}
                             compact
                           />
@@ -268,21 +272,21 @@ export const DocsNavigation: FC<NavigationProps> = ({
         }
 
         const meta = GUIDE_GROUP_META[group];
-        const entries = entriesOfGroup(group);
+        const entries = entriesOfGroup(group, locale);
 
         return (
           <NavigationGroup
             key={group}
             label={meta.label}
             count={entries.length}
-            active={entries.some(entry => entry._meta.path === activePath)}
+            active={entries.some(entry => entry.basePath === activePath)}
           >
             <ul className='space-y-0.5'>
               {entries.map(entry => (
-                <li key={entry._meta.path}>
+                <li key={entry.basePath}>
                   <GuideLink
                     entry={entry}
-                    active={entry._meta.path === activePath}
+                    active={entry.basePath === activePath}
                     onNavigate={onNavigate}
                   />
                 </li>
@@ -305,7 +309,7 @@ export const DocsNavigation: FC<NavigationProps> = ({
             <li>
               <GuideLink
                 entry={overview}
-                active={overview._meta.path === activePath}
+                active={overview.basePath === activePath}
                 onNavigate={onNavigate}
               />
             </li>
@@ -322,14 +326,14 @@ export const DocsNavigation: FC<NavigationProps> = ({
           >
             <ul className='space-y-0.5'>
               {group.machines.map(machine => {
-                const entry = machineGuide(machine.slug);
+                const entry = machineGuide(machine.slug, locale);
                 if (!entry) return null;
 
                 return (
                   <li key={machine.slug}>
                     <GuideLink
                       entry={entry}
-                      active={entry._meta.path === activePath}
+                      active={entry.basePath === activePath}
                       onNavigate={onNavigate}
                       compact
                     />

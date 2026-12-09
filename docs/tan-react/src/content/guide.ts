@@ -9,6 +9,7 @@ import {
 } from '#/routes/machines/-data';
 
 import type { GuideGroup, GuideHeading } from '../../content-collections';
+import { DEFAULT_DOC_LOCALE, type DocLocale } from './locale';
 
 export type { GuideGroup, GuideHeading };
 
@@ -16,8 +17,9 @@ export type { GuideGroup, GuideHeading };
  * One markdown document of the structured guide under `/docs`.
  *
  * The collection is generated from `markdown/guide/**` by content-collections.
- * `_meta.path` is the extension-less path relative to that directory and is the
- * canonical identity of the document, e.g. `states` or `machines/traffic-light`.
+ * `basePath` is the extension-less path relative to that directory and is the
+ * canonical identity of the document, e.g. `states` or
+ * `machines/traffic-light`; `locale` says which translation the entry holds.
  */
 export type GuideEntry = (typeof allGuideDocs)[number];
 
@@ -110,31 +112,62 @@ const sortByOrder = (a: GuideEntry, b: GuideEntry) =>
   a.order - b.order || a.title.localeCompare(b.title, 'en');
 
 /**
- * Every guide document, sorted by group order then by in-group order.
+ * Every guide document of the reference locale, sorted by group order then by
+ * in-group order. These entries define both the navigation tree and the
+ * reading order for every language.
  */
-export const GUIDE_ENTRIES: readonly GuideEntry[] = [...allGuideDocs].sort(
-  sortByOrder,
-);
+export const GUIDE_ENTRIES: readonly GuideEntry[] = allGuideDocs
+  .filter(entry => entry.locale === DEFAULT_DOC_LOCALE)
+  .sort(sortByOrder);
+
+/** Every translation of a guide document, keyed by canonical path. */
+const TRANSLATIONS = new Map<string, Map<DocLocale, GuideEntry>>();
+
+for (const entry of allGuideDocs) {
+  const translations = TRANSLATIONS.get(entry.basePath) ?? new Map();
+  translations.set(entry.locale, entry);
+  TRANSLATIONS.set(entry.basePath, translations);
+}
+
+/**
+ * Returns the requested document in a locale, with English as fallback.
+ *
+ * @param entry - Canonical document.
+ * @param locale - Requested locale.
+ *
+ * @returns The translated document when it exists, the English one otherwise.
+ */
+const localized = (entry: GuideEntry, locale: DocLocale): GuideEntry =>
+  TRANSLATIONS.get(entry.basePath)?.get(locale) ?? entry;
 
 /**
  * Returns every document of a navigation group, in display order.
  *
  * @param group - Navigation group to filter.
+ * @param locale - Locale of the returned documents.
  *
- * @returns The matching documents.
+ * @returns The matching documents, translated when available.
  */
-export const entriesOfGroup = (group: GuideGroup) =>
-  GUIDE_ENTRIES.filter(entry => entry.group === group).sort(sortByOrder);
+export const entriesOfGroup = (
+  group: GuideGroup,
+  locale: DocLocale = DEFAULT_DOC_LOCALE,
+) =>
+  GUIDE_ENTRIES.filter(entry => entry.group === group).map(entry =>
+    localized(entry, locale),
+  );
 
 /**
- * Finds a guide document by its extension-less path.
+ * Finds a guide document by its canonical path.
  *
  * @param path - Canonical path such as `states` or `machines/atm`.
+ * @param locale - Locale of the returned document.
  *
- * @returns The matching document, if it exists.
+ * @returns The matching document, translated when available.
  */
-export const findGuide = (path: string) =>
-  GUIDE_ENTRIES.find(entry => entry._meta.path === path);
+export const findGuide = (path: string, locale: DocLocale = DEFAULT_DOC_LOCALE) => {
+  const entry = GUIDE_ENTRIES.find(entry => entry.basePath === path);
+  return entry ? localized(entry, locale) : undefined;
+};
 
 /**
  * A group of machine walkthroughs, aligned with the `/machines` gallery.
@@ -178,12 +211,16 @@ export const guidePathFromPathname = (pathname: string) => {
  * Resolves the active guide document from a browser pathname.
  *
  * @param pathname - Current location pathname.
+ * @param locale - Locale of the returned document.
  *
  * @returns The active document, if the pathname matches one.
  */
-export const findGuideByPathname = (pathname: string) => {
+export const findGuideByPathname = (
+  pathname: string,
+  locale: DocLocale = DEFAULT_DOC_LOCALE,
+) => {
   const path = guidePathFromPathname(pathname);
-  return path ? findGuide(path) : undefined;
+  return path ? findGuide(path, locale) : undefined;
 };
 
 /**
@@ -194,10 +231,10 @@ export const findGuideByPathname = (pathname: string) => {
  * @returns The `/docs` URL, with the index document collapsed to `/docs`.
  */
 export const guideHref = (entry: GuideEntry) => {
-  if (entry._meta.path === 'index') return '/docs';
-  if (entry._meta.path === 'machines') return '/docs/machines';
+  if (entry.basePath === 'index') return '/docs';
+  if (entry.basePath === 'machines') return '/docs/machines';
 
-  return `/docs/${entry._meta.path}`;
+  return `/docs/${entry.basePath}`;
 };
 
 /**
@@ -214,10 +251,12 @@ export const machineOfGuide = (entry: GuideEntry) =>
  * Returns the guide document of a machine.
  *
  * @param slug - Machine slug.
+ * @param locale - Locale of the returned document.
  *
  * @returns The machine walkthrough, if it exists.
  */
-export const machineGuide = (slug: string) => findGuide(`machines/${slug}`);
+export const machineGuide = (slug: string, locale: DocLocale = DEFAULT_DOC_LOCALE) =>
+  findGuide(`machines/${slug}`, locale);
 
 /**
  * The flat reading order used by the previous/next footer.
@@ -254,7 +293,10 @@ export const HELPER_READING_ORDER: readonly GuideEntry[] = [
 /**
  * Returns the documents before and after the current one in reading order.
  *
- * @param entry - Current guide document.
+ * The reading order is defined once by the English documents, then each
+ * neighbour is rendered in the locale of the current entry.
+ *
+ * @param entry - Current guide document, in any locale.
  *
  * @returns The neighbouring documents, when they exist.
  */
@@ -262,16 +304,18 @@ export const guideNeighbours = (entry: GuideEntry) => {
   const isHelper = isHelperGroup(entry.group);
   const order = isHelper ? HELPER_READING_ORDER : GUIDE_READING_ORDER;
 
-  const index = order.findIndex(
-    candidate => candidate._meta.path === entry._meta.path,
-  );
+  const index = order.findIndex(candidate => candidate.basePath === entry.basePath);
 
-  const previous = index > 0 ? order[index - 1] : undefined;
-  const next = index >= 0 && index < order.length - 1 ? order[index + 1] : undefined;
+  const at = (candidate: GuideEntry | undefined) =>
+    candidate ? findGuide(candidate.basePath, entry.locale) : undefined;
+
+  const previous = index > 0 ? at(order[index - 1]) : undefined;
+  const next =
+    index >= 0 && index < order.length - 1 ? at(order[index + 1]) : undefined;
   if (!isHelper) return { previous, next };
 
-  const concepts = entriesOfGroup('concepts');
-  const flows = entriesOfGroup('flows');
+  const concepts = entriesOfGroup('concepts', entry.locale);
+  const flows = entriesOfGroup('flows', entry.locale);
 
   return {
     previous: previous ?? concepts[concepts.length - 1],

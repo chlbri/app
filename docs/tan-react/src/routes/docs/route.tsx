@@ -3,6 +3,7 @@ import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { findGuideByPathname } from '#/content/guide';
 import { createOutlineService } from '#/machines/outline';
 import { cn } from '#/ui/cn';
+import { useLocale } from '#locale';
 
 import { DocsMobileMenu } from './-components/DocsMobileMenu';
 import { DocsOutlineRail } from './-components/DocsOutlineRail';
@@ -35,8 +36,9 @@ export const Route = createFileRoute('/docs')({
   }),
 
   component: () => {
+    const { locale } = useLocale();
     const pathname = useRouterState({ select: s => s.location.pathname });
-    const entry = findGuideByPathname(pathname);
+    const entry = findGuideByPathname(pathname, locale);
     const hasOutline = Boolean(entry?.headings.length);
 
     return (
@@ -61,11 +63,11 @@ export const Route = createFileRoute('/docs')({
               : 'lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)]',
           )}
         >
-          <DocsSidebar activePath={entry?._meta.path} />
+          <DocsSidebar activePath={entry?.basePath} />
 
           <div className='min-w-0'>
             <DocsMobileMenu
-              activePath={entry?._meta.path}
+              activePath={entry?.basePath}
               headings={entry?.headings}
               title={entry?.title}
             />
@@ -76,7 +78,7 @@ export const Route = createFileRoute('/docs')({
           </div>
 
           <DocsOutlineRail
-            page={entry?._meta.path}
+            page={entry?.basePath}
             headings={entry?.headings}
             title={entry?.title}
           />

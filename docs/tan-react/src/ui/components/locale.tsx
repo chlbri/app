@@ -11,7 +11,6 @@ import {
   type Locale,
 } from '#/machines/locale';
 
-import { usePathStartWith } from '../helpers';
 import type { FC } from './types';
 
 export { LOCALES, type Locale };
@@ -123,25 +122,22 @@ export const useLocale = () => {
 
 /** Compact language picker for the site header. */
 export const LocaleSwitcher: FC = () => {
-  const show = !usePathStartWith('/docs', '/q-a');
   const { locale, setLocale } = useLocale();
 
   return (
-    show && (
-      <label className='inline-flex items-center'>
-        <span className='sr-only'>Language</span>
-        <select
-          value={locale}
-          onChange={e => setLocale(e.target.value as Locale)}
-          className='border-mono-line bg-mono-panel text-mono-dim hover:text-mono-fg focus-visible:outline-mono-orange-light w-fit cursor-pointer rounded-xl border font-mono text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
-        >
-          {LOCALE_LABELS.map(item => (
-            <option key={item.value} value={item.value} className='p-2'>
-              {item.label}
-            </option>
-          ))}
-        </select>
-      </label>
-    )
+    <label className='inline-flex items-center'>
+      <span className='sr-only'>Language</span>
+      <select
+        value={locale}
+        onChange={e => setLocale(e.target.value as Locale)}
+        className='border-mono-line bg-mono-panel text-mono-dim hover:text-mono-fg focus-visible:outline-mono-orange-light w-fit cursor-pointer rounded-xl border font-mono text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+      >
+        {LOCALE_LABELS.map(item => (
+          <option key={item.value} value={item.value} className='p-2'>
+            {item.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 };

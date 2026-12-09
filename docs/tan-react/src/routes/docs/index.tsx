@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 import { findGuide } from '#/content/guide';
+import { useLocale } from '#locale';
 
 import { DocsNotFound } from './-components/DocsNotFound';
 import { GuideArticle } from './-components/GuideArticle';
@@ -18,5 +19,10 @@ export const Route = createFileRoute('/docs/')({
         }
       : {},
 
-  component: () => (ENTRY ? <GuideArticle entry={ENTRY} /> : <DocsNotFound />),
+  component: () => {
+    const { locale } = useLocale();
+    const entry = findGuide('index', locale);
+
+    return entry ? <GuideArticle entry={entry} /> : <DocsNotFound />;
+  },
 });

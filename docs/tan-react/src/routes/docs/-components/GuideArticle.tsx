@@ -53,7 +53,7 @@ const Neighbour: FC<NeighbourProps> = ({ direction, entry }) => {
     </>
   );
 
-  if (entry._meta.path === 'index') {
+  if (entry.basePath === 'index') {
     return (
       <Link to='/docs' {...common}>
         {content}
@@ -61,7 +61,7 @@ const Neighbour: FC<NeighbourProps> = ({ direction, entry }) => {
     );
   }
 
-  if (entry._meta.path === 'machines') {
+  if (entry.basePath === 'machines') {
     return (
       <Link to='/docs/machines' {...common}>
         {content}
@@ -82,7 +82,7 @@ const Neighbour: FC<NeighbourProps> = ({ direction, entry }) => {
   }
 
   return (
-    <Link to='/docs/$pageId' params={{ pageId: entry._meta.path }} {...common}>
+    <Link to='/docs/$pageId' params={{ pageId: entry.basePath }} {...common}>
       {content}
     </Link>
   );
@@ -101,18 +101,17 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
     from: '/docs',
     select: state => state.outlineService,
   });
-  useActiveHeading(entry._meta.path, entry.headings, service);
 
+  useActiveHeading(entry.basePath, entry.headings, service);
   const group = GUIDE_GROUP_META[entry.group];
   const isHelper = isHelperGroup(entry.group);
   const machine = machineOfGuide(entry);
   const accent = ACCENT[machine?.accent ?? 'orange'];
   const Icon = machine?.icon;
   const { previous, next } = guideNeighbours(entry);
-  const isIndex = entry._meta.path === 'index';
-  const isMachineIndex = entry._meta.path === 'machines';
-  const editPath =
-    entry._meta.path === 'machines' ? 'machines/index' : entry._meta.path;
+  const isIndex = entry.basePath === 'index';
+  const isMachineIndex = entry.basePath === 'machines';
+  const editPath = entry.basePath === 'machines' ? 'machines/index' : entry.basePath;
 
   return (
     <article className='min-w-0'>
@@ -249,7 +248,7 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
 
       <div className='border-mono-line mt-12 flex flex-wrap items-center justify-between gap-3 border-t pt-5'>
         <a
-          href={`https://github.com/chlbri/app/blob/main/docs/tan-react/markdown/guide/${editPath}.md`}
+          href={`https://github.com/chlbri/app/blob/main/docs/tan-react/markdown/guide/${editPath}.en.md`}
           target='_blank'
           rel='noreferrer'
           className='text-mono-comment hover:text-mono-orange-light text-2xs inline-flex items-center gap-1.5 font-mono transition-colors'

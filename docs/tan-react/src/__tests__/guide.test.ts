@@ -30,7 +30,7 @@ describe('documentation guide', () => {
     expect(GUIDE_ENTRIES.length).toBeGreaterThan(40);
 
     for (const entry of GUIDE_ENTRIES) {
-      expect(entry.headings.length, entry._meta.path).toBeGreaterThan(0);
+      expect(entry.headings.length, entry.basePath).toBeGreaterThan(0);
     }
   });
 
@@ -50,17 +50,15 @@ describe('documentation guide', () => {
     expect(firstGuardHelper).toBeDefined();
 
     // The main order skips the helpers entirely.
-    expect(guideNeighbours(react!).next?._meta.path).toBe('flow-authoring');
-    expect(guideNeighbours(flowAuthoring!).previous?._meta.path).toBe('react');
+    expect(guideNeighbours(react!).next?.basePath).toBe('flow-authoring');
+    expect(guideNeighbours(flowAuthoring!).previous?.basePath).toBe('react');
 
     // The helper island is bounded by the surrounding main pages.
-    expect(guideNeighbours(assign!).previous?._meta.path).toBe('react');
-    expect(guideNeighbours(guardBatch!).next?._meta.path).toBe('flow-authoring');
+    expect(guideNeighbours(assign!).previous?.basePath).toBe('react');
+    expect(guideNeighbours(guardBatch!).next?.basePath).toBe('flow-authoring');
 
     // Action and guard helpers form one chain.
-    expect(guideNeighbours(lastActionHelper!).next?._meta.path).toBe('is-value');
-    expect(guideNeighbours(firstGuardHelper!).previous?._meta.path).toBe(
-      'stop-timer',
-    );
+    expect(guideNeighbours(lastActionHelper!).next?.basePath).toBe('is-value');
+    expect(guideNeighbours(firstGuardHelper!).previous?.basePath).toBe('stop-timer');
   });
 });

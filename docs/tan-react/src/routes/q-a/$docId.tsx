@@ -14,6 +14,7 @@ import { Badge } from '#/ui/components/badge';
 import { Markdown } from '#/ui/components/Markdown';
 import { Tags } from '#/ui/components/Tags';
 import type { FC } from '#/ui/components/types';
+import { useLocale } from '#locale';
 
 type NavCardProps = { direction: 'previous' | 'next'; entry: QaEntry };
 
@@ -77,10 +78,12 @@ export const Route = createFileRoute('/q-a/$docId')({
   ),
 
   component: () => {
-    const entry = Route.useLoaderData();
+    const canonical = Route.useLoaderData();
+    const { locale } = useLocale();
+    const entry = findContent(contentId(canonical), locale) ?? canonical;
     const meta = kindMeta(entry.kind);
     const id = contentId(entry);
-    const { previous, next } = neighbours(id);
+    const { previous, next } = neighbours(id, locale);
 
     return (
       <div className='px-4 py-8 sm:px-8'>

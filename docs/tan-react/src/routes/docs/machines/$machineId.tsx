@@ -1,6 +1,7 @@
 import { createFileRoute, notFound } from '@tanstack/react-router';
 
 import { findGuide } from '#/content/guide';
+import { useLocale } from '#locale';
 
 import { DocsNotFound } from '../-components/DocsNotFound';
 import { GuideArticle } from '../-components/GuideArticle';
@@ -31,7 +32,10 @@ export const Route = createFileRoute('/docs/machines/$machineId')({
   notFoundComponent: DocsNotFound,
 
   component: () => {
-    const entry = Route.useLoaderData();
+    const canonical = Route.useLoaderData();
+    const { locale } = useLocale();
+    const entry = findGuide(canonical.basePath, locale) ?? canonical;
+
     return <GuideArticle {...{ entry }} />;
   },
 });

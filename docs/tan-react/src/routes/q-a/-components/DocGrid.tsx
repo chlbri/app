@@ -1,8 +1,12 @@
-import { CONTENT } from '#/content/qa';
+import { contentIn } from '#/content/qa';
+import { useLocale } from '#locale';
 
 import { DocCard } from './DocCard';
 
 export function DocGrid() {
+  const { locale } = useLocale();
+  const entries = contentIn(locale);
+
   return (
     <section className='w-full space-y-6'>
       <div className='flex w-full flex-wrap items-end justify-between gap-4'>
@@ -19,8 +23,8 @@ export function DocGrid() {
       </div>
 
       <div className='grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3'>
-        {CONTENT.map((entry, index) => (
-          <DocCard key={entry._meta.path} entry={entry} index={index} />
+        {entries.map((entry, index) => (
+          <DocCard key={entry.basePath} entry={entry} index={index} />
         ))}
       </div>
     </section>
