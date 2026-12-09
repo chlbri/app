@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Machine Editor — Canvas 2D</title>
+  </head>
+  <body
+    class="h-screen w-screen overflow-hidden bg-slate-950 font-sans text-slate-100 antialiased"
+  >
+    <div id="app" class="flex h-screen w-screen flex-col bg-slate-950">
+      <header
+        class="flex h-[52px] shrink-0 items-center gap-4 border-b border-slate-800/80 bg-slate-900/80 px-4 backdrop-blur-xl"
+      >
+        <div class="flex min-w-[220px] items-center gap-2">
+          <span
+            class="grid size-7 place-items-center rounded-lg border border-slate-700 bg-slate-950 text-sm text-blue-400"
+            >◈</span
+          >
+          <span class="text-sm font-semibold tracking-tight">Machine Editor</span>
+          <span
+            class="rounded-full border border-slate-800 px-2 py-0.5 font-mono text-[10px] text-slate-400"
+            >Canvas 2D</span
+          >
+        </div>
+        <div
+          id="breadcrumb"
+          class="flex min-w-0 flex-1 items-center gap-1 font-mono text-xs text-slate-400"
+        ></div>
+        <div
+          id="status"
+          class="font-mono text-[11px] whitespace-nowrap text-slate-400"
+        >
+          Ready
+        </div>
+      </header>
+      <main class="grid h-[calc(100%-52px)] min-h-0 grid-cols-[1fr_320px]">
+        <div id="canvas-host" class="relative min-w-0 overflow-hidden bg-slate-950">
+          <canvas
+            id="canvas"
+            class="block h-full w-full touch-none outline-none focus-visible:outline-2 focus-visible:outline-blue-500"
+          ></canvas>
+          <div
+            id="toolbar"
+            class="absolute top-4 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-slate-800 bg-slate-900/90 p-1.5 shadow-2xl backdrop-blur-xl"
+          ></div>
+        </div>
+        <aside
+          id="sidebar"
+          class="flex flex-col gap-4 overflow-auto border-l border-slate-800 bg-slate-900/60 p-4"
+        ></aside>
+      </main>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

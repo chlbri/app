@@ -118,7 +118,7 @@ catalog:
   '@content-collections/markdown': '^0.1.4'
   '@content-collections/vite': ^0.3.2
   '@faker-js/faker': '^10.6.0'
-  '@solid-primitives/storage': ^5.0.1
+  '@solid-primitives/storage': ^5.0.2
   '@tailwindcss/typography': '^0.5.20'
   '@tailwindcss/vite': '^4.3.5'
   '@tanstack/devtools-vite': latest
