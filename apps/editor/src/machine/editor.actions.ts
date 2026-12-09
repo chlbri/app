@@ -137,25 +137,68 @@ const setInitial = (
 const addTransition = (
   context: EditorContext,
   transition: EditorContext['document']['transitions'][number],
-): Partial<EditorContext> =>
-  withDocument(context, {
+): Partial<EditorContext> => {
+  if (transition.targetId && transition.targetId === transition.sourceId) {
+    return {};
+  }
+
+  return withDocument(context, {
     ...context.document,
     transitions: [...context.document.transitions, transition],
   });
+};
 
 const updateTransition = (
   context: EditorContext,
   transitionId: string,
   patch: Partial<EditorContext['document']['transitions'][number]>,
-): Partial<EditorContext> =>
-  withDocument(context, {
+): Partial<EditorContext> => {
+  const current = context.document.transitions.find(
+    transition => transition.id === transitionId,
+  );
+  if (!current) return {};
+
+  let next = { ...current, ...patch, id: current.id };
+  const touchesEndpoints =
+    patch.sourceId !== undefined || patch.targetId !== undefined;
+
+  if (touchesEndpoints && next.targetId && next.targetId === next.sourceId) {
+    if (patch.targetId !== undefined) {
+      next = { ...next, targetId: current.targetId };
+    }
+    if (
+      next.targetId &&
+      next.targetId === next.sourceId &&
+      patch.sourceId !== undefined
+    ) {
+      next = { ...next, sourceId: current.sourceId };
+    }
+  }
+
+  // A transition can never target its own source. Ignore the conflicting
+  // endpoint change while still applying the rest of the patch.
+  if (touchesEndpoints && next.targetId && next.targetId === next.sourceId) {
+    return {};
+  }
+
+  const changesOtherFields = Object.keys(patch).some(
+    key => key !== 'sourceId' && key !== 'targetId',
+  );
+  if (
+    !changesOtherFields &&
+    next.sourceId === current.sourceId &&
+    next.targetId === current.targetId
+  ) {
+    return {};
+  }
+
+  return withDocument(context, {
     ...context.document,
     transitions: context.document.transitions.map(transition =>
-      transition.id === transitionId
-        ? { ...transition, ...patch, id: transition.id }
-        : transition,
+      transition.id === transitionId ? next : transition,
     ),
   });
+};
 
 const deleteTransitions = (
   context: EditorContext,

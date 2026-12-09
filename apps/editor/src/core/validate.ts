@@ -95,6 +95,15 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
   }
 
   for (const transition of document.transitions) {
+    if (transition.targetId && transition.targetId === transition.sourceId) {
+      diagnostics.push({
+        severity: 'error',
+        code: 'E_SELF_TARGET',
+        message: 'Une transition ne peut pas avoir la même source et la même cible.',
+        transitionId: transition.id,
+      });
+    }
+
     if (!transition.targetId && !transition.targetPath) {
       if (transition.kind === 'always') {
         diagnostics.push({

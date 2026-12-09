@@ -221,7 +221,7 @@ export const createHostUI = (
 
   const select = (
     value: string,
-    values: Array<{ value: string; label: string }>,
+    values: Array<{ value: string; label: string; disabled?: boolean }>,
     onCommit: (value: string) => void,
   ) => {
     const node = el(
@@ -231,6 +231,7 @@ export const createHostUI = (
     for (const item of values) {
       const option = el('option', undefined, item.label);
       option.value = item.value;
+      option.disabled = item.disabled ?? false;
       node.append(option);
     }
     node.value = value;
@@ -330,9 +331,14 @@ export const createHostUI = (
     const wrap = el('div');
     wrap.append(sectionTitle('Transition'));
 
-    const sourceOptions = context.document.states
+    const stateOptions = context.document.states
       .filter(item => item.parentId !== null)
       .map(item => ({ value: item.id, label: pathOf(context.document, item.id) }));
+
+    const sourceOptions = stateOptions.filter(
+      option =>
+        option.value !== transition.targetId || option.value === transition.sourceId,
+    );
 
     wrap.append(
       field(
@@ -374,28 +380,24 @@ export const createHostUI = (
       );
     }
 
-    const targets = context.document.states
-      .filter(state => state.parentId !== null)
-      .map(state => ({
-        value: state.id,
-        label: pathOf(context.document, state.id),
-      }));
+    const targets = stateOptions.filter(
+      option =>
+        option.value !== transition.sourceId || option.value === transition.targetId,
+    );
+    const targetOptions = transition.targetId
+      ? targets
+      : [{ value: '', label: '— cible requise —', disabled: true }, ...targets];
 
     wrap.append(
       field(
         'Cible',
-        select(
-          transition.targetId ?? '',
-          [{ value: '', label: '— interne —' }, ...targets],
-          value =>
-            send({
-              type: 'UPDATE_TRANSITION',
-              payload: {
-                transitionId: transition.id,
-                patch: { targetId: value || undefined },
-              },
-            }),
-        ),
+        select(transition.targetId ?? '', targetOptions, value => {
+          if (!value) return;
+          send({
+            type: 'UPDATE_TRANSITION',
+            payload: { transitionId: transition.id, patch: { targetId: value } },
+          });
+        }),
       ),
     );
 
