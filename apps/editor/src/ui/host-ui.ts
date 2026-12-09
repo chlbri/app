@@ -209,6 +209,16 @@ export const createHostUI = (
     return node;
   };
 
+  const readonlyValue = (value: string) => {
+    const node = el(
+      'input',
+      'w-full cursor-default rounded-lg border border-slate-800 bg-slate-900/60 px-2.5 py-2 font-mono text-xs text-slate-400 outline-none',
+    );
+    node.value = value;
+    node.readOnly = true;
+    return node;
+  };
+
   const select = (
     value: string,
     values: Array<{ value: string; label: string }>,
@@ -320,6 +330,22 @@ export const createHostUI = (
     const wrap = el('div');
     wrap.append(sectionTitle('Transition'));
 
+    const sourceOptions = context.document.states
+      .filter(item => item.parentId !== null)
+      .map(item => ({ value: item.id, label: pathOf(context.document, item.id) }));
+
+    wrap.append(
+      field(
+        'Source',
+        select(transition.sourceId, sourceOptions, value =>
+          send({
+            type: 'UPDATE_TRANSITION',
+            payload: { transitionId: transition.id, patch: { sourceId: value } },
+          }),
+        ),
+      ),
+    );
+
     if (transition.kind === 'on') {
       wrap.append(
         field(
@@ -429,6 +455,19 @@ export const createHostUI = (
       'rounded-xl border border-blue-500/40 bg-blue-500/5 p-3 ring-1 ring-blue-500/20',
     );
     wrap.append(sectionTitle('Nouvel événement'));
+
+    const source = stateById(service.state.context.document, transition.sourceId);
+    wrap.append(
+      field(
+        'Source',
+        readonlyValue(
+          source
+            ? pathOf(service.state.context.document, source.id)
+            : transition.sourceId,
+        ),
+      ),
+    );
+
     wrap.append(
       el(
         'p',
