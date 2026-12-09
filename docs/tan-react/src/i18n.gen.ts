@@ -8,6 +8,153 @@ import type { _I18nMessage } from '@bemedev/i18n';
 
 declare module '@bemedev/i18n' {
   interface Register {
+    docs: {
+      paths:
+        | 'article'
+        | 'article.breadcrumb'
+        | 'article.edit'
+        | 'article.install'
+        | 'article.next'
+        | 'article.openMachine'
+        | 'article.pagination'
+        | 'article.previous'
+        | 'article.readTime'
+        | 'article.sections'
+        | 'gallery'
+        | 'groups'
+        | 'groups.actionHelpers'
+        | 'groups.actionHelpers.kicker'
+        | 'groups.actionHelpers.label'
+        | 'groups.concepts'
+        | 'groups.concepts.kicker'
+        | 'groups.concepts.label'
+        | 'groups.flows'
+        | 'groups.flows.kicker'
+        | 'groups.flows.label'
+        | 'groups.guardHelpers'
+        | 'groups.guardHelpers.kicker'
+        | 'groups.guardHelpers.label'
+        | 'groups.helpers'
+        | 'groups.machines'
+        | 'groups.machines.kicker'
+        | 'groups.machines.label'
+        | 'groups.start'
+        | 'groups.start.kicker'
+        | 'groups.start.label'
+        | 'nav'
+        | 'nav.label'
+        | 'nav.menu'
+        | 'notFound'
+        | 'notFound.back'
+        | 'notFound.description'
+        | 'notFound.title'
+        | 'outline'
+        | 'outline.scrollTop'
+        | 'outline.title'
+        | 'outline.top'
+        | 'sidebar'
+        | 'sidebar.subtitle';
+      params: {
+        'article.readTime': { count: number };
+        'article.sections': { count: number };
+      };
+      values: {
+        article: {
+          breadcrumb: string;
+          readTime: string;
+          sections: string;
+          openMachine: string;
+          install: string;
+          edit: string;
+          pagination: string;
+          previous: string;
+          next: string;
+        };
+        'article.breadcrumb': string;
+        'article.edit': string;
+        'article.install': string;
+        'article.next': string;
+        'article.openMachine': string;
+        'article.pagination': string;
+        'article.previous': string;
+        'article.readTime': string;
+        'article.sections': string;
+        gallery: string;
+        groups: {
+          start: { label: string; kicker: string };
+          concepts: { label: string; kicker: string };
+          actionHelpers: { label: string; kicker: string };
+          guardHelpers: { label: string; kicker: string };
+          flows: { label: string; kicker: string };
+          machines: { label: string; kicker: string };
+          helpers: string;
+        };
+        'groups.actionHelpers': { label: string; kicker: string };
+        'groups.actionHelpers.kicker': string;
+        'groups.actionHelpers.label': string;
+        'groups.concepts': { label: string; kicker: string };
+        'groups.concepts.kicker': string;
+        'groups.concepts.label': string;
+        'groups.flows': { label: string; kicker: string };
+        'groups.flows.kicker': string;
+        'groups.flows.label': string;
+        'groups.guardHelpers': { label: string; kicker: string };
+        'groups.guardHelpers.kicker': string;
+        'groups.guardHelpers.label': string;
+        'groups.helpers': string;
+        'groups.machines': { label: string; kicker: string };
+        'groups.machines.kicker': string;
+        'groups.machines.label': string;
+        'groups.start': { label: string; kicker: string };
+        'groups.start.kicker': string;
+        'groups.start.label': string;
+        nav: { label: string; menu: string };
+        'nav.label': string;
+        'nav.menu': string;
+        notFound: { title: string; description: string; back: string };
+        'notFound.back': string;
+        'notFound.description': string;
+        'notFound.title': string;
+        outline: { title: string; top: string; scrollTop: string };
+        'outline.scrollTop': string;
+        'outline.title': string;
+        'outline.top': string;
+        sidebar: { subtitle: string };
+        'sidebar.subtitle': string;
+      };
+      translation: Partial<{
+        nav: { label: _I18nMessage; menu: _I18nMessage };
+        sidebar: { subtitle: _I18nMessage };
+        outline: { title: _I18nMessage; top: _I18nMessage; scrollTop: _I18nMessage };
+        groups: {
+          start: { label: _I18nMessage; kicker: _I18nMessage };
+          concepts: { label: _I18nMessage; kicker: _I18nMessage };
+          actionHelpers: { label: _I18nMessage; kicker: _I18nMessage };
+          guardHelpers: { label: _I18nMessage; kicker: _I18nMessage };
+          flows: { label: _I18nMessage; kicker: _I18nMessage };
+          machines: { label: _I18nMessage; kicker: _I18nMessage };
+          helpers: _I18nMessage;
+        };
+        gallery: _I18nMessage;
+        article: {
+          breadcrumb: _I18nMessage;
+          readTime: _I18nMessage;
+          sections: _I18nMessage;
+          openMachine: _I18nMessage;
+          install: _I18nMessage;
+          edit: _I18nMessage;
+          pagination: _I18nMessage;
+          previous: _I18nMessage;
+          next: _I18nMessage;
+        };
+        notFound: {
+          title: _I18nMessage;
+          description: _I18nMessage;
+          back: _I18nMessage;
+        };
+      }>;
+    };
+
     home: {
       paths:
         | 'family'
@@ -3634,6 +3781,204 @@ declare module '@bemedev/i18n' {
           previous: _I18nMessage;
           next: _I18nMessage;
           all: _I18nMessage;
+        };
+      }>;
+    };
+
+    qa: {
+      paths:
+        | 'card'
+        | 'card.kinds'
+        | 'card.kinds.example'
+        | 'card.kinds.guide'
+        | 'card.kinds.qa'
+        | 'card.open'
+        | 'card.readTime'
+        | 'grid'
+        | 'grid.description'
+        | 'grid.kicker'
+        | 'grid.title'
+        | 'hero'
+        | 'hero.answers'
+        | 'hero.documents'
+        | 'hero.handbook'
+        | 'hero.introBody'
+        | 'hero.introLead'
+        | 'hero.introTail'
+        | 'hero.kicker'
+        | 'hero.markdownBacked'
+        | 'hero.moreLead'
+        | 'hero.moreMiddle'
+        | 'hero.moreTail'
+        | 'hero.overview'
+        | 'hero.pipeline'
+        | 'hero.titleLead'
+        | 'hero.titleTail'
+        | 'promo'
+        | 'promo.bodyLead'
+        | 'promo.bodyMiddle'
+        | 'promo.bodyTail'
+        | 'promo.gallery'
+        | 'promo.kicker'
+        | 'promo.quiz'
+        | 'promo.title';
+      params: {
+        'card.readTime': { count: number };
+        'hero.documents': { count: number };
+      };
+      values: {
+        card: {
+          readTime: string;
+          open: string;
+          kinds: { qa: string; guide: string; example: string };
+        };
+        'card.kinds': { qa: string; guide: string; example: string };
+        'card.kinds.example': string;
+        'card.kinds.guide': string;
+        'card.kinds.qa': string;
+        'card.open': string;
+        'card.readTime': string;
+        grid: { kicker: string; title: string; description: string };
+        'grid.description': string;
+        'grid.kicker': string;
+        'grid.title': string;
+        hero: {
+          kicker: string;
+          markdownBacked: string;
+          answers: string;
+          titleLead: string;
+          titleTail: string;
+          introLead: string;
+          introBody: string;
+          introTail: string;
+          moreLead: string;
+          overview: string;
+          moreMiddle: string;
+          handbook: string;
+          moreTail: string;
+          documents: string;
+          pipeline: string;
+        };
+        'hero.answers': string;
+        'hero.documents': string;
+        'hero.handbook': string;
+        'hero.introBody': string;
+        'hero.introLead': string;
+        'hero.introTail': string;
+        'hero.kicker': string;
+        'hero.markdownBacked': string;
+        'hero.moreLead': string;
+        'hero.moreMiddle': string;
+        'hero.moreTail': string;
+        'hero.overview': string;
+        'hero.pipeline': string;
+        'hero.titleLead': string;
+        'hero.titleTail': string;
+        promo: {
+          kicker: string;
+          title: string;
+          bodyLead: string;
+          gallery: string;
+          bodyMiddle: string;
+          quiz: string;
+          bodyTail: string;
+        };
+        'promo.bodyLead': string;
+        'promo.bodyMiddle': string;
+        'promo.bodyTail': string;
+        'promo.gallery': string;
+        'promo.kicker': string;
+        'promo.quiz': string;
+        'promo.title': string;
+      };
+      translation: Partial<{
+        hero: {
+          kicker: _I18nMessage;
+          markdownBacked: _I18nMessage;
+          answers: _I18nMessage;
+          titleLead: _I18nMessage;
+          titleTail: _I18nMessage;
+          introLead: _I18nMessage;
+          introBody: _I18nMessage;
+          introTail: _I18nMessage;
+          moreLead: _I18nMessage;
+          overview: _I18nMessage;
+          moreMiddle: _I18nMessage;
+          handbook: _I18nMessage;
+          moreTail: _I18nMessage;
+          documents: _I18nMessage;
+          pipeline: _I18nMessage;
+        };
+        grid: {
+          kicker: _I18nMessage;
+          title: _I18nMessage;
+          description: _I18nMessage;
+        };
+        card: {
+          readTime: _I18nMessage;
+          open: _I18nMessage;
+          kinds: { qa: _I18nMessage; guide: _I18nMessage; example: _I18nMessage };
+        };
+        promo: {
+          kicker: _I18nMessage;
+          title: _I18nMessage;
+          bodyLead: _I18nMessage;
+          gallery: _I18nMessage;
+          bodyMiddle: _I18nMessage;
+          quiz: _I18nMessage;
+          bodyTail: _I18nMessage;
+        };
+      }>;
+    };
+
+    qaDoc: {
+      paths:
+        | 'kinds'
+        | 'kinds.example'
+        | 'kinds.guide'
+        | 'kinds.qa'
+        | 'meta'
+        | 'meta.readTime'
+        | 'nav'
+        | 'nav.back'
+        | 'nav.next'
+        | 'nav.pagination'
+        | 'nav.previous'
+        | 'notFound'
+        | 'notFound.back'
+        | 'notFound.description'
+        | 'notFound.title';
+      params: { 'meta.readTime': { count: number } };
+      values: {
+        kinds: { qa: string; guide: string; example: string };
+        'kinds.example': string;
+        'kinds.guide': string;
+        'kinds.qa': string;
+        meta: { readTime: string };
+        'meta.readTime': string;
+        nav: { previous: string; next: string; back: string; pagination: string };
+        'nav.back': string;
+        'nav.next': string;
+        'nav.pagination': string;
+        'nav.previous': string;
+        notFound: { title: string; description: string; back: string };
+        'notFound.back': string;
+        'notFound.description': string;
+        'notFound.title': string;
+      };
+      translation: Partial<{
+        nav: {
+          previous: _I18nMessage;
+          next: _I18nMessage;
+          back: _I18nMessage;
+          pagination: _I18nMessage;
+        };
+        meta: { readTime: _I18nMessage };
+        kinds: { qa: _I18nMessage; guide: _I18nMessage; example: _I18nMessage };
+        notFound: {
+          title: _I18nMessage;
+          description: _I18nMessage;
+          back: _I18nMessage;
         };
       }>;
     };
@@ -7285,6 +7630,103 @@ declare module '@bemedev/i18n' {
             why: _I18nMessage;
           };
         };
+      }>;
+    };
+
+    shared: {
+      paths:
+        | 'footer'
+        | 'footer.builtWith'
+        | 'footer.copyrightLead'
+        | 'footer.copyrightTail'
+        | 'footer.reactDemo'
+        | 'footer.repository'
+        | 'footer.solidDemo'
+        | 'header'
+        | 'header.nav'
+        | 'header.nav.docs'
+        | 'header.nav.home'
+        | 'header.nav.machines'
+        | 'header.nav.qa'
+        | 'header.nav.quiz'
+        | 'header.navAria'
+        | 'header.repository'
+        | 'header.tagline'
+        | 'install'
+        | 'install.packageManager'
+        | 'language'
+        | 'language.label';
+      params: {};
+      values: {
+        footer: {
+          copyrightLead: string;
+          copyrightTail: string;
+          reactDemo: string;
+          solidDemo: string;
+          repository: string;
+          builtWith: string;
+        };
+        'footer.builtWith': string;
+        'footer.copyrightLead': string;
+        'footer.copyrightTail': string;
+        'footer.reactDemo': string;
+        'footer.repository': string;
+        'footer.solidDemo': string;
+        header: {
+          navAria: string;
+          tagline: string;
+          nav: {
+            home: string;
+            machines: string;
+            docs: string;
+            quiz: string;
+            qa: string;
+          };
+          repository: string;
+        };
+        'header.nav': {
+          home: string;
+          machines: string;
+          docs: string;
+          quiz: string;
+          qa: string;
+        };
+        'header.nav.docs': string;
+        'header.nav.home': string;
+        'header.nav.machines': string;
+        'header.nav.qa': string;
+        'header.nav.quiz': string;
+        'header.navAria': string;
+        'header.repository': string;
+        'header.tagline': string;
+        install: { packageManager: string };
+        'install.packageManager': string;
+        language: { label: string };
+        'language.label': string;
+      };
+      translation: Partial<{
+        header: {
+          navAria: _I18nMessage;
+          tagline: _I18nMessage;
+          nav: {
+            home: _I18nMessage;
+            machines: _I18nMessage;
+            docs: _I18nMessage;
+            quiz: _I18nMessage;
+            qa: _I18nMessage;
+          };
+          repository: _I18nMessage;
+        };
+        footer: {
+          copyrightLead: _I18nMessage;
+          copyrightTail: _I18nMessage;
+          reactDemo: _I18nMessage;
+          solidDemo: _I18nMessage;
+          repository: _I18nMessage;
+          builtWith: _I18nMessage;
+        };
+        install: { packageManager: _I18nMessage };
+        language: { label: _I18nMessage };
       }>;
     };
   }

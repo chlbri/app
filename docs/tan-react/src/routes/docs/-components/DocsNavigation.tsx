@@ -4,8 +4,6 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 
 import {
   GUIDE_GROUPS,
-  GUIDE_GROUP_META,
-  HELPERS_META,
   HELPER_GROUPS,
   MACHINE_DOC_GROUPS,
   entriesOfGroup,
@@ -14,9 +12,12 @@ import {
   machineGuide,
   type GuideEntry,
 } from '#/content/guide';
+import { translate as translateMachines } from '#/routes/machines/-i18n/machines.i18n';
 import { cn } from '#/ui/cn';
 import { useLocale } from '#locale';
 import type { FC } from '#types';
+
+import { GROUP_LABEL_KEYS, translate } from '../-i18n/docs.i18n';
 
 type NavigationProps = {
   /** Canonical path of the active document. */
@@ -205,9 +206,11 @@ const NavigationGroup: FC<GroupProps> = ({
 export const DocsNavigation: FC<NavigationProps> = ({
   activePath,
   onNavigate,
-  label = 'Documentation',
+  label,
 }) => {
   const { locale } = useLocale();
+  const navLabel = label ?? translate('nav.label').to(locale);
+  const families = translateMachines('families').to(locale);
   const overview = findGuide('machines', locale);
   const helperEntries = HELPER_GROUPS.flatMap(group =>
     entriesOfGroup(group, locale),
@@ -224,7 +227,7 @@ export const DocsNavigation: FC<NavigationProps> = ({
     );
 
   return (
-    <nav aria-label={label} className='space-y-7'>
+    <nav aria-label={navLabel} className='space-y-7'>
       {GUIDE_GROUPS.filter(group => group !== 'machines').map(group => {
         if (isHelperGroup(group)) {
           // The helper groups are rendered once, nested inside the single
@@ -234,18 +237,17 @@ export const DocsNavigation: FC<NavigationProps> = ({
           return (
             <NavigationGroup
               key='helpers'
-              label={HELPERS_META.label}
+              label={translate('groups.helpers').to(locale)}
               count={helperEntries.length}
               active={helpersActive}
             >
               {HELPER_GROUPS.map(helperGroup => {
-                const helperMeta = GUIDE_GROUP_META[helperGroup];
                 const helperGroupEntries = entriesOfGroup(helperGroup, locale);
 
                 return (
                   <NavigationGroup
                     key={helperGroup}
-                    label={helperMeta.label}
+                    label={translate(GROUP_LABEL_KEYS[helperGroup]).to(locale)}
                     count={helperGroupEntries.length}
                     level={3}
                     active={helperGroupEntries.some(
@@ -271,13 +273,12 @@ export const DocsNavigation: FC<NavigationProps> = ({
           );
         }
 
-        const meta = GUIDE_GROUP_META[group];
         const entries = entriesOfGroup(group, locale);
 
         return (
           <NavigationGroup
             key={group}
-            label={meta.label}
+            label={translate(GROUP_LABEL_KEYS[group]).to(locale)}
             count={entries.length}
             active={entries.some(entry => entry.basePath === activePath)}
           >
@@ -297,7 +298,7 @@ export const DocsNavigation: FC<NavigationProps> = ({
       })}
 
       <NavigationGroup
-        label={GUIDE_GROUP_META.machines.label}
+        label={translate('groups.machines.label').to(locale)}
         count={MACHINE_DOC_GROUPS.reduce(
           (total, group) => total + group.machines.length,
           0,
@@ -319,7 +320,7 @@ export const DocsNavigation: FC<NavigationProps> = ({
         {MACHINE_DOC_GROUPS.map(group => (
           <NavigationGroup
             key={group.family}
-            label={group.meta.label}
+            label={families[group.family].label}
             count={group.machines.length}
             level={3}
             active={group.machines.some(machine => isMachineActive(machine.slug))}
@@ -349,7 +350,7 @@ export const DocsNavigation: FC<NavigationProps> = ({
           className='text-mono-comment hover:text-mono-orange-light text-2xs mt-4 inline-flex items-center gap-1.5 px-3 font-mono transition-colors'
         >
           <BookOpenText className='h-3.5 w-3.5' />
-          Open the live gallery
+          {translate('gallery').to(locale)}
           <ArrowUpRight className='h-3 w-3' />
         </Link>
       </NavigationGroup>

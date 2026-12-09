@@ -328,9 +328,9 @@ par les paquets publics.
   `bundleDependencies`, et `@bemedev/app-contract` liste
   `@bemedev/app-utils-bemedev`. Leurs fichiers sont livrés dans le tarball public,
   donc un consommateur n'a pas besoin d'installer explicitement le paquet de support.
-- **Souplesse des peers.** `peerDependencyRules` dans `pnpm-workspace.yaml` accepte
-  n'importe quelle version de `vite` et de `vitest`, ce qui permet de garder le
-  workspace testable avec la chaîne d'outils actuelle.
+- **Souplesse des peers.** Le bloc `overrides` dans `pnpm-workspace.yaml` (avec le
+  sélecteur `:peer`) accepte n'importe quelle version de `vite` et de `vitest`, ce
+  qui permet de garder le workspace testable avec la chaîne d'outils actuelle.
 - **Garde-fou de fraîcheur.** `minimumReleaseAge` retarde la plupart des nouvelles
   versions de cinq minutes, tandis que les scopes `@bemedev/*`, Vite Plus, Oxlint,
   Oxfmt et Vitest sont exclus afin que la famille puisse avancer immédiatement.

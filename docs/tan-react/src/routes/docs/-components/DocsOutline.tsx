@@ -1,6 +1,9 @@
 import type { GuideHeading } from '#/content/guide';
 import { cn } from '#/ui/cn';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
+
+import { translate } from '../-i18n/docs.i18n';
 
 type Props = {
   headings: readonly GuideHeading[];
@@ -35,21 +38,23 @@ export const DocsOutline: FC<Props> = ({
   title,
   variant = 'section',
 }) => {
+  const { locale } = useLocale();
+
   if (!headings.length) return null;
 
   return (
     <div className={variant === 'rail' ? '' : 'border-mono-line mt-8 border-t pt-5'}>
       <div className='flex items-baseline justify-between gap-2 px-3'>
         <p className='text-mono-comment text-3xs font-mono tracking-[0.24em] uppercase'>
-          On this page
+          {translate('outline.title').to(locale)}
         </p>
         <button
           type='button'
           onClick={scrollToTop}
-          aria-label='Scroll to the top of the page'
+          aria-label={translate('outline.scrollTop').to(locale)}
           className='hover:text-mono-orange-light focus-visible:outline-mono-orange-light cursor-pointer rounded-sm font-mono text-xs font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
         >
-          top <span aria-hidden='true'>⤴</span>
+          {translate('outline.top').to(locale)} <span aria-hidden='true'>⤴</span>
         </button>
       </div>
       {title ? (

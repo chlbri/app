@@ -1,8 +1,10 @@
 import { ChevronDown, Menu } from 'lucide-react';
 
 import type { GuideHeading } from '#/content/guide';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
+import { translate } from '../-i18n/docs.i18n';
 import { DocsNavigation } from './DocsNavigation';
 import { DocsOutline } from './DocsOutline';
 import { useOutlineActive } from './useOutlineActive';
@@ -21,6 +23,8 @@ type Props = {
  */
 export const DocsMobileMenu: FC<Props> = ({ activePath, headings, title }) => {
   const active = useOutlineActive(activePath, headings ?? []);
+  const { locale } = useLocale();
+  const menuLabel = translate('nav.menu').to(locale);
 
   return (
     <details className='group border-mono-line bg-mono-panel/40 mx-4 mt-4 rounded-xl border lg:hidden'>
@@ -28,14 +32,14 @@ export const DocsMobileMenu: FC<Props> = ({ activePath, headings, title }) => {
         <span className='flex items-center gap-2'>
           <Menu className='text-mono-orange-light h-4 w-4' />
           <span className='text-mono-fg font-mono text-xs font-semibold tracking-widest uppercase'>
-            Documentation menu
+            {menuLabel}
           </span>
         </span>
         <ChevronDown className='text-mono-comment h-4 w-4 transition-transform group-open:rotate-180' />
       </summary>
 
       <div className='border-mono-line border-t px-4 pt-5 pb-6'>
-        <DocsNavigation activePath={activePath} label='Documentation menu' />
+        <DocsNavigation activePath={activePath} label={menuLabel} />
         {headings?.length ? (
           <DocsOutline headings={headings} active={active} title={title} />
         ) : null}

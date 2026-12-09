@@ -1,8 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { BookOpen } from 'lucide-react';
 
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
+import { translate } from '../-i18n/docs.i18n';
 import { DocsNavigation } from './DocsNavigation';
 import { useSidebarActiveScroll } from './useSidebarActiveScroll';
 
@@ -17,6 +19,7 @@ type Props = { activePath?: string };
  */
 export const DocsSidebar: FC<Props> = ({ activePath }) => {
   const scrollRef = useSidebarActiveScroll(activePath);
+  const { locale } = useLocale();
 
   return (
     <aside className='border-mono-line hidden lg:block lg:border-r'>
@@ -34,7 +37,7 @@ export const DocsSidebar: FC<Props> = ({ activePath }) => {
               <span className='text-mono-orange-light'>/app*</span>
             </span>
             <span className='text-mono-comment text-2xs block font-sans font-medium'>
-              the family handbook
+              {translate('sidebar.subtitle').to(locale)}
             </span>
           </span>
         </Link>

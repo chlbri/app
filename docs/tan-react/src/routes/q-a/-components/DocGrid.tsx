@@ -1,6 +1,7 @@
 import { contentIn } from '#/content/qa';
 import { useLocale } from '#locale';
 
+import { translate } from '../-i18n/qa.i18n';
 import { DocCard } from './DocCard';
 
 export function DocGrid() {
@@ -11,14 +12,15 @@ export function DocGrid() {
     <section className='w-full space-y-6'>
       <div className='flex w-full flex-wrap items-end justify-between gap-4'>
         <div className='space-y-2'>
-          <p className='text-mono-orange-light font-mono text-xs'>{'// browse'}</p>
+          <p className='text-mono-orange-light font-mono text-xs'>
+            {translate('grid.kicker').to(locale)}
+          </p>
           <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>
-            The documentation set
+            {translate('grid.title').to(locale)}
           </h2>
         </div>
         <p className='text-mono-comment mr-5 max-w-xl text-xs leading-relaxed italic xl:mb-2'>
-          The FAQ first, then the concepts, the pipeline and the glossary. Each card
-          opens the compiled markdown.
+          {translate('grid.description').to(locale)}
         </p>
       </div>
 

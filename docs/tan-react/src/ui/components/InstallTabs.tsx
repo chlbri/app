@@ -1,7 +1,10 @@
 import { useId, useState, type JSX, type KeyboardEvent } from 'react';
 
+import { useLocale } from '#locale';
+
 import { cn } from '../cn';
 import { CodeBlock } from './CodeBlock';
+import { translate } from '../shared.i18n';
 
 export type PackageManager = 'pnpm' | 'bun' | 'npm' | 'yarn';
 
@@ -145,6 +148,7 @@ export const InstallTabs = ({
   className,
 }: InstallTabsProps) => {
   const [active, setActive] = useState<PackageManager>('pnpm');
+  const { locale } = useLocale();
   const id = useId();
   const panelId = `${id}-panel`;
   const tabId = (manager: PackageManager) => `${id}-${manager}-tab`;
@@ -180,7 +184,7 @@ export const InstallTabs = ({
     >
       <div
         role='tablist'
-        aria-label='Package manager'
+        aria-label={translate('install.packageManager').to(locale)}
         className='border-mono-line flex items-center gap-1 overflow-x-auto border-b px-2'
       >
         {MANAGERS.map((manager, index) => {

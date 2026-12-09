@@ -322,9 +322,9 @@ type kit used by the public packages.
   `bundleDependencies`, and `@bemedev/app-contract` lists
   `@bemedev/app-utils-bemedev`. Their files ship inside the public tarball, so a
   consumer does not need to install the support package explicitly.
-- **Peer flexibility.** `peerDependencyRules` in `pnpm-workspace.yaml` accepts any
-  `vite` and `vitest` version, keeping the workspace testable against the current
-  toolchain.
+- **Peer flexibility.** The `overrides` block in `pnpm-workspace.yaml` (using the
+  `:peer` selector) accepts any `vite` and `vitest` version, keeping the workspace
+  testable against the current toolchain.
 - **Freshness guard.** `minimumReleaseAge` delays most new releases by five minutes,
   while the `@bemedev/*`, Vite Plus, Oxlint, Oxfmt and Vitest scopes are excluded so
   the family can move immediately.

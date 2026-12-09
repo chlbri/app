@@ -11,6 +11,7 @@ import {
   type Locale,
 } from '#/machines/locale';
 
+import { translate } from '../shared.i18n';
 import type { FC } from './types';
 
 export { LOCALES, type Locale };
@@ -126,7 +127,7 @@ export const LocaleSwitcher: FC = () => {
 
   return (
     <label className='inline-flex items-center'>
-      <span className='sr-only'>Language</span>
+      <span className='sr-only'>{translate('language.label').to(locale)}</span>
       <select
         value={locale}
         onChange={e => setLocale(e.target.value as Locale)}

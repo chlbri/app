@@ -16,10 +16,13 @@ import { Tags } from '#/ui/components/Tags';
 import type { FC } from '#/ui/components/types';
 import { useLocale } from '#locale';
 
+import { translate } from './-i18n/qaDoc.i18n';
+
 type NavCardProps = { direction: 'previous' | 'next'; entry: QaEntry };
 
 const NavCard: FC<NavCardProps> = ({ direction, entry }) => {
   const isNext = direction === 'next';
+  const { locale } = useLocale();
 
   return (
     <Link
@@ -31,7 +34,7 @@ const NavCard: FC<NavCardProps> = ({ direction, entry }) => {
       )}
     >
       <span className='text-mono-comment text-2xs font-mono tracking-wider uppercase'>
-        {isNext ? 'Next' : 'Previous'}
+        {translate(isNext ? 'nav.next' : 'nav.previous').to(locale)}
       </span>
       <span className='text-mono-fg group-hover:text-mono-orange-light inline-flex items-center gap-2 font-sans text-sm font-semibold transition-colors'>
         {!isNext ? <ArrowLeft className='h-4 w-4 shrink-0' /> : null}
@@ -39,6 +42,28 @@ const NavCard: FC<NavCardProps> = ({ direction, entry }) => {
         {isNext ? <ArrowRight className='ml-auto h-4 w-4 shrink-0' /> : null}
       </span>
     </Link>
+  );
+};
+
+const QaDocNotFound = () => {
+  const { locale } = useLocale();
+
+  return (
+    <div className='px-4 py-16 text-center sm:py-24'>
+      <p className='text-mono-orange-light font-mono text-xs'>{'// 404'}</p>
+      <h1 className='text-mono-fg mt-3 font-sans text-3xl font-bold tracking-tight'>
+        {translate('notFound.title').to(locale)}
+      </h1>
+      <p className='text-mono-dim mx-auto mt-3 max-w-md text-sm leading-relaxed'>
+        {translate('notFound.description').to(locale)}
+      </p>
+      <Link
+        to='/q-a'
+        className='border-mono-line bg-mono-panel text-mono-fg hover:bg-mono-raise mt-6 inline-flex items-center gap-2 rounded-xl border px-4 py-2 font-mono text-sm transition-colors'
+      >
+        <ArrowLeft className='h-4 w-4' /> {translate('notFound.back').to(locale)}
+      </Link>
+    </div>
   );
 };
 
@@ -59,29 +84,14 @@ export const Route = createFileRoute('/q-a/$docId')({
         }
       : {},
 
-  notFoundComponent: () => (
-    <div className='px-4 py-16 text-center sm:py-24'>
-      <p className='text-mono-orange-light font-mono text-xs'>{'// 404'}</p>
-      <h1 className='text-mono-fg mt-3 font-sans text-3xl font-bold tracking-tight'>
-        This document does not exist
-      </h1>
-      <p className='text-mono-dim mx-auto mt-3 max-w-md text-sm leading-relaxed'>
-        It may have been renamed, or it is not part of the markdown set yet.
-      </p>
-      <Link
-        to='/q-a'
-        className='border-mono-line bg-mono-panel text-mono-fg hover:bg-mono-raise mt-6 inline-flex items-center gap-2 rounded-xl border px-4 py-2 font-mono text-sm transition-colors'
-      >
-        <ArrowLeft className='h-4 w-4' /> Back to Q&amp;A
-      </Link>
-    </div>
-  ),
+  notFoundComponent: QaDocNotFound,
 
   component: () => {
     const canonical = Route.useLoaderData();
     const { locale } = useLocale();
     const entry = findContent(contentId(canonical), locale) ?? canonical;
     const meta = kindMeta(entry.kind);
+    const kinds = translate('kinds').to(locale);
     const id = contentId(entry);
     const { previous, next } = neighbours(id, locale);
 
@@ -92,12 +102,12 @@ export const Route = createFileRoute('/q-a/$docId')({
             to='/q-a'
             className='text-mono-dim hover:text-mono-orange-light inline-flex items-center gap-2 font-mono text-sm transition-colors'
           >
-            <ArrowLeft className='h-4 w-4' /> Q&amp;A
+            <ArrowLeft className='h-4 w-4' /> {translate('nav.back').to(locale)}
           </Link>
 
           <header className='space-y-4'>
             <div className='flex flex-wrap items-center gap-2'>
-              <Badge variant={meta.variant}>{meta.label}</Badge>
+              <Badge variant={meta.variant}>{kinds[entry.kind ?? 'guide']}</Badge>
               <Tags tags={entry.tags} />
             </div>
 
@@ -120,7 +130,9 @@ export const Route = createFileRoute('/q-a/$docId')({
               <span aria-hidden='true'>·</span>
               <span className='inline-flex items-center gap-1.5'>
                 <Clock className='h-3 w-3' />
-                {readingTime(entry.content)} min read
+                {translate('meta.readTime', {
+                  count: readingTime(entry.content),
+                }).to(locale)}
               </span>
             </div>
           </header>
@@ -131,7 +143,7 @@ export const Route = createFileRoute('/q-a/$docId')({
 
           {previous || next ? (
             <nav
-              aria-label='Q&A pagination'
+              aria-label={translate('nav.pagination').to(locale)}
               className='grid grid-cols-1 gap-3 sm:grid-cols-2'
             >
               {previous ? (

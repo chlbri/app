@@ -5,6 +5,9 @@ import { contentId, kindMeta, readingTime, type QaEntry } from '#/content/qa';
 import { Badge } from '#/ui/components/badge';
 import { Card } from '#/ui/components/card';
 import { Tags } from '#/ui/components/Tags';
+import { useLocale } from '#locale';
+
+import { translate } from '../-i18n/qa.i18n';
 
 export interface DocCardProps {
   entry: QaEntry;
@@ -13,13 +16,15 @@ export interface DocCardProps {
 
 /** One document in the Q&A grid. */
 export function DocCard({ entry, index }: DocCardProps) {
+  const { locale } = useLocale();
   const meta = kindMeta(entry.kind);
+  const kinds = translate('card.kinds').to(locale);
   const id = contentId(entry);
 
   return (
     <Card className='group flex flex-col gap-4 p-5'>
       <div className='flex items-center justify-between gap-3'>
-        <Badge variant={meta.variant}>{meta.label}</Badge>
+        <Badge variant={meta.variant}>{kinds[entry.kind ?? 'guide']}</Badge>
         <span className='text-mono-comment text-2xs font-mono'>
           #{String(index + 1).padStart(2, '0')}
         </span>
@@ -45,7 +50,9 @@ export function DocCard({ entry, index }: DocCardProps) {
       <div className='border-mono-line/60 flex items-center justify-between gap-3 border-t pt-3'>
         <span className='text-mono-comment text-2xs inline-flex items-center gap-1.5 font-mono'>
           <Clock className='h-3 w-3' />
-          {readingTime(entry.content)} min read
+          {translate('card.readTime', { count: readingTime(entry.content) }).to(
+            locale,
+          )}
         </span>
 
         <Link
@@ -53,7 +60,7 @@ export function DocCard({ entry, index }: DocCardProps) {
           params={{ docId: id }}
           className='text-mono-orange-light hover:text-mono-yellow inline-flex items-center gap-1 font-mono text-xs font-semibold transition-colors'
         >
-          Open
+          {translate('card.open').to(locale)}
           <ArrowUpRight className='h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5' />
         </Link>
       </div>

@@ -10,20 +10,21 @@ import {
 } from 'lucide-react';
 
 import {
-  GUIDE_GROUP_META,
-  HELPERS_META,
   guideNeighbours,
   guideReadingTime,
   isHelperGroup,
   machineOfGuide,
   type GuideEntry,
 } from '#/content/guide';
-import { ACCENT, FAMILY_META } from '#/routes/machines/-data';
+import { ACCENT } from '#/routes/machines/-data';
+import { translate as translateMachines } from '#/routes/machines/-i18n/machines.i18n';
 import { cn } from '#/ui/cn';
 import { InstallTabs } from '#/ui/components/InstallTabs';
 import { Markdown } from '#/ui/components/Markdown';
+import { useLocale } from '#locale';
 import type { FC } from '#types';
 
+import { GROUP_KICKER_KEYS, GROUP_LABEL_KEYS, translate } from '../-i18n/docs.i18n';
 import { useActiveHeading } from './useActiveHeading';
 
 type Props = { entry: GuideEntry };
@@ -32,6 +33,7 @@ type NeighbourProps = { direction: 'previous' | 'next'; entry: GuideEntry };
 
 const Neighbour: FC<NeighbourProps> = ({ direction, entry }) => {
   const isNext = direction === 'next';
+  const { locale } = useLocale();
 
   const common = {
     className: cn(
@@ -43,7 +45,7 @@ const Neighbour: FC<NeighbourProps> = ({ direction, entry }) => {
   const content = (
     <>
       <span className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-        {isNext ? 'Next' : 'Previous'}
+        {translate(isNext ? 'article.next' : 'article.previous').to(locale)}
       </span>
       <span className='text-mono-fg group-hover:text-mono-orange-light inline-flex items-center gap-2 font-sans text-sm font-semibold transition-colors'>
         {!isNext ? <ArrowLeft className='h-4 w-4 shrink-0' /> : null}
@@ -103,7 +105,12 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
   });
 
   useActiveHeading(entry.basePath, entry.headings, service);
-  const group = GUIDE_GROUP_META[entry.group];
+  const { locale } = useLocale();
+  const families = translateMachines('families').to(locale);
+  const taglines = translateMachines('taglines').to(locale);
+  const concepts = translateMachines('concepts').to(locale);
+  const groupLabel = translate(GROUP_LABEL_KEYS[entry.group]).to(locale);
+  const groupKicker = translate(GROUP_KICKER_KEYS[entry.group]).to(locale);
   const isHelper = isHelperGroup(entry.group);
   const machine = machineOfGuide(entry);
   const accent = ACCENT[machine?.accent ?? 'orange'];
@@ -116,7 +123,7 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
   return (
     <article className='min-w-0'>
       <nav
-        aria-label='Breadcrumb'
+        aria-label={translate('article.breadcrumb').to(locale)}
         className='text-mono-comment text-2xs flex flex-wrap items-center gap-1.5 font-mono'
       >
         <Link to='/docs' className='hover:text-mono-orange-light transition-colors'>
@@ -127,11 +134,11 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
             <ChevronRight aria-hidden='true' className='h-3 w-3' />
             {isHelper ? (
               <>
-                <span>{HELPERS_META.label}</span>
+                <span>{translate('groups.helpers').to(locale)}</span>
                 <ChevronRight aria-hidden='true' className='h-3 w-3' />
               </>
             ) : null}
-            <span>{group.label}</span>
+            <span>{groupLabel}</span>
             {!isMachineIndex ? (
               <>
                 <ChevronRight aria-hidden='true' className='h-3 w-3' />
@@ -146,7 +153,7 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
         <p
           className={cn('font-mono text-xs tracking-[0.3em] uppercase', accent.text)}
         >
-          {group.kicker}
+          {groupKicker}
         </p>
         <h1 className='text-mono-fg mt-3 font-sans text-4xl leading-[1.02] font-extrabold tracking-tight sm:text-5xl'>
           {entry.title}
@@ -157,13 +164,19 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
 
         <div className='text-mono-comment text-2xs mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono'>
           <span className='border-mono-line bg-mono-panel/60 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1'>
-            {group.label}
+            {groupLabel}
           </span>
           <span className='inline-flex items-center gap-1.5'>
             <Clock className='h-3 w-3' />
-            {guideReadingTime(entry.content)} min read
+            {translate('article.readTime', {
+              count: guideReadingTime(entry.content),
+            }).to(locale)}
           </span>
-          <span>{entry.headings.length} sections</span>
+          <span>
+            {translate('article.sections', { count: entry.headings.length }).to(
+              locale,
+            )}
+          </span>
           {entry.tags.length ? (
             <span className='inline-flex flex-wrap items-center gap-1.5'>
               {entry.tags.map(tag => (
@@ -200,10 +213,16 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
               </span>
               <div>
                 <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                  {FAMILY_META[machine.family].label}
+                  {families[machine.family].label}
                 </p>
                 <p className='text-mono-fg mt-0.5 font-sans text-sm font-semibold'>
-                  {machine.states.length} states · {machine.events.length} events
+                  {translateMachines('card.states', {
+                    count: machine.states.length,
+                  }).to(locale)}{' '}
+                  ·{' '}
+                  {translateMachines('card.events', {
+                    count: machine.events.length,
+                  }).to(locale)}
                 </p>
               </div>
             </div>
@@ -213,17 +232,17 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
               className='border-mono-orange-light/50 bg-mono-orange-light/10 text-mono-orange-light hover:bg-mono-orange-light/20 inline-flex items-center gap-2 rounded-xl border px-4 py-2 font-mono text-xs font-semibold transition-colors'
             >
               <PlayCircle className='h-4 w-4' />
-              Open the live machine
+              {translate('article.openMachine').to(locale)}
               <ArrowUpRight className='h-3.5 w-3.5' />
             </Link>
           </div>
 
           <p className='text-mono-dim mt-4 font-sans text-sm leading-relaxed'>
-            {machine.tagline}
+            {taglines[machine.slug] ?? machine.tagline}
           </p>
 
           <div className='mt-3 flex flex-wrap gap-1.5'>
-            {machine.concepts.map(concept => (
+            {(concepts[machine.slug] ?? machine.concepts).map(concept => (
               <span
                 key={concept}
                 className='border-mono-line bg-mono-bg/60 text-mono-comment text-3xs rounded-md border px-2 py-0.5 font-mono'
@@ -238,7 +257,7 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
       {entry.install.length ? (
         <section className='mt-9 space-y-3'>
           <p className='text-mono-comment text-2xs font-mono tracking-[0.25em] uppercase'>
-            // install
+            {translate('article.install').to(locale)}
           </p>
           <InstallTabs packages={entry.install} dev={entry.installDev} />
         </section>
@@ -254,7 +273,7 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
           className='text-mono-comment hover:text-mono-orange-light text-2xs inline-flex items-center gap-1.5 font-mono transition-colors'
         >
           <ExternalLink className='h-3 w-3' />
-          Edit this page
+          {translate('article.edit').to(locale)}
         </a>
         <span className='text-mono-comment text-2xs font-mono'>
           {entry.tags.join(' · ')}
@@ -263,7 +282,7 @@ export const GuideArticle: FC<Props> = ({ entry }) => {
 
       {previous || next ? (
         <nav
-          aria-label='Documentation pagination'
+          aria-label={translate('article.pagination').to(locale)}
           className='mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2'
         >
           {previous ? (
