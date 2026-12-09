@@ -5,6 +5,22 @@
 <details>
 <summary>
 
+## **[4.1.5] - 09/12/2026** => _09:09_
+
+</summary>
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.1.5 to align with the workspace
+  release of `@bemedev/app`. No runtime change.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.3] - 04/12/2026** => _07:22_
 
 </summary>

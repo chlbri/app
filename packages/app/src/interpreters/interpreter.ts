@@ -112,7 +112,7 @@ export class AsyncInterpreter<
   /**
    * Initializes internal scheduler instances for context, state value, events, and status notifications.
    */
-  #initSchedulers = () => {
+  private __initSchedulers = () => {
     this.__schedulerContexts = createScheduler();
     this.__schedulerValue = createScheduler();
     this.__schedulerEvent = createScheduler();
@@ -127,7 +127,7 @@ export class AsyncInterpreter<
    */
   constructor(machine: AnyMachine<Ct>, mode: Mode = 'strict') {
     super(machine, mode);
-    this.#initSchedulers();
+    this.__initSchedulers();
     this.__performConfig(true);
   }
 
@@ -285,7 +285,7 @@ export class AsyncInterpreter<
    *
    * @returns The boolean result or a promise resolving to a boolean.
    */
-  #performPredicate: AsyncPerformPredicate_F<Ct> = predicate => {
+  private __performPredicate: AsyncPerformPredicate_F<Ct> = predicate => {
     this._iterate();
     return predicate(this.__cloneState);
   };
@@ -297,9 +297,9 @@ export class AsyncInterpreter<
    *
    * @returns The boolean result or a promise resolving to a boolean.
    */
-  #executePredicate: AsyncPerformPredicate_F<Ct> = async predicate => {
+  private __executePredicate: AsyncPerformPredicate_F<Ct> = async predicate => {
     this.__setStatus('busy');
-    const out = await this.#performPredicate(predicate);
+    const out = await this.__performPredicate(predicate);
     this.__setStatus('working');
     return out;
   };
@@ -329,12 +329,12 @@ export class AsyncInterpreter<
    *
    * @returns A promise resolving to `true` if all guards pass, `false` otherwise.
    */
-  #performPredicates = async (...guards: GuardConfig[]) => {
+  private __performPredicates = async (...guards: GuardConfig[]) => {
     if (guards.length < 1) return true;
 
     const predicates = guards.map(this.toPredicateFn).filter(isDefined);
     for (const predicate of predicates) {
-      const out = await this.#executePredicate(predicate);
+      const out = await this.__executePredicate(predicate);
       if (!out) return false;
     }
 
@@ -363,7 +363,7 @@ export class AsyncInterpreter<
           continue;
         }
 
-        const check5 = await this.#performPredicates(
+        const check5 = await this.__performPredicates(
           ...toArray.typed(activity.guards),
         );
 
@@ -413,7 +413,7 @@ export class AsyncInterpreter<
     const { guards, actions, target } = transition;
     const { diffEntries, diffExits } = this.__diffNext(target);
 
-    const response = await this.#performPredicates(...toArray<GuardConfig>(guards));
+    const response = await this.__performPredicates(...toArray<GuardConfig>(guards));
 
     if (response) {
       await this.__performActions(from, ...toArray.typed(diffExits));
@@ -465,7 +465,9 @@ export class AsyncInterpreter<
         continue;
       }
 
-      const response = await this.#performPredicates(...toArray.typed(final.guards));
+      const response = await this.__performPredicates(
+        ...toArray.typed(final.guards),
+      );
 
       /* v8 ignore else -- @preserve */
       if (response) {
@@ -480,7 +482,7 @@ export class AsyncInterpreter<
    *
    * @returns The internal class {@linkcode AsyncMachine}.
    */
-  get #machine() {
+  private get __asyncMachine() {
     return this.__machine as unknown as AsyncMachine<Ct, L, Ps>;
   }
 
@@ -490,13 +492,13 @@ export class AsyncInterpreter<
    * @returns `true` if long runs are enabled, `false` otherwise.
    */
   get longRuns() {
-    return this.#machine.longRuns;
+    return this.__asyncMachine.longRuns;
   }
 
   /**
    * Pending waiters of the cached `after` timeouts.
    */
-  #timeoutWaiters = new Map<
+  private __timeoutWaiters = new Map<
     Timeout3,
     { resolve: (value: string | false) => void; reject: (reason?: any) => void }[]
   >();
@@ -509,14 +511,14 @@ export class AsyncInterpreter<
    * @param reject - Callback invoked when the timeout cannot reach a
    * transition.
    */
-  #addTimeoutWaiter = (
+  private __addTimeoutWaiter = (
     timeout: Timeout3,
     resolve: (value: string | false) => void,
     reject: (reason?: any) => void,
   ) => {
-    const waiters = this.#timeoutWaiters.get(timeout) ?? [];
+    const waiters = this.__timeoutWaiters.get(timeout) ?? [];
     waiters.push({ resolve, reject });
-    this.#timeoutWaiters.set(timeout, waiters);
+    this.__timeoutWaiters.set(timeout, waiters);
   };
 
   /**
@@ -525,11 +527,11 @@ export class AsyncInterpreter<
    * @param timeout - The timeout instance of type {@linkcode Timeout3}.
    * @param value - The resolved target state path string, or `false`.
    */
-  #settleTimeout = (timeout: Timeout3, value: string | false) => {
-    const waiters = this.#timeoutWaiters.get(timeout);
+  private __settleTimeout = (timeout: Timeout3, value: string | false) => {
+    const waiters = this.__timeoutWaiters.get(timeout);
     if (!waiters) return;
 
-    this.#timeoutWaiters.delete(timeout);
+    this.__timeoutWaiters.delete(timeout);
     waiters.forEach(({ resolve }) => resolve(value));
   };
 
@@ -539,11 +541,11 @@ export class AsyncInterpreter<
    * @param timeout - The timeout instance of type {@linkcode Timeout3}.
    * @param reason - The rejection reason.
    */
-  #rejectTimeout = (timeout: Timeout3, reason: any) => {
-    const waiters = this.#timeoutWaiters.get(timeout);
+  private __rejectTimeout = (timeout: Timeout3, reason: any) => {
+    const waiters = this.__timeoutWaiters.get(timeout);
     if (!waiters) return;
 
-    this.#timeoutWaiters.delete(timeout);
+    this.__timeoutWaiters.delete(timeout);
     waiters.forEach(({ reject }) => reject(reason));
   };
 
@@ -555,7 +557,7 @@ export class AsyncInterpreter<
    *
    * @returns A promise resolving to the target state path string or `false`.
    */
-  #performAfter: AsyncPerformAfter_F = (from, after) => {
+  private __performAfter: AsyncPerformAfter_F = (from, after) => {
     const entries = Object.entries(after);
     const promises: TimeoutPromise<string | false>[] = [];
 
@@ -573,13 +575,13 @@ export class AsyncInterpreter<
           const check2 = cached?.state === 'active';
 
           if (check2) {
-            this.#addTimeoutWaiter(cached, resolve, reject);
+            this.__addTimeoutWaiter(cached, resolve, reject);
             return;
           }
 
           const callback = () => {
             if (this.__cannotPerform(from)) {
-              return this.#settleTimeout(timeout, false);
+              return this.__settleTimeout(timeout, false);
             }
 
             this.__changeEventInternal(`${from}/${AFTER_EVENT}`);
@@ -590,12 +592,12 @@ export class AsyncInterpreter<
                 if (check3) {
                   const message = `No transitions reached from "${from}" by delay "${_delay}" !`;
 
-                  return this.#rejectTimeout(timeout, message);
+                  return this.__rejectTimeout(timeout, message);
                 }
 
-                this.#settleTimeout(timeout, out);
+                this.__settleTimeout(timeout, out);
               },
-              error => this.#rejectTimeout(timeout, error),
+              error => this.__rejectTimeout(timeout, error),
             );
           };
 
@@ -605,11 +607,11 @@ export class AsyncInterpreter<
             () => this.__executeDelay(delayF),
             callback,
           );
-          this.#addTimeoutWaiter(timeout, resolve, reject);
+          this.__addTimeoutWaiter(timeout, resolve, reject);
 
           timeout.subscribe(state => {
             const check3 = state === 'disposed';
-            if (check3) this.#settleTimeout(timeout, false);
+            if (check3) this.__settleTimeout(timeout, false);
           });
 
           timeout.start();
@@ -636,7 +638,7 @@ export class AsyncInterpreter<
    *
    * @returns The flattened nodes map.
    */
-  get #flat() {
+  private get __machineFlat() {
     return this.machine.flat;
   }
 
@@ -648,7 +650,7 @@ export class AsyncInterpreter<
    *
    * @returns A promise resolving to the matched state path string or `false`.
    */
-  #performAlways: AsyncPerformAlway_F = (from, alway) => {
+  private __performAlways: AsyncPerformAlway_F = (from, alway) => {
     this.__changeEventInternal(`${from}/${ALWAYS_EVENT}`);
     const always = toArray<TransitionConfig>(alway);
     return this.__performTransitions(from, ...always);
@@ -659,8 +661,8 @@ export class AsyncInterpreter<
    *
    * @returns An array of tuples containing originating state path and delayed transition configurations.
    */
-  get #collectedAfters() {
-    const entriesFlat = Object.entries(this.#flat);
+  private get __collectedAfters() {
+    const entriesFlat = Object.entries(this.__machineFlat);
     const entries: [from: string, after: DelayedTransitions][] = [];
 
     entriesFlat.forEach(([from, node]) => {
@@ -682,20 +684,20 @@ export class AsyncInterpreter<
     const entries = new Map<string, AsyncCollected0>();
 
     this.__collectedAlways.forEach(([from, always]) => {
-      entries.set(from, { always: () => this.#performAlways(from, always) });
+      entries.set(from, { always: () => this.__performAlways(from, always) });
     });
 
-    this.#collectedAfters.forEach(([from, after]) => {
+    this.__collectedAfters.forEach(([from, after]) => {
       const check = !this.__isInsideValue(from);
       if (check) return;
 
-      // `#performAfter` arms its timeout guards eagerly, so it must only be
+      // `__performAfter` arms its timeout guards eagerly, so it must only be
       // built for active states: the inactive entries are filtered out below
       // and their timers would never be cleared.
       const inner = entries.get(from);
       if (inner) {
-        inner.after = this.#performAfter(from, after);
-      } else entries.set(from, { after: this.#performAfter(from, after) });
+        inner.after = this.__performAfter(from, after);
+      } else entries.set(from, { after: this.__performAfter(from, after) });
     });
 
     return entries;
@@ -928,7 +930,7 @@ export class AsyncInterpreter<
       })
       .map(([from, ..._children]) => {
         const services = _children.map(({ childFn, ...rest }) => {
-          const service = this.#executeChild(childFn);
+          const service = this.__executeChild(childFn);
           return { service, ...rest };
         });
 
@@ -1020,7 +1022,7 @@ export class AsyncInterpreter<
    *
    * @returns The created child interpreter instance of interface {@linkcode AnyInterpreter}.
    */
-  #executeChild = (child: CommonChildFunction2<Ct>) => {
+  private __executeChild = (child: CommonChildFunction2<Ct>) => {
     const instance = child(this.__cloneState);
     return instance;
   };

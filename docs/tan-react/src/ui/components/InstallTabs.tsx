@@ -3,8 +3,8 @@ import { useId, useState, type JSX, type KeyboardEvent } from 'react';
 import { useLocale } from '#locale';
 
 import { cn } from '../cn';
-import { CodeBlock } from './CodeBlock';
 import { translate } from '../shared.i18n';
+import { CodeBlock } from './CodeBlock';
 
 export type PackageManager = 'pnpm' | 'bun' | 'npm' | 'yarn';
 

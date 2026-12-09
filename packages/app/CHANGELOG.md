@@ -8,6 +8,28 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.1.5] - 09/12/2026** => _09:09_
+
+</summary>
+
+### Docs
+
+- **JSDoc**: document the cached timeout and interval invalidation helper.
+
+### Refactor
+
+- **Interpreter internals**: replace ECMAScript `#` private fields and getters with
+  TypeScript `private` members named with the `__` convention, aligning the
+  asynchronous interpreter with the synchronous one. No runtime change.
+- <u>Tests: **_4702 passing_** across 178 files</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.4] - 06/12/2026** => _21:44_
 
 </summary>

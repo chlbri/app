@@ -483,7 +483,16 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__initialNode = this.__resolveNode(this.__initialConfig);
   }
 
-  #uncache = (args: { id: string; stop: () => any }[]) => {
+  /**
+   * Registers a subscription that stops cached timeouts and intervals once the
+   * state that created them stops being active.
+   *
+   * @param args - Cached entries pairing an identifier with a stop callback.
+   *
+   * @returns The same cached entries, after the invalidation subscription is
+   * registered.
+   */
+  private __uncache = (args: { id: string; stop: () => any }[]) => {
     this.__subscribe(
       () => {
         args.forEach(({ id, stop }) => {
@@ -520,8 +529,8 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     this.__collectEmitterConfigs();
     this.__collectChildrenConfig();
     this.__throwing();
-    this.#uncache(this.__cachedTimeouts);
-    this.#uncache(this.__cachedIntervals);
+    this.__uncache(this.__cachedTimeouts);
+    this.__uncache(this.__cachedIntervals);
   };
 
   /**
