@@ -38,7 +38,6 @@ const descendantsOf = (document: MachineDocument, stateId: string): Set<string> 
 };
 
 const withFocus = (
-  context: EditorContext,
   document: MachineDocument,
   focusId: string,
 ): Pick<EditorContext, 'focusId' | 'focusPath'> => ({
@@ -111,11 +110,7 @@ const deleteStates = (
 
   return {
     ...withDocument(context, { ...context.document, states: repaired, transitions }),
-    ...withFocus(
-      context,
-      { ...context.document, states: repaired, transitions },
-      focusId,
-    ),
+    ...withFocus({ ...context.document, states: repaired, transitions }, focusId),
     selection: { stateIds: [], transitionIds: [] },
   };
 };
@@ -304,7 +299,7 @@ export const reduceEditor = (
       const found = context.document.states.find(state => state.id === stateId);
       if (!found || found.kind === 'atomic') return {};
       return {
-        ...withFocus(context, context.document, stateId),
+        ...withFocus(context.document, stateId),
         selection: { stateIds: [], transitionIds: [] },
       };
     }
@@ -315,7 +310,7 @@ export const reduceEditor = (
       );
       if (!focus?.parentId) return {};
       return {
-        ...withFocus(context, context.document, focus.parentId),
+        ...withFocus(context.document, focus.parentId),
         selection: { stateIds: [], transitionIds: [] },
       };
     }
@@ -326,12 +321,12 @@ export const reduceEditor = (
       if (!found) return {};
       if (found.kind === 'atomic') {
         return {
-          ...withFocus(context, context.document, found.parentId ?? 'root'),
+          ...withFocus(context.document, found.parentId ?? 'root'),
           selection: { stateIds: [], transitionIds: [] },
         };
       }
       return {
-        ...withFocus(context, context.document, stateId),
+        ...withFocus(context.document, stateId),
         selection: { stateIds: [], transitionIds: [] },
       };
     }

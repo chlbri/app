@@ -194,7 +194,7 @@ export const editorEvents = type(
         patch: partial(use(graphTransition)),
       },
       DELETE_TRANSITIONS: { transitionIds: array('string') },
-      SELECT: 'any',
+      SELECT: partial({ stateIds: array('string'), transitionIds: array('string') }),
       CLEAR_SELECTION: 'never',
       SET_VIEWPORT: use(viewport),
       FOCUS_CONTAINER: { stateId: 'string' },
@@ -202,7 +202,11 @@ export const editorEvents = type(
       SET_FOCUS: { stateId: 'string' },
       UNDO: 'never',
       REDO: 'never',
-      START_CONNECT: { sourceId: 'string', point: use(position) },
+      START_CONNECT: {
+        sourceId: 'string',
+        point: use(position),
+        sourcePort: optional(use(port)),
+      },
       CONNECT_MOVE: { point: use(position), targetId: optional('string') },
       END_CONNECT: 'never',
       START_PAN: { point: use(position) },
@@ -216,6 +220,7 @@ export const editorEvents = type(
       SIMULATION_SYNC: use(simulationSnapshot),
     }),
 );
+
 export type EditorEvents = inferT<typeof editorEvents>;
 
 export type LayoutResult = {
@@ -278,7 +283,10 @@ export type EditorEvent =
   | { type: 'SET_FOCUS'; payload: { stateId: string } }
   | { type: 'UNDO'; payload?: undefined }
   | { type: 'REDO'; payload?: undefined }
-  | { type: 'START_CONNECT'; payload: { sourceId: string; point: Position } }
+  | {
+      type: 'START_CONNECT';
+      payload: { sourceId: string; point: Position; sourcePort?: Port };
+    }
   | { type: 'CONNECT_MOVE'; payload: { point: Position; targetId?: string } }
   | { type: 'END_CONNECT'; payload?: undefined }
   | { type: 'START_PAN'; payload: { point: Position } }

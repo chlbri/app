@@ -8,8 +8,7 @@ import type {
   SyncPredicateS,
 } from '@bemedev/app-contract';
 import type { Equals, NotUndefined } from '@bemedev/app-contract/bemedev';
-import type { KeysMatching } from '@bemedev/decompose';
-import type { PrimitiveObject } from '@bemedev/typings';
+import type { PrimitiveObject, TrueObject } from '@bemedev/typings';
 
 /**
  * Key-less object used when a context is absent.
@@ -20,13 +19,32 @@ import type { PrimitiveObject } from '@bemedev/typings';
 type NoKeys = Record<never, never>;
 
 /**
+ * Safe replacement for `@bemedev/decompose`'s `KeysMatching`.
+ *
+ * `KeysMatching` recurses forever when a property is `any`, which is exactly
+ * what loose machine contexts contain (`document: any`, `service: any`, …). The
+ * `0 extends 1 & T` guard detects `any` and stops the recursion.
+ */
+type SafeKeysMatching<T> = 0 extends 1 & T
+  ? never
+  : T extends TrueObject
+    ? {
+        [K in keyof T & string]: 0 extends 1 & T[K]
+          ? K
+          : Required<T[K]> extends TrueObject
+            ? `${K}.${SafeKeysMatching<Required<T[K]>>}` | K
+            : K;
+      }[keyof T & string]
+    : never;
+
+/**
  * Helper type extracting keys matching non-undefined values in private or
  * public context.
  *
  * @template `Pc` - Private context type.
  * @template `Tc` - Public context type.
  */
-type _DefinedValue<Pc = any, Tc = any> = KeysMatching<{
+type _DefinedValue<Pc = any, Tc = any> = SafeKeysMatching<{
   pContext: Equals<any, Pc> extends true
     ? NoKeys
     : NotUndefined<Pc> extends never

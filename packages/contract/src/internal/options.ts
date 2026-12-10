@@ -193,6 +193,9 @@ export type FnR<Ct extends ContractLike = ContractLike, R = any> = (
   state: StateExtended<Ct>,
 ) => R;
 
+/** Event map of a contract, used to build per-event handlers cheaply. */
+type ContractEventsMapOf<Ct extends ContractLike> = Ct['types']['eventMap'];
+
 /**
  * Internal function map keyed by event types.
  *
@@ -201,11 +204,12 @@ export type FnR<Ct extends ContractLike = ContractLike, R = any> = (
  * @template `Ex` - Event types to exclude.
  */
 type _FnMap<Ct extends ContractLike, R, Ex extends string> = {
-  [key in Exclude<EventToType<ContractEventsOf<Ct>>, EventStrings | Ex>]?: (
-    state: _StatePextended<
-      Ct,
-      Extract<ContractEventsOf<Ct>, { type: key }>['payload']
-    >,
+  [K in Exclude<keyof ContractEventsMapOf<Ct> & string, EventStrings | Ex>]?: (
+    state: _StatePextended<Ct, ContractEventsMapOf<Ct>[K]>,
+  ) => R;
+} & {
+  [K in `${string}::on::${string}` | `${string}::next` | `${string}::error`]?: (
+    state: _StatePextended<Ct, any>,
   ) => R;
 } & Partial<Record<EventStrings | 'else', FnR<Ct, R>>>;
 
