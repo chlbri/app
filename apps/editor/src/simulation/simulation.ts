@@ -34,12 +34,9 @@ export const emptySimulationSnapshot = (): SimulationSnapshot => ({
  * @returns An empty {@linkcode SimulationRuntime}.
  */
 export const createSimulationRuntime = (): SimulationRuntime => ({
-  service: null,
-  document: null,
   previousPaths: [],
   // unsubscribe: null,
   snapshot: emptySimulationSnapshot(),
-  notify: null,
 });
 
 /**
@@ -181,8 +178,8 @@ export const stopSimulationRuntime = (
     // Ignore disposal errors.
   }
 
-  runtime.service = null;
-  runtime.document = null;
+  runtime.service = undefined;
+  runtime.document = undefined;
   runtime.previousPaths = [];
   runtime.snapshot = emptySimulationSnapshot();
   return runtime.snapshot;

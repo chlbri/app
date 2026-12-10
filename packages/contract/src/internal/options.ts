@@ -88,6 +88,13 @@ export type WorkingStatus =
   | 'stopped'
   | 'busy';
 
+export type SimpleCommonState = {
+  context: any;
+  status: WorkingStatus;
+  value: StateValue;
+  tags: string[];
+};
+
 /**
  * Fields shared by every active state object.
  *
@@ -99,6 +106,8 @@ export type CommonState<Ct extends ContractLike = ContractLike> = {
   value: StateValue;
   tags: ContractTagsOf<Ct>[];
 };
+
+export type SimpleState = { event: any } & SimpleCommonState;
 
 /**
  * Active state object.

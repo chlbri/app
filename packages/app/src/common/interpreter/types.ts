@@ -15,7 +15,7 @@ import type {
 } from '@bemedev/app-plugins/addons';
 import type { Interval3 } from '@bemedev/interval3';
 import type { IntervalParams } from '@bemedev/interval3/types';
-import type { FnMapR, OptionalDefinition } from '~types';
+import type { FnMapR, OptionalDefinition, SimpleFnMapR } from '~types';
 
 import type { ActionResult } from '#actions';
 import type { DelayFunction3 } from '#delays';
@@ -29,7 +29,12 @@ import type {
   WorkingStatus,
 } from '#states';
 
-import type { Subscriber, SubscriberOptions } from '../subscriber';
+import type {
+  SimpleSubscriber,
+  SimpleSubscriberOptions,
+  Subscriber,
+  SubscriberOptions,
+} from '../subscriber';
 
 export type { ExtendedActionsParams, SendToEvent } from '@bemedev/app-options';
 
@@ -59,6 +64,11 @@ export type AddSubscriber_F<Ct extends Contract = Contract> = (
   options?: SubscriberOptions<Ct>,
 ) => Subscriber<Ct>;
 
+export type SimpleAddSubscriber_F = (
+  subscriber: SimpleFnMapR,
+  options?: SimpleSubscriberOptions,
+) => SimpleSubscriber;
+
 /**
  * Generic interface for an interpreter instance.
  */
@@ -71,6 +81,10 @@ export type AnyInterpreter = {
    * Array of event type strings supported by the machine.
    */
   eventsList: string[];
+  /**
+   * Array of event type strings currentlty available.
+   */
+  possibleEvents: string[];
   /**
    * Events map exposed by the machine.
    */
@@ -160,7 +174,7 @@ export type AnyInterpreter = {
   /**
    * Subscribes a listener to state changes.
    */
-  subscribe: Fn;
+  subscribe: SimpleAddSubscriber_F;
   /**
    * Sends an event to the interpreter.
    */

@@ -1,14 +1,13 @@
-import { AnyInterpreter, createMachine, type } from '@bemedev/app';
+import { createMachine } from '@bemedev/app';
 
 import { ROOT_ID } from '../core/ids';
 import { focusPathOf } from '../core/paths';
 import {
-  document,
   editorEvents,
   editorMachineContext,
+  editorPrivateContext,
   type EditorEvents,
   type EditorMachineContext,
-  type EditorPrivateContext,
   type GraphState,
   type GraphTransition,
   type MachineDocument,
@@ -158,20 +157,11 @@ export default createMachine(
   },
   {
     context: editorMachineContext,
-    pContext: type(({ custom, use, array }) => ({
-      simulation: {
-        service: custom<AnyInterpreter>(),
-        document: use(document),
-        previousPaths: array('string'),
-        unsubscribe: 'any',
-        snapshot: 'any',
-        notify: 'any',
-      },
-    })),
+    pContext: editorPrivateContext,
     eventsMap: editorEvents,
     sync: true,
   },
-).provideOptions(({ assign, batch }) => {
+).provideOptions(({ assign, batch, action }) => {
   // Document-derived fields, reused by every commit.
   const history = assign('history', ({ context }) => historyOf(context));
   const revision = assign('revision', ({ context }) => context.revision + 1);
@@ -603,38 +593,39 @@ export default createMachine(
       cancel: assign('interaction', () => ({ mode: 'idle' as const })),
 
       // ── Simulation ────────────────────────────────────────────────
-      startSimulation: assign('simulation', ({ context, pContext }) => {
-        const runtime = (pContext as EditorPrivateContext).simulation;
-        return startSimulationRuntime(context.document, runtime);
-      }),
+      startSimulation: assign(
+        'simulation',
+        ({ context, pContext: { simulation } }) => {
+          return startSimulationRuntime(context.document, simulation);
+        },
+      ),
 
-      stopSimulation: assign('simulation', ({ pContext }) => {
-        const runtime = (pContext as EditorPrivateContext).simulation;
-        return stopSimulationRuntime(runtime);
+      stopSimulation: assign('simulation', ({ pContext: { simulation } }) => {
+        return stopSimulationRuntime(simulation);
       }),
 
       restartSimulation: assign('simulation', ({ context, pContext }) => {
-        const runtime = (pContext as EditorPrivateContext).simulation;
+        const runtime = pContext.simulation;
         return restartSimulationRuntime(context.document, runtime);
       }),
 
       sendSimulationEvent: assign('simulation', {
         SIMULATION_SEND: ({ payload, pContext }) => {
-          const runtime = (pContext as EditorPrivateContext).simulation;
+          const runtime = pContext.simulation;
           return payload.event
             ? sendSimulationRuntime(runtime, payload.event)
             : runtime.snapshot;
         },
       }),
 
-      syncSimulation: assign('simulation', {
-        SIMULATION_SYNC: ({ payload, pContext }) => {
-          const runtime = (pContext as EditorPrivateContext).simulation;
-          runtime.snapshot = payload;
-
-          return payload;
-        },
-      }),
+      syncSimulation: batch(
+        action({
+          SIMULATION_SYNC: ({ payload, pContext }) => {
+            pContext.simulation.snapshot = payload;
+          },
+        }),
+        assign('simulation', { SIMULATION_SYNC: ({ payload }) => payload }),
+      ),
     },
   };
 });

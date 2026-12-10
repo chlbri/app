@@ -1,4 +1,4 @@
-import type { inferT, SyncInterpreter } from '@bemedev/app';
+import type { AnyInterpreter, inferT } from '@bemedev/app';
 import { type } from '@bemedev/app';
 
 export const stateKind = type(({ litterals }) =>
@@ -87,34 +87,37 @@ export const simulationSnapshot = type(({ array, optional }) => ({
 }));
 export type SimulationSnapshot = inferT<typeof simulationSnapshot>;
 
-export type SimulationService = SyncInterpreter;
+export type SimulationService = AnyInterpreter;
 
 export type SimulationRuntime = {
-  service: SimulationService | null;
-  document: MachineDocument | null;
+  service?: SimulationService;
+  document?: MachineDocument;
   previousPaths: string[];
   unsubscribe?: () => void;
   snapshot: SimulationSnapshot;
-  notify: ((snapshot: SimulationSnapshot) => void) | null;
+  notify?: (snapshot: SimulationSnapshot) => void;
 };
 
-export const editorPrivateContext = type(({ array, use, fn, optional }) => ({
-  simulation: {
-    service: 'any',
-    document: 'any',
-    previousPaths: array('string'),
-    unsubscribe: optional(fn()),
-    snapshot: use(simulationSnapshot),
-    notify: 'any',
-  },
-}));
+export const editorPrivateContext = type(
+  ({ array, use, fn, optional, tuple, custom }) => ({
+    simulation: {
+      service: optional(custom<SimulationService>()),
+      document: optional(use(document)),
+      previousPaths: array('string'),
+      unsubscribe: optional(fn()),
+      snapshot: use(simulationSnapshot),
+      notify: optional(fn(tuple(use(simulationSnapshot)))),
+    },
+  }),
+);
 export type EditorPrivateContext = inferT<typeof editorPrivateContext>;
 
 export const viewport = type(() => ({ x: 'number', y: 'number', zoom: 'number' }));
 export type Viewport = inferT<typeof viewport>;
 
 export const interaction = type(({ optional, union, use, litterals }) =>
-  union(
+  union.discriminated(
+    'mode',
     { mode: litterals('idle') },
     {
       mode: litterals('connecting'),

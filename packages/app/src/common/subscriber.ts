@@ -1,10 +1,22 @@
 import type { Contract, State } from '@bemedev/app-contract';
-import { _any } from '@bemedev/app-contract/bemedev';
+import { _any, Fn } from '@bemedev/app-contract/bemedev';
+import type { SimpleState } from '@bemedev/app-contract/internal';
 import { nothing } from '@bemedev/app-plugins/internal';
 import equal from 'fast-deep-equal';
 
 import { FnMapR, isFunction } from '../types/primitives';
-import { SubscriberBase } from './subscriber.base';
+import { SubscriberBase, SubscriberState } from './subscriber.base';
+
+export type SimpleSubscriber = {
+  id?: string;
+  state: SubscriberState;
+  close: Fn<[], SubscriberState>;
+  open: Fn<[], SubscriberState>;
+  unsubscribe: Fn<[], SubscriberState>;
+  dispose: Fn<[], SubscriberState>;
+  fn: Fn<[SimpleState], void>;
+  [Symbol.asyncDispose]: Fn<[], Promise<void>>;
+};
 
 /**
  * Subscriber class that manages the subscription state and provides methods
@@ -78,6 +90,17 @@ class Subscriber<const Ct extends Contract = Contract> extends SubscriberBase<
 }
 
 export type { Subscriber };
+
+export type SimpleSubscriberOptions = {
+  /**
+   * Optional subscriber identifier string.
+   */
+  id?: string;
+  /**
+   * Optional equality comparator function.
+   */
+  equals?: (a: SimpleState, b: SimpleState) => boolean;
+};
 
 /**
  * Options for configuring a subscriber instance.

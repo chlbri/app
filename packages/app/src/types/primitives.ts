@@ -4,6 +4,8 @@ import type {
   ContractEvents,
   EventStrings,
   RecordS,
+  SimpleCommonState,
+  SimpleState,
   State,
   StatePOf,
 } from '@bemedev/app-contract';
@@ -274,6 +276,9 @@ export type ToArray<T> = T extends readonly unknown[]
     ? T
     : readonly T[];
 
+export type SimpleFnReduced = (state: SimpleState) => any;
+export type SimpleFnReducedP = (state: SimpleCommonState & { payload: any }) => any;
+
 /**
  * A helper type to reduce a function signature to its contract state.
  *
@@ -293,6 +298,9 @@ export type FnReduced<Ct extends Contract = Contract, R = any> = (
  * `FnMapFilterArray` and `FnMapFilterObject` are owned by
  * `@bemedev/app-plugins/addons` and re-exported at the top of this module.
  */
+
+type _SimpleFnMapReduced = Partial<Record<string, SimpleFnReducedP>> &
+  Partial<Record<EventStrings | 'else', SimpleFnReduced>>;
 
 /**
  * Internal helper type for reduced function maps.
@@ -321,6 +329,8 @@ export type FnMapR<
   R = any,
   Ex extends string = never,
 > = FnReduced<Ct, R> | _FnMapReduced<Ct, R, Ex>;
+
+export type SimpleFnMapR = SimpleFnReduced | _SimpleFnMapReduced;
 
 /**
  * The partial version of {@linkcode KeyU}.
