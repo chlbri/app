@@ -26,6 +26,8 @@ export type EditorService = {
 };
 
 const HANDLE_RADIUS = 6;
+const FRAME_PADDING = 44;
+const MIN_FRAME_PADDING = 25;
 
 const distanceToSegment = (point: Position, a: Position, b: Position): number => {
   const dx = b.x - a.x;
@@ -62,6 +64,24 @@ const anchor = (rect: Rect, side: 'left' | 'right' | 'top' | 'bottom') => {
 const roundedRect = (ctx: CanvasRenderingContext2D, rect: Rect, radius: number) => {
   ctx.beginPath();
   ctx.roundRect(rect.x, rect.y, rect.width, rect.height, radius);
+};
+
+const inflateRect = (rect: Rect, amount: number): Rect => ({
+  x: rect.x - amount,
+  y: rect.y - amount,
+  width: rect.width + amount * 2,
+  height: rect.height + amount * 2,
+});
+
+const unionRect = (a: Rect, b: Rect): Rect => {
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return {
+    x,
+    y,
+    width: Math.max(a.x + a.width, b.x + b.width) - x,
+    height: Math.max(a.y + a.height, b.y + b.height) - y,
+  };
 };
 
 const line = (ctx: CanvasRenderingContext2D, a: Position, b: Position) => {
@@ -659,21 +679,32 @@ export class CanvasView {
   }
 
   private drawContainerFrame() {
-    const { ctx, theme, layout, context } = this;
-    const bounds = layout.bounds;
-    const padding = 44;
+    const { ctx, theme, layout, routes, context } = this;
+
+    // Breathing room around the state cards.
+    let frame = inflateRect(layout.bounds, FRAME_PADDING);
+
+    // Edges and their labels can extend past the state bounds. Keep the
+    // dashed border at least MIN_FRAME_PADDING away from them so it never
+    // grazes the inner content.
+    for (const route of routes.values()) {
+      frame = unionRect(frame, inflateRect(route.label, MIN_FRAME_PADDING));
+
+      // Boundary arrows intentionally start above the frame.
+      if (route.boundary) continue;
+      for (const point of route.points) {
+        frame = unionRect(
+          frame,
+          inflateRect(
+            { x: point.x, y: point.y, width: 0, height: 0 },
+            MIN_FRAME_PADDING,
+          ),
+        );
+      }
+    }
 
     ctx.save();
-    roundedRect(
-      ctx,
-      {
-        x: bounds.x - padding,
-        y: bounds.y - padding,
-        width: bounds.width + padding * 2,
-        height: bounds.height + padding * 2,
-      },
-      22,
-    );
+    roundedRect(ctx, frame, 22);
     ctx.fillStyle = theme.compound.surface;
     ctx.fill();
     ctx.strokeStyle = theme.compound.border;
@@ -688,11 +719,7 @@ export class CanvasView {
     if (focus && focus.id !== 'root') {
       ctx.fillStyle = theme.compound.header;
       ctx.font = `600 11px ${theme.font.family}`;
-      ctx.fillText(
-        pathOf(context.document, focus.id),
-        bounds.x - padding + 18,
-        bounds.y - padding + 24,
-      );
+      ctx.fillText(pathOf(context.document, focus.id), frame.x + 18, frame.y + 24);
     }
     ctx.restore();
   }
