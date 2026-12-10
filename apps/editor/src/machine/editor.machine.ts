@@ -153,6 +153,7 @@ export const machine = createMachine(
           STOP_SIMULATION: { target: '/configuration' },
           FOCUS_CONTAINER: { actions: 'focusContainer' },
           SET_FOCUS: { actions: 'setFocus' },
+          SET_VIEWPORT: { actions: 'setViewport' },
         },
       },
     },
@@ -425,6 +426,7 @@ export const machine = createMachine(
           }),
 
           clearSelection: assign('selection', noSelection),
+
           setViewport: assign('viewport', {
             SET_VIEWPORT: ({ payload }) => payload,
           }),
