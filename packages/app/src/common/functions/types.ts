@@ -27,14 +27,18 @@ export type IsAsyncConfig<T> = T extends { after: any }
  * @template `T` - Input type.
  */
 export type IsPromise<T> =
-  Equals<any, T> extends true ? false : T extends Promise<any> ? true : false;
+  Equals<T, any> extends true ? false : T extends Promise<any> ? true : false;
 
 /**
  * Helper checking if a function type `T` returns a Promise.
  *
  * @template `T` - Function type.
  */
-export type IsAsyncFn<T> = T extends Fn ? IsPromise<ReturnType<T>> : false;
+export type IsAsyncFn<T, U extends Extract<T, Fn> = Extract<T, Fn>> = [U] extends [
+  never,
+]
+  ? false
+  : IsPromise<ReturnType<U>>;
 
 /**
  * Internal helper checking if a function map returns a Promise.

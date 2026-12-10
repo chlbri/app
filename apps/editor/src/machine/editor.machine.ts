@@ -170,7 +170,7 @@ export default createMachine(
     eventsMap: editorEvents,
     sync: true,
   },
-).provideOptions(({ assign, batch,  }) => {
+).provideOptions(({ assign, batch }) => {
   // Document-derived fields, reused by every commit.
   const history = assign('history', ({ context }) => historyOf(context));
   const revision = assign('revision', ({ context }) => context.revision + 1);
