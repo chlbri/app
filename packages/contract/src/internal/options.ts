@@ -415,6 +415,9 @@ export type AsyncChildFunction2<
   R extends { eventsMap: any } = { eventsMap: any },
 > = FnR<Ct, MaybePromise<R>>;
 
+export type ExtendedRecord<S extends string, R = any> = Partial<Record<string, R>> &
+  Partial<Record<S, R>>;
+
 /**
  * Machine options for synchronous machines registered with a type
  * {@linkcode RegisterOptions} entry.
@@ -426,12 +429,12 @@ export type SyncMachineOptions2<
   Ct extends ContractLike = ContractLike,
   O extends RegisterOptions = RegisterOptions,
 > = Partial<{
-  actions: Partial<Record<O['actions'], SyncAction2<Ct>>>;
-  guards: Partial<Record<O['guards'], SyncPredicateS<Ct>>>;
-  delays: Partial<Record<O['delays'], DelayFunction2<Ct>>>;
+  actions: ExtendedRecord<O['actions'], SyncAction2<Ct>>;
+  guards: ExtendedRecord<O['guards'], SyncPredicateS<Ct>>;
+  delays: ExtendedRecord<O['delays'], DelayFunction2<Ct>>;
   actors: Partial<{
-    children: Partial<Record<O['children'], SyncChildFunction2<Ct, any>>>;
-    emitters: Partial<Record<O['emitters'], SyncEmitterFunction<Ct, any>>>;
+    children: ExtendedRecord<O['children'], SyncChildFunction2<Ct, any>>;
+    emitters: ExtendedRecord<O['emitters'], SyncEmitterFunction<Ct, any>>;
   }>;
 }>;
 

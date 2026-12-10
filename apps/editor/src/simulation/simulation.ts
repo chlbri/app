@@ -202,7 +202,6 @@ export const startSimulationRuntime = (
   try {
     const service = buildService(document);
     service.start();
-
     runtime.document = document;
     runtime.service = service;
     runtime.previousPaths = flattenValue(service.value);
@@ -215,6 +214,7 @@ export const startSimulationRuntime = (
       possibleEvents: [...service.possibleEvents],
       log: ['Simulation started'],
     };
+
     runtime.snapshot = snapshot;
 
     const subscription = service.subscribe(state => {
