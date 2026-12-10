@@ -85,7 +85,7 @@ const noSelection = () => ({
 const isSelfTarget = (transition: GraphTransition): boolean =>
   !!transition.targetId && transition.targetId === transition.sourceId;
 
-export default createMachine(
+export const machine = createMachine(
   'editor',
   {
     initial: 'idle',
@@ -675,3 +675,5 @@ export default createMachine(
       };
     },
   );
+
+export default machine;
