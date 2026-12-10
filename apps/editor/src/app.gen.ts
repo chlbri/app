@@ -6,161 +6,42 @@
 
 declare module '@bemedev/app' {
   interface Register {
-    editor: {
+    'editor': {
       paths: {
-        map: {
-          targets:
-            | '/idle'
-            | '/configuration'
-            | '/configuration/idle'
-            | '/configuration/connecting'
-            | '/configuration/panning'
-            | '/simulation';
-          initial: 'idle';
-          states: {
-            configuration: {
-              targets:
-                | '/'
-                | '/idle'
-                | '/configuration/idle'
-                | '/configuration/connecting'
-                | '/configuration/panning'
-                | '/simulation';
-              initial: 'idle';
-              states: {
-                connecting: {
-                  targets:
-                    | '/'
-                    | '/idle'
-                    | '/configuration'
-                    | '/configuration/idle'
-                    | '/configuration/panning'
-                    | '/simulation';
-                };
-                idle: {
-                  targets:
-                    | '/'
-                    | '/idle'
-                    | '/configuration'
-                    | '/configuration/connecting'
-                    | '/configuration/panning'
-                    | '/simulation';
-                };
-                panning: {
-                  targets:
-                    | '/'
-                    | '/idle'
-                    | '/configuration'
-                    | '/configuration/idle'
-                    | '/configuration/connecting'
-                    | '/simulation';
-                };
+        map: { targets: ('/idle' | '/configuration' | '/configuration/idle' | '/configuration/connecting' | '/configuration/panning' | '/simulation');
+        initial: 'idle';
+        states: {
+          'configuration': { targets: ('/' | '/idle' | '/configuration/idle' | '/configuration/connecting' | '/configuration/panning' | '/simulation');
+            initial: 'idle';
+            states: {
+              'connecting': { targets: ('/' | '/idle' | '/configuration' | '/configuration/idle' | '/configuration/panning' | '/simulation');
+              };
+              'idle': { targets: ('/' | '/idle' | '/configuration' | '/configuration/connecting' | '/configuration/panning' | '/simulation');
+              };
+              'panning': { targets: ('/' | '/idle' | '/configuration' | '/configuration/idle' | '/configuration/connecting' | '/simulation');
               };
             };
-            idle: {
-              targets:
-                | '/'
-                | '/configuration'
-                | '/configuration/idle'
-                | '/configuration/connecting'
-                | '/configuration/panning'
-                | '/simulation';
-            };
-            simulation: {
-              targets:
-                | '/'
-                | '/idle'
-                | '/configuration'
-                | '/configuration/idle'
-                | '/configuration/connecting'
-                | '/configuration/panning';
-            };
+          };
+          'idle': { targets: ('/' | '/configuration' | '/configuration/idle' | '/configuration/connecting' | '/configuration/panning' | '/simulation');
+          };
+          'simulation': { targets: ('/' | '/idle' | '/configuration' | '/configuration/idle' | '/configuration/connecting' | '/configuration/panning');
           };
         };
-        all:
-          | '/'
-          | '/idle'
-          | '/configuration'
-          | '/configuration/idle'
-          | '/configuration/connecting'
-          | '/configuration/panning'
-          | '/simulation';
       };
-      events:
-        | 'ADD_STATE'
-        | 'UPDATE_STATE'
-        | 'DELETE_STATES'
-        | 'SET_INITIAL'
-        | 'ADD_TRANSITION'
-        | 'UPDATE_TRANSITION'
-        | 'DELETE_TRANSITIONS'
-        | 'SELECT'
-        | 'CLEAR_SELECTION'
-        | 'SET_VIEWPORT'
-        | 'FOCUS_CONTAINER'
-        | 'FOCUS_PARENT'
-        | 'SET_FOCUS'
-        | 'UNDO'
-        | 'REDO'
-        | 'END_CONNECT'
-        | 'END_PAN'
-        | 'CANCEL'
-        | 'START_CONNECT'
-        | 'START_PAN'
-        | 'START_SIMULATION'
-        | 'CONNECT_MOVE'
-        | 'PAN_MOVE'
-        | 'SIMULATION_SEND'
-        | 'SIMULATION_RESTART'
-        | 'SIMULATION_SYNC'
-        | 'STOP_SIMULATION';
+        all: '/' | '/idle' | '/configuration' | '/configuration/idle' | '/configuration/connecting' | '/configuration/panning' | '/simulation';
+      };
+      events: 'ADD_STATE' | 'UPDATE_STATE' | 'DELETE_STATES' | 'SET_INITIAL' | 'ADD_TRANSITION' | 'UPDATE_TRANSITION' | 'DELETE_TRANSITIONS' | 'SELECT' | 'CLEAR_SELECTION' | 'SET_VIEWPORT' | 'FOCUS_CONTAINER' | 'FOCUS_PARENT' | 'SET_FOCUS' | 'UNDO' | 'REDO' | 'END_CONNECT' | 'END_PAN' | 'CANCEL' | 'START_CONNECT' | 'START_PAN' | 'START_SIMULATION' | 'CONNECT_MOVE' | 'PAN_MOVE' | 'SIMULATION_SEND' | 'SIMULATION_RESTART' | 'SIMULATION_SYNC' | 'STOP_SIMULATION';
       options: {
         children: never;
         emitters: never;
-        tags: never;
-        actions:
-          | 'prepareView'
-          | 'addState'
-          | 'updateState'
-          | 'deleteStates'
-          | 'setInitial'
-          | 'addTransition'
-          | 'updateTransition'
-          | 'deleteTransitions'
-          | 'select'
-          | 'clearSelection'
-          | 'setViewport'
-          | 'focusContainer'
-          | 'focusParent'
-          | 'setFocus'
-          | 'undo'
-          | 'redo'
-          | 'endConnect'
-          | 'endPan'
-          | 'cancel'
-          | 'startConnect'
-          | 'startPan'
-          | 'connectMove'
-          | 'panMove'
-          | 'startSimulation'
-          | 'stopSimulation'
-          | 'sendSimulationEvent'
-          | 'restartSimulation'
-          | 'syncSimulation';
-        delays: never;
-        guards: never;
+        tags:     never;
+        actions:  'prepareView' | 'addState' | 'updateState' | 'deleteStates' | 'setInitial' | 'addTransition' | 'updateTransition' | 'deleteTransitions' | 'select' | 'clearSelection' | 'setViewport' | 'focusContainer' | 'focusParent' | 'setFocus' | 'undo' | 'redo' | 'endConnect' | 'endPan' | 'cancel' | 'startConnect' | 'startPan' | 'connectMove' | 'panMove' | 'startSimulation' | 'stopSimulation' | 'sendSimulationEvent' | 'restartSimulation' | 'syncSimulation';
+        delays:   never;
+        guards:   never;
       };
-      pContext: {
-        simulation: {
-          service: 'any';
-          document: 'any';
-          previousPaths: 'any';
-          unsubscribe: 'any';
-          snapshot: 'any';
-          notify: 'any';
-        };
-      };
+      pContext: { simulation: { service: 'any'; document: 'any'; previousPaths: 'any'; unsubscribe: 'any'; snapshot: 'any'; notify: 'any' } };
     };
+
   }
 }
 

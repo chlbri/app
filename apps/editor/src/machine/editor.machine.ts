@@ -18,7 +18,7 @@ import {
 import { reduceEditor } from './editor.actions';
 
 export default createMachine(
-  // 'editor',
+  'editor',
   {
     initial: 'idle',
     states: {
