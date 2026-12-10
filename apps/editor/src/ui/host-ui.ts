@@ -417,13 +417,18 @@ export const createHostUI = (
 
   const buildStateInspector = (state: GraphState) => {
     const children = childrenOf(service.state.context.document, state.id);
+    // The focused container is currently being viewed; its children are on
+    // screen, so it cannot be deleted from this view.
+    const isFocusedContainer = service.state.context.focusId === state.id;
     const wrap = el('div');
     wrap.append(
       sectionHeader(
         'État',
-        deleteIconButton('Supprimer cet état', () =>
-          send({ type: 'DELETE_STATES', payload: { stateIds: [state.id] } }),
-        ),
+        isFocusedContainer
+          ? undefined
+          : deleteIconButton('Supprimer cet état', () =>
+              send({ type: 'DELETE_STATES', payload: { stateIds: [state.id] } }),
+            ),
       ),
     );
     wrap.append(

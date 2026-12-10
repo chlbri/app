@@ -34,7 +34,7 @@ const ACTION_RADIUS = 10;
 // Fit leaves at least this much breathing room around the container.
 const FIT_MARGIN = 15;
 // Space reserved above the dashed border for the parent label when fitting.
-const LABEL_FIT_HEIGHT = 49;
+const LABEL_FIT_HEIGHT = 59;
 // Keep the tip slightly outside the node border so it does not overlap the
 // state, while staying close enough to look attached to the port.
 const EDGE_ARROW_GAP = 4;
@@ -394,6 +394,13 @@ export class CanvasView {
   private activeLabelGroup?: number;
   private tooltip?: HTMLDivElement;
   private frameRect?: Rect;
+  private frameLabel?: { rect: Rect; stateId: string };
+  private hoveredLabel = false;
+  private underlineProgress = 0;
+  private underlineVelocity = 0;
+  private underlineTarget = 0;
+  private underlineFrame?: number;
+  private underlineLastTime = 0;
   private hoveredActionKey?: string;
   private arrowHeads: EdgeArrow[] = [];
   private readonly addButtons = new Map<string, Position>();
@@ -450,6 +457,48 @@ export class CanvasView {
 
   private send(event: any) {
     this.service.send(event);
+  }
+
+  /**
+   * Springs the underline between its resting and active length. The spring is
+   * under-damped, so the line overshoots slightly before settling.
+   */
+  private setLabelActive(active: boolean) {
+    const target = active ? 1 : 0;
+    if (target === this.underlineTarget) return;
+    this.underlineTarget = target;
+    if (this.underlineFrame !== undefined) return;
+
+    this.underlineLastTime = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - this.underlineLastTime) / 1000);
+      this.underlineLastTime = now;
+
+      const stiffness = 180;
+      const damping = 14;
+      const acceleration =
+        stiffness * (this.underlineTarget - this.underlineProgress) -
+        damping * this.underlineVelocity;
+      this.underlineVelocity += acceleration * dt;
+      this.underlineProgress += this.underlineVelocity * dt;
+
+      const settled =
+        Math.abs(this.underlineTarget - this.underlineProgress) < 0.001 &&
+        Math.abs(this.underlineVelocity) < 0.01;
+
+      if (settled) {
+        this.underlineProgress = this.underlineTarget;
+        this.underlineVelocity = 0;
+        this.underlineFrame = undefined;
+        this.render();
+        return;
+      }
+
+      this.render();
+      this.underlineFrame = requestAnimationFrame(step);
+    };
+
+    this.underlineFrame = requestAnimationFrame(step);
   }
 
   private attach() {
@@ -592,6 +641,17 @@ export class CanvasView {
 
     this.hideLabelTooltip();
 
+    if (
+      this.frameLabel &&
+      pointInRect(point, inflateRect(this.frameLabel.rect, 6))
+    ) {
+      this.send({
+        type: 'SELECT',
+        payload: { stateIds: [this.frameLabel.stateId] },
+      });
+      return;
+    }
+
     const action = this.actionAt(point);
     if (action) {
       if (action.type === 'add-child') {
@@ -670,30 +730,36 @@ export class CanvasView {
       return;
     }
 
-    const action = this.actionAt(point);
+    const overLabel =
+      !!this.frameLabel && pointInRect(point, inflateRect(this.frameLabel.rect, 6));
+    const action = overLabel ? undefined : this.actionAt(point);
     const actionKey = action ? this.actionKey(action) : undefined;
-    const state = action ? undefined : this.nodeAt(point);
-    const edge = state || action ? undefined : this.edgeAt(point);
+    const state = action || overLabel ? undefined : this.nodeAt(point);
+    const edge = state || action || overLabel ? undefined : this.edgeAt(point);
     const nextStateId = state?.id;
     const nextTransitionId = edge;
 
     if (
       nextStateId !== this.hoveredStateId ||
       nextTransitionId !== this.hoveredTransitionId ||
-      actionKey !== this.hoveredActionKey
+      actionKey !== this.hoveredActionKey ||
+      overLabel !== this.hoveredLabel
     ) {
       this.hoveredStateId = nextStateId;
       this.hoveredTransitionId = nextTransitionId;
       this.hoveredActionKey = actionKey;
-      this.canvas.style.cursor = action
+      this.hoveredLabel = overLabel;
+      this.canvas.style.cursor = overLabel
         ? 'pointer'
-        : nextStateId
+        : action
           ? 'pointer'
-          : nextTransitionId
+          : nextStateId
             ? 'pointer'
-            : this.handleAt(point)
-              ? 'crosshair'
-              : 'grab';
+            : nextTransitionId
+              ? 'pointer'
+              : this.handleAt(point)
+                ? 'crosshair'
+                : 'grab';
       this.render();
     }
   };
@@ -862,6 +928,7 @@ export class CanvasView {
     this.stateDeleteButtons.clear();
     this.transitionDeleteButtons.clear();
     this.frameRect = undefined;
+    this.frameLabel = undefined;
 
     ctx.save();
     ctx.translate(context.viewport.x, context.viewport.y);
@@ -996,18 +1063,48 @@ export class CanvasView {
 
     this.frameRect = frame;
 
-    // The focused state's own name floats 25px above the top border, centered
-    // on the state card, and keeps its leading "/". The whole-machine frame
-    // is just "/".
+    // The focused state's own name floats 35px above the top border, centered
+    // on the state card, underlined, and wrapped in guillemets. The
+    // whole-machine frame is just "/".
     const focus = context.document.states.find(
       state => state.id === context.focusId,
     );
-    const label = focus && focus.id !== 'root' ? `/${focus.name}` : '/';
-    ctx.font = `600 24px ${theme.font.family}`;
+    const label = focus && focus.id !== 'root' ? `«${focus.name}»` : '/';
+    const fontSize = 24;
+    const baseline = frame.y - 35;
+    ctx.font = `600 ${fontSize}px ${theme.font.family}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.fillStyle = theme.compound.header;
-    ctx.fillText(label, frame.x + frame.width / 2, frame.y - 25);
+    ctx.fillText(label, frame.x + frame.width / 2, baseline);
+
+    const labelWidth = ctx.measureText(label).width;
+    const labelRect: Rect = {
+      x: frame.x + frame.width / 2 - labelWidth / 2,
+      y: baseline - fontSize,
+      width: labelWidth,
+      height: fontSize,
+    };
+
+    // The underline is wider for the lone "/", springs longer on hover, and
+    // stays blue while the parent is selected.
+    const isRoot = label === '/';
+    const isActive =
+      this.hoveredLabel || context.selection.stateIds.includes(context.focusId);
+    this.setLabelActive(isActive);
+
+    const progress = this.underlineProgress;
+    const hoverExtra = 28 * progress;
+    const underlineWidth = labelWidth + (isRoot ? 28 : 0) + hoverExtra;
+    const underlineX = frame.x + frame.width / 2 - underlineWidth / 2;
+    ctx.beginPath();
+    ctx.moveTo(underlineX, baseline + 4);
+    ctx.lineTo(underlineX + underlineWidth, baseline + 4);
+    ctx.strokeStyle = progress > 0.5 ? theme.selection : theme.compound.header;
+    ctx.lineWidth = 1.5 + 0.5 * Math.min(1, progress);
+    ctx.stroke();
+
+    this.frameLabel = { rect: labelRect, stateId: context.focusId };
     ctx.restore();
   }
 
