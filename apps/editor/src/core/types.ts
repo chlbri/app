@@ -226,10 +226,14 @@ export const editorEvents = type(
 
 export type EditorEvents = inferT<typeof editorEvents>;
 
+export type InitialMarker = { stateId: string; from: Position; to: Position };
+
 export type LayoutResult = {
   rects: Map<string, Rect>;
   bounds: Rect;
-  initial: { stateId: string; from: Position; to: Position } | null;
+  initial: InitialMarker | null;
+  /** One marker per initial child; parallel containers mark every child. */
+  initials: InitialMarker[];
 };
 
 export type RoutedEdge = {

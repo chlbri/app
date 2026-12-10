@@ -1,5 +1,11 @@
 import { childrenOf } from './paths';
-import type { GraphState, LayoutResult, MachineDocument, Rect } from './types';
+import type {
+  GraphState,
+  InitialMarker,
+  LayoutResult,
+  MachineDocument,
+  Rect,
+} from './types';
 
 const NODE_WIDTH = 240;
 const NODE_HEIGHT = 96;
@@ -112,21 +118,33 @@ export const computeLayout = (
   }
 
   const focus = document.states.find(state => state.id === focusId);
-  const initialState = children.find(child => child.id === focus?.initialChildId);
-  const initialRect = initialState ? rects.get(initialState.id) : undefined;
 
-  const initial =
-    initialState && initialRect
-      ? {
-          stateId: initialState.id,
-          from: { x: initialRect.x - 28, y: initialRect.y - 34 },
-          to: { x: initialRect.x + 18, y: initialRect.y },
-        }
-      : null;
+  const markerFor = (stateId: string, rect: Rect): InitialMarker => ({
+    stateId,
+    from: { x: rect.x - 28, y: rect.y - 34 },
+    to: { x: rect.x + 18, y: rect.y },
+  });
+
+  // Parallel containers have no single initial child: every region carries
+  // its own initial marker so their concurrent entry points stay explicit.
+  const initials: InitialMarker[] = [];
+  if (focus?.kind === 'parallel') {
+    for (const child of children) {
+      const rect = rects.get(child.id);
+      if (rect) initials.push(markerFor(child.id, rect));
+    }
+  } else {
+    const initialState = children.find(child => child.id === focus?.initialChildId);
+    const initialRect = initialState ? rects.get(initialState.id) : undefined;
+    if (initialState && initialRect) {
+      initials.push(markerFor(initialState.id, initialRect));
+    }
+  }
 
   return {
     rects,
     bounds: { x: 0, y: 0, width: Math.max(maxX, 1), height: Math.max(maxY, 1) },
-    initial,
+    initial: initials[0] ?? null,
+    initials,
   };
 };

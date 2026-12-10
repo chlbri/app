@@ -1,6 +1,6 @@
 import { createChildState } from '../core/factory';
 import { computeLayout } from '../core/layout';
-import { childrenOf, pathOf, stateById } from '../core/paths';
+import { childrenOf, stateById } from '../core/paths';
 import { routeEdges } from '../core/routing';
 import { stateStatsOf, subtreeStatsOf } from '../core/stats';
 import type {
@@ -31,6 +31,15 @@ const HANDLE_RADIUS = 6;
 const FRAME_PADDING = 44;
 const MIN_FRAME_PADDING = 25;
 const ACTION_RADIUS = 10;
+// Fit leaves at least this much breathing room around the container.
+const FIT_MARGIN = 15;
+// Space reserved above the dashed border for the parent label when fitting.
+const LABEL_FIT_HEIGHT = 49;
+// Keep the tip slightly outside the node border so it does not overlap the
+// state, while staying close enough to look attached to the port.
+const EDGE_ARROW_GAP = 4;
+
+type EdgeArrow = { from: Position; to: Position; color: string };
 
 type BadgeKind = keyof EditorTheme['badge'];
 
@@ -138,6 +147,23 @@ const arrowHead = (
   ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
+};
+
+const trimEnd = (points: Position[], gap: number): Position[] => {
+  if (points.length < 2) return points;
+
+  const last = points[points.length - 1];
+  const before = points[points.length - 2];
+  const dx = last.x - before.x;
+  const dy = last.y - before.y;
+  const length = Math.hypot(dx, dy);
+  if (length === 0) return points;
+
+  const distance = Math.min(gap, Math.max(0, length - 1));
+  return [
+    ...points.slice(0, -1),
+    { x: last.x - (dx / length) * distance, y: last.y - (dy / length) * distance },
+  ];
 };
 
 const strokeRoundedPolyline = (
@@ -369,6 +395,7 @@ export class CanvasView {
   private tooltip?: HTMLDivElement;
   private frameRect?: Rect;
   private hoveredActionKey?: string;
+  private arrowHeads: EdgeArrow[] = [];
   private readonly addButtons = new Map<string, Position>();
   private readonly stateDeleteButtons = new Map<string, Position>();
   private readonly transitionDeleteButtons = new Map<string, Position>();
@@ -413,6 +440,7 @@ export class CanvasView {
 
     if (focusChanged) {
       this.hideLabelTooltip();
+      // Entering or leaving a container refits the new current container.
       this.fitView();
       return;
     }
@@ -751,35 +779,52 @@ export class CanvasView {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  /**
+   * Bounds of the current container's dashed frame, including every routed
+   * edge and label it holds.
+   */
+  private containerBounds(): Rect {
+    let frame = inflateRect(this.layout.bounds, FRAME_PADDING);
+
+    for (const route of this.routes.values()) {
+      frame = unionRect(frame, inflateRect(route.label, MIN_FRAME_PADDING));
+
+      // Boundary arrows intentionally start above the frame.
+      if (route.boundary) continue;
+      for (const point of route.points) {
+        frame = unionRect(
+          frame,
+          inflateRect(
+            { x: point.x, y: point.y, width: 0, height: 0 },
+            MIN_FRAME_PADDING,
+          ),
+        );
+      }
+    }
+
+    return frame;
+  }
+
   fitView() {
     this.layout = computeLayout(this.context.document, this.context.focusId);
-    const routes = routeEdges(
+    this.routes = routeEdges(
       this.context.document,
       this.layout,
       this.context.focusId,
     );
 
-    let minX = this.layout.bounds.x;
-    let minY = this.layout.bounds.y;
-    let maxX = this.layout.bounds.x + this.layout.bounds.width;
-    let maxY = this.layout.bounds.y + this.layout.bounds.height;
-
-    for (const route of routes.values()) {
-      for (const point of route.points) {
-        minX = Math.min(minX, point.x);
-        minY = Math.min(minY, point.y);
-        maxX = Math.max(maxX, point.x);
-        maxY = Math.max(maxY, point.y);
-      }
-      minX = Math.min(minX, route.label.x);
-      minY = Math.min(minY, route.label.y);
-      maxX = Math.max(maxX, route.label.x + route.label.width);
-      maxY = Math.max(maxY, route.label.y + route.label.height);
-    }
+    const frame = this.containerBounds();
+    const target: Rect = {
+      x: frame.x,
+      y: frame.y - LABEL_FIT_HEIGHT,
+      width: frame.width,
+      height: frame.height + LABEL_FIT_HEIGHT,
+    };
 
     const viewport = fitView(
-      { x: minX, y: minY, width: maxX - minX, height: maxY - minY },
+      target,
       { x: 0, y: 0, width: this.cssWidth, height: this.cssHeight },
+      FIT_MARGIN,
     );
     this.send({ type: 'SET_VIEWPORT', payload: viewport });
   }
@@ -826,6 +871,9 @@ export class CanvasView {
     this.drawEdgePaths();
     this.drawInitial();
     this.drawNodes();
+    // Arrowheads are drawn after the nodes so they stay visible on top of the
+    // port handles and point directly at the state boundary.
+    this.drawArrowHeads();
     this.drawEdgeLabels();
     this.drawFrameBadges();
     this.drawConnectionPreview();
@@ -930,29 +978,11 @@ export class CanvasView {
   }
 
   private drawContainerFrame() {
-    const { ctx, theme, layout, routes, context } = this;
+    const { ctx, theme, context } = this;
 
-    // Breathing room around the state cards.
-    let frame = inflateRect(layout.bounds, FRAME_PADDING);
-
-    // Edges and their labels can extend past the state bounds. Keep the
-    // dashed border at least MIN_FRAME_PADDING away from them so it never
-    // grazes the inner content.
-    for (const route of routes.values()) {
-      frame = unionRect(frame, inflateRect(route.label, MIN_FRAME_PADDING));
-
-      // Boundary arrows intentionally start above the frame.
-      if (route.boundary) continue;
-      for (const point of route.points) {
-        frame = unionRect(
-          frame,
-          inflateRect(
-            { x: point.x, y: point.y, width: 0, height: 0 },
-            MIN_FRAME_PADDING,
-          ),
-        );
-      }
-    }
+    // The dashed border wraps the cards plus the edges and labels, keeping at
+    // least MIN_FRAME_PADDING so it never grazes the inner content.
+    const frame = this.containerBounds();
 
     ctx.save();
     roundedRect(ctx, frame, 22);
@@ -966,14 +996,18 @@ export class CanvasView {
 
     this.frameRect = frame;
 
+    // The focused state's own name floats 25px above the top border, centered
+    // on the state card, and keeps its leading "/". The whole-machine frame
+    // is just "/".
     const focus = context.document.states.find(
       state => state.id === context.focusId,
     );
-    if (focus && focus.id !== 'root') {
-      ctx.fillStyle = theme.compound.header;
-      ctx.font = `600 11px ${theme.font.family}`;
-      ctx.fillText(pathOf(context.document, focus.id), frame.x + 32, frame.y + 34);
-    }
+    const label = focus && focus.id !== 'root' ? `/${focus.name}` : '/';
+    ctx.font = `600 24px ${theme.font.family}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = theme.compound.header;
+    ctx.fillText(label, frame.x + frame.width / 2, frame.y - 25);
     ctx.restore();
   }
 
@@ -1008,33 +1042,35 @@ export class CanvasView {
 
   private drawInitial() {
     const { ctx, layout, theme } = this;
-    if (!layout.initial) return;
+    if (layout.initials.length === 0) return;
 
-    const rect = layout.rects.get(layout.initial.stateId);
-    if (!rect) return;
+    for (const marker of layout.initials) {
+      const rect = layout.rects.get(marker.stateId);
+      if (!rect) continue;
 
-    // Fixed-size curved marker, anchored to the top-left of the initial state.
-    const dot = { x: rect.x - 28, y: rect.y - 30 };
-    const control = { x: rect.x + 10, y: rect.y - 30 };
-    const tip = { x: rect.x + 10, y: rect.y - 3 };
+      // Fixed-size curved marker, anchored to the top-left of each entry state.
+      const dot = { x: rect.x - 28, y: rect.y - 30 };
+      const control = { x: rect.x + 10, y: rect.y - 30 };
+      const tip = { x: rect.x + 10, y: rect.y - 3 };
 
-    ctx.save();
-    ctx.strokeStyle = theme.initial;
-    ctx.fillStyle = theme.initial;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(dot.x, dot.y);
-    ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
-    ctx.stroke();
-    arrowHead(ctx, control, tip, theme.initial, 8);
+      ctx.save();
+      ctx.strokeStyle = theme.initial;
+      ctx.fillStyle = theme.initial;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(dot.x, dot.y);
+      ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
+      ctx.stroke();
+      arrowHead(ctx, control, tip, theme.initial, 8);
 
-    ctx.beginPath();
-    ctx.arc(dot.x, dot.y, 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(10, 14, 20, 0.9)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.restore();
+      ctx.beginPath();
+      ctx.arc(dot.x, dot.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(10, 14, 20, 0.9)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   private edgeLabelText(transition: GraphTransition): string {
@@ -1047,6 +1083,7 @@ export class CanvasView {
     const { ctx, theme, context, routes } = this;
     const documents = context.document;
     const selected = new Set(context.selection.transitionIds);
+    this.arrowHeads = [];
 
     for (const route of routes.values()) {
       const transition = documents.transitions.find(
@@ -1072,13 +1109,25 @@ export class CanvasView {
         ctx.setLineDash([6, 5]);
       }
 
-      strokeRoundedPolyline(ctx, route.points, route.radius);
+      const points = trimEnd(route.points, EDGE_ARROW_GAP);
+      strokeRoundedPolyline(ctx, points, route.radius);
       ctx.setLineDash([]);
 
-      const last = route.points[route.points.length - 1];
-      const before = route.points[route.points.length - 2];
-      arrowHead(ctx, before, last, color, 9);
+      if (points.length >= 2) {
+        this.arrowHeads.push({
+          from: points[points.length - 2],
+          to: points[points.length - 1],
+          color,
+        });
+      }
       ctx.restore();
+    }
+  }
+
+  private drawArrowHeads() {
+    const { ctx } = this;
+    for (const arrow of this.arrowHeads) {
+      arrowHead(ctx, arrow.from, arrow.to, arrow.color, 9);
     }
   }
 
@@ -1228,12 +1277,12 @@ export class CanvasView {
 
       // Title: a single line anchored at the top of the card.
       ctx.fillStyle = theme.node.text;
-      ctx.font = `650 15px ${theme.font.family}`;
+      ctx.font = `500 13px ${theme.font.family}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const titleWidth = rect.width - 32 - (isSelected ? 24 : 0);
       const label = fitText(ctx, state.name, titleWidth);
-      ctx.fillText(label, rect.x + 16, rect.y + 24);
+      ctx.fillText(label, rect.x + 16, rect.y + 15);
 
       // Counts by type: children, inner events and activities.
       const stats = stateStatsOf(context.document, state.id);
@@ -1277,7 +1326,8 @@ export class CanvasView {
         );
 
         if (isSelected) {
-          const deleteCenter = { x: rect.x + rect.width - 20, y: rect.y + 20 };
+          // Center the delete action on the top-right corner of the state.
+          const deleteCenter = { x: rect.x + rect.width, y: rect.y };
           this.stateDeleteButtons.set(state.id, deleteCenter);
           drawCircleAction(
             ctx,

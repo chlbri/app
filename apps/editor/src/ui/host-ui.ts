@@ -75,6 +75,7 @@ export const createHostUI = (
   let contract = toContract(service.state.context.document, options.sourceContract);
   let runButton: HTMLButtonElement | undefined;
   let exportMenuCleanup: (() => void) | undefined;
+  let lastPossibleEvents = new Set<string>();
 
   const send = (event: any) => service.send(event);
   const simulationContainer = el('div');
@@ -164,10 +165,11 @@ export const createHostUI = (
 
   const updateRunButton = (simulating: boolean) => {
     if (!runButton) return;
-    runButton.innerHTML = simulating ? STOP_ICON : PLAY_ICON;
+    const label = simulating ? 'STOP' : 'RUN';
+    runButton.innerHTML = `<span>${label}</span>${simulating ? STOP_ICON : PLAY_ICON}`;
     runButton.title = simulating ? 'Arrêter la simulation' : 'Lancer la simulation';
     runButton.setAttribute('aria-label', runButton.title);
-    runButton.className = `grid size-9 place-items-center rounded-xl transition ${
+    runButton.className = `flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
       simulating
         ? 'bg-rose-500/15 text-rose-300 hover:bg-rose-500/25'
         : 'bg-blue-500/15 text-blue-300 hover:bg-blue-500/25'
@@ -187,7 +189,7 @@ export const createHostUI = (
           simulating ? { type: 'STOP_SIMULATION' } : { type: 'START_SIMULATION' },
         );
       },
-      'grid size-9 place-items-center rounded-xl transition',
+      'flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition',
     );
     updateRunButton(service.state.value === 'simulation');
 
@@ -834,11 +836,16 @@ export const createHostUI = (
     if (!running || events.length === 0) {
       eventsOverlay.classList.add('hidden');
       eventsOverlay.classList.remove('flex');
+      lastPossibleEvents = new Set();
       return;
     }
 
     eventsOverlay.classList.remove('hidden');
     eventsOverlay.classList.add('flex');
+
+    // Events that became possible since the last render slide down into view.
+    const newEvents = possible.filter(event => !lastPossibleEvents.has(event));
+    lastPossibleEvents = possibleSet;
 
     // At most four event buttons per row, each row centered.
     for (let start = 0; start < events.length; start += 4) {
@@ -852,6 +859,11 @@ export const createHostUI = (
             ? 'max-w-[180px] truncate rounded-full border border-slate-600/70 bg-slate-700/70 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-100 transition hover:border-blue-400/70 hover:bg-slate-700 hover:text-white'
             : 'max-w-[180px] cursor-not-allowed truncate rounded-full border border-slate-700/60 bg-slate-800/50 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-500 opacity-60',
         );
+        const revealIndex = newEvents.indexOf(event);
+        if (revealIndex >= 0) {
+          eventButton.classList.add('event-slide-down');
+          eventButton.style.animationDelay = `${revealIndex * 90}ms`;
+        }
         eventButton.disabled = !isPossible;
         eventButton.title = isPossible
           ? `Envoyer ${event}`
