@@ -20,11 +20,8 @@ type Ct = typeof contract;
 // ============================================================================
 
 type Test_IsAsyncFnMap_1 = IsAsyncFnMap<Fn>;
-
 type Test_IsAsyncFnMap_2 = IsAsyncFnMap<Fn<[any], void>>;
-
 type Test_IsAsyncFnMap_3 = IsAsyncFnMap<Fn<[any], Promise<void>>>;
-
 type Test_IsAsyncFnMap_4 = IsAsyncFnMap<{ DATA?: () => any; DODO?: () => any }>;
 
 type Test_IsAsyncFnMap_4_1 = IsAsyncFnMap<{
@@ -34,29 +31,17 @@ type Test_IsAsyncFnMap_4_1 = IsAsyncFnMap<{
 }>;
 
 type Test_IsAsyncFnMap_5 = IsAsyncFnMap<FnMapR<Ct, Promise<string>>>;
-
 type Test_IsAsyncFnMap_6 = IsAsyncFnMap<FnMapR<Ct, void>>;
-
 type Test_IsAsyncFnMap_7 = IsAsyncFnMap<FnMapR<Ct, number>>;
-
 type Test_IsAsyncFnMap_8 = IsAsyncFnMap<FnMapR<Ct, string>>;
-
 type Test_IsAsyncFnMap_9 = IsAsyncFnMap<FnMapR<Ct, any>>;
-
 type Test_IsAsyncFnMap_10 = IsAsyncFnMap<FnMap<Ct, Promise<void>>>;
-
 type Test_IsAsyncFnMap_11 = IsAsyncFnMap<FnMap<Ct, Promise<number>>>;
-
 type Test_IsAsyncFnMap_12 = IsAsyncFnMap<FnMap<Ct, void>>;
-
 type Test_IsAsyncFnMap_13 = IsAsyncFnMap<FnMap<Ct, number>>;
-
 type Test_IsAsyncFnMap_14 = IsAsyncFnMap<FnMap<Ct, string>>;
-
 type Test_IsAsyncFnMap_15 = IsAsyncFnMap<FnMap<Ct, any>>;
-
 type Test_IsAsyncFnMap_16 = IsAsyncFnMap<{ foo: string } & (FnMap | FnMapR)>;
-
 type Test_IsAsyncFnMap_17 = IsAsyncFnMap<FnMapR<Ct, Promise<Promise<void>>>>;
 
 describe('IsAsyncFnMap', () => {
@@ -146,7 +131,6 @@ describe('IsAsyncFnMap', () => {
 // ============================================================================
 
 type Test_IsAsyncConfig_1 = IsAsyncConfig<{ after: () => void }>;
-
 type Test_IsAsyncConfig_2 = IsAsyncConfig<{ after: 100; foo: string }>;
 
 type Test_IsAsyncConfig_3 = IsAsyncConfig<{
@@ -158,7 +142,6 @@ type Test_IsAsyncConfig_4 = IsAsyncConfig<{
 }>;
 
 type Test_IsAsyncConfig_5 = IsAsyncConfig<{ foo: string; bar: number }>;
-
 type Test_IsAsyncConfig_6 = IsAsyncConfig<{}>;
 
 type Test_IsAsyncConfig_7 = IsAsyncConfig<{
@@ -170,7 +153,6 @@ type Test_IsAsyncConfig_8 = IsAsyncConfig<{
 }>;
 
 type Test_IsAsyncConfig_9 = IsAsyncConfig<{ after: null }>;
-
 type Test_IsAsyncConfig_10 = IsAsyncConfig<{ after: undefined }>;
 
 type Test_IsAsyncConfig_11 = IsAsyncConfig<{
