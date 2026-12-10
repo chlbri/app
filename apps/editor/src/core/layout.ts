@@ -19,7 +19,7 @@ const rankNodes = (
     let current = document.states.find(state => state.id === stateId);
     while (current) {
       if (current.parentId === focusId) return current.id;
-      if (current.parentId === null) return undefined;
+      if (current.parentId === undefined) return undefined;
       current = document.states.find(state => state.id === current!.parentId);
     }
     return undefined;

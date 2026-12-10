@@ -16,7 +16,8 @@ import { fitView, screenToWorld, zoomAtPoint } from '../core/viewport';
 import { theme as defaultTheme } from './theme';
 
 export type EditorService = {
-  state: { context: EditorContext };
+  state: { context: EditorContext; value: unknown };
+  start: () => void;
   subscribe: (listener: (state: { context: EditorContext }) => void) => {
     unsubscribe: () => void;
     close?: () => void;

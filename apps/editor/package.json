@@ -7,7 +7,9 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "check": "vp check"
+    "check": "vp check",
+    "app:types": "app-cli generate -c ./src",
+    "app:types:watch": "app-cli watch -c ./src"
   },
   "dependencies": {
     "@bemedev/app": "workspace:^",
@@ -17,6 +19,7 @@
     "tailwindcss": "catalog:"
   },
   "devDependencies": {
+    "@bemedev/app-cli": "workspace:^",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",

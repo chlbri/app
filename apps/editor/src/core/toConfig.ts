@@ -116,7 +116,7 @@ const buildNode = (
 export const toMachineConfig = (
   document: MachineDocument,
 ): Record<string, unknown> => {
-  const root = document.states.find(state => state.parentId === null);
+  const root = document.states.find(state => state.parentId === undefined);
   if (!root) return { initial: 'idle', states: {} };
 
   const children = childrenOf(document, root.id);

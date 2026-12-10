@@ -13,7 +13,7 @@ const duplicates = (names: string[]): string[] => {
 
 export const validateDocument = (document: MachineDocument): Diagnostic[] => {
   const diagnostics: Diagnostic[] = [];
-  const root = document.states.find(state => state.parentId === null);
+  const root = document.states.find(state => state.parentId === undefined);
 
   if (!root) {
     return [
@@ -35,7 +35,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
   }
 
   for (const state of document.states) {
-    if (state.parentId === null) continue;
+    if (state.parentId === undefined) continue;
 
     if (!state.name.trim()) {
       diagnostics.push({

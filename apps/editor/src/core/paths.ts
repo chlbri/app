@@ -14,7 +14,7 @@ export const pathOf = (document: MachineDocument, stateId: string): string => {
   const segments: string[] = [];
   let current = stateById(document, stateId);
 
-  while (current && current.parentId !== null) {
+  while (current && current.parentId !== undefined) {
     segments.unshift(current.name);
     current = stateById(document, current.parentId);
   }
@@ -26,7 +26,7 @@ export const pathOfState = (states: GraphState[], stateId: string): string => {
   const segments: string[] = [];
   let current = states.find(state => state.id === stateId);
 
-  while (current && current.parentId !== null) {
+  while (current && current.parentId !== undefined) {
     segments.unshift(current.name);
     current = states.find(state => state.id === current!.parentId);
   }
@@ -45,7 +45,7 @@ export const focusPathOf = (
     if (current.id === focusId) path.unshift(current.name || 'root');
     else path.unshift(current.name);
 
-    if (current.parentId === null) break;
+    if (current.parentId === undefined) break;
     current = stateById(document, current.parentId);
   }
 
@@ -61,7 +61,7 @@ export const isDescendant = (
 
   while (current) {
     if (current.parentId === ancestorId) return true;
-    if (current.parentId === null) return false;
+    if (current.parentId === undefined) return false;
     current = stateById(document, current.parentId);
   }
 

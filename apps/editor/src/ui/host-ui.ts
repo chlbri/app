@@ -11,11 +11,9 @@ import type {
   GraphTransition,
   Selection,
 } from '../core/types';
-import type { SimulationEngine } from '../simulation/engine';
 
 type HostOptions = {
   sourceContract: Contract;
-  simulation: SimulationEngine;
   onChange?: (contract: ReturnType<typeof toContract>) => void;
 };
 
@@ -332,7 +330,7 @@ export const createHostUI = (
     wrap.append(sectionTitle('Transition'));
 
     const stateOptions = context.document.states
-      .filter(item => item.parentId !== null)
+      .filter(item => item.parentId !== undefined)
       .map(item => ({ value: item.id, label: pathOf(context.document, item.id) }));
 
     const sourceOptions = stateOptions.filter(
@@ -598,24 +596,21 @@ export const createHostUI = (
     sidebar.append(simulationContainer);
   };
 
-  const renderSimulation = () => {
-    const snapshot = options.simulation.getSnapshot();
+  const renderSimulation = (context: EditorContext) => {
+    const snapshot = context.simulation;
+    const simulating = service.state.value === 'simulation';
     simulationContainer.replaceChildren();
     simulationContainer.append(sectionTitle('Simulation'));
 
     const actions = el('div', 'mb-2 flex gap-2');
     const toggle = button(
-      snapshot.running ? 'Stop' : 'Run',
-      snapshot.running
+      simulating ? 'Stop' : 'Run',
+      simulating
         ? 'rounded-lg border border-rose-500/20 bg-rose-500/10 px-2.5 py-2 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20'
         : 'rounded-lg border border-blue-500/20 bg-blue-500/10 px-2.5 py-2 text-xs font-medium text-blue-300 transition hover:bg-blue-500/20',
     );
     toggle.addEventListener('click', () => {
-      if (options.simulation.getSnapshot().running) {
-        options.simulation.stop();
-      } else {
-        options.simulation.start(service.state.context.document);
-      }
+      send(simulating ? { type: 'STOP_SIMULATION' } : { type: 'START_SIMULATION' });
     });
     actions.append(toggle);
     simulationContainer.append(actions);
@@ -645,7 +640,9 @@ export const createHostUI = (
           event,
           'mr-1 mb-1 inline-flex rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono text-[11px] text-slate-200 transition hover:border-blue-500',
         );
-        eventButton.addEventListener('click', () => options.simulation.send(event));
+        eventButton.addEventListener('click', () =>
+          send({ type: 'SIMULATION_SEND', payload: { event } }),
+        );
         events.append(eventButton);
       }
       simulationContainer.append(events);
@@ -679,27 +676,21 @@ export const createHostUI = (
       contract = toContract(context.document, options.sourceContract);
       options.onChange?.(contract);
       status.textContent = `Saved · ${context.document.meta.name}`;
-
-      if (options.simulation.getSnapshot().running) {
-        options.simulation.start(context.document);
-      }
     }
+
+    renderSimulation(context);
   };
 
   buildToolbar();
   buildBreadcrumb(service.state.context);
   buildSidebar(service.state.context);
-  renderSimulation();
+  renderSimulation(service.state.context);
 
   const subscription = service.subscribe(state => render(state.context));
-  const simulationSubscription = options.simulation.subscribe(() => {
-    renderSimulation();
-  });
 
   return {
     destroy() {
       subscription.unsubscribe();
-      simulationSubscription.unsubscribe();
     },
     get contract() {
       return contract;

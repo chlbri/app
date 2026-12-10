@@ -45,7 +45,6 @@ export const fromContract = (contract: Contract): MachineDocument => {
   const root: GraphState = {
     id: ROOT_ID,
     name: '',
-    parentId: null,
     kind: 'compound',
     entry: [],
     exit: [],
@@ -111,7 +110,7 @@ export const fromContract = (contract: Contract): MachineDocument => {
   // Path -> id index.
   const idByPath = new Map<string, string>();
   for (const state of states) {
-    if (state.parentId === null) continue;
+    if (state.parentId === undefined) continue;
     idByPath.set(pathOfState(states, state.id), state.id);
   }
 
