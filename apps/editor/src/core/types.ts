@@ -58,7 +58,7 @@ export const graphTransition = type(({ array, optional, use }) => ({
 }));
 export type GraphTransition = inferT<typeof graphTransition>;
 
-export const machineDocument = type(({ array, optional, use, litterals }) => ({
+export const document = type(({ array, optional, use, litterals }) => ({
   version: litterals(1),
   meta: {
     name: 'string',
@@ -68,7 +68,7 @@ export const machineDocument = type(({ array, optional, use, litterals }) => ({
   states: array(use(graphState)),
   transitions: array(use(graphTransition)),
 }));
-export type MachineDocument = inferT<typeof machineDocument>;
+export type MachineDocument = inferT<typeof document>;
 
 export const selection = type(({ array }) => ({
   stateIds: array('string'),
@@ -93,17 +93,17 @@ export type SimulationRuntime = {
   service: SimulationService | null;
   document: MachineDocument | null;
   previousPaths: string[];
-  unsubscribe: (() => void) | null;
+  unsubscribe?: () => void;
   snapshot: SimulationSnapshot;
   notify: ((snapshot: SimulationSnapshot) => void) | null;
 };
 
-export const editorPrivateContext = type(({ array, use }) => ({
+export const editorPrivateContext = type(({ array, use, fn, optional }) => ({
   simulation: {
     service: 'any',
     document: 'any',
     previousPaths: array('string'),
-    unsubscribe: 'any',
+    unsubscribe: optional(fn()),
     snapshot: use(simulationSnapshot),
     notify: 'any',
   },
@@ -129,8 +129,8 @@ export const interaction = type(({ optional, union, use, litterals }) =>
 export type Interaction = inferT<typeof interaction>;
 
 export const history = type(({ array, use }) => ({
-  past: array(use(machineDocument)),
-  future: array(use(machineDocument)),
+  past: array(use(document)),
+  future: array(use(document)),
 }));
 export type History = inferT<typeof history>;
 
@@ -146,7 +146,7 @@ export type Diagnostic = inferT<typeof diagnostic>;
 export const editorContext = type(({ array, use }) => ({
   /** Incrémenté à chaque commit du document. */
   revision: 'number',
-  document: use(machineDocument),
+  document: use(document),
   selection: use(selection),
   viewport: use(viewport),
   focusId: 'string',

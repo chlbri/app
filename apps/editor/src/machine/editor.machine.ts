@@ -1,8 +1,9 @@
-import { createMachine, type } from '@bemedev/app';
+import { AnyInterpreter, createMachine, type } from '@bemedev/app';
 
 import { ROOT_ID } from '../core/ids';
 import { focusPathOf } from '../core/paths';
 import {
+  document,
   editorEvents,
   editorMachineContext,
   type EditorEvents,
@@ -157,16 +158,16 @@ export default createMachine(
   },
   {
     context: editorMachineContext,
-    pContext: type({
+    pContext: type(({ custom, use, array }) => ({
       simulation: {
-        service: 'any',
-        document: 'any',
-        previousPaths: 'any',
+        service: custom<AnyInterpreter>(),
+        document: use(document),
+        previousPaths: array('string'),
         unsubscribe: 'any',
         snapshot: 'any',
         notify: 'any',
       },
-    }),
+    })),
     eventsMap: editorEvents,
     sync: true,
   },

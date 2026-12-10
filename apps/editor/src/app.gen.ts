@@ -150,16 +150,7 @@ declare module '@bemedev/app' {
         delays: never;
         guards: never;
       };
-      pContext: {
-        simulation: {
-          service: 'any';
-          document: 'any';
-          previousPaths: 'any';
-          unsubscribe: 'any';
-          snapshot: 'any';
-          notify: 'any';
-        };
-      };
+      pContext: any;
     };
   }
 }

@@ -37,7 +37,7 @@ export const createSimulationRuntime = (): SimulationRuntime => ({
   service: null,
   document: null,
   previousPaths: [],
-  unsubscribe: null,
+  // unsubscribe: null,
   snapshot: emptySimulationSnapshot(),
   notify: null,
 });
@@ -172,7 +172,7 @@ export const stopSimulationRuntime = (
   runtime: SimulationRuntime,
 ): SimulationSnapshot => {
   runtime.unsubscribe?.();
-  runtime.unsubscribe = null;
+  runtime.unsubscribe = undefined;
 
   try {
     runtime.service?.stop();
