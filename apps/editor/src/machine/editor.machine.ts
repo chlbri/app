@@ -144,13 +144,15 @@ export const machine = createMachine(
       },
 
       simulation: {
-        entry: 'startSimulation',
+        entry: ['clearSelection', 'startSimulation'],
         exit: 'stopSimulation',
         on: {
           SIMULATION_SEND: { actions: 'sendSimulationEvent' },
           SIMULATION_RESTART: { actions: 'restartSimulation' },
           SIMULATION_SYNC: { actions: 'syncSimulation' },
           STOP_SIMULATION: { target: '/configuration' },
+          FOCUS_CONTAINER: { actions: 'focusContainer' },
+          SET_FOCUS: { actions: 'setFocus' },
         },
       },
     },
