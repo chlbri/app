@@ -1,6 +1,8 @@
+import { createChildState } from '../core/factory';
 import { computeLayout } from '../core/layout';
-import { childrenOf, pathOf } from '../core/paths';
+import { childrenOf, pathOf, stateById } from '../core/paths';
 import { routeEdges } from '../core/routing';
+import { stateStatsOf, subtreeStatsOf } from '../core/stats';
 import type {
   EditorContext,
   EditorTheme,
@@ -28,6 +30,30 @@ export type EditorService = {
 const HANDLE_RADIUS = 6;
 const FRAME_PADDING = 44;
 const MIN_FRAME_PADDING = 25;
+const ACTION_RADIUS = 10;
+
+type BadgeKind = keyof EditorTheme['badge'];
+
+type BadgePalette = EditorTheme['badge'][BadgeKind];
+
+type CanvasAction =
+  | { type: 'add-child'; stateId: string }
+  | { type: 'delete-state'; stateId: string }
+  | { type: 'delete-transition'; transitionId: string };
+
+const BADGE_KINDS: BadgeKind[] = ['states', 'events', 'activities'];
+
+const MUTED_BADGE: BadgePalette = {
+  background: 'rgba(30, 41, 59, 0.55)',
+  border: 'rgba(71, 85, 105, 0.45)',
+  text: '#64748b',
+};
+
+const badgeLabel = (kind: BadgeKind, count: number): string => {
+  if (kind === 'states') return count === 1 ? 'état' : 'états';
+  if (kind === 'events') return count === 1 ? 'événement' : 'événements';
+  return count === 1 ? 'activité' : 'activités';
+};
 
 const distanceToSegment = (point: Position, a: Position, b: Position): number => {
   const dx = b.x - a.x;
@@ -168,6 +194,157 @@ const fitText = (
   return `${out}…`;
 };
 
+const drawBadgeIcon = (
+  ctx: CanvasRenderingContext2D,
+  kind: BadgeKind,
+  x: number,
+  y: number,
+  color: string,
+) => {
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 1.25;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  if (kind === 'states') {
+    ctx.beginPath();
+    ctx.roundRect(x, y - 5, 6, 6, 1.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(x + 4, y - 1, 6, 6, 1.5);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  if (kind === 'events') {
+    ctx.beginPath();
+    ctx.moveTo(x + 6.4, y - 6);
+    ctx.lineTo(x + 1.4, y + 0.5);
+    ctx.lineTo(x + 4.8, y + 0.5);
+    ctx.lineTo(x + 3.2, y + 6);
+    ctx.lineTo(x + 8.6, y - 1.5);
+    ctx.lineTo(x + 5.2, y - 1.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    return;
+  }
+
+  ctx.beginPath();
+  ctx.moveTo(x, y + 0.5);
+  ctx.lineTo(x + 2.4, y + 0.5);
+  ctx.lineTo(x + 3.8, y - 4);
+  ctx.lineTo(x + 5.6, y + 4);
+  ctx.lineTo(x + 7.2, y + 0.5);
+  ctx.lineTo(x + 9.5, y + 0.5);
+  ctx.stroke();
+  ctx.restore();
+};
+
+const drawBadge = (
+  ctx: CanvasRenderingContext2D,
+  options: {
+    x: number;
+    y: number;
+    kind: BadgeKind;
+    count: number;
+    palette: BadgePalette;
+    family: string;
+    height?: number;
+    fontSize?: number;
+    padding?: number;
+    label?: boolean;
+  },
+): number => {
+  const height = options.height ?? 18;
+  const fontSize = options.fontSize ?? 9;
+  const padding = options.padding ?? 7;
+  const text = options.label
+    ? `${options.count} ${badgeLabel(options.kind, options.count)}`
+    : `${options.count}`;
+
+  ctx.save();
+  ctx.font = `600 ${fontSize}px ${options.family}`;
+  const textWidth = ctx.measureText(text).width;
+  const iconWidth = 10;
+  const gap = 5;
+  const width = padding * 2 + iconWidth + gap + textWidth;
+
+  roundedRect(ctx, { x: options.x, y: options.y, width, height }, height / 2);
+  ctx.fillStyle = options.palette.background;
+  ctx.fill();
+  ctx.strokeStyle = options.palette.border;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  drawBadgeIcon(
+    ctx,
+    options.kind,
+    options.x + padding,
+    options.y + height / 2,
+    options.palette.text,
+  );
+
+  ctx.fillStyle = options.palette.text;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(
+    text,
+    options.x + padding + iconWidth + gap,
+    options.y + height / 2 + 0.5,
+  );
+  ctx.restore();
+
+  return width;
+};
+
+const drawCircleAction = (
+  ctx: CanvasRenderingContext2D,
+  center: Position,
+  kind: 'add' | 'delete',
+  hovered: boolean,
+  theme: EditorTheme,
+) => {
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(center.x, center.y, ACTION_RADIUS, 0, Math.PI * 2);
+
+  if (kind === 'add') {
+    ctx.fillStyle = hovered ? 'rgba(79, 140, 255, 0.28)' : '#161e2b';
+    ctx.strokeStyle = hovered ? theme.selection : '#3b4a61';
+  } else {
+    ctx.fillStyle = hovered ? '#fb7185' : theme.danger;
+    ctx.strokeStyle = hovered ? '#fecdd3' : 'rgba(255, 255, 255, 0.18)';
+  }
+
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  ctx.strokeStyle = kind === 'add' ? (hovered ? '#dbeafe' : '#94a3b8') : '#fff1f2';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+
+  if (kind === 'add') {
+    ctx.moveTo(center.x - 3.6, center.y);
+    ctx.lineTo(center.x + 3.6, center.y);
+    ctx.moveTo(center.x, center.y - 3.6);
+    ctx.lineTo(center.x, center.y + 3.6);
+  } else {
+    ctx.moveTo(center.x - 3.2, center.y - 3.2);
+    ctx.lineTo(center.x + 3.2, center.y + 3.2);
+    ctx.moveTo(center.x + 3.2, center.y - 3.2);
+    ctx.lineTo(center.x - 3.2, center.y + 3.2);
+  }
+
+  ctx.stroke();
+  ctx.restore();
+};
+
 export class CanvasView {
   private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
@@ -190,6 +367,11 @@ export class CanvasView {
   private labelGroupByTransition = new Map<string, number>();
   private activeLabelGroup?: number;
   private tooltip?: HTMLDivElement;
+  private frameRect?: Rect;
+  private hoveredActionKey?: string;
+  private readonly addButtons = new Map<string, Position>();
+  private readonly stateDeleteButtons = new Map<string, Position>();
+  private readonly transitionDeleteButtons = new Map<string, Position>();
 
   constructor(
     canvas: HTMLCanvasElement,
@@ -337,6 +519,43 @@ export class CanvasView {
     return undefined;
   }
 
+  private actionAt(point: Position): CanvasAction | undefined {
+    if (this.service.state.value === 'simulation') return undefined;
+
+    const hits = (center: Position) =>
+      Math.hypot(point.x - center.x, point.y - center.y) <= ACTION_RADIUS + 3;
+
+    for (const [stateId, center] of this.addButtons) {
+      if (hits(center)) return { type: 'add-child', stateId };
+    }
+
+    for (const [stateId, center] of this.stateDeleteButtons) {
+      if (hits(center)) return { type: 'delete-state', stateId };
+    }
+
+    for (const [transitionId, center] of this.transitionDeleteButtons) {
+      if (hits(center)) return { type: 'delete-transition', transitionId };
+    }
+
+    return undefined;
+  }
+
+  private actionKey(action: CanvasAction): string {
+    if (action.type === 'add-child') return `add-child:${action.stateId}`;
+    if (action.type === 'delete-state') return `delete-state:${action.stateId}`;
+    return `delete-transition:${action.transitionId}`;
+  }
+
+  private addChild(parentId: string) {
+    const parent = stateById(this.context.document, parentId);
+    if (!parent) return;
+
+    const child = createChildState(this.context.document, parentId);
+    this.send({ type: 'ADD_STATE', payload: child });
+    this.send({ type: 'FOCUS_CONTAINER', payload: { stateId: parentId } });
+    this.send({ type: 'SELECT', payload: { stateIds: [child.id] } });
+  }
+
   private onPointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return;
     this.canvas.focus();
@@ -344,6 +563,26 @@ export class CanvasView {
     const point = this.worldPoint(event);
 
     this.hideLabelTooltip();
+
+    const action = this.actionAt(point);
+    if (action) {
+      if (action.type === 'add-child') {
+        this.addChild(action.stateId);
+      } else if (action.type === 'delete-state') {
+        this.send({
+          type: 'DELETE_STATES',
+          payload: { stateIds: [action.stateId] },
+        });
+        this.send({ type: 'CLEAR_SELECTION' });
+      } else {
+        this.send({
+          type: 'DELETE_TRANSITIONS',
+          payload: { transitionIds: [action.transitionId] },
+        });
+        this.send({ type: 'CLEAR_SELECTION' });
+      }
+      return;
+    }
 
     const handle = this.handleAt(point);
     if (handle) {
@@ -403,24 +642,30 @@ export class CanvasView {
       return;
     }
 
-    const state = this.nodeAt(point);
-    const edge = state ? undefined : this.edgeAt(point);
+    const action = this.actionAt(point);
+    const actionKey = action ? this.actionKey(action) : undefined;
+    const state = action ? undefined : this.nodeAt(point);
+    const edge = state || action ? undefined : this.edgeAt(point);
     const nextStateId = state?.id;
     const nextTransitionId = edge;
 
     if (
       nextStateId !== this.hoveredStateId ||
-      nextTransitionId !== this.hoveredTransitionId
+      nextTransitionId !== this.hoveredTransitionId ||
+      actionKey !== this.hoveredActionKey
     ) {
       this.hoveredStateId = nextStateId;
       this.hoveredTransitionId = nextTransitionId;
-      this.canvas.style.cursor = nextStateId
+      this.hoveredActionKey = actionKey;
+      this.canvas.style.cursor = action
         ? 'pointer'
-        : nextTransitionId
+        : nextStateId
           ? 'pointer'
-          : this.handleAt(point)
-            ? 'crosshair'
-            : 'grab';
+          : nextTransitionId
+            ? 'pointer'
+            : this.handleAt(point)
+              ? 'crosshair'
+              : 'grab';
       this.render();
     }
   };
@@ -568,15 +813,21 @@ export class CanvasView {
     this.routes = routeEdges(context.document, this.layout, context.focusId);
     this.computeLabelGroups();
 
+    this.addButtons.clear();
+    this.stateDeleteButtons.clear();
+    this.transitionDeleteButtons.clear();
+    this.frameRect = undefined;
+
     ctx.save();
     ctx.translate(context.viewport.x, context.viewport.y);
     ctx.scale(context.viewport.zoom, context.viewport.zoom);
 
     this.drawContainerFrame();
-    this.drawInitial();
     this.drawEdgePaths();
+    this.drawInitial();
     this.drawNodes();
     this.drawEdgeLabels();
+    this.drawFrameBadges();
     this.drawConnectionPreview();
 
     ctx.restore();
@@ -713,31 +964,76 @@ export class CanvasView {
     ctx.stroke();
     ctx.setLineDash([]);
 
+    this.frameRect = frame;
+
     const focus = context.document.states.find(
       state => state.id === context.focusId,
     );
     if (focus && focus.id !== 'root') {
       ctx.fillStyle = theme.compound.header;
       ctx.font = `600 11px ${theme.font.family}`;
-      ctx.fillText(pathOf(context.document, focus.id), frame.x + 18, frame.y + 24);
+      ctx.fillText(pathOf(context.document, focus.id), frame.x + 32, frame.y + 34);
     }
     ctx.restore();
+  }
+
+  private drawFrameBadges() {
+    const { ctx, theme, context, frameRect } = this;
+    if (!frameRect) return;
+
+    const stats = subtreeStatsOf(context.document, context.focusId);
+    const height = 23;
+    const y = frameRect.y - height / 2;
+    const withLabels = frameRect.width >= 340;
+    let x = frameRect.x + 32;
+
+    for (const kind of BADGE_KINDS) {
+      const count = stats[kind];
+      const palette = count === 0 ? MUTED_BADGE : theme.badge[kind];
+      const width = drawBadge(ctx, {
+        x,
+        y,
+        kind,
+        count,
+        palette,
+        family: theme.font.family,
+        height,
+        fontSize: 10,
+        padding: 9,
+        label: withLabels,
+      });
+      x += width + 7;
+    }
   }
 
   private drawInitial() {
     const { ctx, layout, theme } = this;
     if (!layout.initial) return;
 
-    const { from, to } = layout.initial;
+    const rect = layout.rects.get(layout.initial.stateId);
+    if (!rect) return;
+
+    // Fixed-size curved marker, anchored to the top-left of the initial state.
+    const dot = { x: rect.x - 28, y: rect.y - 30 };
+    const control = { x: rect.x + 10, y: rect.y - 30 };
+    const tip = { x: rect.x + 10, y: rect.y - 3 };
+
     ctx.save();
     ctx.strokeStyle = theme.initial;
     ctx.fillStyle = theme.initial;
     ctx.lineWidth = 1.5;
-    line(ctx, from, to);
-    arrowHead(ctx, from, to, theme.initial, 8);
     ctx.beginPath();
-    ctx.arc(from.x, from.y, 6, 0, Math.PI * 2);
+    ctx.moveTo(dot.x, dot.y);
+    ctx.quadraticCurveTo(control.x, control.y, tip.x, tip.y);
+    ctx.stroke();
+    arrowHead(ctx, control, tip, theme.initial, 8);
+
+    ctx.beginPath();
+    ctx.arc(dot.x, dot.y, 5, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = 'rgba(10, 14, 20, 0.9)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -795,6 +1091,7 @@ export class CanvasView {
       color: string;
       groupSize: number;
       activeGroup: boolean;
+      isSelected: boolean;
     }> = [];
 
     for (const route of this.routes.values()) {
@@ -825,6 +1122,7 @@ export class CanvasView {
         color,
         groupSize: group !== undefined ? this.labelGroups[group].length : 1,
         activeGroup: group !== undefined && this.activeLabelGroup === group,
+        isSelected,
       });
     }
 
@@ -837,6 +1135,7 @@ export class CanvasView {
         entry.color,
         entry.groupSize,
         entry.activeGroup,
+        entry.isSelected,
       );
     }
   }
@@ -847,6 +1146,7 @@ export class CanvasView {
     color: string,
     groupSize = 1,
     activeGroup = false,
+    isSelected = false,
   ) {
     const { ctx, theme } = this;
     const base = this.edgeLabelText(transition);
@@ -874,6 +1174,21 @@ export class CanvasView {
       route.label.x + route.label.width / 2,
       route.label.y + route.label.height / 2 + 0.5,
     );
+
+    if (isSelected) {
+      const center = { x: route.label.x + route.label.width, y: route.label.y };
+      if (this.service.state.value !== 'simulation') {
+        this.transitionDeleteButtons.set(transition.id, center);
+        drawCircleAction(
+          ctx,
+          center,
+          'delete',
+          this.hoveredActionKey === `delete-transition:${transition.id}`,
+          theme,
+        );
+      }
+    }
+
     ctx.restore();
   }
 
@@ -911,24 +1226,68 @@ export class CanvasView {
       ctx.lineWidth = isSelected || isActive ? 2 : 1;
       ctx.stroke();
 
-      // Title.
+      // Title: a single line anchored at the top of the card.
       ctx.fillStyle = theme.node.text;
-      ctx.font = `650 16px ${theme.font.family}`;
-      ctx.textAlign = 'center';
+      ctx.font = `650 15px ${theme.font.family}`;
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      const label = fitText(ctx, state.name, rect.width - 32);
-      ctx.fillText(label, rect.x + rect.width / 2, rect.y + rect.height / 2 - 6);
+      const titleWidth = rect.width - 32 - (isSelected ? 24 : 0);
+      const label = fitText(ctx, state.name, titleWidth);
+      ctx.fillText(label, rect.x + 16, rect.y + 24);
 
-      // Kind / drill-down hint.
-      const hint =
-        state.kind === 'compound'
-          ? 'entrer ▸'
-          : state.kind === 'parallel'
-            ? '∥ parallèle'
-            : 'état';
-      ctx.fillStyle = state.kind === 'atomic' ? theme.node.mutedText : theme.initial;
-      ctx.font = `500 10px ${theme.font.family}`;
-      ctx.fillText(hint, rect.x + rect.width / 2, rect.y + rect.height / 2 + 18);
+      // Counts by type: children, inner events and activities.
+      const stats = stateStatsOf(context.document, state.id);
+      let badgeX = rect.x + 15;
+      for (const kind of BADGE_KINDS) {
+        const count = stats[kind];
+        const palette = count === 0 ? MUTED_BADGE : theme.badge[kind];
+        badgeX +=
+          drawBadge(ctx, {
+            x: badgeX,
+            y: rect.y + 39,
+            kind,
+            count,
+            palette,
+            family: theme.font.family,
+            height: 20,
+            fontSize: 10,
+            padding: 8,
+          }) + 6;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(rect.x + 15, rect.y + 68);
+      ctx.lineTo(rect.x + rect.width - 15, rect.y + 68);
+      ctx.strokeStyle = 'rgba(42, 53, 70, 0.65)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const addCenter = {
+        x: rect.x + rect.width - 20,
+        y: rect.y + rect.height - 18,
+      };
+      if (this.service.state.value !== 'simulation') {
+        this.addButtons.set(state.id, addCenter);
+        drawCircleAction(
+          ctx,
+          addCenter,
+          'add',
+          this.hoveredActionKey === `add-child:${state.id}`,
+          theme,
+        );
+
+        if (isSelected) {
+          const deleteCenter = { x: rect.x + rect.width - 20, y: rect.y + 20 };
+          this.stateDeleteButtons.set(state.id, deleteCenter);
+          drawCircleAction(
+            ctx,
+            deleteCenter,
+            'delete',
+            this.hoveredActionKey === `delete-state:${state.id}`,
+            theme,
+          );
+        }
+      }
 
       // Handles: all four sides, larger on hover/selection.
       const ports: Port[] = ['top', 'right', 'bottom', 'left'];

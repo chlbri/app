@@ -257,6 +257,12 @@ export type EditorTheme = {
   compound: { surface: string; border: string; header: string };
   edge: Record<TransitionKind | 'internal' | 'selected', string>;
   pill: { background: string; border: string; text: string };
+  badge: {
+    states: { background: string; border: string; text: string };
+    events: { background: string; border: string; text: string };
+    activities: { background: string; border: string; text: string };
+  };
+  danger: string;
   selection: string;
   active: string;
   initial: string;

@@ -24,6 +24,24 @@ export const theme: EditorTheme = {
     selected: '#4f8cff',
   },
   pill: { background: '#1a2230', border: '#3b4a61', text: '#e5e7eb' },
+  badge: {
+    states: {
+      background: 'rgba(79, 140, 255, 0.14)',
+      border: 'rgba(79, 140, 255, 0.4)',
+      text: '#9dc0ff',
+    },
+    events: {
+      background: 'rgba(251, 191, 36, 0.12)',
+      border: 'rgba(251, 191, 36, 0.36)',
+      text: '#fcd34d',
+    },
+    activities: {
+      background: 'rgba(52, 211, 153, 0.12)',
+      border: 'rgba(52, 211, 153, 0.36)',
+      text: '#6ee7b7',
+    },
+  },
+  danger: '#f43f5e',
   selection: '#4f8cff',
   active: '#4f8cff',
   initial: '#8b98ab',

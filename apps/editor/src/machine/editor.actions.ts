@@ -49,22 +49,37 @@ const addState = (
   context: EditorContext,
   state: GraphState,
 ): Partial<EditorContext> => {
-  const document: MachineDocument = {
-    ...context.document,
-    states: [...context.document.states, state],
-  };
+  const states = [...context.document.states, state];
 
-  if (state.parentId) {
-    const parent = document.states.find(item => item.id === state.parentId);
-    if (parent && parent.kind === 'compound' && !parent.initialChildId) {
-      const states = document.states.map(item =>
-        item.id === parent.id ? { ...item, initialChildId: state.id } : item,
-      );
-      return withDocument(context, { ...document, states });
-    }
+  if (!state.parentId) {
+    return withDocument(context, { ...context.document, states });
   }
 
-  return withDocument(context, document);
+  const parent = states.find(item => item.id === state.parentId);
+  if (!parent) {
+    return withDocument(context, { ...context.document, states });
+  }
+
+  const promote =
+    parent.kind === 'atomic' ||
+    (parent.kind === 'compound' && !parent.initialChildId);
+
+  if (!promote) {
+    return withDocument(context, { ...context.document, states });
+  }
+
+  return withDocument(context, {
+    ...context.document,
+    states: states.map(item =>
+      item.id === parent.id
+        ? {
+            ...item,
+            kind: parent.kind === 'atomic' ? 'compound' : item.kind,
+            initialChildId: item.initialChildId ?? state.id,
+          }
+        : item,
+    ),
+  });
 };
 
 const updateState = (
@@ -98,11 +113,21 @@ const deleteStates = (
       (!transition.targetId || !removed.has(transition.targetId)),
   );
 
-  // Repair initial links.
+  // Repair initial links and demote containers that lost their last child.
   const repaired = states.map(state => {
-    if (!state.initialChildId || !removed.has(state.initialChildId)) return state;
-    const child = states.find(item => item.parentId === state.id);
-    return { ...state, initialChildId: child?.id };
+    let next = state;
+
+    if (next.initialChildId && removed.has(next.initialChildId)) {
+      const child = states.find(item => item.parentId === next.id);
+      next = { ...next, initialChildId: child?.id };
+    }
+
+    const hasChildren = states.some(item => item.parentId === next.id);
+    if (next.parentId !== undefined && next.kind !== 'atomic' && !hasChildren) {
+      next = { ...next, kind: 'atomic', initialChildId: undefined };
+    }
+
+    return next;
   });
 
   const focusExists = repaired.some(state => state.id === context.focusId);

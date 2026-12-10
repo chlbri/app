@@ -204,28 +204,34 @@ export const machine = createMachine(
           addState: commit({
             ADD_STATE: ({ context, payload: state }) => {
               const current: MachineDocument = context.document;
-              const document: MachineDocument = {
+              const states = [...current.states, state];
+
+              if (!state.parentId) return { ...current, states };
+
+              const parent = states.find(item => item.id === state.parentId);
+              if (!parent) return { ...current, states };
+
+              // A state that receives its first child becomes a compound
+              // container. Children added to an already-compound container
+              // can also fill in a missing initial child.
+              const promote =
+                parent.kind === 'atomic' ||
+                (parent.kind === 'compound' && !parent.initialChildId);
+
+              if (!promote) return { ...current, states };
+
+              return {
                 ...current,
-                states: [...current.states, state],
+                states: states.map(item =>
+                  item.id === parent.id
+                    ? {
+                        ...item,
+                        kind: parent.kind === 'atomic' ? 'compound' : item.kind,
+                        initialChildId: item.initialChildId ?? state.id,
+                      }
+                    : item,
+                ),
               };
-
-              if (state.parentId) {
-                const parent = document.states.find(
-                  item => item.id === state.parentId,
-                );
-
-                if (parent && parent.kind === 'compound' && !parent.initialChildId) {
-                  const states = document.states.map(item =>
-                    item.id === parent.id
-                      ? { ...item, initialChildId: state.id }
-                      : item,
-                  );
-
-                  return { ...document, states };
-                }
-              }
-
-              return document;
             },
           }),
 
@@ -263,14 +269,26 @@ export const machine = createMachine(
                     (!transition.targetId || !removed.has(transition.targetId)),
                 );
 
-                // Repair initial links pointing at a removed state.
+                // Repair initial links pointing at a removed state, then demote
+                // containers that lost their last child back to atomic.
                 const repaired = states.map(state => {
-                  if (!state.initialChildId || !removed.has(state.initialChildId)) {
-                    return state;
+                  let next = state;
+
+                  if (next.initialChildId && removed.has(next.initialChildId)) {
+                    const child = states.find(item => item.parentId === next.id);
+                    next = { ...next, initialChildId: child?.id };
                   }
 
-                  const child = states.find(item => item.parentId === state.id);
-                  return { ...state, initialChildId: child?.id };
+                  const hasChildren = states.some(item => item.parentId === next.id);
+                  if (
+                    next.parentId !== undefined &&
+                    next.kind !== 'atomic' &&
+                    !hasChildren
+                  ) {
+                    next = { ...next, kind: 'atomic', initialChildId: undefined };
+                  }
+
+                  return next;
                 });
 
                 return { ...current, states: repaired, transitions };

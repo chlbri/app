@@ -114,8 +114,13 @@ const activeTransitionIdsOf = (
   return document.transitions
     .filter(item => item.kind === 'on' && item.event === eventType)
     .filter(item => {
-      if (before.has(pathOf(document, item.sourceId))) return true;
-      if (!item.targetId) return false;
+      // Only highlight the transition that actually fired: its source must
+      // have been active before the event, and its target must be active
+      // afterwards. Matching on the event name alone would also light up
+      // same-named transitions nested in inactive branches (for example the
+      // RETRY inside `authenticating` when RETRY was fired from `error`).
+      if (!before.has(pathOf(document, item.sourceId))) return false;
+      if (!item.targetId) return true;
       return next.has(pathOf(document, item.targetId));
     })
     .map(item => item.id);
