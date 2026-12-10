@@ -75,10 +75,30 @@ export const createHostUI = (
   let contract = toContract(service.state.context.document, options.sourceContract);
   let runButton: HTMLButtonElement | undefined;
   let exportMenuCleanup: (() => void) | undefined;
-  let lastPossibleEvents = new Set<string>();
+  let lastLog: string[] = [];
+  let lastSimulationSignature = '';
+
+  const countNewLogEntries = (previous: string[], next: string[]) => {
+    // Entries are prepended and the log is truncated from the tail, so the
+    // shared part is a prefix of the previous log, offset by the new entries.
+    for (let added = 0; added <= next.length; added += 1) {
+      const shared = next.slice(added);
+      if (shared.length > previous.length) continue;
+
+      let same = true;
+      for (let index = 0; index < shared.length; index += 1) {
+        if (shared[index] !== previous[index]) {
+          same = false;
+          break;
+        }
+      }
+      if (same) return added;
+    }
+    return next.length;
+  };
 
   const send = (event: any) => service.send(event);
-  const simulationContainer = el('div');
+  const simulationContainer = el('div', 'flex min-h-0 flex-1 flex-col');
   const eventsOverlay = el(
     'div',
     'absolute top-full left-1/2 z-40 mt-[7px] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-1.5 rounded-2xl border border-slate-700/70 bg-gray-900/90 p-3 shadow-2xl backdrop-blur-xl',
@@ -841,22 +861,17 @@ export const createHostUI = (
     if (!running || events.length === 0) {
       eventsOverlay.classList.add('hidden');
       eventsOverlay.classList.remove('flex');
-      lastPossibleEvents = new Set();
       return;
     }
 
     eventsOverlay.classList.remove('hidden');
     eventsOverlay.classList.add('flex');
 
-    // Events that became possible since the last render slide down into view.
-    const newEvents = possible.filter(event => !lastPossibleEvents.has(event));
-    lastPossibleEvents = possibleSet;
-
     // At most four event buttons per row, each row centered.
     for (let start = 0; start < events.length; start += 4) {
       const row = el('div', 'flex max-w-full items-center justify-center gap-1');
 
-      for (const event of events.slice(start, start + 4)) {
+      events.slice(start, start + 4).forEach(event => {
         const isPossible = possibleSet.has(event);
         const eventButton = button(
           event,
@@ -864,11 +879,6 @@ export const createHostUI = (
             ? 'max-w-[180px] truncate rounded-full border border-slate-600/70 bg-slate-700/70 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-100 transition hover:border-blue-400/70 hover:bg-slate-700 hover:text-white'
             : 'max-w-[180px] cursor-not-allowed truncate rounded-full border border-slate-700/60 bg-slate-800/50 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-500 opacity-60',
         );
-        const revealIndex = newEvents.indexOf(event);
-        if (revealIndex >= 0) {
-          eventButton.classList.add('event-slide-down');
-          eventButton.style.animationDelay = `${revealIndex * 90}ms`;
-        }
         eventButton.disabled = !isPossible;
         eventButton.title = isPossible
           ? `Envoyer ${event}`
@@ -879,7 +889,7 @@ export const createHostUI = (
           );
         }
         row.append(eventButton);
-      }
+      });
 
       eventsOverlay.append(row);
     }
@@ -889,6 +899,21 @@ export const createHostUI = (
     const snapshot = context.simulation;
     const simulating = service.state.value === 'simulation';
     updateRunButton(simulating);
+
+    // The simulation notifies twice per event (the send result and a
+    // microtask `SIMULATION_SYNC`), both before the browser paints. Rebuilding
+    // on the second render would strip the animation classes before they run.
+    const signature = JSON.stringify([
+      simulating,
+      snapshot.running,
+      snapshot.error ?? '',
+      snapshot.activePaths,
+      snapshot.possibleEvents,
+      snapshot.log,
+    ]);
+    if (signature === lastSimulationSignature) return;
+    lastSimulationSignature = signature;
+
     renderEventsOverlay(snapshot, simulating);
     simulationContainer.replaceChildren();
     simulationContainer.append(sectionTitle('Simulation'));
@@ -924,10 +949,37 @@ export const createHostUI = (
 
       const log = el(
         'div',
-        'flex flex-col gap-1 font-mono text-[10px] text-slate-500',
+        'flex min-h-0 flex-col gap-1 overflow-y-auto overscroll-contain rounded-xl border border-slate-800 bg-slate-900/80 p-2.5 font-mono text-[10px] text-slate-400',
       );
-      for (const line of snapshot.log) log.append(el('div', undefined, line));
+
+      // New entries slide in from the left while the previous ones settle
+      // downward into their new position at the bottom of the list.
+      const newCount = countNewLogEntries(lastLog, snapshot.log);
+      lastLog = [...snapshot.log];
+
+      snapshot.log.forEach((line, index) => {
+        const entry = el('div', 'flex items-baseline gap-1.5');
+        entry.append(
+          el(
+            'span',
+            'w-5 shrink-0 text-right tabular-nums text-slate-600',
+            `${index + 1}.`,
+          ),
+          el('span', 'min-w-0 break-words', line),
+        );
+        if (index < newCount) {
+          entry.classList.add('animate-event-enter-left');
+          entry.style.animationDelay = `${index * 90}ms`;
+        } else if (newCount > 0) {
+          entry.classList.add('animate-event-shift-down');
+          entry.style.animationDelay = `${Math.min(index - newCount, 12) * 25}ms`;
+        }
+        log.append(entry);
+      });
+
       simulationContainer.append(log);
+    } else {
+      lastLog = [];
     }
   };
 

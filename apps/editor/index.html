@@ -34,8 +34,11 @@
           Ready
         </div>
       </header>
-      <main class="grid h-[calc(100%-52px)] min-h-0 grid-cols-[1fr_320px]">
-        <div id="canvas-host" class="relative min-w-0 overflow-hidden bg-slate-950">
+      <main class="grid min-h-0 flex-1 grid-cols-[1fr_320px]">
+        <div
+          id="canvas-host"
+          class="relative min-h-0 min-w-0 overflow-hidden bg-slate-950"
+        >
           <canvas
             id="canvas"
             class="block h-full w-full touch-none outline-none focus-visible:outline-2 focus-visible:outline-blue-500"
@@ -47,7 +50,7 @@
         </div>
         <aside
           id="sidebar"
-          class="flex flex-col gap-4 overflow-auto border-l border-slate-800 bg-slate-900/60 p-4"
+          class="flex min-h-0 flex-col gap-4 overflow-auto border-l border-slate-800 bg-slate-950 p-4"
         ></aside>
       </main>
     </div>

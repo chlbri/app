@@ -1,17 +1,32 @@
 @import 'tailwindcss';
 
-@keyframes event-slide-down {
-  from {
-    opacity: 0;
-    transform: translateY(-14px);
+@theme {
+  --animate-event-enter-left: event-enter-left 560ms cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+  --animate-event-shift-down: event-shift-down 460ms cubic-bezier(0.22, 1, 0.36, 1)
+    both;
+
+  @keyframes event-enter-left {
+    from {
+      opacity: 0;
+      transform: translateX(-28px) scale(0.92);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+  @keyframes event-shift-down {
+    from {
+      opacity: 0.4;
+      transform: translateY(-10px);
+    }
 
-.event-slide-down {
-  animation: event-slide-down 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }

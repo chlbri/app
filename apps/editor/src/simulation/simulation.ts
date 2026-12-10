@@ -9,7 +9,7 @@ import type {
   SimulationSnapshot,
 } from '../core/types';
 
-const MAX_LOG = 10;
+const MAX_LOG = 200;
 
 /**
  * Creates the empty simulation snapshot used before a run starts.
