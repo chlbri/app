@@ -88,10 +88,20 @@ export type WorkingStatus =
   | 'stopped'
   | 'busy';
 
+/**
+ * Contract-agnostic counterpart of {@linkcode CommonState}.
+ *
+ * Every field is loosely typed so a subscriber can consume a state without
+ * carrying a {@linkcode ContractLike}.
+ */
 export type SimpleCommonState = {
+  /** Current public context. */
   context: any;
+  /** Machine lifecycle status of type {@linkcode WorkingStatus}. */
   status: WorkingStatus;
+  /** Current state value. */
   value: StateValue;
+  /** Active tags. */
   tags: string[];
 };
 
@@ -107,6 +117,11 @@ export type CommonState<Ct extends ContractLike = ContractLike> = {
   tags: ContractTagsOf<Ct>[];
 };
 
+/**
+ * Contract-agnostic active state object.
+ *
+ * @see -- type {@linkcode SimpleCommonState}
+ */
 export type SimpleState = { event: any } & SimpleCommonState;
 
 /**
@@ -415,6 +430,15 @@ export type AsyncChildFunction2<
   R extends { eventsMap: any } = { eventsMap: any },
 > = FnR<Ct, MaybePromise<R>>;
 
+/**
+ * Record accepting both the registered keys `S` and any arbitrary string key.
+ *
+ * Machine options use it so registered option identifiers stay typed while
+ * extra keys remain allowed.
+ *
+ * @template `S` - Registered key union.
+ * @template `R` - Value type of each entry.
+ */
 export type ExtendedRecord<S extends string, R = any> = Partial<Record<string, R>> &
   Partial<Record<S, R>>;
 

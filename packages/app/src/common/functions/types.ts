@@ -33,6 +33,8 @@ export type IsPromise<T> =
  * Helper checking if a function type `T` returns a Promise.
  *
  * @template `T` - Function type.
+ * @template `U` - Function portion extracted from `T`, defaulting to the subset
+ * of `T` assignable to {@linkcode Fn}.
  */
 export type IsAsyncFn<T, U extends Extract<T, Fn> = Extract<T, Fn>> = [U] extends [
   never,

@@ -5,6 +5,30 @@
 <details>
 <summary>
 
+## **[4.1.6] - 10/12/2026** => _23:23_
+
+</summary>
+
+### Features
+
+- **Simple state types**: add `SimpleCommonState` and `SimpleState`, the
+  contract-agnostic state shapes consumed by simple subscribers.
+- **Option records**: add `ExtendedRecord`, letting machine option records accept the
+  registered keys plus arbitrary string keys.
+- **Event map handlers**: `FnMap` keys handlers from the contract event map and
+  accepts `::on::`, `::next` and `::error` entries.
+
+### Docs
+
+- **JSDoc**: document the simple state and extended record types.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.5] - 09/12/2026** => _09:09_
 
 </summary>

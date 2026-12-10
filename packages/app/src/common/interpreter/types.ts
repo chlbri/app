@@ -64,6 +64,15 @@ export type AddSubscriber_F<Ct extends Contract = Contract> = (
   options?: SubscriberOptions<Ct>,
 ) => Subscriber<Ct>;
 
+/**
+ * Function signature for subscribing to an interpreter without an explicit
+ * {@linkcode Contract}.
+ *
+ * @param subscriber - Reduced subscriber function or per-event function map.
+ * @param options - Optional subscriber configuration.
+ *
+ * @returns A contract-agnostic subscriber of type {@linkcode SimpleSubscriber}.
+ */
 export type SimpleAddSubscriber_F = (
   subscriber: SimpleFnMapR,
   options?: SimpleSubscriberOptions,

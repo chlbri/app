@@ -7,14 +7,28 @@ import equal from 'fast-deep-equal';
 import { FnMapR, isFunction } from '../types/primitives';
 import { SubscriberBase, SubscriberState } from './subscriber.base';
 
+/**
+ * Contract-agnostic subscriber handle exposing the subscription lifecycle.
+ *
+ * Interpreters return this shape when no {@linkcode Contract} is available to
+ * build a fully typed {@linkcode Subscriber}.
+ */
 export type SimpleSubscriber = {
+  /** Optional subscriber identifier. */
   id?: string;
+  /** Current subscription state of type {@linkcode SubscriberState}. */
   state: SubscriberState;
+  /** Closes the subscription. */
   close: Fn<[], SubscriberState>;
+  /** Reopens a closed subscription. */
   open: Fn<[], SubscriberState>;
+  /** Unsubscribes the listener. */
   unsubscribe: Fn<[], SubscriberState>;
+  /** Disposes the subscription resources. */
   dispose: Fn<[], SubscriberState>;
+  /** Handler invoked with each state of type {@linkcode SimpleState}. */
   fn: Fn<[SimpleState], void>;
+  /** Asynchronous disposal hook used by `await using`. */
   [Symbol.asyncDispose]: Fn<[], Promise<void>>;
 };
 
@@ -91,6 +105,11 @@ class Subscriber<const Ct extends Contract = Contract> extends SubscriberBase<
 
 export type { Subscriber };
 
+/**
+ * Options for configuring a contract-agnostic subscriber instance.
+ *
+ * @see -- type {@linkcode SimpleSubscriber}
+ */
 export type SimpleSubscriberOptions = {
   /**
    * Optional subscriber identifier string.

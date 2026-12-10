@@ -8,6 +8,39 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.1.6] - 10/12/2026** => _23:23_
+
+</summary>
+
+### Features
+
+- **Option merging**: `provideOptions` now types the accumulated surface with
+  `MergeOptions`, concatenating the `actions`, `guards`, `delays`, `actors.children`
+  and `actors.emitters` keys instead of intersecting both option types.
+  `MergeOptions` is exported from `@bemedev/app`.
+- **Simple subscriber types**: add the contract-agnostic `SimpleState`,
+  `SimpleSubscriber`, `SimpleSubscriberOptions`, `SimpleFnMapR` and
+  `SimpleAddSubscriber_F` types. `AnyInterpreter.subscribe` now uses the simple
+  signature, and `AnyInterpreter` exposes `possibleEvents`.
+
+### Fixes
+
+- **Async function guards**: `IsAsyncFn` now extracts the function portion of its
+  input instead of applying `ReturnType` to non-function types, and `IsPromise`
+  compares `Equals<T, any>` in the correct order.
+
+### Docs
+
+- **JSDoc**: document the simple state, subscriber, option-merging and extended
+  record types.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.5] - 09/12/2026** => _09:09_
 
 </summary>

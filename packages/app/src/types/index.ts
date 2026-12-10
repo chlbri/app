@@ -118,8 +118,9 @@ export type {
   DescriptionProps,
 } from '@bemedev/app-options';
 
+export type { Fn } from '@bemedev/app-contract/bemedev';
+
 export type {
-  Fn,
   inferO,
   inferSh,
   inferT,
@@ -260,6 +261,7 @@ export type {
 } from '#sync/interpreter';
 
 export type {
+  MergeOptions,
   SyncAddOptions_F,
   SyncAddOptionsParam_F,
   SyncChildFunction2,

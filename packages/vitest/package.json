@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-vitest",
-  "version": "4.1.5",
+  "version": "4.1.6",
   "private": false,
   "description": "Test helpers for @bemedev/app",
   "keywords": [

@@ -221,6 +221,9 @@ contract types on change.
 | `ContractTags`              | Type | Union of tags declared by the contract.                           |
 | `ContractPaths`             | Type | Union of state paths.                                             |
 | `ContractSync`              | Type | Sync execution flag.                                              |
+| `SimpleCommonState`         | Type | Contract-agnostic common state fields.                            |
+| `SimpleState`               | Type | Contract-agnostic state carrying the current event.               |
+| `ExtendedRecord`            | Type | Record accepting registered keys plus arbitrary string keys.      |
 
 The vendored machine types are exported from the same entry point: `CommonConfig2`,
 `NodeConfig2`, `TransitionsConfig`, `EventObject`, `EventsMap`, `ActorsConfigMap`,

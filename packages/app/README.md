@@ -542,6 +542,10 @@ const enrichedService = service.provideOptions(({ action }) => ({
 }));
 ```
 
+Options accumulate across `provideOptions` calls: `MergeOptions` concatenates the
+keys of every `actions`, `guards`, `delays`, `actors.children` and `actors.emitters`
+record, and the options provided last win on key collisions.
+
 ### Plugins and standalone utilities
 
 `@bemedev/app` re-exports the plugin factory and the utility types from
@@ -570,12 +574,12 @@ precedence rules.
 
 ### Subscribe to all state changes
 
-The subscriber receives `(previousState, currentState)` on every transition:
+The subscriber receives the current state on every transition:
 
 ```typescript
-const sub = service.subscribe((prev, curr) => {
-  console.log(`${prev.value} → ${curr.value}`);
-  console.log('New context:', curr.context);
+const sub = service.subscribe(({ event, value, context }) => {
+  console.log(`${event.type} → ${value}`);
+  console.log('New context:', context);
 });
 
 // Later:
@@ -2044,6 +2048,8 @@ compile-time checks, tooling integration, or typing extension points:
 | `DelayFunction2<E, Pc, Tc, T>`      | The signature for delayed transition functions (resolves to a `number` or a context-aware function returning a `number`).  |
 | `EmitterFunction2<E, Pc, Tc, T, R>` | Type for emitter sources (takes `StateExtended` and returns a framework-agnostic `Pausable<R>` instance).                  |
 | `PredicateS<E, Tc, T>`              | Type signature for guard predicate functions (takes a reduced state `State<E, Tc, T>` and returns `boolean`).              |
+| `MergeOptions<T, U>`                | Merges two option surfaces, concatenating every actions, guards, delays and actors key; used by `provideOptions`.          |
+| `SimpleState`                       | Contract-agnostic state received by simple subscribers.                                                                    |
 
 `DelayFunction3` is the delay runner itself — a callback returning a `number` —
 `DelayMap` a partial record of named delays, and `PerformDelay_F` the interpreter

@@ -276,7 +276,19 @@ export type ToArray<T> = T extends readonly unknown[]
     ? T
     : readonly T[];
 
+/**
+ * Subscriber function receiving a contract-agnostic state.
+ *
+ * @see -- type {@linkcode SimpleState}
+ */
 export type SimpleFnReduced = (state: SimpleState) => any;
+
+/**
+ * Subscriber function receiving a contract-agnostic state extended with a raw
+ * payload.
+ *
+ * @see -- type {@linkcode SimpleCommonState}
+ */
 export type SimpleFnReducedP = (state: SimpleCommonState & { payload: any }) => any;
 
 /**
@@ -299,6 +311,12 @@ export type FnReduced<Ct extends Contract = Contract, R = any> = (
  * `@bemedev/app-plugins/addons` and re-exported at the top of this module.
  */
 
+/**
+ * Internal function map keyed by event types for contract-agnostic subscribers.
+ *
+ * Event-specific handlers receive the payload state, while `else` and the
+ * generic event strings fall back to {@linkcode SimpleFnReduced}.
+ */
 type _SimpleFnMapReduced = Partial<Record<string, SimpleFnReducedP>> &
   Partial<Record<EventStrings | 'else', SimpleFnReduced>>;
 
@@ -330,6 +348,13 @@ export type FnMapR<
   Ex extends string = never,
 > = FnReduced<Ct, R> | _FnMapReduced<Ct, R, Ex>;
 
+/**
+ * Contract-agnostic counterpart of {@linkcode FnMapR}.
+ *
+ * Accepts either a single reduced function or a per-event function map.
+ *
+ * @see -- type {@linkcode SimpleFnReduced}
+ */
 export type SimpleFnMapR = SimpleFnReduced | _SimpleFnMapReduced;
 
 /**

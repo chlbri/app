@@ -96,7 +96,6 @@ describe('Children', () => {
     const mockFn = vi.fn();
     const machine = machineEmitter3.provideOptions(({ action }) => ({
       actions: {
-        //@ts-expect-error intented
         mockCompleteAction: action(() => {
           mockFn('Complete action executed');
         }),

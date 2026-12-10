@@ -5,6 +5,23 @@
 <details>
 <summary>
 
+## **[4.1.6] - 10/12/2026** => _23:23_
+
+</summary>
+
+### Fixes
+
+- **Guard key resolution**: replace `KeysMatching` from `@bemedev/decompose` with an
+  internal `SafeKeysMatching` that stops recursion on `any` properties, fixing
+  infinite type recursion for loose machine contexts.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.5] - 09/12/2026** => _09:09_
 
 </summary>
