@@ -20,7 +20,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       {
         severity: 'error',
         code: 'E_ROOT_EMPTY',
-        message: 'La racine du document est absente.',
+        message: 'The document root is missing.',
       },
     ];
   }
@@ -30,7 +30,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
     diagnostics.push({
       severity: 'error',
       code: 'E_ROOT_EMPTY',
-      message: 'La machine ne contient aucun état.',
+      message: 'The machine has no states.',
     });
   }
 
@@ -41,7 +41,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_EMPTY_NAME',
-        message: 'Un état a un nom vide.',
+        message: 'A state has an empty name.',
         stateId: state.id,
       });
     }
@@ -50,7 +50,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_NAME_SLASH',
-        message: `Le nom "${state.name}" ne doit pas contenir "/".`,
+        message: `The name "${state.name}" must not contain "/".`,
         stateId: state.id,
       });
     }
@@ -61,7 +61,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_DUP_SIBLING_NAME',
-        message: `Nom dupliqué entre frères : "${state.name}".`,
+        message: `Duplicate name among siblings: "${state.name}".`,
         stateId: state.id,
       });
     }
@@ -70,7 +70,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_COMPOUND_NO_INITIAL',
-        message: `L'état composé "${state.name}" n'a pas d'état initial.`,
+        message: `Compound state "${state.name}" has no initial state.`,
         stateId: state.id,
       });
     }
@@ -79,7 +79,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_PARALLEL_INITIAL',
-        message: `L'état parallèle "${state.name}" ne doit pas avoir d'initial.`,
+        message: `Parallel state "${state.name}" must not have an initial state.`,
         stateId: state.id,
       });
     }
@@ -88,7 +88,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_ATOMIC_CHILDREN',
-        message: `L'état atomique "${state.name}" ne doit pas avoir d'enfants.`,
+        message: `Atomic state "${state.name}" must not have children.`,
         stateId: state.id,
       });
     }
@@ -99,7 +99,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_SELF_TARGET',
-        message: 'Une transition ne peut pas avoir la même source et la même cible.',
+        message: 'A transition cannot have the same source and target.',
         transitionId: transition.id,
       });
     }
@@ -109,7 +109,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
         diagnostics.push({
           severity: 'error',
           code: 'E_ALWAYS_NO_TARGET',
-          message: 'Une transition "always" doit avoir une cible.',
+          message: 'An "always" transition must have a target.',
           transitionId: transition.id,
         });
       }
@@ -118,7 +118,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
         diagnostics.push({
           severity: 'error',
           code: 'E_INTERNAL_NO_ACTIONS',
-          message: 'Une transition interne doit avoir au moins une action.',
+          message: 'An internal transition must have at least one action.',
           transitionId: transition.id,
         });
       }
@@ -128,7 +128,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_EVENT_MISSING',
-        message: 'Une transition "on" doit avoir un événement.',
+        message: 'An "on" transition must have an event.',
         transitionId: transition.id,
       });
     }
@@ -137,7 +137,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_DELAY_MISSING',
-        message: 'Une transition "after" doit avoir un delay.',
+        message: 'An "after" transition must have a delay.',
         transitionId: transition.id,
       });
     }
@@ -146,7 +146,7 @@ export const validateDocument = (document: MachineDocument): Diagnostic[] => {
       diagnostics.push({
         severity: 'error',
         code: 'E_MISSING_TARGET',
-        message: `Cible introuvable : "${transition.targetPath}".`,
+        message: `Target not found: "${transition.targetPath}".`,
         transitionId: transition.id,
       });
     }

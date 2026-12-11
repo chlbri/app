@@ -59,9 +59,9 @@ const MUTED_BADGE: BadgePalette = {
 };
 
 const badgeLabel = (kind: BadgeKind, count: number): string => {
-  if (kind === 'states') return count === 1 ? 'état' : 'états';
-  if (kind === 'events') return count === 1 ? 'événement' : 'événements';
-  return count === 1 ? 'activité' : 'activités';
+  if (kind === 'states') return count === 1 ? 'state' : 'states';
+  if (kind === 'events') return count === 1 ? 'event' : 'events';
+  return count === 1 ? 'activity' : 'activities';
 };
 
 const distanceToSegment = (point: Position, a: Position, b: Position): number => {
@@ -1500,7 +1500,7 @@ export class CanvasView {
 
   private drawConnectingHint() {
     const { ctx, theme } = this;
-    const text = 'Relâchez sur un état pour créer la transition';
+    const text = 'Release on a state to create the transition';
     ctx.save();
     ctx.font = `500 12px ${theme.font.family}`;
     const width = ctx.measureText(text).width + 30;
@@ -1537,7 +1537,7 @@ export class CanvasView {
     const title = document.createElement('div');
     title.className =
       'mb-1.5 px-1 font-mono text-[10px] uppercase tracking-wider text-slate-500';
-    title.textContent = `Événements (${group.length})`;
+    title.textContent = `Events (${group.length})`;
     this.tooltip.append(title);
 
     for (const transitionId of group) {

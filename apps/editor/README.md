@@ -1,67 +1,65 @@
 # Machine Editor — Canvas 2D
 
-Éditeur visuel de machines `@bemedev/app`, **sans React** et **sans React Flow**. Le
-graphe est dessiné dans un `<canvas>` 2D ; la machine d'édition est elle-même une
-machine `@bemedev/app` (inception).
+Visual editor for `@bemedev/app` state machines, **without React** and **without
+React Flow**. The graph is drawn in a 2D `<canvas>`; the editor itself is a
+`@bemedev/app` machine (inception).
 
-## Lancer
+## Run
 
 ```bash
-# depuis la racine du monorepo
+# from the monorepo root
 vp install
 vp run --filter @bemedev/app-editor-demo dev
 ```
 
-Build :
+Build:
 
 ```bash
 vp run --filter @bemedev/app-editor-demo build
 ```
 
-## Ce qui est implémenté
+## What is implemented
 
-- Canvas 2D HiDPI, grille, pan/zoom/fit.
-- Nœuds atomiques, composés et parallèles.
-- **Drill-down** : double-clic sur un état composé pour entrer, breadcrumb pour
-  remonter.
-- **Layout automatique** par niveau (rangs + espacement), aucune position stockée
-  dans le document.
-- **Arêtes orthogonales à coins arrondis** (pas de Bézier), routage calculé par
-  l'éditeur, labels en pilules.
-- Marqueur initial point + flèche.
-- Sélection, suppression, undo/redo, création de transition par drag port → nœud.
-- Inspecteur hôte (vanilla, Tailwind) : nom, initial, entry/exit/tags, événement,
-  cible, gardes, actions.
-- Diagnostics de structure.
-- Simulation via `createMachine` + `interpret`, options no-op, surlignage des états
-  actifs et des transitions.
-- `onChange` produit un **nouveau `Contract`** à chaque commit du document.
+- HiDPI 2D canvas, grid, pan/zoom/fit.
+- Atomic, compound and parallel nodes.
+- **Drill-down**: double-click a compound state to enter it, breadcrumb to go back
+  up.
+- **Automatic layout** per level (ranks + spacing), no position stored in the
+  document.
+- **Orthogonal edges with rounded corners** (no Bézier), routing computed by the
+  editor, pill-shaped labels.
+- Initial marker point + arrow.
+- Selection, deletion, undo/redo, transition creation by dragging a port → node.
+- Host inspector (vanilla, Tailwind): name, initial, entry/exit/tags, event, target,
+  guards, actions.
+- Structure diagnostics.
+- Simulation via `createMachine` + `interpret`, no-op options, highlighting of active
+  states and transitions.
+- `onChange` produces a **new `Contract`** on each document commit.
 
 ## Architecture
 
 ```
 src/
-  core/         # IR, conversion contract ↔ document, validation, layout, routing
-  machine/      # machine d'édition @bemedev/app + actions pures
-  canvas/       # CanvasView, thème, dessin, hit-testing, interactions
-  ui/           # UI hôte vanilla (toolbar, inspecteur, breadcrumb, diagnostics)
+  core/         # IR, contract ↔ document conversion, validation, layout, routing
+  machine/      # @bemedev/app editor machine + pure actions
+  canvas/       # CanvasView, theme, drawing, hit-testing, interactions
+  ui/           # vanilla host UI (toolbar, inspector, breadcrumb, diagnostics)
   simulation/   # SimulationEngine
   sample-machine.ts
   main.ts
 ```
 
-Le canvas ne stocke pas le document : il s'abonne au service de la machine d'édition
-et lit `service.state.context`.
+The canvas does not store the document: it subscribes to the editor machine's service
+and reads `service.state.context`.
 
-## Limites v0.1
+## v0.1 limitations
 
-- Pas de drag libre des nœuds ni des arêtes : le layout et le routeur possèdent la
-  géométrie.
-- Les acteurs (`children` / `emitters`) sont préservés mais non édités.
-- Les transitions inter-niveaux sont repliées sur le parent au niveau supérieur, puis
-  représentées par une flèche d’entrée depuis le haut du conteneur vers l’enfant
-  ciblé.
-- La résolution de collision des labels est basique.
-- Pas de minimap ni de multi-sélection.
-- L'UI hôte est fournie ici à titre de démonstration ; la bibliothèque réutilisable
-  n'est pas encore extraite dans `packages/`.
+- No free dragging of nodes or edges: the layout and the router own the geometry.
+- Actors (`children` / `emitters`) are preserved but not edited.
+- Inter-level transitions are folded onto the parent at the upper level, then
+  represented by an entry arrow from the top of the container to the targeted child.
+- Label collision resolution is basic.
+- No minimap or multi-selection.
+- The host UI is provided here as a demonstration; the reusable library has not been
+  extracted into `packages/` yet.

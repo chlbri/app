@@ -104,7 +104,7 @@ export const createHostUI = (
     'absolute top-full left-1/2 z-40 mt-[7px] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-col items-center gap-1.5 rounded-2xl border border-slate-700/70 bg-gray-900/90 p-3 shadow-2xl backdrop-blur-xl',
   );
   eventsOverlay.setAttribute('role', 'group');
-  eventsOverlay.setAttribute('aria-label', 'Événements disponibles');
+  eventsOverlay.setAttribute('aria-label', 'Available events');
 
   const addState = () => {
     const context = service.state.context;
@@ -119,16 +119,6 @@ export const createHostUI = (
 
     send({ type: 'ADD_STATE', payload: state });
     send({ type: 'SELECT', payload: { stateIds: [state.id] } });
-  };
-
-  const deleteSelection = () => {
-    const { stateIds, transitionIds } = service.state.context.selection;
-    if (stateIds.length > 0) {
-      send({ type: 'DELETE_STATES', payload: { stateIds } });
-    }
-    if (transitionIds.length > 0) {
-      send({ type: 'DELETE_TRANSITIONS', payload: { transitionIds } });
-    }
   };
 
   const configJson = () =>
@@ -159,7 +149,7 @@ export const createHostUI = (
         throw new Error('Clipboard API unavailable');
       }
       await navigator.clipboard.writeText(text);
-      flashStatus('JSON copié dans le presse-papiers');
+      flashStatus('JSON copied to clipboard');
     } catch {
       const area = el('textarea');
       area.value = text;
@@ -169,7 +159,7 @@ export const createHostUI = (
       area.select();
       document.execCommand('copy');
       area.remove();
-      flashStatus('JSON copié dans le presse-papiers');
+      flashStatus('JSON copied to clipboard');
     }
   };
 
@@ -187,7 +177,7 @@ export const createHostUI = (
     if (!runButton) return;
     const label = simulating ? 'STOP' : 'RUN';
     runButton.innerHTML = `<span>${label}</span>${simulating ? STOP_ICON : PLAY_ICON}`;
-    runButton.title = simulating ? 'Arrêter la simulation' : 'Lancer la simulation';
+    runButton.title = simulating ? 'Stop simulation' : 'Start simulation';
     runButton.setAttribute('aria-label', runButton.title);
     runButton.className = `flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-medium transition ${
       simulating
@@ -221,7 +211,7 @@ export const createHostUI = (
       'Export',
       'flex items-center gap-1.5 rounded-l-xl px-2.5 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-slate-100',
     );
-    mainExport.title = 'Copier le JSON dans le presse-papiers';
+    mainExport.title = 'Copy JSON to clipboard';
 
     const chevron = button(
       '',
@@ -269,8 +259,8 @@ export const createHostUI = (
     };
 
     menu.append(
-      menuItem('Copier le JSON', copyConfig),
-      menuItem('Télécharger le JSON', downloadConfig),
+      menuItem('Copy JSON', copyConfig),
+      menuItem('Download JSON', downloadConfig),
     );
 
     chevron.addEventListener('click', event => {
@@ -297,8 +287,7 @@ export const createHostUI = (
     toolbar.append(
       runButton,
       el('span', 'mx-1 h-5 w-px bg-slate-800'),
-      toolbarButton('+ État', addState),
-      toolbarButton('Suppr.', deleteSelection),
+      toolbarButton('+ State', addState),
       toolbarButton('Fit', () => canvasView.fitView()),
       el('span', 'mx-1 h-5 w-px bg-slate-800'),
       toolbarButton('↶', () => send({ type: 'UNDO' })),
@@ -443,17 +432,17 @@ export const createHostUI = (
     const wrap = el('div');
     wrap.append(
       sectionHeader(
-        'État',
+        'State',
         isFocusedContainer
           ? undefined
-          : deleteIconButton('Supprimer cet état', () =>
+          : deleteIconButton('Delete this state', () =>
               send({ type: 'DELETE_STATES', payload: { stateIds: [state.id] } }),
             ),
       ),
     );
     wrap.append(
       field(
-        'Nom',
+        'Name',
         input(state.name, value =>
           send({
             type: 'UPDATE_STATE',
@@ -470,8 +459,8 @@ export const createHostUI = (
           select(
             state.kind === 'parallel' ? 'parallel' : 'compound',
             [
-              { value: 'compound', label: 'Composé' },
-              { value: 'parallel', label: 'Parallèle' },
+              { value: 'compound', label: 'Compound' },
+              { value: 'parallel', label: 'Parallel' },
             ],
             value => {
               if (value === state.kind) return;
@@ -522,7 +511,7 @@ export const createHostUI = (
 
     wrap.append(
       field(
-        'Entry (virgules)',
+        'Entry (comma-separated)',
         input(state.entry.join(', '), value =>
           send({
             type: 'UPDATE_STATE',
@@ -534,7 +523,7 @@ export const createHostUI = (
 
     wrap.append(
       field(
-        'Exit (virgules)',
+        'Exit (comma-separated)',
         input(state.exit.join(', '), value =>
           send({
             type: 'UPDATE_STATE',
@@ -546,7 +535,7 @@ export const createHostUI = (
 
     wrap.append(
       field(
-        'Tags (virgules)',
+        'Tags (comma-separated)',
         input(state.tags.join(', '), value =>
           send({
             type: 'UPDATE_STATE',
@@ -565,7 +554,7 @@ export const createHostUI = (
     wrap.append(
       sectionHeader(
         'Transition',
-        deleteIconButton('Supprimer cette transition', () =>
+        deleteIconButton('Delete this transition', () =>
           send({
             type: 'DELETE_TRANSITIONS',
             payload: { transitionIds: [transition.id] },
@@ -598,7 +587,7 @@ export const createHostUI = (
     if (transition.kind === 'on') {
       wrap.append(
         field(
-          'Événement',
+          'Event',
           input(transition.event ?? '', value =>
             send({
               type: 'UPDATE_TRANSITION',
@@ -629,11 +618,11 @@ export const createHostUI = (
     );
     const targetOptions = transition.targetId
       ? targets
-      : [{ value: '', label: '— cible requise —', disabled: true }, ...targets];
+      : [{ value: '', label: '— target required —', disabled: true }, ...targets];
 
     wrap.append(
       field(
-        'Cible',
+        'Target',
         select(transition.targetId ?? '', targetOptions, value => {
           if (!value) return;
           send({
@@ -646,7 +635,7 @@ export const createHostUI = (
 
     wrap.append(
       field(
-        'Gardes (virgules)',
+        'Guards (comma-separated)',
         input(
           transition.guards
             .map(guard =>
@@ -667,7 +656,7 @@ export const createHostUI = (
 
     wrap.append(
       field(
-        'Actions (virgules)',
+        'Actions (comma-separated)',
         input(transition.actions.join(', '), value =>
           send({
             type: 'UPDATE_TRANSITION',
@@ -690,8 +679,8 @@ export const createHostUI = (
     );
     wrap.append(
       sectionHeader(
-        'Nouvel événement',
-        deleteIconButton('Supprimer cette transition', () => cancelDraft()),
+        'New event',
+        deleteIconButton('Delete this transition', () => cancelDraft()),
       ),
     );
 
@@ -711,7 +700,7 @@ export const createHostUI = (
       el(
         'p',
         'mb-2 text-xs leading-relaxed text-slate-400',
-        'Transition créée. Nommez l’événement qui la déclenche.',
+        'Transition created. Name the event that triggers it.',
       ),
     );
 
@@ -723,11 +712,11 @@ export const createHostUI = (
 
     const actions = el('div', 'mt-2 flex justify-end gap-2');
     const cancel = button(
-      'Annuler',
+      'Cancel',
       'rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-400 transition hover:bg-slate-800 hover:text-slate-100',
     );
     const confirm = button(
-      'Créer',
+      'Create',
       'rounded-lg border border-blue-500/30 bg-blue-500/20 px-2.5 py-1.5 text-xs font-medium text-blue-200 transition hover:bg-blue-500/30',
     );
 
@@ -771,7 +760,7 @@ export const createHostUI = (
       el(
         'p',
         'mt-2 font-mono text-[10px] text-slate-500',
-        'Entrée pour valider · Échap pour annuler',
+        'Enter to confirm · Esc to cancel',
       ),
     );
 
@@ -803,7 +792,7 @@ export const createHostUI = (
         el(
           'div',
           'rounded-xl border border-dashed border-slate-800 p-4 text-center text-xs leading-relaxed text-slate-500',
-          'Sélectionnez un état ou une transition. Double-cliquez un état composé pour entrer dedans.',
+          'Select a state or a transition. Double-click a compound state to enter it.',
         ),
       );
     }
@@ -815,7 +804,7 @@ export const createHostUI = (
         el(
           'div',
           'rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-2 font-mono text-[11px] text-emerald-400',
-          'Aucun diagnostic.',
+          'No diagnostics.',
         ),
       );
     } else {
@@ -880,9 +869,7 @@ export const createHostUI = (
             : 'max-w-[180px] cursor-not-allowed truncate rounded-full border border-slate-700/60 bg-slate-800/50 px-3 py-1.5 font-mono text-[11px] font-medium text-slate-500 opacity-60',
         );
         eventButton.disabled = !isPossible;
-        eventButton.title = isPossible
-          ? `Envoyer ${event}`
-          : `${event} — indisponible`;
+        eventButton.title = isPossible ? `Send ${event}` : `${event} — unavailable`;
         if (isPossible) {
           eventButton.addEventListener('click', () =>
             send({ type: 'SIMULATION_SEND', payload: { event } }),
@@ -923,7 +910,7 @@ export const createHostUI = (
         el(
           'p',
           'text-xs leading-relaxed text-slate-500',
-          'Lancez la simulation avec le bouton ▶ de la barre d’outils.',
+          'Start the simulation with the ▶ button in the toolbar.',
         ),
       );
     }
@@ -943,7 +930,7 @@ export const createHostUI = (
         el(
           'div',
           'mb-2 font-mono text-[11px] leading-relaxed text-slate-400',
-          `Actif : ${snapshot.activePaths.join(', ') || '/'}`,
+          `Active: ${snapshot.activePaths.join(', ') || '/'}`,
         ),
       );
 

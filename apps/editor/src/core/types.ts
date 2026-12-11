@@ -47,7 +47,7 @@ export const graphTransition = type(({ array, optional, use }) => ({
   id: 'string',
   sourceId: 'string',
   targetId: optional('string'),
-  /** Chemin brut si la cible n'a pas pu être résolue. */
+  /** Raw path when the target could not be resolved. */
   targetPath: optional('string'),
   kind: use(transitionKind),
   event: optional('string'),
@@ -147,7 +147,7 @@ export const diagnostic = type(({ optional, litterals }) => ({
 export type Diagnostic = inferT<typeof diagnostic>;
 
 export const editorContext = type(({ array, use }) => ({
-  /** Incrémenté à chaque commit du document. */
+  /** Incremented on each document commit. */
   revision: 'number',
   document: use(document),
   selection: use(selection),
@@ -243,7 +243,7 @@ export type RoutedEdge = {
   label: { x: number; y: number; width: number; height: number };
   sourcePort: Port;
   targetPort: Port;
-  /** Arête d'entrée inter-niveaux, dessinée depuis le haut du conteneur. */
+  /** Inter-level entry edge, drawn from the top of the container. */
   boundary?: 'incoming';
 };
 
