@@ -17,53 +17,101 @@ import type {
 import { fitView, screenToWorld, zoomAtPoint } from '../core/viewport';
 import { theme as defaultTheme } from './theme';
 
+/**
+ * Minimal editor service contract consumed by the canvas view.
+ *
+ * The view only needs read access to the machine state, a subscription
+ * channel, and a way to dispatch events.
+ *
+ * @see -- type {@linkcode EditorContext}
+ */
 export type EditorService = {
+  /** Current machine snapshot holding the editor context. */
   state: { context: EditorContext; value: unknown };
+  /** Starts the underlying machine. */
   start: () => void;
+  /**
+   * Registers a listener notified on every machine transition.
+   */
   subscribe: (listener: (state: { context: EditorContext }) => void) => {
     unsubscribe: () => void;
     close?: () => void;
   };
+  /** Dispatches an event into the machine. */
   send: (event: any) => any;
 };
 
+/** Radius of a port handle when drawn in its emphasised state. */
 const HANDLE_RADIUS = 6;
+/** Base padding between the layout bounds and the container frame. */
 const FRAME_PADDING = 44;
+/** Minimum padding kept between the frame and inner content. */
 const MIN_FRAME_PADDING = 25;
+/** Radius of the circular "add" and "delete" action buttons. */
 const ACTION_RADIUS = 10;
-// Fit leaves at least this much breathing room around the container.
+/** Margin kept around the frame when fitting the viewport. */
 const FIT_MARGIN = 15;
-// Space reserved above the dashed border for the parent label when fitting.
+/** Vertical space reserved above the frame for the parent label when fitting. */
 const LABEL_FIT_HEIGHT = 59;
-// Keep the tip slightly outside the node border so it does not overlap the
-// state, while staying close enough to look attached to the port.
+/** Gap between the last routed point and the arrow tip. */
 const EDGE_ARROW_GAP = 4;
 
+/**
+ * Arrowhead queued during edge rendering.
+ *
+ * @see -- type {@linkcode Position}
+ */
 type EdgeArrow = { from: Position; to: Position; color: string };
 
+/** Badge category drawn on cards and on the container frame. */
 type BadgeKind = keyof EditorTheme['badge'];
 
+/**
+ * Colour palette used to draw a single badge.
+ *
+ * @see -- type {@linkcode EditorTheme}
+ */
 type BadgePalette = EditorTheme['badge'][BadgeKind];
 
+/** Interactive action discovered under the pointer. */
 type CanvasAction =
   | { type: 'add-child'; stateId: string }
   | { type: 'delete-state'; stateId: string }
   | { type: 'delete-transition'; transitionId: string };
 
+/** Ordered badge categories rendered left to right. */
 const BADGE_KINDS: BadgeKind[] = ['states', 'events', 'activities'];
 
+/** Palette applied to a badge whose count is zero. */
 const MUTED_BADGE: BadgePalette = {
   background: 'rgba(30, 41, 59, 0.55)',
   border: 'rgba(71, 85, 105, 0.45)',
   text: '#64748b',
 };
 
+/**
+ * Returns the singular or plural noun for a badge kind.
+ *
+ * @param kind - Badge category of type {@linkcode BadgeKind}.
+ * @param count - Number of items represented by the badge.
+ *
+ * @returns The matching noun, singular when `count` is 1.
+ */
 const badgeLabel = (kind: BadgeKind, count: number): string => {
   if (kind === 'states') return count === 1 ? 'state' : 'states';
   if (kind === 'events') return count === 1 ? 'event' : 'events';
   return count === 1 ? 'activity' : 'activities';
 };
 
+/**
+ * Computes the shortest distance between a point and a line segment.
+ *
+ * @param point - Point to measure from of type {@linkcode Position}.
+ * @param a - First segment endpoint of type {@linkcode Position}.
+ * @param b - Second segment endpoint of type {@linkcode Position}.
+ *
+ * @returns The distance in world units.
+ */
 const distanceToSegment = (point: Position, a: Position, b: Position): number => {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -77,12 +125,28 @@ const distanceToSegment = (point: Position, a: Position, b: Position): number =>
   return Math.hypot(point.x - (a.x + t * dx), point.y - (a.y + t * dy));
 };
 
+/**
+ * Tells whether a point lies inside a rectangle (borders included).
+ *
+ * @param point - Point to test of type {@linkcode Position}.
+ * @param rect - Rectangle to test against of type {@linkcode Rect}.
+ *
+ * @returns `true` when the point is within the rectangle.
+ */
 const pointInRect = (point: Position, rect: Rect): boolean =>
   point.x >= rect.x &&
   point.x <= rect.x + rect.width &&
   point.y >= rect.y &&
   point.y <= rect.y + rect.height;
 
+/**
+ * Returns the midpoint of one side of a rectangle.
+ *
+ * @param rect - Source rectangle of type {@linkcode Rect}.
+ * @param side - Side to anchor on.
+ *
+ * @returns The anchor point of type {@linkcode Position}.
+ */
 const anchor = (rect: Rect, side: 'left' | 'right' | 'top' | 'bottom') => {
   switch (side) {
     case 'left':
@@ -96,11 +160,26 @@ const anchor = (rect: Rect, side: 'left' | 'right' | 'top' | 'bottom') => {
   }
 };
 
+/**
+ * Begins a rounded-rectangle path on the canvas context.
+ *
+ * @param ctx - Canvas 2D context of type {@linkcode CanvasRenderingContext2D}.
+ * @param rect - Rectangle to trace of type {@linkcode Rect}.
+ * @param radius - Corner radius in world units.
+ */
 const roundedRect = (ctx: CanvasRenderingContext2D, rect: Rect, radius: number) => {
   ctx.beginPath();
   ctx.roundRect(rect.x, rect.y, rect.width, rect.height, radius);
 };
 
+/**
+ * Grows a rectangle by the same amount on every side.
+ *
+ * @param rect - Rectangle to inflate of type {@linkcode Rect}.
+ * @param amount - Padding added on each side.
+ *
+ * @returns The inflated rectangle of type {@linkcode Rect}.
+ */
 const inflateRect = (rect: Rect, amount: number): Rect => ({
   x: rect.x - amount,
   y: rect.y - amount,
@@ -108,6 +187,14 @@ const inflateRect = (rect: Rect, amount: number): Rect => ({
   height: rect.height + amount * 2,
 });
 
+/**
+ * Returns the smallest rectangle enclosing two rectangles.
+ *
+ * @param a - First rectangle of type {@linkcode Rect}.
+ * @param b - Second rectangle of type {@linkcode Rect}.
+ *
+ * @returns The union rectangle of type {@linkcode Rect}.
+ */
 const unionRect = (a: Rect, b: Rect): Rect => {
   const x = Math.min(a.x, b.x);
   const y = Math.min(a.y, b.y);
@@ -119,6 +206,13 @@ const unionRect = (a: Rect, b: Rect): Rect => {
   };
 };
 
+/**
+ * Strokes a straight line between two points.
+ *
+ * @param ctx - Canvas 2D context of type {@linkcode CanvasRenderingContext2D}.
+ * @param a - Start point of type {@linkcode Position}.
+ * @param b - End point of type {@linkcode Position}.
+ */
 const line = (ctx: CanvasRenderingContext2D, a: Position, b: Position) => {
   ctx.beginPath();
   ctx.moveTo(a.x, a.y);
@@ -126,6 +220,15 @@ const line = (ctx: CanvasRenderingContext2D, a: Position, b: Position) => {
   ctx.stroke();
 };
 
+/**
+ * Draws a filled triangular arrowhead pointing from `from` toward `to`.
+ *
+ * @param ctx - Canvas 2D context of type {@linkcode CanvasRenderingContext2D}.
+ * @param from - Point the arrow comes from of type {@linkcode Position}.
+ * @param to - Point the arrow tip lands on of type {@linkcode Position}.
+ * @param color - Fill colour of the arrowhead.
+ * @param size - Length of the arrowhead in world units.
+ */
 const arrowHead = (
   ctx: CanvasRenderingContext2D,
   from: Position,
@@ -149,6 +252,16 @@ const arrowHead = (
   ctx.fill();
 };
 
+/**
+ * Pulls the final routed point back toward the previous one so the stroke
+ * stops short of the arrow tip.
+ *
+ * @param points - Polyline points of type {@linkcode Position}.
+ * @param gap - Distance to trim from the end.
+ *
+ * @returns A new point list of type {@linkcode Position} with the last point
+ *   shortened, or the original list when it cannot be trimmed.
+ */
 const trimEnd = (points: Position[], gap: number): Position[] => {
   if (points.length < 2) return points;
 
@@ -166,6 +279,13 @@ const trimEnd = (points: Position[], gap: number): Position[] => {
   ];
 };
 
+/**
+ * Strokes a polyline while rounding its intermediate corners.
+ *
+ * @param ctx - Canvas 2D context of type {@linkcode CanvasRenderingContext2D}.
+ * @param points - Polyline points of type {@linkcode Position}.
+ * @param radius - Maximum corner rounding radius.
+ */
 const strokeRoundedPolyline = (
   ctx: CanvasRenderingContext2D,
   points: Position[],
@@ -206,6 +326,16 @@ const strokeRoundedPolyline = (
   ctx.stroke();
 };
 
+/**
+ * Truncates text with an ellipsis so it fits within `maxWidth`.
+ *
+ * @param ctx - Canvas 2D context used to measure text of type
+ *   {@linkcode CanvasRenderingContext2D}.
+ * @param text - Text to fit.
+ * @param maxWidth - Maximum allowed width in pixels.
+ *
+ * @returns The original text when it fits, otherwise an ellipsised version.
+ */
 const fitText = (
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -220,6 +350,15 @@ const fitText = (
   return `${out}…`;
 };
 
+/**
+ * Draws the glyph that illustrates a badge category.
+ *
+ * @param ctx - Canvas 2D context of type {@linkcode CanvasRenderingContext2D}.
+ * @param kind - Badge category of type {@linkcode BadgeKind}.
+ * @param x - Horizontal origin of the glyph.
+ * @param y - Vertical centre of the glyph.
+ * @param color - Stroke and fill colour of the glyph.
+ */
 const drawBadgeIcon = (
   ctx: CanvasRenderingContext2D,
   kind: BadgeKind,
@@ -270,6 +409,24 @@ const drawBadgeIcon = (
   ctx.restore();
 };
 
+/**
+ * Draws a pill-shaped count badge with its category icon.
+ *
+ * @param ctx - Canvas 2D context of type {@linkcode CanvasRenderingContext2D}.
+ * @param options - Badge layout and styling options.
+ * @param options.x - Left edge of the badge.
+ * @param options.y - Top edge of the badge.
+ * @param options.kind - Badge category of type {@linkcode BadgeKind}.
+ * @param options.count - Value shown in the badge.
+ * @param options.palette - Colour palette of type {@linkcode BadgePalette}.
+ * @param options.family - Font family used for the count.
+ * @param options.height - Badge height, defaults to 18.
+ * @param options.fontSize - Count font size, defaults to 9.
+ * @param options.padding - Horizontal padding, defaults to 7.
+ * @param options.label - Whether to append the category noun to the count.
+ *
+ * @returns The rendered width of the badge in world units.
+ */
 const drawBadge = (
   ctx: CanvasRenderingContext2D,
   options: {
@@ -327,6 +484,15 @@ const drawBadge = (
   return width;
 };
 
+/**
+ * Draws a circular "add" or "delete" action button.
+ *
+ * @param ctx - Canvas 2D context of type {@linkcode CanvasRenderingContext2D}.
+ * @param center - Centre of the button of type {@linkcode Position}.
+ * @param kind - Which glyph to draw.
+ * @param hoverProgress - Hover amount in the range `0..1`.
+ * @param theme - Editor theme of type {@linkcode EditorTheme}.
+ */
 const drawCircleAction = (
   ctx: CanvasRenderingContext2D,
   center: Position,
@@ -379,7 +545,7 @@ const drawCircleAction = (
 
 /**
  * Draws a small, subtle "double-click to enter" affordance on container cards:
- * a translucent plate with a chevron icon rendered at 20% opacity.
+ * a translucent plate with a chevron icon rendered at 10% opacity.
  */
 const drawEnterHint = (
   ctx: CanvasRenderingContext2D,
@@ -398,8 +564,8 @@ const drawEnterHint = (
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Icon at 20% opacity to signal "double-click to enter".
-  ctx.globalAlpha = 0.2;
+  // Icon at 15% opacity to signal "double-click to enter".
+  ctx.globalAlpha = 0.15;
   ctx.strokeStyle = theme.node.text;
   ctx.lineWidth = 1.4;
   ctx.lineCap = 'round';
@@ -414,47 +580,96 @@ const drawEnterHint = (
 };
 
 export class CanvasView {
+  /** Host canvas element this view paints into. */
   private readonly canvas: HTMLCanvasElement;
+  /** Cached 2D rendering context of the canvas. */
   private readonly ctx: CanvasRenderingContext2D;
+  /** Editor service used to read state and dispatch events. */
   private readonly service: EditorService;
+  /** Theme describing colours, fonts, and metrics. */
   private readonly theme: EditorTheme;
+  /** Subscription to machine state updates. */
   private readonly subscription: { unsubscribe: () => void };
+  /** Observer tracking the size of the canvas container. */
   private readonly resizeObserver: ResizeObserver;
 
+  /** Latest editor context mirrored from the machine. */
   private context: EditorContext;
+  /** Layout of the currently focused container. */
   private layout: LayoutResult;
+  /** Routed edges of the currently focused container, keyed by transition id. */
   private routes: Map<string, RoutedEdge>;
+  /** Logical canvas width in CSS pixels. */
   private cssWidth = 1;
+  /** Logical canvas height in CSS pixels. */
   private cssHeight = 1;
+  /** Focus id observed on the previous state update. */
   private lastFocusId: string;
+  /** Id of the state currently under the pointer, if any. */
   private hoveredStateId?: string;
+  /** Id of the transition currently under the pointer, if any. */
   private hoveredTransitionId?: string;
+  /** Ids of states highlighted during simulation playback. */
   private simulationStates = new Set<string>();
+  /** Ids of transitions highlighted during simulation playback. */
   private simulationTransitions = new Set<string>();
+  /** Groups of overlapping edge-label transition ids. */
   private labelGroups: string[][] = [];
+  /** Maps a transition id to the index of its label group. */
   private labelGroupByTransition = new Map<string, number>();
+  /** Index of the label group whose tooltip is open, if any. */
   private activeLabelGroup?: number;
+  /** Floating tooltip listing a label group's events. */
   private tooltip?: HTMLDivElement;
+  /** Bounds of the current container frame, once drawn. */
   private frameRect?: Rect;
+  /** Hit area and focus id of the container's floating label. */
   private frameLabel?: { rect: Rect; stateId: string };
+  /** Whether the pointer currently rests on the container label. */
   private hoveredLabel = false;
+  /** Current spring progress of the container-label underline. */
   private underlineProgress = 0;
+  /** Current velocity of the container-label underline spring. */
   private underlineVelocity = 0;
+  /** Target value of the container-label underline spring. */
   private underlineTarget = 0;
+  /** Pending animation frame of the underline spring, if running. */
   private underlineFrame?: number;
+  /** Timestamp of the previous underline spring step. */
   private underlineLastTime = 0;
+  /** Key of the action currently under the pointer, if any. */
   private hoveredActionKey?: string;
+  /** Per-state hover progress of the "add" action. */
   private readonly addHoverProgress = new Map<string, number>();
+  /** Pending animation frame of the "add" hover loop, if running. */
   private addHoverFrame?: number;
+  /** Timestamp of the previous "add" hover step. */
   private addHoverLastTime = 0;
+  /** Floating hint attached to the "add" action. */
   private actionHint?: HTMLDivElement;
+  /** Pending timeout that reveals the action hint. */
   private actionHintTimeout?: number;
+  /** Screen anchor where the action hint should appear. */
   private actionHintAnchor?: { clientX: number; clientY: number };
+  /** Arrowheads queued while drawing edges. */
   private arrowHeads: EdgeArrow[] = [];
+  /** Screen positions of the "add child" buttons, keyed by state id. */
   private readonly addButtons = new Map<string, Position>();
+  /** Screen positions of the state delete buttons, keyed by state id. */
   private readonly stateDeleteButtons = new Map<string, Position>();
+  /** Screen positions of the transition delete buttons, keyed by transition id. */
   private readonly transitionDeleteButtons = new Map<string, Position>();
 
+  /**
+   * Creates a canvas view and binds it to an editor service.
+   *
+   * @param canvas - Canvas element to paint into of type {@linkcode HTMLCanvasElement}.
+   * @param service - Editor service of type {@linkcode EditorService}.
+   * @param theme - Editor theme of type {@linkcode EditorTheme}, defaults to the
+   *   built-in theme.
+   *
+   * @throws When the canvas cannot provide a 2D context.
+   */
   constructor(
     canvas: HTMLCanvasElement,
     service: EditorService,
@@ -488,6 +703,12 @@ export class CanvasView {
     this.render();
   }
 
+  /**
+   * Handles a machine state change: refreshes the mirrored context and either
+   * refits the view (when focus changed) or repaints.
+   *
+   * @param context - Fresh editor context of type {@linkcode EditorContext}.
+   */
   private onState(context: EditorContext) {
     const focusChanged = context.focusId !== this.lastFocusId;
     this.lastFocusId = context.focusId;
@@ -504,6 +725,11 @@ export class CanvasView {
     this.render();
   }
 
+  /**
+   * Dispatches an event through the editor service.
+   *
+   * @param event - Event payload forwarded unchanged.
+   */
   private send(event: any) {
     this.service.send(event);
   }
@@ -587,6 +813,7 @@ export class CanvasView {
     this.addHoverFrame = requestAnimationFrame(step);
   }
 
+  /** Registers every DOM event listener used by the view. */
   private attach() {
     this.canvas.addEventListener('pointerdown', this.onPointerDown);
     this.canvas.addEventListener('pointermove', this.onPointerMove);
@@ -598,6 +825,7 @@ export class CanvasView {
     this.canvas.addEventListener('keydown', this.onKeyDown);
   }
 
+  /** Removes every DOM event listener registered by the view. */
   private detach() {
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);
     this.canvas.removeEventListener('pointermove', this.onPointerMove);
@@ -609,11 +837,24 @@ export class CanvasView {
     this.canvas.removeEventListener('keydown', this.onKeyDown);
   }
 
+  /**
+   * Reads the canvas position and size in client coordinates.
+   *
+   * @returns The canvas bounding rectangle of type {@linkcode Rect}.
+   */
   private canvasRect(): Rect {
     const rect = this.canvas.getBoundingClientRect();
     return { x: rect.left, y: rect.top, width: rect.width, height: rect.height };
   }
 
+  /**
+   * Converts a pointer event's client position into world coordinates.
+   *
+   * @param event - Pointer event carrying the client position of type
+   *   {@linkcode PointerEvent}.
+   *
+   * @returns The point in world space of type {@linkcode Position}.
+   */
   private worldPoint(event: PointerEvent): Position {
     return screenToWorld(
       { x: event.clientX, y: event.clientY },
@@ -622,10 +863,22 @@ export class CanvasView {
     );
   }
 
+  /**
+   * Lists the states rendered inside the currently focused container.
+   *
+   * @returns The visible states of type {@linkcode GraphState}.
+   */
   private visibleStates(): GraphState[] {
     return childrenOf(this.context.document, this.context.focusId);
   }
 
+  /**
+   * Finds the topmost visible state whose rectangle contains a point.
+   *
+   * @param point - World point to test of type {@linkcode Position}.
+   *
+   * @returns The hit state of type {@linkcode GraphState}, or `undefined`.
+   */
   private nodeAt(point: Position): GraphState | undefined {
     const states = this.visibleStates();
     for (let index = states.length - 1; index >= 0; index--) {
@@ -636,6 +889,14 @@ export class CanvasView {
     return undefined;
   }
 
+  /**
+   * Finds the port handle nearest to a point, within the hit radius.
+   *
+   * @param point - World point to test of type {@linkcode Position}.
+   *
+   * @returns The owning state id and hit port of type {@linkcode Port}, or
+   *   `undefined`.
+   */
   private handleAt(point: Position): { stateId: string; port: Port } | undefined {
     const ports: Port[] = ['top', 'right', 'bottom', 'left'];
     for (const state of this.visibleStates()) {
@@ -651,6 +912,13 @@ export class CanvasView {
     return undefined;
   }
 
+  /**
+   * Finds the edge label under a point.
+   *
+   * @param point - World point to test of type {@linkcode Position}.
+   *
+   * @returns The transition id and optional label-group index, or `undefined`.
+   */
   private labelAt(
     point: Position,
   ): { transitionId: string; group?: number } | undefined {
@@ -669,6 +937,13 @@ export class CanvasView {
     return undefined;
   }
 
+  /**
+   * Finds the routed edge nearest to a point within a zoom-adjusted threshold.
+   *
+   * @param point - World point to test of type {@linkcode Position}.
+   *
+   * @returns The hit transition id, or `undefined`.
+   */
   private edgeAt(point: Position): string | undefined {
     const threshold = 10 / this.context.viewport.zoom;
     for (const route of this.routes.values()) {
@@ -684,6 +959,14 @@ export class CanvasView {
     return undefined;
   }
 
+  /**
+   * Finds the interactive action button under a point.
+   *
+   * @param point - World point to test of type {@linkcode Position}.
+   *
+   * @returns The hit action of type {@linkcode CanvasAction}, or `undefined`
+   *   (always `undefined` while in simulation mode).
+   */
   private actionAt(point: Position): CanvasAction | undefined {
     if (this.service.state.value === 'simulation') return undefined;
 
@@ -705,12 +988,24 @@ export class CanvasView {
     return undefined;
   }
 
+  /**
+   * Builds the stable hover key for an action.
+   *
+   * @param action - Action of type {@linkcode CanvasAction}.
+   *
+   * @returns The `type:id` hover key.
+   */
   private actionKey(action: CanvasAction): string {
     if (action.type === 'add-child') return `add-child:${action.stateId}`;
     if (action.type === 'delete-state') return `delete-state:${action.stateId}`;
     return `delete-transition:${action.transitionId}`;
   }
 
+  /**
+   * Creates a child state under a container and focuses then selects it.
+   *
+   * @param parentId - Id of the parent container state.
+   */
   private addChild(parentId: string) {
     const parent = stateById(this.context.document, parentId);
     if (!parent) return;
@@ -721,6 +1016,12 @@ export class CanvasView {
     this.send({ type: 'SELECT', payload: { stateIds: [child.id] } });
   }
 
+  /**
+   * Handles primary-button presses: selects, starts a connection, or begins
+   * panning depending on what lies under the pointer.
+   *
+   * @param event - Pointer event of type {@linkcode PointerEvent}.
+   */
   private onPointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return;
     this.canvas.focus();
@@ -805,6 +1106,12 @@ export class CanvasView {
     this.send({ type: 'START_PAN', payload: { point } });
   };
 
+  /**
+   * Tracks the pointer: drives active connections and pans, and updates hover
+   * state, cursor, and the action hint.
+   *
+   * @param event - Pointer event of type {@linkcode PointerEvent}.
+   */
   private onPointerMove = (event: PointerEvent) => {
     const point = this.worldPoint(event);
 
@@ -876,10 +1183,16 @@ export class CanvasView {
     }
   };
 
+  /** Hides the action hint when the pointer leaves the canvas. */
   private onPointerLeave = () => {
     this.hideActionHint();
   };
 
+  /**
+   * Ends an active connection or pan gesture and releases pointer capture.
+   *
+   * @param event - Pointer event of type {@linkcode PointerEvent}.
+   */
   private onPointerUp = (event: PointerEvent) => {
     if (this.canvas.hasPointerCapture(event.pointerId)) {
       this.canvas.releasePointerCapture(event.pointerId);
@@ -892,6 +1205,11 @@ export class CanvasView {
     }
   };
 
+  /**
+   * Enters the container under a double-clicked pointer.
+   *
+   * @param event - Mouse event of type {@linkcode MouseEvent}.
+   */
   private onDoubleClick = (event: MouseEvent) => {
     const rect = this.canvas.getBoundingClientRect();
     const point = screenToWorld(
@@ -905,6 +1223,11 @@ export class CanvasView {
     }
   };
 
+  /**
+   * Zooms the viewport around the pointer wheel position.
+   *
+   * @param event - Wheel event of type {@linkcode WheelEvent}.
+   */
   private onWheel = (event: WheelEvent) => {
     event.preventDefault();
     this.hideLabelTooltip();
@@ -920,6 +1243,11 @@ export class CanvasView {
     this.send({ type: 'SET_VIEWPORT', payload: viewport });
   };
 
+  /**
+   * Handles editor shortcuts: cancel, undo/redo, and delete.
+   *
+   * @param event - Keyboard event of type {@linkcode KeyboardEvent}.
+   */
   private onKeyDown = (event: KeyboardEvent) => {
     const meta = event.metaKey || event.ctrlKey;
 
@@ -948,6 +1276,7 @@ export class CanvasView {
     }
   };
 
+  /** Resizes the backing store to match the container at the device pixel ratio. */
   private resize() {
     const parent = this.canvas.parentElement;
     const width = Math.max(1, parent?.clientWidth ?? this.canvas.clientWidth);
@@ -989,6 +1318,11 @@ export class CanvasView {
     return frame;
   }
 
+  /**
+   * Refits the viewport around the current container.
+   *
+   * Recomputes layout and routes, then dispatches the fitted viewport.
+   */
   fitView() {
     this.layout = computeLayout(this.context.document, this.context.focusId);
     this.routes = routeEdges(
@@ -1013,12 +1347,19 @@ export class CanvasView {
     this.send({ type: 'SET_VIEWPORT', payload: viewport });
   }
 
+  /**
+   * Updates the simulation highlight sets and repaints.
+   *
+   * @param states - Ids of the states to highlight.
+   * @param transitions - Ids of the transitions to highlight.
+   */
   setSimulation(states: string[], transitions: string[]) {
     this.simulationStates = new Set(states);
     this.simulationTransitions = new Set(transitions);
     this.render();
   }
 
+  /** Repaints the whole scene from the current context. */
   render() {
     const { ctx, theme, context } = this;
     const width = this.cssWidth;
@@ -1070,6 +1411,12 @@ export class CanvasView {
     }
   }
 
+  /**
+   * Rebuilds the groups of overlapping edge labels.
+   *
+   * Labels whose rectangles intersect are grouped so they can be collapsed
+   * into a single primary label with a shared tooltip.
+   */
   private computeLabelGroups() {
     const routes = [...this.routes.values()];
     const visited = new Set<string>();
@@ -1132,6 +1479,7 @@ export class CanvasView {
     }
   }
 
+  /** Draws the background grid in screen space. */
   private drawGrid() {
     const { ctx, theme, context } = this;
     const spacing = theme.grid.size * context.viewport.zoom;
@@ -1162,6 +1510,10 @@ export class CanvasView {
     ctx.restore();
   }
 
+  /**
+   * Draws the dashed container frame, the floating focus label, and its
+   * animated underline.
+   */
   private drawContainerFrame() {
     const { ctx, theme, context } = this;
 
@@ -1229,6 +1581,7 @@ export class CanvasView {
     ctx.restore();
   }
 
+  /** Draws the count badges floating on the container frame. */
   private drawFrameBadges() {
     const { ctx, theme, context, frameRect } = this;
     if (!frameRect) return;
@@ -1258,6 +1611,7 @@ export class CanvasView {
     }
   }
 
+  /** Draws the curved initial-state markers for entry states. */
   private drawInitial() {
     const { ctx, layout, theme } = this;
     if (layout.initials.length === 0) return;
@@ -1291,12 +1645,20 @@ export class CanvasView {
     }
   }
 
+  /**
+   * Returns the display text for an edge label.
+   *
+   * @param transition - Transition to describe of type {@linkcode GraphTransition}.
+   *
+   * @returns The event name, `after <delay>`, or `always`.
+   */
   private edgeLabelText(transition: GraphTransition): string {
     if (transition.kind === 'on') return transition.event ?? 'EVENT';
     if (transition.kind === 'after') return `after ${transition.delay ?? 'DELAY'}`;
     return 'always';
   }
 
+  /** Strokes every routed edge and queues its arrowhead. */
   private drawEdgePaths() {
     const { ctx, theme, context, routes } = this;
     const documents = context.document;
@@ -1342,6 +1704,7 @@ export class CanvasView {
     }
   }
 
+  /** Draws the arrowheads queued while stroking edges. */
   private drawArrowHeads() {
     const { ctx } = this;
     for (const arrow of this.arrowHeads) {
@@ -1349,6 +1712,10 @@ export class CanvasView {
     }
   }
 
+  /**
+   * Draws the edge labels, painting grouped or active labels last so they sit
+   * above the rest.
+   */
   private drawEdgeLabels() {
     const { context } = this;
     const selected = new Set(context.selection.transitionIds);
@@ -1407,6 +1774,20 @@ export class CanvasView {
     }
   }
 
+  /**
+   * Draws a single edge label pill and, when selected, its delete action.
+   *
+   * @param route - Routed edge carrying the label rectangle of type
+   *   {@linkcode RoutedEdge}.
+   * @param transition - Transition powering the label of type
+   *   {@linkcode GraphTransition}.
+   * @param color - Border colour of the pill.
+   * @param groupSize - Number of labels in the group, defaults to 1.
+   * @param activeGroup - Whether the group's tooltip is open, defaults to
+   *   `false`.
+   * @param isSelected - Whether the transition is selected, defaults to
+   *   `false`.
+   */
   private drawEdgeLabel(
     route: RoutedEdge,
     transition: GraphTransition,
@@ -1459,6 +1840,7 @@ export class CanvasView {
     ctx.restore();
   }
 
+  /** Draws every visible state card together with its badges and actions. */
   private drawNodes() {
     const { ctx, theme, context, layout } = this;
     const selected = new Set(context.selection.stateIds);
@@ -1591,6 +1973,7 @@ export class CanvasView {
     }
   }
 
+  /** Draws the dashed preview line while a connection is being dragged. */
   private drawConnectionPreview() {
     const { ctx, theme, context, layout } = this;
     const interaction = context.interaction;
@@ -1630,6 +2013,7 @@ export class CanvasView {
     ctx.restore();
   }
 
+  /** Draws the banner shown while connecting, in screen space. */
   private drawConnectingHint() {
     const { ctx, theme } = this;
     const text = 'Release on a state to create the transition';
@@ -1669,6 +2053,14 @@ export class CanvasView {
     }, 1500);
   }
 
+  /**
+   * Shows the action hint near a screen anchor, creating and sliding it in the
+   * first time it is revealed.
+   *
+   * @param text - Hint text to display.
+   * @param clientX - Pointer x in client coordinates.
+   * @param clientY - Pointer y in client coordinates.
+   */
   private showActionHint(text: string, clientX: number, clientY: number) {
     const parent = this.canvas.parentElement;
     if (!parent) return;
@@ -1720,6 +2112,7 @@ export class CanvasView {
     this.canvas.setAttribute('aria-describedby', 'canvas-action-hint');
   }
 
+  /** Cancels the pending hint timer and hides the action hint. */
   private hideActionHint() {
     if (this.actionHintTimeout !== undefined) {
       window.clearTimeout(this.actionHintTimeout);
@@ -1732,6 +2125,13 @@ export class CanvasView {
     }
   }
 
+  /**
+   * Builds and shows the event tooltip for a label group.
+   *
+   * @param groupIndex - Index into the label groups.
+   * @param clientX - Pointer x in client coordinates.
+   * @param clientY - Pointer y in client coordinates.
+   */
   private showLabelTooltip(groupIndex: number, clientX: number, clientY: number) {
     const group = this.labelGroups[groupIndex];
     const parent = this.canvas.parentElement;
@@ -1775,6 +2175,7 @@ export class CanvasView {
     this.tooltip.hidden = false;
   }
 
+  /** Hides the label tooltip and clears the active group. */
   private hideLabelTooltip() {
     const hadActive = this.activeLabelGroup !== undefined;
     this.activeLabelGroup = undefined;
@@ -1782,6 +2183,11 @@ export class CanvasView {
     if (hadActive) this.render();
   }
 
+  /**
+   * Focuses a state, entering it when it is a container.
+   *
+   * @param stateId - Id of the state to focus.
+   */
   focusState(stateId: string) {
     const state = this.context.document.states.find(item => item.id === stateId);
     if (!state) return;
@@ -1791,6 +2197,7 @@ export class CanvasView {
     });
   }
 
+  /** Tears down subscriptions, observers, listeners, and floating DOM. */
   destroy() {
     this.subscription.unsubscribe();
     this.resizeObserver.disconnect();
