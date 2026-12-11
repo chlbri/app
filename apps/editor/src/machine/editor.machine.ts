@@ -239,12 +239,16 @@ export const machine = createMachine(
           updateState: commit({
             UPDATE_STATE: ({ context, payload: { stateId, patch } }) => {
               const current: MachineDocument = context.document;
+              // The whole machine is represented by the root state: its name is
+              // fixed and must never change.
+              const nextPatch = { ...patch };
+              if (stateId === ROOT_ID) delete nextPatch.name;
 
               return {
                 ...current,
                 states: current.states.map(state =>
                   state.id === stateId
-                    ? { ...state, ...patch, id: state.id }
+                    ? { ...state, ...nextPatch, id: state.id }
                     : state,
                 ),
               };

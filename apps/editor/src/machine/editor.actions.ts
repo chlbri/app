@@ -1,3 +1,4 @@
+import { ROOT_ID } from '../core/ids';
 import { focusPathOf } from '../core/paths';
 import type {
   EditorContext,
@@ -87,10 +88,15 @@ const updateState = (
   stateId: string,
   patch: Partial<GraphState>,
 ): Partial<EditorContext> => {
+  // The whole machine is represented by the root state: its name is fixed and
+  // must never change.
+  const nextPatch = { ...patch };
+  if (stateId === ROOT_ID) delete nextPatch.name;
+
   const document: MachineDocument = {
     ...context.document,
     states: context.document.states.map(state =>
-      state.id === stateId ? { ...state, ...patch, id: state.id } : state,
+      state.id === stateId ? { ...state, ...nextPatch, id: state.id } : state,
     ),
   };
   return withDocument(context, document);

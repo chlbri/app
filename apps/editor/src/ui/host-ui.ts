@@ -2,6 +2,7 @@ import type { Contract } from '@bemedev/app-contract';
 
 import type { CanvasView, EditorService } from '../canvas/CanvasView';
 import { createChildState } from '../core/factory';
+import { ROOT_ID } from '../core/ids';
 import { childrenOf, pathOf, stateById } from '../core/paths';
 import { toMachineConfig } from '../core/toConfig';
 import { toContract } from '../core/toContract';
@@ -440,15 +441,20 @@ export const createHostUI = (
             ),
       ),
     );
+    // The whole machine ("/") is represented by the root state. Its name is
+    // fixed and must never be edited from the inspector.
+    const isRoot = state.id === ROOT_ID;
     wrap.append(
       field(
         'Name',
-        input(state.name, value =>
-          send({
-            type: 'UPDATE_STATE',
-            payload: { stateId: state.id, patch: { name: value.trim() } },
-          }),
-        ),
+        isRoot
+          ? readonlyValue(service.state.context.document.meta.name)
+          : input(state.name, value =>
+              send({
+                type: 'UPDATE_STATE',
+                payload: { stateId: state.id, patch: { name: value.trim() } },
+              }),
+            ),
       ),
     );
 
