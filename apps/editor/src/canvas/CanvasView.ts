@@ -331,12 +331,17 @@ const drawCircleAction = (
   ctx: CanvasRenderingContext2D,
   center: Position,
   kind: 'add' | 'delete',
-  hovered: boolean,
+  hoverProgress: number,
   theme: EditorTheme,
 ) => {
+  const hovered = hoverProgress > 0.5;
+  // The "+" action grows to 110% on hover; the delete action keeps its size.
+  const scale = kind === 'add' ? 1 + 0.1 * hoverProgress : 1;
+  const radius = ACTION_RADIUS * scale;
+
   ctx.save();
   ctx.beginPath();
-  ctx.arc(center.x, center.y, ACTION_RADIUS, 0, Math.PI * 2);
+  ctx.arc(center.x, center.y, radius, 0, Math.PI * 2);
 
   if (kind === 'add') {
     ctx.fillStyle = hovered ? 'rgba(79, 140, 255, 0.28)' : '#161e2b';
@@ -355,19 +360,56 @@ const drawCircleAction = (
   ctx.lineCap = 'round';
   ctx.beginPath();
 
+  const arm = (kind === 'add' ? 3.6 : 3.2) * scale;
   if (kind === 'add') {
-    ctx.moveTo(center.x - 3.6, center.y);
-    ctx.lineTo(center.x + 3.6, center.y);
-    ctx.moveTo(center.x, center.y - 3.6);
-    ctx.lineTo(center.x, center.y + 3.6);
+    ctx.moveTo(center.x - arm, center.y);
+    ctx.lineTo(center.x + arm, center.y);
+    ctx.moveTo(center.x, center.y - arm);
+    ctx.lineTo(center.x, center.y + arm);
   } else {
-    ctx.moveTo(center.x - 3.2, center.y - 3.2);
-    ctx.lineTo(center.x + 3.2, center.y + 3.2);
-    ctx.moveTo(center.x + 3.2, center.y - 3.2);
-    ctx.lineTo(center.x - 3.2, center.y + 3.2);
+    ctx.moveTo(center.x - arm, center.y - arm);
+    ctx.lineTo(center.x + arm, center.y + arm);
+    ctx.moveTo(center.x + arm, center.y - arm);
+    ctx.lineTo(center.x - arm, center.y + arm);
   }
 
   ctx.stroke();
+  ctx.restore();
+};
+
+/**
+ * Draws a small, subtle "double-click to enter" affordance on container cards:
+ * a translucent plate with a chevron icon rendered at 20% opacity.
+ */
+const drawEnterHint = (
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  theme: EditorTheme,
+) => {
+  ctx.save();
+
+  // Little translucent plate.
+  roundedRect(ctx, { x, y, width: size, height: size }, 4);
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.06)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.12)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Icon at 20% opacity to signal "double-click to enter".
+  ctx.globalAlpha = 0.2;
+  ctx.strokeStyle = theme.node.text;
+  ctx.lineWidth = 1.4;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x + size * 0.4, y + size * 0.28);
+  ctx.lineTo(x + size * 0.64, y + size * 0.5);
+  ctx.lineTo(x + size * 0.4, y + size * 0.72);
+  ctx.stroke();
+
   ctx.restore();
 };
 
@@ -402,6 +444,12 @@ export class CanvasView {
   private underlineFrame?: number;
   private underlineLastTime = 0;
   private hoveredActionKey?: string;
+  private readonly addHoverProgress = new Map<string, number>();
+  private addHoverFrame?: number;
+  private addHoverLastTime = 0;
+  private actionHint?: HTMLDivElement;
+  private actionHintTimeout?: number;
+  private actionHintAnchor?: { clientX: number; clientY: number };
   private arrowHeads: EdgeArrow[] = [];
   private readonly addButtons = new Map<string, Position>();
   private readonly stateDeleteButtons = new Map<string, Position>();
@@ -447,6 +495,7 @@ export class CanvasView {
 
     if (focusChanged) {
       this.hideLabelTooltip();
+      this.hideActionHint();
       // Entering or leaving a container refits the new current container.
       this.fitView();
       return;
@@ -501,9 +550,47 @@ export class CanvasView {
     this.underlineFrame = requestAnimationFrame(step);
   }
 
+  /**
+   * Animates the hover scale of the "+" actions with an exponential ease-out.
+   *
+   * One shared frame loop steps every tracked action toward its target (1 when
+   * hovered, 0 otherwise) and renders until the values settle.
+   */
+  private animateAddHover() {
+    if (this.addHoverFrame !== undefined) return;
+
+    this.addHoverLastTime = performance.now();
+    const step = (now: number) => {
+      const dt = Math.min(0.05, (now - this.addHoverLastTime) / 1000);
+      this.addHoverLastTime = now;
+
+      let settled = true;
+      for (const [stateId, progress] of this.addHoverProgress) {
+        const target = this.hoveredActionKey === `add-child:${stateId}` ? 1 : 0;
+        // Exponential approach: fast at first, then eases into the target.
+        const eased = progress + (target - progress) * (1 - Math.exp(-dt * 18));
+        const done = Math.abs(target - eased) < 0.001;
+        this.addHoverProgress.set(stateId, done ? target : eased);
+        if (!done) settled = false;
+      }
+
+      if (settled) {
+        this.addHoverFrame = undefined;
+        this.render();
+        return;
+      }
+
+      this.render();
+      this.addHoverFrame = requestAnimationFrame(step);
+    };
+
+    this.addHoverFrame = requestAnimationFrame(step);
+  }
+
   private attach() {
     this.canvas.addEventListener('pointerdown', this.onPointerDown);
     this.canvas.addEventListener('pointermove', this.onPointerMove);
+    this.canvas.addEventListener('pointerleave', this.onPointerLeave);
     this.canvas.addEventListener('pointerup', this.onPointerUp);
     this.canvas.addEventListener('pointercancel', this.onPointerUp);
     this.canvas.addEventListener('wheel', this.onWheel, { passive: false });
@@ -514,6 +601,7 @@ export class CanvasView {
   private detach() {
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);
     this.canvas.removeEventListener('pointermove', this.onPointerMove);
+    this.canvas.removeEventListener('pointerleave', this.onPointerLeave);
     this.canvas.removeEventListener('pointerup', this.onPointerUp);
     this.canvas.removeEventListener('pointercancel', this.onPointerUp);
     this.canvas.removeEventListener('wheel', this.onWheel);
@@ -640,6 +728,7 @@ export class CanvasView {
     const point = this.worldPoint(event);
 
     this.hideLabelTooltip();
+    this.hideActionHint();
 
     if (
       this.frameLabel &&
@@ -720,12 +809,14 @@ export class CanvasView {
     const point = this.worldPoint(event);
 
     if (this.context.interaction.mode === 'connecting') {
+      this.hideActionHint();
       const target = this.nodeAt(point);
       this.send({ type: 'CONNECT_MOVE', payload: { point, targetId: target?.id } });
       return;
     }
 
     if (this.context.interaction.mode === 'panning') {
+      this.hideActionHint();
       this.send({ type: 'PAN_MOVE', payload: { point } });
       return;
     }
@@ -738,6 +829,27 @@ export class CanvasView {
     const edge = state || action || overLabel ? undefined : this.edgeAt(point);
     const nextStateId = state?.id;
     const nextTransitionId = edge;
+
+    if (action?.type === 'add-child') {
+      const center = this.addButtons.get(action.stateId);
+      if (center) {
+        const rect = this.canvasRect();
+        const viewport = this.context.viewport;
+        // Anchor just above the centre of the hovered "+" button.
+        const screenX = rect.x + viewport.x + center.x * viewport.zoom;
+        const screenY =
+          rect.y +
+          viewport.y +
+          center.y * viewport.zoom -
+          ACTION_RADIUS * viewport.zoom -
+          8;
+        this.queueActionHint('Click to add children', screenX, screenY);
+      } else {
+        this.queueActionHint('Click to add children', event.clientX, event.clientY);
+      }
+    } else {
+      this.hideActionHint();
+    }
 
     if (
       nextStateId !== this.hoveredStateId ||
@@ -762,6 +874,10 @@ export class CanvasView {
                 : 'grab';
       this.render();
     }
+  };
+
+  private onPointerLeave = () => {
+    this.hideActionHint();
   };
 
   private onPointerUp = (event: PointerEvent) => {
@@ -792,6 +908,7 @@ export class CanvasView {
   private onWheel = (event: WheelEvent) => {
     event.preventDefault();
     this.hideLabelTooltip();
+    this.hideActionHint();
     const rect = this.canvasRect();
     const factor = Math.exp(-event.deltaY * 0.0015);
     const viewport = zoomAtPoint(
@@ -808,6 +925,7 @@ export class CanvasView {
 
     if (event.key === 'Escape') {
       this.hideLabelTooltip();
+      this.hideActionHint();
       this.send({ type: 'CANCEL' });
       return;
     }
@@ -1069,12 +1187,15 @@ export class CanvasView {
     const focus = context.document.states.find(
       state => state.id === context.focusId,
     );
-    const label = focus && focus.id !== 'root' ? `«${focus.name}»` : '/';
+    const rawLabel = focus && focus.id !== 'root' ? `«${focus.name}»` : '/';
     const fontSize = 24;
     const baseline = frame.y - 35;
     ctx.font = `600 ${fontSize}px ${theme.font.family}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
+    // The label is a single line, truncated with an ellipsis when the name is
+    // wider than the frame (the canvas equivalent of Tailwind's `truncate`).
+    const label = fitText(ctx, rawLabel, Math.max(48, frame.width - 24));
     ctx.fillStyle = theme.compound.header;
     ctx.fillText(label, frame.x + frame.width / 2, baseline);
 
@@ -1329,7 +1450,7 @@ export class CanvasView {
           ctx,
           center,
           'delete',
-          this.hoveredActionKey === `delete-transition:${transition.id}`,
+          this.hoveredActionKey === `delete-transition:${transition.id}` ? 1 : 0,
           theme,
         );
       }
@@ -1372,17 +1493,28 @@ export class CanvasView {
       ctx.lineWidth = isSelected || isActive ? 2 : 1;
       ctx.stroke();
 
+      const stats = stateStatsOf(context.document, state.id);
+      const hasChildren = stats.states > 0;
+
       // Title: a single line anchored at the top of the card.
       ctx.fillStyle = theme.node.text;
       ctx.font = `500 13px ${theme.font.family}`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      const titleWidth = rect.width - 32 - (isSelected ? 24 : 0);
+      const titleWidth =
+        rect.width - 32 - (hasChildren ? 20 : 0) - (isSelected ? 24 : 0);
       const label = fitText(ctx, state.name, titleWidth);
       ctx.fillText(label, rect.x + 16, rect.y + 15);
 
+      // Container cards advertise that they can be entered with a double-click.
+      if (hasChildren) {
+        drawEnterHint(ctx, rect.x + rect.width - 28, rect.y + 9, 16, theme);
+      }
+
       // Counts by type: children, inner events and activities.
-      const stats = stateStatsOf(context.document, state.id);
+      // Pin the badges row to the bottom of the card, leaving the configured
+      // 24px (space-x-6) gap between the name and the badges.
+      const badgesTop = rect.y + rect.height - 30;
       let badgeX = rect.x + 15;
       for (const kind of BADGE_KINDS) {
         const count = stats[kind];
@@ -1390,7 +1522,7 @@ export class CanvasView {
         badgeX +=
           drawBadge(ctx, {
             x: badgeX,
-            y: rect.y + 39,
+            y: badgesTop,
             kind,
             count,
             palette,
@@ -1401,26 +1533,26 @@ export class CanvasView {
           }) + 6;
       }
 
-      ctx.beginPath();
-      ctx.moveTo(rect.x + 15, rect.y + 68);
-      ctx.lineTo(rect.x + rect.width - 15, rect.y + 68);
-      ctx.strokeStyle = 'rgba(42, 53, 70, 0.65)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      const addCenter = {
-        x: rect.x + rect.width - 20,
-        y: rect.y + rect.height - 18,
-      };
+      const addCenter = { x: rect.x + rect.width - 20, y: badgesTop + 10 };
       if (this.service.state.value !== 'simulation') {
+        // Thick vertical divider between the badges and the "+" action,
+        // pushed 3rem (48px) further left so it is not too close to "+".
+        const dividerX = addCenter.x - ACTION_RADIUS - 8 - 5;
+        ctx.beginPath();
+        ctx.moveTo(dividerX, badgesTop - 40);
+        ctx.lineTo(dividerX, badgesTop + 25);
+        ctx.strokeStyle = 'rgba(59, 74, 97, 0.2)';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
         this.addButtons.set(state.id, addCenter);
-        drawCircleAction(
-          ctx,
-          addCenter,
-          'add',
-          this.hoveredActionKey === `add-child:${state.id}`,
-          theme,
-        );
+        const addTarget = this.hoveredActionKey === `add-child:${state.id}` ? 1 : 0;
+        const addHoverProgress = this.addHoverProgress.get(state.id) ?? 0;
+        if (addHoverProgress !== addTarget) {
+          this.addHoverProgress.set(state.id, addHoverProgress);
+          this.animateAddHover();
+        }
+        drawCircleAction(ctx, addCenter, 'add', addHoverProgress, theme);
 
         if (isSelected) {
           // Center the delete action on the top-right corner of the state.
@@ -1430,7 +1562,7 @@ export class CanvasView {
             ctx,
             deleteCenter,
             'delete',
-            this.hoveredActionKey === `delete-state:${state.id}`,
+            this.hoveredActionKey === `delete-state:${state.id}` ? 1 : 0,
             theme,
           );
         }
@@ -1521,6 +1653,85 @@ export class CanvasView {
     ctx.restore();
   }
 
+  /**
+   * Arms the action hint. The hint only appears after the pointer has rested
+   * on a "+" action for 1.5 seconds, anchored just above that button.
+   */
+  private queueActionHint(text: string, clientX: number, clientY: number) {
+    this.actionHintAnchor = { clientX, clientY };
+    if (this.actionHint && !this.actionHint.hidden) return;
+    if (this.actionHintTimeout !== undefined) return;
+
+    this.actionHintTimeout = window.setTimeout(() => {
+      this.actionHintTimeout = undefined;
+      const anchor = this.actionHintAnchor;
+      if (anchor) this.showActionHint(text, anchor.clientX, anchor.clientY);
+    }, 1500);
+  }
+
+  private showActionHint(text: string, clientX: number, clientY: number) {
+    const parent = this.canvas.parentElement;
+    if (!parent) return;
+
+    if (!this.actionHint) {
+      this.actionHint = document.createElement('div');
+      this.actionHint.id = 'canvas-action-hint';
+      this.actionHint.className =
+        'pointer-events-none absolute z-50 whitespace-nowrap rounded-lg border border-slate-700 bg-slate-900/95 px-2 py-1 font-mono text-[11px] font-semibold text-amber-300 shadow-xl backdrop-blur-md';
+      this.actionHint.setAttribute('role', 'tooltip');
+      this.actionHint.setAttribute('aria-live', 'polite');
+      this.actionHint.hidden = true;
+      parent.append(this.actionHint);
+    }
+
+    if (this.actionHint.textContent !== text) this.actionHint.textContent = text;
+
+    const wasHidden = this.actionHint.hidden;
+    this.actionHint.hidden = false;
+
+    const parentRect = parent.getBoundingClientRect();
+    const width = this.actionHint.offsetWidth;
+    const height = this.actionHint.offsetHeight;
+    const left = Math.max(
+      8,
+      Math.min(clientX - parentRect.left - width / 2, parentRect.width - width - 8),
+    );
+    // The element is translated up by its own height so its bottom edge sits
+    // just above the "+" button.
+    const top = Math.max(
+      height + 8,
+      Math.min(clientY - parentRect.top, parentRect.height - 8),
+    );
+    this.actionHint.style.left = `${left}px`;
+    this.actionHint.style.top = `${top}px`;
+    this.actionHint.style.transform = 'translateY(-100%)';
+
+    // Slide down into place from above with a short, visible ease-out.
+    if (wasHidden) {
+      this.actionHint.getAnimations().forEach(animation => animation.cancel());
+      this.actionHint.animate(
+        [
+          { opacity: 0, transform: 'translateY(calc(-100% - 8px))' },
+          { opacity: 1, transform: 'translateY(-100%)' },
+        ],
+        { duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' },
+      );
+    }
+    this.canvas.setAttribute('aria-describedby', 'canvas-action-hint');
+  }
+
+  private hideActionHint() {
+    if (this.actionHintTimeout !== undefined) {
+      window.clearTimeout(this.actionHintTimeout);
+      this.actionHintTimeout = undefined;
+    }
+    this.actionHintAnchor = undefined;
+    if (this.actionHint) this.actionHint.hidden = true;
+    if (this.canvas.getAttribute('aria-describedby') === 'canvas-action-hint') {
+      this.canvas.removeAttribute('aria-describedby');
+    }
+  }
+
   private showLabelTooltip(groupIndex: number, clientX: number, clientY: number) {
     const group = this.labelGroups[groupIndex];
     const parent = this.canvas.parentElement;
@@ -1584,6 +1795,9 @@ export class CanvasView {
     this.subscription.unsubscribe();
     this.resizeObserver.disconnect();
     this.detach();
+    this.hideActionHint();
+    if (this.addHoverFrame !== undefined) cancelAnimationFrame(this.addHoverFrame);
     this.tooltip?.remove();
+    this.actionHint?.remove();
   }
 }

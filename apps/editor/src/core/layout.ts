@@ -8,7 +8,9 @@ import type {
 } from './types';
 
 const NODE_WIDTH = 240;
-const NODE_HEIGHT = 96;
+// Compact card: title at the top, then a `space-x-6` (1.5rem = 24px) gap before
+// the badges row, with 10px of breathing room below it.
+const NODE_HEIGHT = 76;
 const GAP_X = 140;
 const GAP_Y = 80;
 
