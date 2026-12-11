@@ -1,6 +1,6 @@
 import { interpret } from '@bemedev/app';
 
-import type { EditorService } from '../canvas/CanvasView';
+import type { EditorService } from '../canvas/CanvasView/index';
 import { fromContract } from '../core/fromContract';
 import type { SimulationSnapshot } from '../core/types';
 import { sampleContract } from '../sample-machine';

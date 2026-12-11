@@ -1,4 +1,4 @@
-import { CanvasView } from './canvas/CanvasView';
+import { CanvasView } from './canvas/CanvasView/index';
 import { editorService } from './machine/service';
 import { sampleContract } from './sample-machine';
 

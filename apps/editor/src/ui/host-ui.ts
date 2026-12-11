@@ -1,6 +1,6 @@
 import type { Contract } from '@bemedev/app-contract';
 
-import type { CanvasView, EditorService } from '../canvas/CanvasView';
+import type { CanvasView, EditorService } from '../canvas/CanvasView/index';
 import { createChildState } from '../core/factory';
 import { ROOT_ID } from '../core/ids';
 import { childrenOf, pathOf, stateById } from '../core/paths';
