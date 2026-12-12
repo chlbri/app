@@ -5,6 +5,28 @@
 <details>
 <summary>
 
+## **[4.2.0] - 12/12/2026** => _19:26_
+
+</summary>
+
+### Breaking Changes
+
+- **Plugin generics removed**: `ConstructTests_F` and `Option` no longer take an
+  `OptionsPlugin` generic parameter, and `MachineType` / `SimpleMachineOptions2` now
+  come from `@bemedev/app-options/plugins`.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.2.0 to align with the workspace
+  release of `@bemedev/app`. No runtime change.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.7] - 12/12/2026** => _11:27_
 
 </summary>

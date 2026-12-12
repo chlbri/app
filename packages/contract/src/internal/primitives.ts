@@ -12,6 +12,14 @@ export type RecordS<T = unknown> = Record<string, T>;
  */
 export type SingleOrArrayL<T> = T | readonly [...(readonly T[]), T];
 
+/**
+ * Record with string keys and `any` values.
+ *
+ * Used where a value can be of any shape but must still be an object keyed by
+ * strings.
+ *
+ * @see -- type {@linkcode RecordS}
+ */
 export type AnyRecord = Record<string, any>;
 
 /**

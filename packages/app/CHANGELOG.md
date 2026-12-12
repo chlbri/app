@@ -8,6 +8,53 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.2.0] - 12/12/2026** => _19:26_
+
+</summary>
+
+### Breaking Changes
+
+- **Plugin support removed**: the `plugins` option and the `__plugins` markers are no
+  longer accepted by `createMachine`, machine instances or options. Import plugin
+  helpers from `@bemedev/app-options/plugins`.
+- **`addOptions` renamed**: use `provideOptions` (aliased as `provide`), which
+  returns a new machine instead of mutating the instance in place.
+
+### Features
+
+- **Recursive option providers**: `provide` and `provideOptions` accumulate a frozen
+  `_legacy`, merging `actions`, `guards`, `delays`, `actors.children` and
+  `actors.emitters` with the latest values winning.
+- **Async / sync layout**: machine and interpreter modules are grouped under `async/`
+  and `sync/`; `AsyncMachine`, `AsyncInterpreter` and their helpers are exported from
+  those folders.
+
+### Fixes
+
+- **Paused interpreters**: events sent while a machine is paused now receive a fresh
+  timeout instead of reusing a timer created before the pause.
+
+### Docs
+
+- **JSDoc**: document the async machine options, plugin merge types and shared
+  primitives.
+
+### Refactor
+
+- **Timers**: `renew` is now a prototype method and timers are rebuilt through their
+  factory constructors.
+- **Shared types**: `EmptyObject`, `NoKeys` and the child function types moved into
+  the packages that own them.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.7] - 12/12/2026** => _11:27_
 
 </summary>

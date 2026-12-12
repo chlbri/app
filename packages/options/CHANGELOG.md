@@ -8,6 +8,46 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.2.0] - 12/12/2026** => _19:26_
+
+</summary>
+
+### Breaking Changes
+
+- **Plugins folded in**: `@bemedev/app-plugins` and `@bemedev/app-bemedev-plugins`
+  are merged into `@bemedev/app-options`. Import plugins from
+  `@bemedev/app-options/plugins`. `createUtilities` and the `utility/` helpers are
+  removed.
+- **`OptionsPlugin` type removed**: plugin typing no longer flows through a generic
+  parameter.
+
+### Features
+
+- **Recursive options builder**: `createOptions` returns a chainable callable whose
+  `provide` and `provideOptions` accumulate a frozen `_legacy`, merging actions,
+  guards, delays and actors with the latest values winning.
+- **`MergeOptions`**: new exported type that concatenates the option records of two
+  options surfaces, with incoming keys overriding existing ones.
+
+### Docs
+
+- **JSDoc**: document the plugin merge types, legacy options and the recursive
+  `createOptions` builder.
+
+### Refactor
+
+- **Internals**: `engine`, `async`, `sync` and the checker helpers replace
+  destructuring defaults with explicit nullish checks.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.7] - 12/12/2026** => _11:27_
 
 </summary>

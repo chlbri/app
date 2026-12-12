@@ -65,6 +65,18 @@ export type OptionsHelper_F<
     ? (option: ResolveHelpers<C, 'sync'>, legacy: LegacyOptions<L>) => O
     : (option: ResolveHelpers<C, 'async'>, legacy: LegacyOptions<L>) => O;
 
+/**
+ * Options builder callable of a contract.
+ *
+ * The callable receives an options helper of type
+ * {@linkcode OptionsHelper_F} and returns the machine options object, which is
+ * accumulated in `L` for chained `provideOptions` calls.
+ *
+ * @template | {@linkcode Contract} `C` - Contract type.
+ * @template | {@linkcode SimpleMachineOptions2} `L` - Accumulated options type.
+ *
+ * @see -- type {@linkcode OptionsHelper_F}
+ */
 export type CreateOptions2_F<
   C extends Contract,
   L extends SimpleMachineOptions2 = SimpleMachineOptions2,

@@ -1,13 +1,5 @@
 # `@bemedev/app-options`
 
-> **Deprecation notice**
->
-> The next minor version (`4.2.0`) will no longer use
-> [`@bemedev/app-plugins`](../plugins/core) or
-> [`@bemedev/app-bemedev-plugins`](../plugins/bemedev). Both libraries are being
-> removed in favour of a new way of adding plugins. Their final release is `4.1.7`
-> and they are not compatible with `4.2.*` and later versions.
-
 Contract-driven option helpers for [`@bemedev/app`](https://github.com/chlbri/app).
 
 `@bemedev/app-options` builds the object returned by `machine.createOptions` straight
@@ -21,10 +13,10 @@ The package exposes two APIs:
 - `buildHelpers` builds the helper surface shared by `createOptions` and the
   machine/interpreter option callbacks.
 
-Plugins are chained with `use`: there is no library-level registry, so two calls
-never leak utilities into each other. The utilities are created with
-`createUtilities` from `@bemedev/app-plugins`, which also owns the `Addons` map of
-the default helpers.
+Plugins are plain records injected through `use`: there is no library-level registry,
+so two calls never leak utilities into each other. The plugin helpers, including
+`same`, `AnyMachine`, `MergeOptions` and the `Addons` map of the default helpers, are
+exposed from `@bemedev/app-options/plugins`.
 
 Both machine flavors are covered by the same API; the contract's `sync` flag selects
 the synchronous or the asynchronous surface.

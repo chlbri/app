@@ -5,6 +5,39 @@
 <details>
 <summary>
 
+## **[4.2.0] - 12/12/2026** => _19:26_
+
+</summary>
+
+### Breaking Changes
+
+- **Actor configs simplified**: `CommonActor` is removed; `EmitterConfig` and
+  `ChildConfig` no longer intersect an empty actor base.
+
+### Features
+
+- **Shared primitives**: add `AnyRecord`, `EmptyObject` and `EmptyO` to the internal
+  primitives module and reuse them across events and options.
+- **Plugin records**: machine option types accept an optional `plugins` record.
+
+### Docs
+
+- **JSDoc**: document `AnyRecord` and the shared empty-object primitives.
+
+### Refactor
+
+- **Options and event types**: reuse `AnyRecord` and the shared `EmptyObject` instead
+  of redefining them.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.7] - 12/12/2026** => _11:27_
 
 </summary>
