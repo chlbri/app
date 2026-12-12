@@ -77,7 +77,7 @@ de loader comme sérialisables et les rejettera.
 
 ## 2. Le composant démarre le service
 
-`useStartMachine` est le petit utilitaire utilisé par chaque page de la galerie :
+`useStartMachine` est le petit helper utilisé par chaque page de la galerie :
 
 ```ts
 export const useStartMachine = (service: ManagedService) => {

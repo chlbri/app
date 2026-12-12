@@ -42,14 +42,14 @@ rendu. Ce qui ne convient pas, c'est de le stocker dans l'état local et de le m
 
 ## La surface de `useService`
 
-| Utilitaire | Signature                           | Rôle                                                                |
+| Helper     | Signature                           | Rôle                                                                |
 | ---------- | ----------------------------------- | ------------------------------------------------------------------- |
 | `state`    | `(options?) => T`                   | Sélectionne une tranche du snapshot courant.                        |
 | `can`      | `(...events) => boolean`            | Vérification structurelle : l'état actif déclare-t-il l'événement ? |
 | `isInside` | `(...states) => boolean`            | La configuration active est-elle à l'intérieur de ces nœuds ?       |
 | `effect`   | `(options?) => void`                | Abonne des callbacks via les effets React.                          |
 | `wrap`     | `(selector, options?) => Component` | Composant render prop pour une sélection.                           |
-| `Wrapper`  | `(props) => ReactNode`              | Utilitaire de render prop en ligne.                                 |
+| `Wrapper`  | `(props) => ReactNode`              | Helper de render prop en ligne.                                     |
 
 ### Les sélecteurs
 

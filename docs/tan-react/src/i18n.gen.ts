@@ -174,12 +174,10 @@ declare module '@bemedev/i18n' {
         | 'family.readBottomUp'
         | 'family.roles'
         | 'family.roles.app'
-        | 'family.roles.bemedevPlugins'
         | 'family.roles.cli'
         | 'family.roles.contract'
         | 'family.roles.interval3'
         | 'family.roles.options'
-        | 'family.roles.plugins'
         | 'family.roles.reactjs'
         | 'family.roles.solidjs'
         | 'family.roles.utils'
@@ -286,8 +284,6 @@ declare module '@bemedev/i18n' {
         | 'roadmap.layers.roles.core'
         | 'roadmap.layers.roles.core.[0]'
         | 'roadmap.layers.roles.core.[1]'
-        | 'roadmap.layers.roles.core.[2]'
-        | 'roadmap.layers.roles.core.[3]'
         | 'roadmap.layers.roles.foundation'
         | 'roadmap.layers.roles.foundation.[0]'
         | 'roadmap.layers.roles.foundation.[1]'
@@ -358,8 +354,6 @@ declare module '@bemedev/i18n' {
             app: string;
             contract: string;
             options: string;
-            plugins: string;
-            bemedevPlugins: string;
             cli: string;
             reactjs: string;
             solidjs: string;
@@ -392,8 +386,6 @@ declare module '@bemedev/i18n' {
           app: string;
           contract: string;
           options: string;
-          plugins: string;
-          bemedevPlugins: string;
           cli: string;
           reactjs: string;
           solidjs: string;
@@ -403,12 +395,10 @@ declare module '@bemedev/i18n' {
           interval3: string;
         };
         'family.roles.app': string;
-        'family.roles.bemedevPlugins': string;
         'family.roles.cli': string;
         'family.roles.contract': string;
         'family.roles.interval3': string;
         'family.roles.options': string;
-        'family.roles.plugins': string;
         'family.roles.reactjs': string;
         'family.roles.solidjs': string;
         'family.roles.utils': string;
@@ -665,8 +655,6 @@ declare module '@bemedev/i18n' {
         'roadmap.layers.roles.core': Array<string>;
         'roadmap.layers.roles.core.[0]': string;
         'roadmap.layers.roles.core.[1]': string;
-        'roadmap.layers.roles.core.[2]': string;
-        'roadmap.layers.roles.core.[3]': string;
         'roadmap.layers.roles.foundation': Array<string>;
         'roadmap.layers.roles.foundation.[0]': string;
         'roadmap.layers.roles.foundation.[1]': string;
@@ -796,8 +784,6 @@ declare module '@bemedev/i18n' {
             app: _I18nMessage;
             contract: _I18nMessage;
             options: _I18nMessage;
-            plugins: _I18nMessage;
-            bemedevPlugins: _I18nMessage;
             cli: _I18nMessage;
             reactjs: _I18nMessage;
             solidjs: _I18nMessage;

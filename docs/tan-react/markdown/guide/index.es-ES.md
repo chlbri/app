@@ -48,18 +48,16 @@ donde el comportamiento adquiere estado a lo largo del tiempo.
 La familia está organizada en capas. La mayoría de las aplicaciones solo instalan los
 dos primeros paquetes; el resto es opcional.
 
-| Paquete                        | Rol                                                                                                                          |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `@bemedev/app`                 | Runtime principal: `createMachine`, `interpret`, actores, retrasos, guardas, acciones. Reexporta las opciones y los plugins. |
-| `@bemedev/app-contract`        | Capa de contrato: config de máquina más superficie de tipado, sin implementaciones.                                          |
-| `@bemedev/app-options`         | `createOptions(contract)`, para construir implementaciones a partir de un contrato únicamente.                               |
-| `@bemedev/app-plugins`         | Runtime de plugins y utilidades integradas que usan las fábricas de opciones.                                                |
-| `@bemedev/app-cli`             | Analizador AST y generador de registro (`app.gen.ts`, `app.contract.gen.ts`).                                                |
-| `@bemedev/app-reactjs`         | Bindings de React: `useService`, `useState`, `useCan`, `useIsInside`.                                                        |
-| `@bemedev/app-solidjs`         | Bindings de Solid: `createService`, `createState`, `createCan`, `createIsInside`.                                            |
-| `@bemedev/app-valibot`         | Esquemas de Valibot para validar configs de máquina antes de instanciarlas.                                                  |
-| `@bemedev/app-vitest`          | Secuencias declarativas de pruebas para servicios.                                                                           |
-| `@bemedev/app-bemedev-plugins` | Plugins opcionales que se activan explícitamente con `.use(...)`.                                                            |
+| Paquete                 | Rol                                                                                                                  |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `@bemedev/app`          | Runtime principal: `createMachine`, `interpret`, actores, retrasos, guardas, acciones. Reexporta la API de opciones. |
+| `@bemedev/app-contract` | Capa de contrato: config de máquina más superficie de tipado, sin implementaciones.                                  |
+| `@bemedev/app-options`  | `createOptions(contract)`, para construir implementaciones a partir de un contrato únicamente.                       |
+| `@bemedev/app-cli`      | Analizador AST y generador de registro (`app.gen.ts`).                                                               |
+| `@bemedev/app-reactjs`  | Bindings de React: `useService`, `useState`, `useCan`, `useIsInside`.                                                |
+| `@bemedev/app-solidjs`  | Bindings de Solid: `createService`, `createState`, `createCan`, `createIsInside`.                                    |
+| `@bemedev/app-valibot`  | Esquemas de Valibot para validar configs de máquina antes de instanciarlas.                                          |
+| `@bemedev/app-vitest`   | Secuencias declarativas de pruebas para servicios.                                                                   |
 
 Dos paquetes del workspace dan soporte a los publicados sin publicarse por separado:
 `@bemedev/interval3` (el intervalo cancelable que hay detrás de los retrasos y las

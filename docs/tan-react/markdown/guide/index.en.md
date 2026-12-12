@@ -48,18 +48,16 @@ stateful over time.
 The family is layered. Most applications only install the first two packages; the
 rest are opt-in.
 
-| Package                        | Role                                                                                                         |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `@bemedev/app`                 | Core runtime: `createMachine`, `interpret`, actors, delays, guards, actions. Re-exports options and plugins. |
-| `@bemedev/app-contract`        | Contract layer: machine config plus typing surface, without implementations.                                 |
-| `@bemedev/app-options`         | `createOptions(contract)`, for building implementations from a contract alone.                               |
-| `@bemedev/app-plugins`         | Plugin runtime and built-in utilities used by options factories.                                             |
-| `@bemedev/app-cli`             | AST parser and registry generator (`app.gen.ts`, `app.contract.gen.ts`).                                     |
-| `@bemedev/app-reactjs`         | React bindings: `useService`, `useState`, `useCan`, `useIsInside`.                                           |
-| `@bemedev/app-solidjs`         | Solid bindings: `createService`, `createState`, `createCan`, `createIsInside`.                               |
-| `@bemedev/app-valibot`         | Valibot schemas for validating machine configs before instantiation.                                         |
-| `@bemedev/app-vitest`          | Declarative test sequences for services.                                                                     |
-| `@bemedev/app-bemedev-plugins` | Optional plugins opted into explicitly with `.use(...)`.                                                     |
+| Package                 | Role                                                                                                     |
+| ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| `@bemedev/app`          | Core runtime: `createMachine`, `interpret`, actors, delays, guards, actions. Re-exports the options API. |
+| `@bemedev/app-contract` | Contract layer: machine config plus typing surface, without implementations.                             |
+| `@bemedev/app-options`  | `createOptions(contract)`, for building implementations from a contract alone.                           |
+| `@bemedev/app-cli`      | AST parser and registry generator (`app.gen.ts`).                                                        |
+| `@bemedev/app-reactjs`  | React bindings: `useService`, `useState`, `useCan`, `useIsInside`.                                       |
+| `@bemedev/app-solidjs`  | Solid bindings: `createService`, `createState`, `createCan`, `createIsInside`.                           |
+| `@bemedev/app-valibot`  | Valibot schemas for validating machine configs before instantiation.                                     |
+| `@bemedev/app-vitest`   | Declarative test sequences for services.                                                                 |
 
 Two workspace packages support the published ones without being published on their
 own: `@bemedev/interval3` (the cancellable interval behind delays and activities) and
@@ -86,7 +84,7 @@ Five rules explain most API decisions in the family:
 1. **Configs are pure data.** They are serializable, clonable and diffable. A config
    never imports a side effect.
 2. **Names, not references.** Actions, guards and delays are strings inside the
-   config. Implementations are swapped independently, and tooling can extract every
+   config. Implementations are replaced independently, and tooling can extract every
    name statically.
 3. **The contract is the single source of truth.** Events, context, tags, state paths
    and the options surface are all derived from one schema.

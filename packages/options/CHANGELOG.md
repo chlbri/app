@@ -46,10 +46,9 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Breaking Changes
 
-- **Plugins folded in**: `@bemedev/app-plugins` and `@bemedev/app-bemedev-plugins`
-  are merged into `@bemedev/app-options`. Import plugins from
-  `@bemedev/app-options/plugins`. `createUtilities` and the `utility/` helpers are
-  removed.
+- **Plugins folded in**: the former plugin packages are merged into
+  `@bemedev/app-options`. Import plugins from `@bemedev/app-options/plugins`.
+  `createUtilities` and the `utility/` helpers are removed.
 - **`OptionsPlugin` type removed**: plugin typing no longer flows through a generic
   parameter.
 
@@ -83,11 +82,6 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## **[4.1.7] - 12/12/2026** => _11:27_
 
 </summary>
-
-### Docs
-
-- **Deprecation notice**: document in the README that `4.2.0` stops using
-  `@bemedev/app-plugins` and `@bemedev/app-bemedev-plugins`, which are removed.
 
 ### Dependencies
 
@@ -241,25 +235,25 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   replace a default addon.
 - **Removed global registry**: `configureOptions`, `registerPlugins`, `useAll`,
   `createUtility` and the `./function-swap` subpath are removed. Chain plugins with
-  `.use()` and build them with `createUtilities` from `@bemedev/app-plugins`.
+  `.use()` and build them with `createUtilities`.
 
 ### Features
 
 - **Inline plugins**: `.use()` accepts a builder receiving the contract and the
   utilities built so far, in addition to plugin maps.
 - **Contract-first types**: `OptionsPlugin`, `PluginAddons`, `Addons` and the utility
-  types come from `@bemedev/app-plugins` and derive from the contract.
+  types come from the shared plugin types and derive from the contract.
 
 ### Refactor
 
-- **Extracted engine**: the plugin runtime and the addon definitions move to
-  `@bemedev/app-plugins`; this package keeps the options builder and re-exports.
+- **Extracted engine**: the plugin runtime and the addon definitions move to a shared
+  plugin module; this package keeps the options builder and re-exports.
 - **Trimmed internals**: remove the embedded addons, `reduceFnMap`, environment and
   event constant modules.
 
 ### Dependencies
 
-- Add `@bemedev/app-plugins` and move `@bemedev/app-utils-bemedev`,
+- Add the shared plugin package and move `@bemedev/app-utils-bemedev`,
   `@bemedev/typings` and `@bemedev/decompose` to peer dependencies.
 - Adopt the pnpm catalog for every dependency.
 

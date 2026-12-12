@@ -65,18 +65,6 @@ export const FAMILY = [
     href: 'https://github.com/chlbri/app/tree/main/packages/options',
   },
   {
-    id: 'plugins',
-    name: '@bemedev/app-plugins',
-    layer: 'core',
-    href: 'https://github.com/chlbri/app/tree/main/packages/plugins/core',
-  },
-  {
-    id: 'bemedevPlugins',
-    name: '@bemedev/app-bemedev-plugins',
-    layer: 'core',
-    href: 'https://github.com/chlbri/app/tree/main/packages/plugins/bemedev',
-  },
-  {
     id: 'cli',
     name: '@bemedev/app-cli',
     layer: 'tooling',
@@ -258,17 +246,14 @@ export const authContract = createContract(
     packages: ['@bemedev/app-cli'],
     file: 'terminal',
     lang: 'bash',
-    code: `# Contracts only, into app.contract.gen.ts
-npx app-cli generate --contract
-
-# Machines (default), into app.gen.ts
+    code: `# Generate app.gen.ts from *.machine.ts / *.fsm.ts
 npx app-cli generate
 
 # Regenerate on every change
-npx app-cli watch --contract`,
+npx app-cli watch`,
   },
   options: {
-    packages: ['@bemedev/app-options', '@bemedev/app-plugins'],
+    packages: ['@bemedev/app-options'],
     file: 'auth.options.ts',
     lang: 'ts',
     code: `import { createOptions } from '@bemedev/app-options';
@@ -355,12 +340,7 @@ export const LAYERS_CONTENT = [
     id: 'core',
     accent: 'text-mono-orange-light',
     border: 'border-mono-orange-light/30',
-    packages: [
-      '@bemedev/app',
-      '@bemedev/app-options',
-      '@bemedev/app-plugins',
-      '@bemedev/app-bemedev-plugins',
-    ],
+    packages: ['@bemedev/app', '@bemedev/app-options'],
   },
   {
     id: 'tooling',

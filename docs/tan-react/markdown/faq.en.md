@@ -48,11 +48,11 @@ React ≥ 18 for `@bemedev/app-reactjs`.
 
 ### Which package should I import day to day?
 
-Usually just `@bemedev/app`. It re-exports the options and plugins APIs (and
-re-exports the shared helpers under `/bemedev`), so one dependency covers the
-runtime. Add `@bemedev/app-reactjs` or `@bemedev/app-solidjs` for bindings,
-`@bemedev/app-cli` for code generation, `@bemedev/app-vitest` for tests and
-`@bemedev/app-valibot` for config validation.
+Usually just `@bemedev/app`. It re-exports the options API (and re-exports the shared
+helpers under `/bemedev`), so one dependency covers the runtime. Add
+`@bemedev/app-reactjs` or `@bemedev/app-solidjs` for bindings, `@bemedev/app-cli` for
+code generation, `@bemedev/app-vitest` for tests and `@bemedev/app-valibot` for
+config validation.
 
 ### Is it ESM-only?
 
@@ -96,7 +96,7 @@ layers that never import the runtime.
 Four reasons, straight from the design:
 
 1. The config stays **JSON-serialisable**.
-2. Implementations are **swappable** without touching the config.
+2. Implementations are **replaceable** without touching the config.
 3. Tests can verify the **config shape** independently of side-effects.
 4. The CLI can **statically extract every name** and generate precise TypeScript
    types from the AST.
@@ -150,9 +150,9 @@ Both are statechart-inspired and hierarchical. The distinctive choices here:
   no behavior hidden in the definition.
 - **CLI type generation**: an AST parser registers machines and contracts into
   ambient types, so names resolve everywhere without import chains.
-- **A family of small packages** (options, plugins, valibot validation, vitest
-  sequences) instead of one framework — and a runtime small enough to be bundled
-  where it matters.
+- **A family of small packages** (options, valibot validation, vitest sequences)
+  instead of one framework — and a runtime small enough to be bundled where it
+  matters.
 
 ---
 

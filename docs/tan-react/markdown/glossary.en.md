@@ -151,19 +151,14 @@ as `ContractActorsMap<typeof contract>`.
 
 ### `betterTimeout`
 
-Internal utility of `@bemedev/app`: a cancellable timeout with an `onError` handler
+Internal helper of `@bemedev/app`: a cancellable timeout with an `onError` handler
 and a `maxTime` bound. It backs delayed transitions. Exported for advanced use.
 
 ### `BetterSet<T>`
 
 An extended `Set` shipped by `@bemedev/app`, supporting keyed intersections
 (`common`, `byId`) and other set operations used by the runtime. Exported as an
-internal utility.
-
-### `buildHelpers`
-
-Contract-driven helper builder from `@bemedev/app-options` that produces the
-option-creation helpers without needing a machine instance. See `createOptions`.
+internal helper.
 
 ---
 
@@ -278,19 +273,11 @@ const options = createOptions(authContract)(({ assign }) => ({
 }));
 ```
 
-Plugins are composed in with `.use(plugin)`.
-
 ### `createService` / `createState`
 
 The SolidJS bindings from `@bemedev/app-solidjs`: `createService` binds an
 interpreter to the component tree, `createState` selects a slice of state as a
 signal.
-
-### `createUtilities`
-
-`@bemedev/app-plugins` helper that builds the plugin **utilities** available inside
-`createOptions` (helpers passed to your option factories, such as `same`). Plugins
-extend this utility surface.
 
 ---
 
@@ -451,7 +438,7 @@ entry, so a missing implementation is a compile error.
 ### `names, not references`
 
 The design rule: configs reference actions, guards, delays and actors by **string
-name**. Consequences: configs are JSON-serialisable, implementations are swappable,
+name**. Consequences: configs are JSON-serialisable, implementations are replaceable,
 config shape is testable in isolation, and the CLI can statically extract every name
 to generate precise types.
 
@@ -497,13 +484,6 @@ Every state path declared by a config, as a union of strings — e.g.
 `'/' | '/idle' | '/authenticated/loading'`. Read as `ContractPaths<typeof contract>`
 / `StatePaths<T>`.
 
-### `plugin`
-
-A unit that extends the utilities available inside `createOptions`. The runtime and
-built-in addons live in `@bemedev/app-plugins` (`createUtilities`, `same`); optional
-plugins such as `swap` live in `@bemedev/app-bemedev-plugins` and are opted in with
-`.use(...)`.
-
 ### `provideOptions` / `addOptions`
 
 Machine (and interpreter) methods to attach implementations. `provideOptions` returns
@@ -523,9 +503,8 @@ option helpers and the typings system.
 ### `Register`
 
 The augmentable interface mapping registered names to their typing surfaces. Filled
-by the generated `app.gen.ts` / `app.contract.gen.ts`. A named
-`createMachine('auth', ...)` or `createContract('auth', ...)` resolves its types
-through the matching entry.
+by the generated `app.gen.ts`. A named `createMachine('auth', ...)` or
+`createContract('auth', ...)` resolves its types through the matching entry.
 
 ### `resend` / `forceSend`
 
@@ -540,11 +519,6 @@ boolean when a transition is processed.
 ---
 
 ## S
-
-### `same`
-
-Built-in plugin utility from `@bemedev/app-plugins`: keeps previous behaviour when an
-implementation is not overridden — useful for partial option patches.
 
 ### `sendTo`
 
@@ -570,16 +544,6 @@ A node of the config's `states` tree. A state node can declare: nested `states` 
 ### `StatePaths` / `ContractPaths`
 
 Type helpers resolving the union of all state paths of a config or contract.
-
-### `swap`
-
-Optional plugin from `@bemedev/app-bemedev-plugins`. Converts a multi-argument
-function into a single-state-argument function by mapping each parameter index to a
-context path — used for guards, actions and delays computed from context.
-
-```typescript
-const isAdult = swap((age: number) => age >= 18)({ '[0]': '[0].context.age' });
-```
 
 ### `sync machine`
 

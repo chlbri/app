@@ -36,25 +36,23 @@ The workspace contains four kinds of projects:
 
 | Kind                  | Count | Purpose                                                               |
 | --------------------- | ----: | --------------------------------------------------------------------- |
-| Public packages       |    10 | The published `@bemedev/app*` family.                                 |
+| Public packages       |     8 | The published `@bemedev/app*` family.                                 |
 | Internal support      |     2 | Packages bundled into a public package, never imported directly.      |
 | Internal products     |     4 | The graph app, the React and Solid demos, and the documentation site. |
 | Test fixture packages |     7 | Isolated workspaces exercising the public packages end to end.        |
 
-### The ten public packages
+### The eight public packages
 
-| Package                        | Path                       | Role                                                                |
-| ------------------------------ | -------------------------- | ------------------------------------------------------------------- |
-| `@bemedev/app`                 | `packages/app`             | Core runtime: machines, interpreters, actors, actions and emitters. |
-| `@bemedev/app-contract`        | `packages/contract`        | Machine config plus the derived typing surface, with no runtime.    |
-| `@bemedev/app-options`         | `packages/options`         | `createOptions(contract)` and the implementation helpers.           |
-| `@bemedev/app-plugins`         | `packages/plugins/core`    | Plugin runtime and the built-in utilities (`createUtilities`).      |
-| `@bemedev/app-bemedev-plugins` | `packages/plugins/bemedev` | Optional plugins, currently the `swap` helper.                      |
-| `@bemedev/app-cli`             | `packages/cli`             | CLI and AST parser generating ambient machine and contract types.   |
-| `@bemedev/app-reactjs`         | `packages/reactjs`         | React hooks: `useService`, `useState`, `useCan`, `useIsInside`.     |
-| `@bemedev/app-solidjs`         | `packages/solidjs`         | Solid primitives mirroring the React hooks.                         |
-| `@bemedev/app-valibot`         | `packages/valibot`         | Valibot schemas validating machine configs.                         |
-| `@bemedev/app-vitest`          | `packages/vitest`          | Declarative test sequences built with `constructTests`.             |
+| Package                 | Path                | Role                                                                |
+| ----------------------- | ------------------- | ------------------------------------------------------------------- |
+| `@bemedev/app`          | `packages/app`      | Core runtime: machines, interpreters, actors, actions and emitters. |
+| `@bemedev/app-contract` | `packages/contract` | Machine config plus the derived typing surface, with no runtime.    |
+| `@bemedev/app-options`  | `packages/options`  | `createOptions(contract)` and the implementation helpers.           |
+| `@bemedev/app-cli`      | `packages/cli`      | CLI and AST parser generating ambient machine and contract types.   |
+| `@bemedev/app-reactjs`  | `packages/reactjs`  | React hooks: `useService`, `useState`, `useCan`, `useIsInside`.     |
+| `@bemedev/app-solidjs`  | `packages/solidjs`  | Solid primitives mirroring the React hooks.                         |
+| `@bemedev/app-valibot`  | `packages/valibot`  | Valibot schemas validating machine configs.                         |
+| `@bemedev/app-vitest`   | `packages/vitest`   | Declarative test sequences built with `constructTests`.             |
 
 The dependency layers between them are described in
 [`how-it-works.md`](./how-it-works.md).
@@ -69,10 +67,10 @@ fixtures.
 
 ### 2.1 Bundled support libraries
 
-| Package                      | Path                     | Why it is internal                                                                                                                                                                    |
-| ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@bemedev/interval3`         | `packages/interval3`     | Cancellable interval and timeout primitives. It is listed in `bundleDependencies` of `@bemedev/app` and re-exported through `@bemedev/app/bemedev`.                                   |
-| `@bemedev/app-utils-bemedev` | `packages/utils/bemedev` | Internal type and utility kit (`toArray`, `partialCall`, `trueO`, `expandFn`, …). It is bundled into `@bemedev/app-contract` and re-exported through `@bemedev/app-contract/bemedev`. |
+| Package                      | Path                     | Why it is internal                                                                                                                                                                   |
+| ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@bemedev/interval3`         | `packages/interval3`     | Cancellable interval and timeout primitives. It is listed in `bundleDependencies` of `@bemedev/app` and re-exported through `@bemedev/app/bemedev`.                                  |
+| `@bemedev/app-utils-bemedev` | `packages/utils/bemedev` | Internal type and helper kit (`toArray`, `partialCall`, `trueO`, `expandFn`, …). It is bundled into `@bemedev/app-contract` and re-exported through `@bemedev/app-contract/bemedev`. |
 
 Both packages are built and versioned in the workspace, but consumers normally reach
 their APIs through the public package that bundles them:
@@ -114,8 +112,8 @@ generic names and version `0.0.1`.
 | `packages/__tests__/async`     | Async interpreters: children, composition, filter/erase, legacy options, subscribers. |
 | `packages/__tests__/sync`      | Sync interpreters: the same scenarios plus assign maps and sync-only behavior.        |
 | `packages/__tests__/contract`  | Contract creation, `app.contract.gen.ts` generation and CLI contract tests.           |
-| `packages/__tests__/options`   | `createOptions`, plugin composition, sync/async modes and timers.                     |
-| `packages/__tests__/utilities` | `createUtilities`, utility maps and option type-level assertions.                     |
+| `packages/__tests__/options`   | `createOptions`, option composition, sync/async modes and timers.                     |
+| `packages/__tests__/utilities` | Helper maps and option type-level assertions.                                         |
 | `packages/__tests__/helpers`   | Shared helper behavior and type tests (`*.test-d.ts`).                                |
 | `packages/__tests__/valibot`   | Config validation against Valibot schemas.                                            |
 
@@ -130,8 +128,6 @@ flowchart TD
     APP["@bemedev/app"]
     CONTRACT["@bemedev/app-contract"]
     OPTIONS["@bemedev/app-options"]
-    PLUGINS["@bemedev/app-plugins"]
-    BPLUGINS["@bemedev/app-bemedev-plugins"]
     CLI["@bemedev/app-cli"]
     REACT["@bemedev/app-reactjs"]
     SOLID["@bemedev/app-solidjs"]
@@ -158,10 +154,7 @@ flowchart TD
   APP --> OPTIONS
   APP --> CONTRACT
   APP --> INTERVAL
-  OPTIONS --> PLUGINS
   OPTIONS --> CONTRACT
-  PLUGINS --> CONTRACT
-  BPLUGINS --> PLUGINS
   CONTRACT --> UTILS
   CLI --> APP
   CLI --> CONTRACT
@@ -198,34 +191,31 @@ The public packages distinguish two dependency kinds:
 In the table below, package names are shortened: `app` is `@bemedev/app`, `contract`
 is `@bemedev/app-contract`, and so on. Ranges come from the pnpm catalog.
 
-| External library             | Catalog range | Declared as                                                                                     | Role                                                                                                |
-| ---------------------------- | ------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `@bemedev/better-promise`    | `^0.1.1`      | prod in `options`; peer in `app`                                                                | Promise helpers such as `withTimeout` and `anyPromises`, used by options and the async interpreter. |
-| `@bemedev/better-set`        | `^0.2.1`      | prod in `cli`, `valibot`                                                                        | Set helper used by AST reducers and by config validation.                                           |
-| `@bemedev/boolean-recursive` | `^0.0.3`      | prod in `options`; peer in `app`                                                                | Recursive boolean evaluation for sync and async option checks.                                      |
-| `@bemedev/decompose`         | `^2.3.0`      | prod in `plugins`, `cli`; peer in `app`, `options`, `bemedev-plugins`, `reactjs`, `solidjs`     | State-path decomposition and recomposition used across config handling and bindings.                |
-| `@bemedev/function-swap`     | `^0.2.5`      | prod in `bemedev-plugins`                                                                       | Argument remapping behind the optional `swap` plugin.                                               |
-| `@bemedev/hook-wrapper`      | `^1.2.0`      | prod in `reactjs`                                                                               | Hook and render-prop adaptation used by `wrap` and `Wrapper`.                                       |
-| `@bemedev/pipe`              | `^1.6.1`      | prod in `cli`                                                                                   | Pipeline composition used by the CLI reducers.                                                      |
-| `@bemedev/react-sync`        | `^0.1.1`      | prod in `reactjs`                                                                               | `useSync` bridge between service subscriptions and React.                                           |
-| `@bemedev/scheduler`         | `^1.2.1`      | prod in `app`                                                                                   | Scheduler created by the async interpreter.                                                         |
-| `@bemedev/sleep`             | `^0.2.2`      | prod in `app`, `cli`; peer in `vitest`                                                          | Sleep helper re-exported by `app/bemedev` and used by CLI and test sequences.                       |
-| `@bemedev/typings`           | `^1.5.0`      | prod in `contract`; peer in `app`, `options`, `plugins`, `bemedev-plugins`, `valibot`, `vitest` | Primitive-object and inference type kit exported through `contract/typings`.                        |
-| `cmd-ts`                     | `^0.15.0`     | prod in `cli`                                                                                   | Command and subcommand parser and runner.                                                           |
-| `fast-deep-equal`            | `^3.1.3`      | prod in `app`                                                                                   | Deep equality used to skip duplicate subscriber notifications and state updates.                    |
-| `fast-glob`                  | `^3.3.3`      | prod in `cli`                                                                                   | Scans contract and machine source files.                                                            |
-| `node-watch`                 | `^0.7.4`      | prod in `cli`                                                                                   | File watcher behind `app-cli watch`.                                                                |
-| `ts-morph`                   | `^28.0.0`     | prod in `cli`                                                                                   | TypeScript AST parsing and code generation.                                                         |
-| `react`                      | `^19.3.1`     | peer in `reactjs`                                                                               | The host React runtime.                                                                             |
-| `solid-js`                   | `^1.9.19`     | peer in `solidjs`                                                                               | The host Solid runtime.                                                                             |
-| `valibot`                    | `^1.5.0`      | peer in `valibot`                                                                               | Schema validation runtime.                                                                          |
-| `vitest`                     | `5.1.2`       | peer in `vitest`                                                                                | Test runner used by `constructTests`.                                                               |
+| External library             | Catalog range | Declared as                                                       | Role                                                                                                |
+| ---------------------------- | ------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `@bemedev/better-promise`    | `^0.1.1`      | prod in `options`; peer in `app`                                  | Promise helpers such as `withTimeout` and `anyPromises`, used by options and the async interpreter. |
+| `@bemedev/better-set`        | `^0.2.1`      | prod in `cli`, `valibot`                                          | Set helper used by AST reducers and by config validation.                                           |
+| `@bemedev/boolean-recursive` | `^0.0.3`      | prod in `options`; peer in `app`                                  | Recursive boolean evaluation for sync and async option checks.                                      |
+| `@bemedev/decompose`         | `^2.3.0`      | prod in `cli`; peer in `app`, `options`, `reactjs`, `solidjs`     | State-path decomposition and recomposition used across config handling and bindings.                |
+| `@bemedev/hook-wrapper`      | `^1.2.0`      | prod in `reactjs`                                                 | Hook and render-prop adaptation used by `wrap` and `Wrapper`.                                       |
+| `@bemedev/pipe`              | `^1.6.1`      | prod in `cli`                                                     | Pipeline composition used by the CLI reducers.                                                      |
+| `@bemedev/react-sync`        | `^0.1.1`      | prod in `reactjs`                                                 | `useSync` bridge between service subscriptions and React.                                           |
+| `@bemedev/scheduler`         | `^1.2.1`      | prod in `app`                                                     | Scheduler created by the async interpreter.                                                         |
+| `@bemedev/sleep`             | `^0.2.2`      | prod in `app`, `cli`; peer in `vitest`                            | Sleep helper re-exported by `app/bemedev` and used by CLI and test sequences.                       |
+| `@bemedev/typings`           | `^1.5.0`      | prod in `contract`; peer in `app`, `options`, `valibot`, `vitest` | Primitive-object and inference type kit exported through `contract/typings`.                        |
+| `cmd-ts`                     | `^0.15.0`     | prod in `cli`                                                     | Command and subcommand parser and runner.                                                           |
+| `fast-deep-equal`            | `^3.1.3`      | prod in `app`                                                     | Deep equality used to skip duplicate subscriber notifications and state updates.                    |
+| `fast-glob`                  | `^3.3.3`      | prod in `cli`                                                     | Scans contract and machine source files.                                                            |
+| `node-watch`                 | `^0.7.4`      | prod in `cli`                                                     | File watcher behind `app-cli watch`.                                                                |
+| `ts-morph`                   | `^28.0.0`     | prod in `cli`                                                     | TypeScript AST parsing and code generation.                                                         |
+| `react`                      | `^19.3.1`     | peer in `reactjs`                                                 | The host React runtime.                                                                             |
+| `solid-js`                   | `^1.9.19`     | peer in `solidjs`                                                 | The host Solid runtime.                                                                             |
+| `valibot`                    | `^1.5.0`      | peer in `valibot`                                                 | Schema validation runtime.                                                                          |
+| `vitest`                     | `5.1.2`       | peer in `vitest`                                                  | Test runner used by `constructTests`.                                                               |
 
-Two workspace packages are dependencies of public packages without appearing in this
-table because they are **internal**: `@bemedev/app-options` is a prod dependency of
-`@bemedev/app`, and `@bemedev/app-plugins` is a prod dependency of
-`@bemedev/app-options` and `@bemedev/app-bemedev-plugins`. They are already part of
-the published family.
+One workspace package is a dependency of a public package without appearing in this
+table because it is **internal**: `@bemedev/app-options` is a prod dependency of
+`@bemedev/app`. It is already part of the published family.
 
 ### Why some libraries are peers
 
@@ -270,7 +260,7 @@ complete.
 
 | External library           | Catalog range | Used by                     | Role                                                                  |
 | -------------------------- | ------------- | --------------------------- | --------------------------------------------------------------------- |
-| `tailwindcss`              | `^4.3.5`      | all apps and docs           | Utility-first CSS.                                                    |
+| `tailwindcss`              | `^4.3.5`      | all apps and docs           | Atomic CSS classes.                                                   |
 | `@tailwindcss/vite`        | `^4.3.5`      | all apps and docs           | Tailwind integration for Vite.                                        |
 | `tailwind-merge`           | `^3.7.1`      | all apps and docs           | Resolves conflicting Tailwind classes.                                |
 | `clsx`                     | `^2.1.1`      | all apps and docs           | Conditional class-name composition.                                   |
@@ -295,19 +285,18 @@ type kit used by the public packages.
 
 ## 5. What a consumer actually installs
 
-| Goal                          | Install                                              | Notes                                                                 |
-| ----------------------------- | ---------------------------------------------------- | --------------------------------------------------------------------- |
-| Run machines                  | `@bemedev/app`                                       | Re-exports options and plugins; most projects need only this package. |
-| Share a contract with an API  | `@bemedev/app-contract`                              | Pair it with `@bemedev/app` where machines are interpreted.           |
-| Build options separately      | `@bemedev/app-options`                               | Brings `@bemedev/app-plugins` and the contract.                       |
-| React bindings                | `@bemedev/app` + `@bemedev/app-reactjs` + `react`    | `react` is a peer.                                                    |
-| Solid bindings                | `@bemedev/app` + `@bemedev/app-solidjs` + `solid-js` | `solid-js` is a peer.                                                 |
-| Generate ambient types        | `@bemedev/app-cli`                                   | Install as a dev dependency; it peers on `app` and `contract`.        |
-| Validate configs              | `@bemedev/app-valibot` + `valibot`                   | `valibot` is a peer.                                                  |
-| Test machines                 | `@bemedev/app-vitest` + `vitest`                     | `vitest` is a peer.                                                   |
-| Opt into optional plugins     | `@bemedev/app-bemedev-plugins`                       | Adds helpers such as `swap` on top of the plugin runtime.             |
-| Timer primitives on their own | `@bemedev/interval3`                                 | Optional: `@bemedev/app` already bundles it.                          |
-| Shared helper kit on its own  | `@bemedev/app-utils-bemedev`                         | Optional: `@bemedev/app-contract/bemedev` already exposes it.         |
+| Goal                          | Install                                              | Notes                                                             |
+| ----------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------- |
+| Run machines                  | `@bemedev/app`                                       | Re-exports the options API; most projects need only this package. |
+| Share a contract with an API  | `@bemedev/app-contract`                              | Pair it with `@bemedev/app` where machines are interpreted.       |
+| Build options separately      | `@bemedev/app-options`                               | Builds the implementation helpers from the contract.              |
+| React bindings                | `@bemedev/app` + `@bemedev/app-reactjs` + `react`    | `react` is a peer.                                                |
+| Solid bindings                | `@bemedev/app` + `@bemedev/app-solidjs` + `solid-js` | `solid-js` is a peer.                                             |
+| Generate ambient types        | `@bemedev/app-cli`                                   | Install as a dev dependency; it peers on `app` and `contract`.    |
+| Validate configs              | `@bemedev/app-valibot` + `valibot`                   | `valibot` is a peer.                                              |
+| Test machines                 | `@bemedev/app-vitest` + `vitest`                     | `vitest` is a peer.                                               |
+| Timer primitives on their own | `@bemedev/interval3`                                 | Optional: `@bemedev/app` already bundles it.                      |
+| Shared helper kit on its own  | `@bemedev/app-utils-bemedev`                         | Optional: `@bemedev/app-contract/bemedev` already exposes it.     |
 
 ---
 
@@ -341,8 +330,7 @@ When you add an external dependency:
 ## 7. Where to go next
 
 - Architecture and package layering: [`how-it-works.md`](./how-it-works.md)
-- Terms such as `peer dependency`, `plugin` and `bundle`:
-  [`glossary.md`](./glossary.md)
+- Terms such as `peer dependency` and `bundle`: [`glossary.md`](./glossary.md)
 - Installation and peer-dependency questions: [`faq.md`](./faq.md)
 - Per-package API references: the READMEs linked from the
   [documentation index](./README.md)

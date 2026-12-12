@@ -255,7 +255,7 @@ export const QUESTIONS: readonly QuestionSeed[] = [
       '`@bemedev/app-cli`',
       '`@bemedev/app-valibot`',
     ],
-    why: '`@bemedev/app` is the core runtime. It also re-exports the options and plugin APIs, so most projects need only this dependency.',
+    why: '`@bemedev/app` is the core runtime. It also re-exports the options API, so most projects need only this dependency.',
   },
   {
     id: 'q022',
@@ -490,7 +490,7 @@ export const QUESTIONS: readonly QuestionSeed[] = [
     answer: 'The machine config plus its typing surface, with no implementations',
     distractors: [
       'A compiled service',
-      'A list of plugins',
+      'A list of event handlers',
       'A generated CSS theme',
     ],
     why: 'The contract is pure data: config and types. It can be shared with API layers that never import the runtime.',
@@ -530,7 +530,7 @@ export const QUESTIONS: readonly QuestionSeed[] = [
       "In the contract's `types`",
       'In `package.json`',
     ],
-    why: 'Configs carry names only. Implementations are wired separately, which keeps configs serialisable and swappable.',
+    why: 'Configs carry names only. Implementations are wired separately, which keeps configs serialisable and replaceable.',
   },
   {
     id: 'q048',
@@ -587,7 +587,7 @@ export const QUESTIONS: readonly QuestionSeed[] = [
     id: 'q053',
     prompt: 'What do `filter` and `erase` operate on?',
     answer: 'Context data',
-    distractors: ['The route tree', 'The active state path', 'The plugin registry'],
+    distractors: ['The route tree', 'The active state path', 'The event queue'],
     why: 'They are context helpers: `filter` keeps matching entries and `erase` removes them.',
   },
   {
@@ -680,7 +680,7 @@ export const QUESTIONS: readonly QuestionSeed[] = [
     answer: 'Private context, often mapped from a child actor',
     distractors: [
       "The parent's public context",
-      'A list of plugins',
+      'A list of event handlers',
       'A deprecated config option',
     ],
     why: "`pContext` is the private side of context. Child public context can be mapped into the parent's `pContext`.",
@@ -709,14 +709,14 @@ export const QUESTIONS: readonly QuestionSeed[] = [
   },
   {
     id: 'q065',
-    prompt: 'Is `swap` a default helper?',
-    answer: 'No, it comes from an optional plugin',
+    prompt: 'What is a self-transition?',
+    answer: 'A transition whose target is the same state',
     distractors: [
-      'Yes, it is always available',
-      'Yes, but only in sync machines',
-      'No, it was removed from the family',
+      'A transition with no target',
+      'A transition guarded by `always`',
+      'A transition that stops the service',
     ],
-    why: '`swap` lives in `@bemedev/app-bemedev-plugins` and must be opted into with `use`.',
+    why: 'A self-transition leaves and re-enters the same state, so its `exit` and `entry` actions run again.',
   },
 
   // ---------------------------------------------------------------------------
@@ -975,42 +975,38 @@ export const QUESTIONS: readonly QuestionSeed[] = [
     distractors: [
       'Yes, it requires `interpret`',
       'Only for sync machines',
-      'Only when plugins are used',
+      'Only for async machines',
     ],
     why: 'The contract carries the config and types, which is enough to build the options surface.',
   },
   {
     id: 'q090',
-    prompt: 'When two plugins define the same utility, which one wins?',
-    answer: 'The later plugin',
+    prompt: 'When do a transition’s `actions` run?',
+    answer: 'When the transition fires',
     distractors: [
-      'The earlier plugin',
-      'The one with fewer dependencies',
-      'Neither; the build fails',
+      'When the state is entered',
+      'When the machine is created',
+      'After every event, even without a transition',
     ],
-    why: 'Plugins apply in order, and later utilities replace earlier plugin utilities with the same name.',
+    why: 'Transition actions run once the transition is selected, between the `exit` and `entry` actions of the states it leaves and enters.',
   },
   {
     id: 'q091',
-    prompt: 'Can a plugin replace the default `assign` helper?',
-    answer: 'No, it throws at build time',
+    prompt: 'How do `on` and `after` transitions differ?',
+    answer: '`on` reacts to events; `after` reacts to elapsed time',
     distractors: [
-      'Yes, if it is applied last',
-      'Yes, but only in sync mode',
-      'Yes, after calling `erase`',
+      '`on` reacts to time; `after` reacts to events',
+      'Both require an explicit event',
+      '`after` only runs once per machine',
     ],
-    why: 'Default helpers are protected. Plugins extend the surface but cannot override core addons such as `assign`.',
+    why: '`on` is event-driven, while `after` schedules a transition after a given delay.',
   },
   {
     id: 'q092',
-    prompt: 'What is `createUtilities` used for?',
-    answer: 'Defining a plugin and its utilities',
-    distractors: [
-      'Creating a new machine',
-      'Compiling TypeScript',
-      'Validating a config',
-    ],
-    why: '`createUtilities` is the plugin factory exported by `@bemedev/app-plugins` and re-exported for convenience.',
+    prompt: 'What can `assign` accept as its first argument?',
+    answer: 'A context key, or a function for the whole context',
+    distractors: ['Only a context key', 'Only an event name', 'A CSS selector'],
+    why: '`assign(key, fn)` writes one context path; `assign(fn)` merges the function result into the context.',
   },
   {
     id: 'q093',
@@ -1070,7 +1066,7 @@ export const QUESTIONS: readonly QuestionSeed[] = [
     prompt: 'How many libraries are published in the `@bemedev/app*` family?',
     answer: 'Ten',
     distractors: ['Three', 'Seven', 'Twenty'],
-    why: 'The family ships ten published libraries: core, contract, options, plugins, bemedev plugins, CLI, React, Solid, Valibot and Vitest.',
+    why: 'The family ships ten published libraries: core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 and shared helpers.',
   },
 ];
 

@@ -43,7 +43,7 @@ export const machine = create(
         names: {
           title: 'Names, not references',
           lead: 'Configs stay JSON-friendly.',
-          body: 'Actions, guards, delays and actors are referenced by string names. Implementations are swappable without touching the config, and the CLI extracts every name statically to generate precise types.',
+          body: 'Actions, guards, delays and actors are referenced by string names. Implementations are replaceable without touching the config, and the CLI extracts every name statically to generate precise types.',
         },
         contract: {
           title: 'The contract is the single source of truth',
@@ -75,27 +75,23 @@ export const machine = create(
 
     family: {
       kicker: '// 03 — the family',
-      title: 'Ten published libraries, three layers',
+      title: 'Eight published libraries, three layers',
       internal: 'internal',
       readBottomUp: 'Read bottom-up: ',
       noteBefore: '. The two ',
-      noteTail: ' packages support the ten published ones.',
+      noteTail: ' packages support the eight published ones.',
       layers: {
         foundation: 'Foundation',
         core: 'Core',
         tooling: 'Tooling & integrations',
       },
       roles: {
-        app: 'Core runtime — createMachine, interpret, actors, emitters, delays, guards. Re-exports the options and plugins APIs.',
+        app: 'Core runtime — createMachine, interpret, actors, emitters, delays, guards. Re-exports the options API.',
         contract:
           'The contract — machine config plus its whole typing surface, no implementations. Self-contained and shareable with API layers.',
         options:
           'createOptions(contract) — contract-driven option building without a machine instance.',
-        plugins:
-          'Plugin runtime and built-in addons (createUtilities, same). Plugins extend the utilities available to createOptions.',
-        bemedevPlugins:
-          'Optional plugins (currently swap), opted in explicitly with use.',
-        cli: 'CLI and AST parseTree parser — generates app.gen.ts / app.contract.gen.ts and registers machines and contracts in ambient types.',
+        cli: 'CLI and AST parseTree parser — generates app.gen.ts and registers machines and contracts in ambient types.',
         reactjs:
           'React hooks binding a service to the tree — useService, useState, useCan, useIsInside.',
         solidjs:
@@ -105,7 +101,7 @@ export const machine = create(
         vitest:
           'Declarative test-sequence generator for Vitest (constructTests) — no manual await/tick/assert boilerplate.',
         utils:
-          'Internal type and utility kit (type helpers, partialCall, toArray, trueO, …) — bundled into the contract.',
+          'Internal type and helper kit (type helpers, partialCall, toArray, trueO, …) — bundled into the contract.',
         interval3:
           'Cancellable interval whose delay is recomputed on every pass — backs activities and delays in the interpreter.',
       },
@@ -185,18 +181,16 @@ export const machine = create(
       },
       layers: {
         kicker: '// the structure, read bottom-up',
-        title: 'Three layers, ten published libraries',
+        title: 'Three layers, eight published libraries',
         roles: {
           foundation: [
             'the config and every derived type',
-            'type utilities, vendored inside the contract',
+            'type helpers, vendored inside the contract',
             'cancellable interval, recomputed on every pass',
           ],
           core: [
             'interprets machines — the runtime',
             'contract-driven option building',
-            'plugin runtime and built-in addons',
-            'optional plugins, opted in with use',
           ],
           tooling: [
             'ambient type generation',
@@ -326,27 +320,23 @@ export const machine = create(
 
     family: {
       kicker: '// 03 — la famille',
-      title: 'Dix bibliothèques publiées, trois couches',
+      title: 'Huit bibliothèques publiées, trois couches',
       internal: 'interne',
       readBottomUp: 'Lisez de bas en haut : ',
       noteBefore: '. Les deux paquets ',
-      noteTail: ' soutiennent les dix paquets publiés.',
+      noteTail: ' soutiennent les huit paquets publiés.',
       layers: {
         foundation: 'Fondation',
         core: 'Cœur',
         tooling: 'Outillage et intégrations',
       },
       roles: {
-        app: 'Runtime principal — createMachine, interpret, acteurs, émetteurs, délais, gardes. Réexporte les API options et plugins.',
+        app: 'Runtime principal — createMachine, interpret, acteurs, émetteurs, délais, gardes. Réexporte l’API options.',
         contract:
           'Le contrat — configuration de machine et toute sa surface de typage, sans implémentations. Autonome et partageable avec les couches API.',
         options:
           'createOptions(contract) — construction d’options pilotée par le contrat, sans instance de machine.',
-        plugins:
-          'Runtime de plugins et addons intégrés (createUtilities, same). Les plugins étendent les utilitaires disponibles pour createOptions.',
-        bemedevPlugins:
-          'Plugins optionnels (actuellement swap), activés explicitement avec use.',
-        cli: 'CLI et parseur AST parseTree — génère app.gen.ts / app.contract.gen.ts et enregistre machines et contrats dans les types ambiants.',
+        cli: 'CLI et parseur AST parseTree — génère app.gen.ts et enregistre machines et contrats dans les types ambiants.',
         reactjs:
           'Hooks React liant un service à l’arbre — useService, useState, useCan, useIsInside.',
         solidjs:
@@ -356,7 +346,7 @@ export const machine = create(
         vitest:
           'Générateur déclaratif de séquences de test pour Vitest (constructTests) — plus de code répétitif await/tick/assert.',
         utils:
-          'Kit interne de types et d’utilitaires (helpers de types, partialCall, toArray, trueO, …) — intégré au contrat.',
+          'Kit interne de types et d’assistances (assistants de types, partialCall, toArray, trueO, …) — intégré au contrat.',
         interval3:
           'Intervalle annulable dont le délai est recalculé à chaque passage — soutient les activités et les délais de l’interpréteur.',
       },
@@ -436,18 +426,16 @@ export const machine = create(
       },
       layers: {
         kicker: '// la structure, lue de bas en haut',
-        title: 'Trois couches, dix bibliothèques publiées',
+        title: 'Trois couches, huit bibliothèques publiées',
         roles: {
           foundation: [
             'la configuration et chaque type dérivé',
-            'utilitaires de types, intégrés au contrat',
+            'assistants de types, intégrés au contrat',
             'intervalle annulable, recalculé à chaque passage',
           ],
           core: [
             'interprète les machines — le runtime',
             'construction d’options pilotée par le contrat',
-            'runtime de plugins et addons intégrés',
-            'plugins optionnels, activés avec use',
           ],
           tooling: [
             'génération de types ambiants',
@@ -574,27 +562,23 @@ export const machine = create(
 
     family: {
       kicker: '// 03 — la familia',
-      title: 'Diez bibliotecas publicadas, tres capas',
+      title: 'Ocho bibliotecas publicadas, tres capas',
       internal: 'interno',
       readBottomUp: 'Lee de abajo hacia arriba: ',
       noteBefore: '. Los dos paquetes ',
-      noteTail: ' apoyan a los diez publicados.',
+      noteTail: ' apoyan a los ocho publicados.',
       layers: {
         foundation: 'Fundación',
         core: 'Núcleo',
         tooling: 'Herramientas e integraciones',
       },
       roles: {
-        app: 'Runtime principal — createMachine, interpret, actores, emisores, retrasos, guardas. Reexporta las API de opciones y plugins.',
+        app: 'Runtime principal — createMachine, interpret, actores, emisores, retrasos, guardas. Reexporta la API de opciones.',
         contract:
           'El contrato — configuración de máquina y toda su superficie de tipado, sin implementaciones. Autónomo y compartible con capas de API.',
         options:
           'createOptions(contract) — construcción de opciones basada en el contrato, sin una instancia de máquina.',
-        plugins:
-          'Runtime de plugins y complementos integrados (createUtilities, same). Los plugins amplían las utilidades disponibles para createOptions.',
-        bemedevPlugins:
-          'Plugins opcionales (actualmente swap), activados explícitamente con use.',
-        cli: 'CLI y analizador AST parseTree — genera app.gen.ts / app.contract.gen.ts y registra máquinas y contratos en los tipos ambientales.',
+        cli: 'CLI y analizador AST parseTree — genera app.gen.ts y registra máquinas y contratos en los tipos ambientales.',
         reactjs:
           'Hooks de React que vinculan un servicio al árbol — useService, useState, useCan, useIsInside.',
         solidjs:
@@ -604,7 +588,7 @@ export const machine = create(
         vitest:
           'Generador declarativo de secuencias de prueba para Vitest (constructTests) — sin await/tick/assert manual.',
         utils:
-          'Kit interno de tipos y utilidades (helpers de tipos, partialCall, toArray, trueO, …) — incluido en el contrato.',
+          'Kit interno de tipos y ayudantes (ayudantes de tipos, partialCall, toArray, trueO, …) — incluido en el contrato.',
         interval3:
           'Intervalo cancelable cuyo retraso se recalcula en cada pasada — sustenta las actividades y los retrasos del intérprete.',
       },
@@ -684,18 +668,16 @@ export const machine = create(
       },
       layers: {
         kicker: '// la estructura, leída de abajo hacia arriba',
-        title: 'Tres capas, diez bibliotecas publicadas',
+        title: 'Tres capas, ocho bibliotecas publicadas',
         roles: {
           foundation: [
             'la configuración y cada tipo derivado',
-            'utilidades de tipos, incluidas en el contrato',
+            'ayudantes de tipos, incluidos en el contrato',
             'intervalo cancelable, recalculado en cada pasada',
           ],
           core: [
             'interpreta máquinas — el runtime',
             'construcción de opciones basada en el contrato',
-            'runtime de plugins y complementos integrados',
-            'plugins opcionales, activados con use',
           ],
           tooling: [
             'generación de tipos ambientales',

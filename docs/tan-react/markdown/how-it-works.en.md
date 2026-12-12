@@ -52,11 +52,11 @@ React app — and explains how the ten libraries fit together.
 <rect class="box" x="20" y="110" width="760" height="54" rx="10"/>
 <rect class="box" x="20" y="200" width="760" height="54" rx="10"/>
 <rect class="box" x="20" y="290" width="760" height="54" rx="10"/>
-<text class="code" x="380" y="47" text-anchor="end" dominant-baseline="central">*.contract.ts</text>
+<text class="code" x="380" y="47" text-anchor="end" dominant-baseline="central">*.machine.ts</text>
 <path class="flow" d="M 400 47 H 476" marker-end="url(#diagram-hiw-arrow)"/>
-<text class="accent" x="500" y="47" text-anchor="start" dominant-baseline="central">app.contract.gen.ts</text>
-<text class="note" x="440" y="30" text-anchor="middle" dominant-baseline="central">app-cli generate --contract</text>
-<text class="code" x="380" y="137" text-anchor="end" dominant-baseline="central">createOptions(contract).use(plugin)(...)</text>
+<text class="accent" x="500" y="47" text-anchor="start" dominant-baseline="central">app.gen.ts</text>
+<text class="note" x="440" y="30" text-anchor="middle" dominant-baseline="central">app-cli generate</text>
+<text class="code" x="380" y="137" text-anchor="end" dominant-baseline="central">createOptions(contract)(...)</text>
 <path class="flow" d="M 400 137 H 476" marker-end="url(#diagram-hiw-arrow)"/>
 <text class="accent" x="500" y="137" text-anchor="start" dominant-baseline="central">options (actions, guards, …)</text>
 <text class="code" x="380" y="227" text-anchor="end" dominant-baseline="central">createMachine(contract).provideOptions(...)</text>
@@ -81,26 +81,24 @@ the options never hard-code the machine; the bindings never touch the config.
 
 ---
 
-## 2. The ten published libraries
+## 2. The eight published libraries
 
-| Package                        | Role                                                                                                                                                       |
-| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@bemedev/app`                 | Core runtime: `createMachine`, `interpret`, actors, emitters, delays, guards. Re-exports the options and plugins APIs.                                     |
-| `@bemedev/app-contract`        | The contract: machine config plus typing surface, **no** implementations. Self-contained, shareable with API layers.                                       |
-| `@bemedev/app-options`         | `createOptions(contract)` — contract-driven option building without a machine instance. Re-exports the contract.                                           |
-| `@bemedev/app-plugins`         | Plugin runtime and built-in addons (`createUtilities`, `same`). Plugins extend the utilities available to `createOptions`.                                 |
-| `@bemedev/app-bemedev-plugins` | Optional plugins (currently `swap`), opted in explicitly with `use`.                                                                                       |
-| `@bemedev/app-cli`             | CLI and AST `parseTree` parser. Generates `app.gen.ts` / `app.contract.gen.ts`, registering machines and contracts in ambient types (`generate`, `watch`). |
-| `@bemedev/app-reactjs`         | React hooks: `useService`, `useState`, `useCan`, `useIsInside`.                                                                                            |
-| `@bemedev/app-solidjs`         | Solid primitives: `createService`, `createState`, `createCan`, `createIsInside`.                                                                           |
-| `@bemedev/app-valibot`         | Valibot schemas validating machine configs before instantiation.                                                                                           |
-| `@bemedev/app-vitest`          | Declarative test-sequence generator (`constructTests`).                                                                                                    |
+| Package                 | Role                                                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `@bemedev/app`          | Core runtime: `createMachine`, `interpret`, actors, emitters, delays, guards. Re-exports the options API.                          |
+| `@bemedev/app-contract` | The contract: machine config plus typing surface, **no** implementations. Self-contained, shareable with API layers.               |
+| `@bemedev/app-options`  | `createOptions(contract)` — contract-driven option building without a machine instance. Re-exports the contract.                   |
+| `@bemedev/app-cli`      | CLI and AST `parseTree` parser. Generates `app.gen.ts`, registering machines and contracts in ambient types (`generate`, `watch`). |
+| `@bemedev/app-reactjs`  | React hooks: `useService`, `useState`, `useCan`, `useIsInside`.                                                                    |
+| `@bemedev/app-solidjs`  | Solid primitives: `createService`, `createState`, `createCan`, `createIsInside`.                                                   |
+| `@bemedev/app-valibot`  | Valibot schemas validating machine configs before instantiation.                                                                   |
+| `@bemedev/app-vitest`   | Declarative test-sequence generator (`constructTests`).                                                                            |
 
 Two workspace packages support them without being published on their own:
 
 - `@bemedev/interval3` — cancellable interval whose delay is recomputed on every
   pass; backs activities and delays in the interpreter.
-- `@bemedev/app-utils-bemedev` — internal type and utility kit (`type` helpers,
+- `@bemedev/app-utils-bemedev` — internal type and helper kit (`type` helpers,
   `partialCall`, `toArray`, `trueO`, …), bundled into `@bemedev/app-contract` and
   re-exported from `@bemedev/app-contract/bemedev`.
 
@@ -121,8 +119,6 @@ flowchart TD
   subgraph core [Core]
     APP["@bemedev/app"]
     OPTIONS["@bemedev/app-options"]
-    PLUGINS["@bemedev/app-plugins"]
-    BPLUGINS["@bemedev/app-bemedev-plugins"]
   end
 
   subgraph foundation [Foundation]
@@ -140,21 +136,16 @@ flowchart TD
   APP --> OPTIONS
   APP --> CONTRACT
   APP --> INTERVAL
-  OPTIONS --> PLUGINS
   OPTIONS --> CONTRACT
-  PLUGINS --> CONTRACT
-  BPLUGINS --> PLUGINS
   CONTRACT --> UTILS
 ```
 
 1. **Foundation** — `@bemedev/app-contract` holds the machine config and all derived
-   types; `@bemedev/app-utils-bemedev` provides its type utilities;
+   types; `@bemedev/app-utils-bemedev` provides its type helpers;
    `@bemedev/interval3` provides the scheduling primitive.
-2. **Core** — `@bemedev/app` interprets machines. Option building lives in
-   `@bemedev/app-options`, which composes the plugin runtime from
-   `@bemedev/app-plugins` (and optional plugins from `@bemedev/app-bemedev-plugins`).
-   Both are re-exported by `@bemedev/app`, which is why a single dependency is enough
-   for most projects.
+2. **Core** — `@bemedev/app` interprets machines, while option building lives in
+   `@bemedev/app-options`. Both are re-exported by `@bemedev/app`, which is why a
+   single dependency is enough for most projects.
 3. **Tooling and integrations** — the CLI generates the ambient registrations
    consumed by the contract and core types, `@bemedev/app-valibot` validates configs,
    `@bemedev/app-vitest` tests services, and the React/Solid bindings expose state to
@@ -194,23 +185,23 @@ implementations, no runtime — safe to share with an API layer.
 
 ### Step 2 — code generation
 
-The CLI parses `*.contract.ts` files with its AST `parseTree` and writes
-`app.contract.gen.ts`, which augments the `Register` interface:
+The CLI parses `*.machine.ts` and `*.fsm.ts` files with its AST `parseTree` and
+writes `app.gen.ts`, which augments the `Register` interface:
 
 ```bash
-npx @bemedev/app-cli generate --contract
+npx @bemedev/app-cli generate
 ```
 
 From now on, the **name** `'auth'` resolves to the full typing surface everywhere —
 options, events, context, tags, paths — without a single import chain between your
-files. Machines work the same way: default-exported `createMachine('name', ...)`
-calls in `*.machine.ts` / `*.fsm.ts` files are written to `app.gen.ts` by
-`app-cli generate` (the default mode), and `app-cli watch` regenerates on save.
+files. Default-exported `createMachine('name', ...)` and
+`createContract('name', ...)` calls are discovered in the same pass, and
+`app-cli watch` regenerates on save.
 
 ### Step 3 — the options
 
 Implementations are built **from the contract alone**, so they can live next to your
-API layer, be unit-tested, and be swapped without touching the config:
+API layer, be unit-tested, and be replaced without touching the config:
 
 ```typescript
 import { createOptions } from '@bemedev/app-options';
@@ -219,9 +210,6 @@ const options = createOptions(authContract)(({ assign }) => ({
   actions: { login: assign('count', ({ context }) => context.count + 1) },
 }));
 ```
-
-Plugins extend the helper surface inside the factory: `.use(swapPlugin)` adds the
-`swap` utility, for example.
 
 ### Step 4 — the machine
 
@@ -303,8 +291,8 @@ These rules hold across every package and explain most API decisions:
 1. **Configs are pure data.** Serialisable, clonable, diffable — a machine config
    never imports side-effects.
 2. **Names, not references.** Actions, guards, delays and actors are strings in the
-   config, so implementations are swappable and the CLI can statically extract every
-   name to generate precise types.
+   config, so implementations are replaceable and the CLI can statically extract
+   every name to generate precise types.
 3. **The contract is the single source of truth.** Every machine and interpreter
    class is parameterized by the contract only — no class declares its own `Events`,
    `Tags` or context type parameter.

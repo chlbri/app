@@ -31,7 +31,7 @@ La mayoría de las aplicaciones necesitan dos paquetes: `@bemedev/app` y
 `@bemedev/app-reactjs`. Usa el instalador de arriba para añadirlos con pnpm, bun, npm
 o yarn.
 
-`@bemedev/app` reexporta las API principales de opciones y plugins, así que una sola
+`@bemedev/app` reexporta las API principales de opciones, así que una sola
 dependencia basta para el runtime. Añade los demás solo cuando los necesites:
 
 | Necesidad                                       | Paquete                 |

@@ -159,7 +159,7 @@ typés. Déclaré sous `types.actorsMap` et lisible sous la forme
 
 ### `betterTimeout`
 
-Utilitaire interne de `@bemedev/app` : un timeout annulable doté d'un gestionnaire
+Helper interne de `@bemedev/app` : un timeout annulable doté d'un gestionnaire
 `onError` et d'une borne `maxTime`. Il sous-tend les transitions retardées. Exporté
 pour un usage avancé.
 
@@ -167,13 +167,7 @@ pour un usage avancé.
 
 Un `Set` étendu fourni par `@bemedev/app`, prenant en charge les intersections par
 clé (`common`, `byId`) et d'autres opérations d'ensemble utilisées par le runtime.
-Exporté comme utilitaire interne.
-
-### `buildHelpers`
-
-Constructeur de helpers piloté par le contrat, issu de `@bemedev/app-options`, qui
-produit les helpers de création d'options sans nécessiter d'instance de machine. Voir
-`createOptions`.
+Exporté comme helper interne.
 
 ---
 
@@ -293,19 +287,11 @@ const options = createOptions(authContract)(({ assign }) => ({
 }));
 ```
 
-Les plugins s'y composent avec `.use(plugin)`.
-
 ### `createService` / `createState`
 
 Les bindings SolidJS de `@bemedev/app-solidjs` : `createService` lie un interpréteur
 à l'arbre de composants, `createState` sélectionne une tranche d'état sous forme de
 signal.
-
-### `createUtilities`
-
-Helper de `@bemedev/app-plugins` qui construit les **utilitaires** de plugin
-disponibles dans `createOptions` (les helpers passés à vos fabriques d'options, comme
-`same`). Les plugins étendent cette surface d'utilitaires.
 
 ---
 
@@ -522,13 +508,6 @@ Tous les chemins d'état déclarés par une config, sous forme d'union de chaîn
 exemple `'/' | '/idle' | '/authenticated/loading'`. Accessible via
 `ContractPaths<typeof contract>` / `StatePaths<T>`.
 
-### `plugin`
-
-Une unité qui étend les utilitaires disponibles dans `createOptions`. Le runtime et
-les addons intégrés vivent dans `@bemedev/app-plugins` (`createUtilities`, `same`) ;
-les plugins optionnels comme `swap` vivent dans `@bemedev/app-bemedev-plugins` et
-s'activent avec `.use(...)`.
-
 ### `provideOptions` / `addOptions`
 
 Méthodes de machine (et d'interpréteur) pour attacher des implémentations.
@@ -548,9 +527,8 @@ prennent en charge les helpers d'options et le système de typage.
 ### `Register`
 
 L'interface augmentable qui associe les noms enregistrés à leurs surfaces de typage.
-Remplie par les fichiers générés `app.gen.ts` / `app.contract.gen.ts`. Un
-`createMachine('auth', ...)` ou un `createContract('auth', ...)` nommé résout ses
-types via l'entrée correspondante.
+Remplie par le fichier généré `app.gen.ts`. Un `createMachine('auth', ...)` ou un
+`createContract('auth', ...)` nommé résout ses types via l'entrée correspondante.
 
 ### `resend` / `forceSend`
 
@@ -565,12 +543,6 @@ booléen lors du traitement d'une transition.
 ---
 
 ## S
-
-### `same`
-
-Utilitaire de plugin intégré à `@bemedev/app-plugins` : conserve le comportement
-précédent lorsqu'une implémentation n'est pas remplacée — utile pour des correctifs
-partiels d'options.
 
 ### `sendTo`
 
@@ -597,17 +569,6 @@ imbriqués et `initial`, des transitions `on`/`after`/`always`, des actions
 
 Helpers de types qui résolvent l'union de tous les chemins d'état d'une config ou
 d'un contrat.
-
-### `swap`
-
-Plugin optionnel de `@bemedev/app-bemedev-plugins`. Convertit une fonction à
-plusieurs arguments en une fonction à un seul argument d'état, en associant chaque
-index de paramètre à un chemin de contexte — utilisé pour les gardes, actions et
-délais calculés à partir du contexte.
-
-```typescript
-const isAdult = swap((age: number) => age >= 18)({ '[0]': '[0].context.age' });
-```
 
 ### `sync machine`
 

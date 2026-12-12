@@ -31,11 +31,6 @@
 
 </summary>
 
-### Docs
-
-- **Deprecation notice**: document in the README that `4.2.0` stops using
-  `@bemedev/app-plugins` and `@bemedev/app-bemedev-plugins`, which are removed.
-
 ### Dependencies
 
 - **Workspace Dependencies**: bump version to 4.1.7 to align with the workspace
@@ -192,7 +187,7 @@
 
 ### Dependencies
 
-- Declare `@bemedev/app-contract`, `@bemedev/app-options`, `@bemedev/app-plugins`,
+- Declare `@bemedev/app-contract`, `@bemedev/app-options`,
   `@bemedev/app-utils-bemedev`, `@bemedev/typings` and `@bemedev/sleep` as peers.
 - Adopt the pnpm catalog for every dependency.
 

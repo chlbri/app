@@ -49,11 +49,11 @@ React ≥ 18 para `@bemedev/app-reactjs`.
 
 ### ¿Qué paquete debo importar en el día a día?
 
-Normalmente solo `@bemedev/app`. Reexporta las API de opciones y plugins (y también
-los helpers compartidos bajo `/bemedev`), así que una sola dependencia cubre el
-runtime. Añade `@bemedev/app-reactjs` o `@bemedev/app-solidjs` para los bindings,
-`@bemedev/app-cli` para la generación de código, `@bemedev/app-vitest` para las
-pruebas y `@bemedev/app-valibot` para la validación de configuración.
+Normalmente solo `@bemedev/app`. Reexporta la API de opciones (y también los helpers
+compartidos bajo `/bemedev`), así que una sola dependencia cubre el runtime. Añade
+`@bemedev/app-reactjs` o `@bemedev/app-solidjs` para los bindings, `@bemedev/app-cli`
+para la generación de código, `@bemedev/app-vitest` para las pruebas y
+`@bemedev/app-valibot` para la validación de configuración.
 
 ### ¿Es solo ESM?
 
@@ -155,9 +155,9 @@ aquí:
 - **Generación de tipos por CLI**: un parser AST registra máquinas y contratos en
   tipos ambiente, de modo que los nombres se resuelven en todas partes sin cadenas de
   imports.
-- **Una familia de paquetes pequeños** (opciones, plugins, validación con valibot,
-  secuencias de vitest) en lugar de un único framework, y un runtime lo bastante
-  pequeño para empaquetarse donde importa.
+- **Una familia de paquetes pequeños** (opciones, validación con valibot, secuencias
+  de vitest) en lugar de un único framework, y un runtime lo bastante pequeño para
+  empaquetarse donde importa.
 
 ---
 

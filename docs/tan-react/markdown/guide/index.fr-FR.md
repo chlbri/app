@@ -48,18 +48,16 @@ endroit où le comportement devient porteur d'état au fil du temps.
 La famille est organisée en couches. La plupart des applications n'installent que les
 deux premiers packages ; les autres sont optionnels.
 
-| Package                        | Rôle                                                                                                                      |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
-| `@bemedev/app`                 | Runtime principal : `createMachine`, `interpret`, acteurs, délais, gardes, actions. Réexporte les options et les plugins. |
-| `@bemedev/app-contract`        | Couche contrat : config de machine plus surface de typage, sans implémentations.                                          |
-| `@bemedev/app-options`         | `createOptions(contract)`, pour construire des implémentations à partir d'un contrat seul.                                |
-| `@bemedev/app-plugins`         | Runtime de plugins et utilitaires intégrés utilisés par les fabriques d'options.                                          |
-| `@bemedev/app-cli`             | Analyseur AST et générateur de registre (`app.gen.ts`, `app.contract.gen.ts`).                                            |
-| `@bemedev/app-reactjs`         | Bindings React : `useService`, `useState`, `useCan`, `useIsInside`.                                                       |
-| `@bemedev/app-solidjs`         | Bindings Solid : `createService`, `createState`, `createCan`, `createIsInside`.                                           |
-| `@bemedev/app-valibot`         | Schémas Valibot pour valider les configs de machine avant instanciation.                                                  |
-| `@bemedev/app-vitest`          | Séquences de test déclaratives pour les services.                                                                         |
-| `@bemedev/app-bemedev-plugins` | Plugins optionnels activés explicitement avec `.use(...)`.                                                                |
+| Package                 | Rôle                                                                                                           |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `@bemedev/app`          | Runtime principal : `createMachine`, `interpret`, acteurs, délais, gardes, actions. Réexporte l'API d'options. |
+| `@bemedev/app-contract` | Couche contrat : config de machine plus surface de typage, sans implémentations.                               |
+| `@bemedev/app-options`  | `createOptions(contract)`, pour construire des implémentations à partir d'un contrat seul.                     |
+| `@bemedev/app-cli`      | Analyseur AST et générateur de registre (`app.gen.ts`).                                                        |
+| `@bemedev/app-reactjs`  | Bindings React : `useService`, `useState`, `useCan`, `useIsInside`.                                            |
+| `@bemedev/app-solidjs`  | Bindings Solid : `createService`, `createState`, `createCan`, `createIsInside`.                                |
+| `@bemedev/app-valibot`  | Schémas Valibot pour valider les configs de machine avant instanciation.                                       |
+| `@bemedev/app-vitest`   | Séquences de test déclaratives pour les services.                                                              |
 
 Deux packages de l'espace de travail soutiennent les packages publiés sans être
 publiés eux-mêmes : `@bemedev/interval3` (l'intervalle annulable derrière les délais
