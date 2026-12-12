@@ -92,14 +92,14 @@ class Timeout3 extends Timer3<TimeoutListener> {
    * @param params - Renew parameters of type {@linkcode RenewTimeoutParams}.
    * @returns A new instance of class {@linkcode Timeout3}.
    */
-  renew = ({
+  renew({
     id,
     callback = this.callback,
     timeout = this.__timeout,
     pauser = this.__pauser,
-  }: RenewTimeoutParams) => {
-    return Timeout3.create({ id, callback, timeout, pauser });
-  };
+  }: RenewTimeoutParams) {
+    return new Timeout3({ id, callback, timeout, pauser });
+  }
 
   /**
    * Notifies subscribers of state changes.

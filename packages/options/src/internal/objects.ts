@@ -37,7 +37,8 @@ const isTrueObject = (value: unknown): value is Record<string, any> =>
  */
 const _byKey2 = (obj: any, key: string, options?: ByKey2Options) => {
   if (obj === undefined || obj === null) return undefined;
-  const { sep = '.', start = false } = options ?? {};
+  const sep = options?.sep ?? '.';
+  const start = options?.start ?? false;
   const __key = start ? key.substring(1) : key;
   const keys = __key.split(sep);
   let current = obj;

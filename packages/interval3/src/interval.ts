@@ -114,15 +114,15 @@ class Interval3 extends Timer3<IntervalListener> {
    * @param params - Renew parameters of type {@linkcode RenewIntervalParams}.
    * @returns A new instance of class {@linkcode Interval3}.
    */
-  renew = ({
+  renew({
     id,
     callback = this.callback,
     interval = this.__interval,
     maxTicks = this.__maxTicks,
     pauser = this.__pauser,
-  }: RenewIntervalParams) => {
-    return Interval3.create({ id, callback, interval, maxTicks, pauser });
-  };
+  }: RenewIntervalParams) {
+    return new Interval3({ id, callback, interval, maxTicks, pauser });
+  }
 
   /**
    * Notifies subscribers of state changes and current ticks.
