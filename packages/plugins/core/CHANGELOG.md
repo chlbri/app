@@ -5,6 +5,29 @@
 <details>
 <summary>
 
+## **[4.1.7] - 12/12/2026** => _11:27_
+
+</summary>
+
+### Breaking Changes
+
+- **Deprecation**: `@bemedev/app-plugins` is deprecated and will be removed in the
+  next minor version `4.2.0`. Plugins and utilities are dropped from `@bemedev/app`
+  in favour of a new way of adding plugins. `4.1.7` is the last version of this
+  library and it will not be compatible with `4.2.*` and later versions.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.1.7 to align with the workspace
+  release of `@bemedev/app`. No runtime change.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.6] - 10/12/2026** => _23:23_
 
 </summary>

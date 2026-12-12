@@ -1,5 +1,13 @@
 # @bemedev/app
 
+> **Deprecation notice**
+>
+> The next minor version (`4.2.0`) will no longer use
+> [`@bemedev/app-plugins`](../plugins/core) or
+> [`@bemedev/app-bemedev-plugins`](../plugins/bemedev). Both libraries are being
+> removed in favour of a new way of adding plugins. Their final release is `4.1.7`
+> and they are not compatible with `4.2.*` and later versions.
+
 A TypeScript library for building **finite state machines** with a fully type-safe,
 declarative API. It models states, transitions, context, asynchronous operations, and
 reactive streams through a unified **actors** model.

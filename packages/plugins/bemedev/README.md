@@ -1,5 +1,13 @@
 # @bemedev/app-bemedev-plugins
 
+> **Deprecation notice**
+>
+> This is the last version of `@bemedev/app-bemedev-plugins`. The next minor version
+> (`4.2.0`) removes plugins and utilities, so this library is removed together with
+> [`@bemedev/app-plugins`](../core) and a new way of adding plugins is introduced.
+> `4.1.7` is the final release and it will not be compatible with `4.2.*` and later
+> versions.
+
 Optional utilities for [`@bemedev/app`](../../app), delivered as
 [options plugins](../../options). They are not part of the default helpers: opt in
 explicitly with `use`.

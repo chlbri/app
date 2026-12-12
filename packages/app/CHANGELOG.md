@@ -8,6 +8,26 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.1.7] - 12/12/2026** => _11:27_
+
+</summary>
+
+### Docs
+
+- **Deprecation notice**: document in the README that `4.2.0` stops using
+  `@bemedev/app-plugins` and `@bemedev/app-bemedev-plugins`, which are removed.
+
+### Dependencies
+
+- **Workspace Release**: publish version `4.1.7` of the workspace. No runtime change.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.6] - 10/12/2026** => _23:23_
 
 </summary>

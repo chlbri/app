@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-valibot",
-  "version": "4.1.6",
+  "version": "4.1.7",
   "description": "Valibot schemas and validation helpers for @bemedev/app",
   "keywords": [
     "state machines",

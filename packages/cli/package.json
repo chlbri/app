@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-cli",
-  "version": "4.1.6",
+  "version": "4.1.7",
   "private": false,
   "description": "CLI tool and AST parseTree parser for @bemedev/app",
   "homepage": "https://bemedev-app-docs.vercel.app",
