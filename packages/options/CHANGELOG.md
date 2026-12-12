@@ -8,6 +8,38 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.3.0] - 12/12/2026** => _20:55_
+
+</summary>
+
+### Breaking Changes
+
+- **`buildHelpers` removed**: the exported `buildHelpers` factory and its
+  `BuildHelpersOptions` type are gone. `createHelpers(contract)` is now internal to
+  the package.
+- **`same` helper removed**: declare utilities directly as `{ sync, async }` pairs
+  instead of wrapping a single implementation with `same(fn)`.
+- **Plugins are not merged here**: plugins are plain records carried by machine
+  options; the engine no longer applies plugins or caches helpers.
+
+### Docs
+
+- **JSDoc**: document the `resend`, `forceSend` and activity/timer action factories.
+
+### Refactor
+
+- **Explicit utility pairs**: the internal sync, async and common helpers declare
+  their `{ sync, async }` implementations directly, removing the `same` indirection.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.2.0] - 12/12/2026** => _19:26_
 
 </summary>

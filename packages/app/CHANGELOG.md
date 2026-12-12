@@ -8,6 +8,36 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.3.0] - 12/12/2026** => _20:55_
+
+</summary>
+
+### Breaking Changes
+
+- **`./registry` subpath removed**: `Register` is now exported from
+  `@bemedev/app-contract` and re-exported by `@bemedev/app`. The
+  `@bemedev/app/registry` entry point and the local `registry.types.ts` module are
+  gone.
+
+### Docs
+
+- **Plugin records**: document that plugins are plain records carried by machine
+  options, replacing the removed plugin factory guidance.
+
+### Refactor
+
+- **Helper engine**: `AsyncMachine` and `SyncMachine` call `createHelpers(contract)`
+  from `@bemedev/app-options/internal` instead of the removed `buildHelpers` factory.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.2.0] - 12/12/2026** => _19:26_
 
 </summary>

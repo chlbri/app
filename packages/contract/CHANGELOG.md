@@ -5,6 +5,30 @@
 <details>
 <summary>
 
+## **[4.3.0] - 12/12/2026** => _20:55_
+
+</summary>
+
+### Docs
+
+- **Registry target**: document that CLI-generated declarations now live in
+  `app.gen.ts` and register machines and contracts in the single `Register` interface
+  of `@bemedev/app-contract`.
+
+### Refactor
+
+- **CLI compatibility**: the README describes the merged single-pass generation that
+  handles both `createMachine` and `createContract` calls.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.2.0] - 12/12/2026** => _19:26_
 
 </summary>

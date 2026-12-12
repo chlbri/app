@@ -4,6 +4,7 @@ import { basename, dirname, resolve } from 'path';
 
 import { CONTRACT_LIB, LIB } from '../constants';
 
+/** Manifest fields that can declare a dependency on `@bemedev/app`. */
 const DEPENDENCY_FIELDS = [
   'dependencies',
   'devDependencies',

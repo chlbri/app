@@ -92,10 +92,6 @@ Both surfaces expose the same helper names as the machine:
 Asynchronous helpers additionally accept the `max`, `then` and `catch` options on
 `assign`, `action` and `sendTo`.
 
-The `swap` helper is no longer a default helper: install
-[`@bemedev/app-bemedev-plugins`](../plugins/bemedev) and opt in with
-`createOptions(contract).use(plugin)`.
-
 ### Applying the options
 
 The produced object is the machine options surface, so it can be attached to a
@@ -158,40 +154,37 @@ const options = createOptions(contract)(({ assign }) => ({
 The runtime dependencies of the helpers are re-exported, so consumers of
 `createOptions` do not need to install them directly:
 
-| Subpath                                  | Re-exports                   |
-| ---------------------------------------- | ---------------------------- |
-| `@bemedev/app-options/contract`          | `@bemedev/app-contract`      |
-| `@bemedev/app-options/bemedev`           | `@bemedev/app-utils-bemedev` |
-| `@bemedev/app-options/decompose`         | `@bemedev/decompose`         |
-| `@bemedev/app-options/function-swap`     | `@bemedev/function-swap`     |
-| `@bemedev/app-options/boolean-recursive` | `@bemedev/boolean-recursive` |
-| `@bemedev/app-options/better-promise`    | `@bemedev/better-promise`    |
+| Subpath                                  | Re-exports                      |
+| ---------------------------------------- | ------------------------------- |
+| `@bemedev/app-options/contract`          | `@bemedev/app-contract`         |
+| `@bemedev/app-options/bemedev`           | `@bemedev/app-contract/bemedev` |
+| `@bemedev/app-options/decompose`         | `@bemedev/decompose`            |
+| `@bemedev/app-options/boolean-recursive` | `@bemedev/boolean-recursive`    |
+| `@bemedev/app-options/better-promise`    | `@bemedev/better-promise`       |
 
 ---
 
 ## Exports
 
-| Export                | Kind | Description                                                   |
-| --------------------- | ---- | ------------------------------------------------------------- |
-| `createOptions`       | Fn   | Curried contract options factory.                             |
-| `CreateOptions_F`     | Type | Function signature of `createOptions`.                        |
-| `CreateOptionsWith`   | Type | Curried callable carrying the applied plugins.                |
-| `Addons`              | Type | Built-in helper map, re-exported from `@bemedev/app-plugins`. |
-| `OptionsHelpers`      | Type | Helper surface of a contract and a plugin tuple.              |
-| `UseBuilder`          | Type | Inline builder accepted by `use`.                             |
-| `UseHelpers`          | Type | Utilities received by an inline `use` builder.                |
-| `SyncOptionsHelpers`  | Type | Helper surface injected for a `sync: true` contract.          |
-| `AsyncOptionsHelpers` | Type | Helper surface injected for an asynchronous contract.         |
-| `OptionsHelper`       | Type | Callback signature, selected from the contract `sync` flag.   |
-| `AsyncOptions`        | Type | `max`, `then` and `catch` options of async helpers.           |
-| `LegacyOptions`       | Type | `_legacy` accessor passed as the second callback argument.    |
-| `OptionsPlugin`       | Type | Plugin contributing utilities, typed by the contract.         |
-| `PluginAddons`        | Type | Utilities added by a tuple of plugins.                        |
-| `UtilityPair`         | Type | Synchronous and asynchronous variants of one utility.         |
-| `UtilityMap`          | Type | Map of utility names to descriptors.                          |
-| `UtilityMode`         | Type | `'sync'` or `'async'`.                                        |
-| `ResolveUtilities`    | Type | Projects a descriptor map to one mode.                        |
-| _contract exports_    | All  | Every export of `@bemedev/app-contract`, re-exported as-is.   |
+| Export                | Kind | Description                                                 |
+| --------------------- | ---- | ----------------------------------------------------------- |
+| `createOptions`       | Fn   | Curried contract options factory.                           |
+| `CreateOptions_F`     | Type | Function signature of `createOptions`.                      |
+| `CreateOptionsWith`   | Type | Curried callable accumulating the provided options.         |
+| `Addons`              | Type | Built-in helper map, re-exported from `./plugins/addons`.   |
+| `SyncAddons`          | Type | Helper surface of a `sync: true` contract.                  |
+| `AsyncAddons`         | Type | Helper surface of an asynchronous contract.                 |
+| `OptionsHelpers`      | Type | Alias of `ResolveHelpers`.                                  |
+| `SyncOptionsHelpers`  | Type | Deprecated alias of `SyncAddons`.                           |
+| `AsyncOptionsHelpers` | Type | Deprecated alias of `AsyncAddons`.                          |
+| `OptionsHelper`       | Type | Callback signature, selected from the contract `sync` flag. |
+| `AsyncOptions`        | Type | `max`, `then` and `catch` options of async helpers.         |
+| `LegacyOptions`       | Type | `_legacy` accessor passed as the second callback argument.  |
+| `UtilityPair`         | Type | Synchronous and asynchronous variants of one utility.       |
+| `UtilityMap`          | Type | Map of utility names to descriptors.                        |
+| `UtilityMode`         | Type | `'sync'` or `'async'`.                                      |
+| `ResolveUtilities`    | Type | Projects a descriptor map to one mode.                      |
+| _contract exports_    | All  | Every export of `@bemedev/app-contract`, re-exported as-is. |
 
 ## License
 

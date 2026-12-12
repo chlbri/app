@@ -5,16 +5,58 @@
 <details>
 <summary>
 
-## **[4.2.1] - 12/12/2026** => _19:42_
+## **[4.3.0] - 12/12/2026** => _20:55_
 
 </summary>
 
+### Breaking Changes
+
+- **`--contract` flag removed**: `generate` and `watch` no longer accept
+  `--contract`. Both `createMachine` and `createContract` calls are discovered in a
+  single pass, registered in the `@bemedev/app-contract` `Register` interface and
+  written to `app.gen.ts`.
+- **Contract output removed**: `app.contract.gen.ts`, `CONTRACT_GLOB` and
+  `CONTRACT_SUFFIX` are gone; `*.contract.ts` files are no longer scanned.
+
+### Features
+
+- **Install-aware starter**: a newly created empty machine file is scaffolded with
+  `createMachine` when the nearest `package.json` declares `@bemedev/app`, and with
+  `createContract` otherwise.
+
+### Fixes
+
+- **Package-scoped detection**: the starter check stops at the nearest `package.json`
+  and never reads the monorepo root, so a hoisted `@bemedev/app` cannot leak into the
+  decision.
+
 ### Docs
 
-- **Upcoming 4.3.x change**: the CLI will use the `Register` interface from
-  `@bemedev/app-contract` for both app and contract generation. Since the contract is
-  now incorporated inside `@bemedev/app`, the duplicated `@bemedev/app` `Register`
-  interface is no longer needed.
+- **Registry**: the README documents the single `Register` interface from
+  `@bemedev/app-contract`, and the former 4.3.x roadmap disclaimer is removed.
+
+### Refactor
+
+- **Single generation pass**: contract generation is merged into the machine
+  pipeline, and the constants module is trimmed to the shared values.
+
+### Dependencies
+
+- **Peer dependency**: `@bemedev/app` stays a peer dependency because the parser
+  reuses its runtime utilities; `@bemedev/app-contract` is the registry peer.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
+## **[4.2.1] - 12/12/2026** => _19:42_
+
+</summary>
 
 ### Dependencies
 

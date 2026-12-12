@@ -80,7 +80,7 @@ Every action, guard, delay, and actor is referred to by a **string name** in the
 config. This is intentional:
 
 - The machine config is serialisable (JSON-friendly)
-- Implementations are swappable without touching the config
+- Implementations are replaceable without touching the config
 - Tests can verify the config shape independently of side-effects
 - The CLI code generator can statically extract all names and produce accurate
   TypeScript types
@@ -210,20 +210,19 @@ await service[Symbol.asyncDispose]();
   - [Full Machine Typings Example](#full-machine-typings-example)
 - [3. Interpreter](#3-interpreter)
   - [Adding options at runtime](#adding-options-at-runtime)
-  - [Plugins and standalone utilities](#plugins-and-standalone-utilities)
+  - [Plugin records](#plugin-records)
 - [4. State Subscriptions](#4-state-subscriptions)
   - [Subscribe to all state changes](#subscribe-to-all-state-changes)
   - [Subscribe to specific events](#subscribe-to-specific-events)
 - [5. Actions](#5-actions)
   - [5.1 assign](#51-assign)
-  - [5.2 swap](#52-swap)
-  - [5.3 action](#53-action)
-  - [5.4 batch & loop helpers](#54-batch--loop-helpers)
-  - [5.5 filter & erase](#55-filter--erase)
-  - [5.6 sendTo](#56-sendto)
-  - [5.7 resend & forceSend](#57-resend--forcesend)
-  - [5.8 Activity Lifecycle Actions](#58-activity-lifecycle-actions)
-  - [5.9 Async actions & AsyncOptions (AsyncMachine vs SyncMachine)](#59-async-actions--asyncoptions-asyncmachine-vs-syncmachine)
+  - [5.2 action](#52-action)
+  - [5.3 batch & loop helpers](#53-batch--loop-helpers)
+  - [5.4 filter & erase](#54-filter--erase)
+  - [5.5 sendTo](#55-sendto)
+  - [5.6 resend & forceSend](#56-resend--forcesend)
+  - [5.7 Activity Lifecycle Actions](#57-activity-lifecycle-actions)
+  - [5.8 Async actions & AsyncOptions (AsyncMachine vs SyncMachine)](#58-async-actions--asyncoptions-asyncmachine-vs-syncmachine)
 - [6. Guards](#6-guards)
   - [6.1 Built-in Guard Helpers](#61-built-in-guard-helpers)
   - [6.2 Custom & Async Predicates](#62-custom--async-predicates)
@@ -546,7 +545,7 @@ Options accumulate across `provideOptions` calls: `MergeOptions` concatenates th
 keys of every `actions`, `guards`, `delays`, `actors.children` and `actors.emitters`
 record, and the options provided last win on key collisions.
 
-### Plugins records
+### Plugin records
 
 Plugins are part of the machine options: pass them through the `plugins` record
 carried by `MachineOptions<context>`. A plugin utility carries both modes:
@@ -686,62 +685,7 @@ actions: {
 The path follows `@bemedev/decompose` conventions: `'context'`, `'context.field'`,
 `'context.nested.deep'`.
 
-### 5.2 swap
-
-`swap` is no longer a default helper. It is provided by the
-[`@bemedev/app-bemedev-plugins`](../plugins/bemedev) package as an options plugin, so
-it has to be opted in:
-
-```typescript
-import { plugin as swapPlugin } from '@bemedev/app-bemedev-plugins';
-
-// With createOptions
-const options = createOptions(contract).use(swapPlugin)(({ swap }) => ({ ... }));
-
-// With a machine
-const machine = createMachine(config, { plugins: [swapPlugin] }).provideOptions(
-  ({ swap }) => ({ ... }),
-);
-```
-
-`swap` remaps and adapts standard functions into machine options using parameter
-decomposition powered by `@bemedev/function-swap`. It converts any standard function
-`fn` into a machine selector function (`FnR`), remapping parameter positions from
-state, context, or event payload paths. Because it returns a standard machine
-selector, **`swap` can be used across actions, `assign`, `guards`, `delays`, and
-standalone options.**
-
-```typescript
-// 1. Inside assign (remap event payload into context assignment)
-actions: {
-  updateInput: assign(
-    'context.input',
-    swap(
-      (value: string) => value.trim(),
-      'WRITE',
-    )({ '[0]': '[0].payload.value' }),
-  ),
-},
-
-// 2. Inside guards (returns boolean predicate)
-guards: {
-  isAdult: swap(
-    (age: number) => age >= 18,
-  )({ '[0]': '[0].context.user.age' }),
-},
-
-// 3. Inside delays (returns number in ms)
-delays: {
-  RETRY_TIMEOUT: swap(
-    (retryCount: number, baseMs: number) => retryCount * baseMs,
-  )({
-    '[0]': '[0].context.retries',
-    '[1]': '[0].context.baseTimeout',
-  }),
-}
-```
-
-### 5.3 action
+### 5.2 action
 
 Side-effect only — returns nothing, never modifies context.
 
@@ -760,7 +704,7 @@ actions: {
 }
 ```
 
-### 5.4 batch & loop helpers
+### 5.3 batch & loop helpers
 
 **`batch`** groups multiple actions into a single named action. Useful when a
 transition needs to perform several operations atomically.
@@ -862,7 +806,7 @@ Notes:
   type (with an optional `else`).
 - On `AsyncMachine`, the predicate may return a `Promise<boolean>`.
 
-### 5.5 filter & erase
+### 5.4 filter & erase
 
 **`filter`** — removes elements from arrays, object arrays, or records stored in
 context:
@@ -901,7 +845,7 @@ actions: {
 }
 ```
 
-### 5.6 sendTo
+### 5.5 sendTo
 
 Sends an event to a child service or actor from within an action.
 
@@ -915,7 +859,7 @@ actions: {
 }
 ```
 
-### 5.7 resend & forceSend
+### 5.6 resend & forceSend
 
 Re-dispatch events from within an action back to the current machine.
 
@@ -930,7 +874,7 @@ actions: {
 }
 ```
 
-### 5.8 Activity Lifecycle Actions
+### 5.7 Activity Lifecycle Actions
 
 Action helpers to manage active activity actors directly:
 
@@ -944,7 +888,7 @@ actions: {
 }
 ```
 
-### 5.9 Async actions & AsyncOptions (AsyncMachine vs SyncMachine)
+### 5.8 Async actions & AsyncOptions (AsyncMachine vs SyncMachine)
 
 In **`AsyncMachine`** (created via `createAsyncMachine` or `createMachine`), action
 helpers (`assign`, `action`, `sendTo`) accept `async` functions and support an
@@ -1044,9 +988,8 @@ machine.provideOptions(({ isValue }) => ({
     isAuthenticated: ({ context }) =>
       context.token !== undefined && !isExpired(context.token),
 
-    // Remapped predicate with swap (imported from @bemedev/app-bemedev-plugins,
-    // or injected through its plugin)
-    isAdult: swap((age: number) => age >= 18)({ '[0]': '[0].context.user.age' }),
+    // Derived predicate written as a plain selector
+    isAdult: ({ context }) => context.user.age >= 18,
 
     // Predicate with event payload
     isValidInput: ({ event }) =>
@@ -1188,14 +1131,10 @@ const machine = createMachine(
 ```
 
 ```typescript
-// Dynamic: function of current state (or remapped with swap from
-// @bemedev/app-bemedev-plugins)
+// Dynamic: function of current state
 delays: {
   RETRY_DELAY: ({ context }) => context.retryCount * 1000,
-  SWAPPED_DELAY: swap((count: number, ms: number) => count * ms)({
-    '[0]': '[0].context.retryCount',
-    '[1]': '[0].context.baseMs',
-  }),
+  BACKOFF_DELAY: ({ context }) => context.retryCount * context.baseMs,
 }
 ```
 

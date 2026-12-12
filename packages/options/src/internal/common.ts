@@ -91,14 +91,35 @@ export const createCommonHelpers = (contract: Contract) => {
             })),
     });
 
+  /**
+   * Creates an action marking the current event for resending.
+   *
+   * @param resend - Value forwarded as the `resend` marker.
+   *
+   * @returns Action factory returning the resend marker.
+   */
   const resend = (resend: any) => () => ({ resend });
+
+  /**
+   * Creates an action forcing the emission of the current event.
+   *
+   * @param forceSend - Value forwarded as the `forceSend` marker.
+   *
+   * @returns Action factory returning the force-send marker.
+   */
   const forceSend = (forceSend: any) => () => ({ forceSend });
 
+  /** Action factory pausing the activity identified by its argument. */
   const pauseActivity = timeAction('pauseActivity');
+  /** Action factory resuming the activity identified by its argument. */
   const resumeActivity = timeAction('resumeActivity');
+  /** Action factory stopping the activity identified by its argument. */
   const stopActivity = timeAction('stopActivity');
+  /** Action factory pausing the timer identified by its argument. */
   const pauseTimer = timeAction('pauseTimer');
+  /** Action factory resuming the timer identified by its argument. */
   const resumeTimer = timeAction('resumeTimer');
+  /** Action factory stopping the timer identified by its argument. */
   const stopTimer = timeAction('stopTimer');
 
   const utilities: UtilityMap = {
