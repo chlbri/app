@@ -546,25 +546,23 @@ Options accumulate across `provideOptions` calls: `MergeOptions` concatenates th
 keys of every `actions`, `guards`, `delays`, `actors.children` and `actors.emitters`
 record, and the options provided last win on key collisions.
 
-### Plugins and standalone utilities
+### Plugins records
 
-`@bemedev/app` re-exports the plugin factory and the utility types from
-`@bemedev/app-plugins`. A plugin is the lazy map returned by `createUtilities`;
-attach it to a machine or to `createOptions` to expose the helpers it contributes:
+Plugins are part of the machine options: pass them through the `plugins` record
+carried by `MachineOptions<context>`. A plugin utility carries both modes:
 
 ```typescript
-import { createUtilities, same } from '@bemedev/app';
+const retry = {
+  sync: (action: () => unknown) => action,
+  async: async (action: () => Promise<unknown>) => await action(),
+};
 
-export const retryPlugin = createUtilities({}, () => ({
-  retry: same((action: () => unknown) => action),
-}));
+const machine = createMachine(config, { sync: true, plugins: { retry } });
 ```
 
-Attach it at the machine level with `plugins`, or at the options level with
-`createOptions(contract).use(retryPlugin)`. Plugins are applied in the order they are
-given, and a plugin can never replace a default helper such as `assign`. See the
-[`@bemedev/app-options`](../options) README for the plugin contract and the
-precedence rules.
+The options package builds the default helpers only; it does not merge plugins or
+keep a plugin cache. See the [`@bemedev/app-options`](../options) README for the
+utility types.
 
 <br/>
 

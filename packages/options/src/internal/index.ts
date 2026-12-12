@@ -2,7 +2,7 @@
  * Internal runtime modules.
  *
  * Everything here is private to the package: the package entry point only
- * exposes `createOptions` and `buildHelpers`.
+ * exposes `createOptions`.
  */
 
 export * from './async';

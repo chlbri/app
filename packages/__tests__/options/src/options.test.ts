@@ -288,4 +288,20 @@ describe('#04 => createOptions / recursive legacy', () => {
     expect(legacy.actors.children.previous).toBe(child);
     expect(legacy.actors.emitters.current).toBe(emitter);
   });
+
+  test('#07 => provide tolerates a callback returning undefined', () => {
+    let legacy: any;
+
+    createOptions(syncContract).provide(() => undefined as any)((_, { _legacy }) => {
+      legacy = _legacy;
+      return {};
+    });
+
+    expect(legacy).toStrictEqual({
+      actions: {},
+      guards: {},
+      delays: {},
+      actors: { children: {}, emitters: {} },
+    });
+  });
 });

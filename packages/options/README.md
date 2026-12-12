@@ -7,16 +7,14 @@ from a [`@bemedev/app-contract`](../contract) contract. No machine instance is
 needed: the contract already carries the JSON config and the type schemas, which is
 everything the helpers require.
 
-The package exposes two APIs:
+The package exposes one API:
 
-- `createOptions` builds the object returned by `machine.createOptions`;
-- `buildHelpers` builds the helper surface shared by `createOptions` and the
-  machine/interpreter option callbacks.
+- `createOptions` builds the object returned by `machine.createOptions`.
 
-Plugins are plain records injected through `use`: there is no library-level registry,
-so two calls never leak utilities into each other. The plugin helpers, including
-`same`, `AnyMachine`, `MergeOptions` and the `Addons` map of the default helpers, are
-exposed from `@bemedev/app-options/plugins`.
+Plugins are plain records carried by the machine options, so there is no
+library-level registry and two calls never leak utilities into each other. The plugin
+types, including `AnyMachine`, `MergeOptions`, `UtilityPair` and the `Addons` map of
+the default helpers, are exposed from `@bemedev/app-options/plugins`.
 
 Both machine flavors are covered by the same API; the contract's `sync` flag selects
 the synchronous or the asynchronous surface.
@@ -36,10 +34,10 @@ libraries and the package re-exports its runtime.
 ## Breaking changes
 
 `createUtility` and its builder (`add`, `use`, `build`, `resolve`) are removed. The
-default helpers are implemented by `createOptions` itself, and plugins are applied
-there; `createUtilities` from `@bemedev/app-plugins` is the only utility factory. The
+default helpers are implemented by `createOptions` itself. Plugins are plain records
+carried by the machine options, so there is no plugin factory or plugin cache. The
 `UtilityPlugin`, `UtilityBuilder`, `UtilityBuilderContext`, `UtilityInstance` and
-`UtilityContext` types are gone: plugins use `OptionsPlugin`.
+`UtilityContext` types are gone.
 
 ---
 
@@ -117,24 +115,16 @@ machine.addOptions(() => counterOptions);
 
 ## Plugins
 
-Every option helper is a _utility_: a descriptor carrying a synchronous and an
-asynchronous implementation. Plugins add utilities to `createOptions`, to
-`machine.createOptions`, to `machine.addOptions` / `machine.provideOptions` and to
-`interpreter.addOptions`.
+Plugins are part of the machine options, not of this package: pass them through the
+`plugins` record carried by `MachineOptions<context>`. The engine builds the default
+helpers only, with no plugin registry and no plugin cache.
 
-### Writing a plugin
-
-A plugin is defined with `createUtilities`: its builder receives the contract (when
-passed in the context) and the utilities built so far — including every built-in
-helper (`assign`, `filter`, `guardBatch`, …) — and returns the utility map it adds.
+A plugin utility is a pair of `sync` and `async` implementations:
 
 ```typescript
-import { createUtilities, same } from '@bemedev/app-options';
-
-export const retryPlugin = createUtilities({}, () => ({
-  retry: same((times: number, action: () => unknown) => () => {
+const retry = {
+  sync: (times: number, action: () => unknown) => () => {
     let last: unknown;
-
     for (let index = 0; index < times; index++) {
       try {
         return action();
@@ -142,77 +132,24 @@ export const retryPlugin = createUtilities({}, () => ({
         last = error;
       }
     }
-
     throw last;
-  }),
+  },
+  async: async (times: number, action: () => Promise<unknown>) => {
+    for (let index = 0; index < times; index++) {
+      try {
+        return await action();
+      } catch {
+        /* retry */
+      }
+    }
+  },
+};
+
+const options = createOptions(contract)(({ assign }) => ({
+  actions: { increment: assign('count', ({ context }) => context.count + 1) },
+  plugins: { retry },
 }));
 ```
-
-Everything else (configuration, event names, legacy options) is derivable from the
-contract, so it is not injected at plugin level. A plugin can therefore build on
-another one — or on an inner helper — without importing it:
-
-```typescript
-export const logPlugin = createUtilities({}, ({ utilities }) => ({
-  log: same((message: string) =>
-    utilities.retry.sync(1, () => console.log(message)),
-  ),
-}));
-```
-
-Plugins are applied in the order they are given, so `logPlugin` must be passed after
-`retryPlugin`. A utility declared later replaces an earlier plugin utility with the
-same name; a plugin can never replace a default addon (`assign`, `filter`, …) — that
-throws at build time.
-
-### Applying plugins
-
-Plugins are chained with `use`:
-
-```typescript
-const options = createOptions(contract).use(retryPlugin).use(logPlugin)(
-  ({ retry }) => ({ actions: { load: retry(3, loadUser) } }),
-);
-
-// or in a single call
-createOptions(contract).use(retryPlugin, logPlugin);
-```
-
-`use` also accepts an inline builder receiving the contract and the utilities built
-so far — default helpers and previous plugins:
-
-```typescript
-createOptions(contract)
-  .use(retryPlugin)
-  .use(({ contract, utilities }) => ({
-    logRetry: same((message: string) =>
-      utilities.retry.sync(1, () => console.log(contract, message)),
-    ),
-  }));
-```
-
-At machine level, pass `plugins` in the type schema object:
-
-```typescript
-const machine = createMachine(config, { sync: true, plugins: [retryPlugin] });
-
-machine.createOptions(({ retry }) => ({ actions: { load: retry(3, loadUser) } }));
-```
-
-`plugins` is extracted from the type schemas and attached to the machine, so `renew`,
-`provideOptions`, `addOptions` and interpreters keep it.
-
-### Precedence
-
-Later plugins win over earlier ones, but the default helpers stay protected:
-
-```typescript
-createOptions(contract).use(retryPlugin, tripleRetryPlugin); // tripleRetry wins
-createOptions(contract).use(assignPlugin); // throws: default `assign` is protected
-```
-
-**Typing note**: the plugin tuple types the helper surface, so a helper is only
-visible where its plugin is passed. The default helpers come from `Addons`.
 
 ---
 
@@ -248,9 +185,6 @@ The runtime dependencies of the helpers are re-exported, so consumers of
 | `OptionsHelper`       | Type | Callback signature, selected from the contract `sync` flag.   |
 | `AsyncOptions`        | Type | `max`, `then` and `catch` options of async helpers.           |
 | `LegacyOptions`       | Type | `_legacy` accessor passed as the second callback argument.    |
-| `buildHelpers`        | Fn   | Builds the helper surface of a contract and its plugins.      |
-| `same`                | Fn   | Declares one implementation for both modes.                   |
-| `createUtilities`     | Fn   | Re-exported from `@bemedev/app-plugins`; defines plugins.     |
 | `OptionsPlugin`       | Type | Plugin contributing utilities, typed by the contract.         |
 | `PluginAddons`        | Type | Utilities added by a tuple of plugins.                        |
 | `UtilityPair`         | Type | Synchronous and asynchronous variants of one utility.         |

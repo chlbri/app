@@ -3,8 +3,8 @@ import type {
   Contract,
   ContractConfig,
 } from '@bemedev/app-contract';
-import { buildHelpers } from '@bemedev/app-options';
 import { _unknown } from '@bemedev/app-options/bemedev';
+import { createHelpers } from '@bemedev/app-options/internal';
 import { SimpleMachineOptions2 } from '@bemedev/app-options/plugins/addons';
 import { CreateOptions2_F } from '@bemedev/app-options/types';
 import type { EmptyObject } from '@bemedev/typings';
@@ -110,7 +110,7 @@ export class AsyncMachine<
       actors: this.__elements.actors,
     }) as any;
 
-    const helpers = buildHelpers({ contract: this.contract }) as any;
+    const helpers = createHelpers(this.contract) as any;
 
     return helper(helpers, { _legacy }) as any;
   };

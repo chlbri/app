@@ -8,7 +8,7 @@ import type { Contract } from '@bemedev/app-contract';
 import { isDefined as _isDefined } from '@bemedev/app-contract/bemedev';
 import { recompose } from '@bemedev/decompose';
 
-import { same, type UtilityMap } from '../plugins';
+import { type UtilityMap } from '../plugins';
 import {
   reduceFnMapFilterArray,
   reduceFnMapFilterObject,
@@ -94,21 +94,28 @@ export const createCommonHelpers = (contract: Contract) => {
   const resend = (resend: any) => () => ({ resend });
   const forceSend = (forceSend: any) => () => ({ forceSend });
 
+  const pauseActivity = timeAction('pauseActivity');
+  const resumeActivity = timeAction('resumeActivity');
+  const stopActivity = timeAction('stopActivity');
+  const pauseTimer = timeAction('pauseTimer');
+  const resumeTimer = timeAction('resumeTimer');
+  const stopTimer = timeAction('stopTimer');
+
   const utilities: UtilityMap = {
-    isValue: same(isValue),
-    isNotValue: same(isNotValue),
-    isDefined: same(isDefined),
-    isNotDefined: same(isNotDefined),
-    filter: same(filter),
-    erase: same(erase),
-    pauseActivity: same(timeAction('pauseActivity')),
-    resumeActivity: same(timeAction('resumeActivity')),
-    stopActivity: same(timeAction('stopActivity')),
-    pauseTimer: same(timeAction('pauseTimer')),
-    resumeTimer: same(timeAction('resumeTimer')),
-    stopTimer: same(timeAction('stopTimer')),
-    resend: same(resend),
-    forceSend: same(forceSend),
+    isValue: { sync: isValue, async: isValue },
+    isNotValue: { sync: isNotValue, async: isNotValue },
+    isDefined: { sync: isDefined, async: isDefined },
+    isNotDefined: { sync: isNotDefined, async: isNotDefined },
+    filter: { sync: filter, async: filter },
+    erase: { sync: erase, async: erase },
+    pauseActivity: { sync: pauseActivity, async: pauseActivity },
+    resumeActivity: { sync: resumeActivity, async: resumeActivity },
+    stopActivity: { sync: stopActivity, async: stopActivity },
+    pauseTimer: { sync: pauseTimer, async: pauseTimer },
+    resumeTimer: { sync: resumeTimer, async: resumeTimer },
+    stopTimer: { sync: stopTimer, async: stopTimer },
+    resend: { sync: resend, async: resend },
+    forceSend: { sync: forceSend, async: forceSend },
   };
 
   return {

@@ -9,7 +9,7 @@ import bool from '@bemedev/boolean-recursive/async';
 import { recompose } from '@bemedev/decompose';
 
 import type { AsyncAddons } from '../addons';
-import { same, type UtilityMap } from '../plugins';
+import { type UtilityMap } from '../plugins';
 import { reduceFnMap } from '../plugins/internal';
 import { createCommonHelpers } from './common';
 import { merge2 } from './merge2';
@@ -431,13 +431,13 @@ export const createAsyncUtilities = (
 
   return {
     ...common.utilities,
-    guardBatch: same(guardBatch),
-    assign: same(assign),
-    batch: same(batch),
-    _for: same(_for),
-    _while: same(_while),
-    _doWhile: same(_doWhile),
-    action: same(action),
-    sendTo: same(sendTo),
+    guardBatch: { sync: guardBatch, async: guardBatch },
+    assign: { sync: assign, async: assign },
+    batch: { sync: batch, async: batch },
+    _for: { sync: _for, async: _for },
+    _while: { sync: _while, async: _while },
+    _doWhile: { sync: _doWhile, async: _doWhile },
+    action: { sync: action, async: action },
+    sendTo: { sync: sendTo, async: sendTo },
   };
 };

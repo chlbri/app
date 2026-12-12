@@ -1,6 +1,6 @@
 import type { Contract } from '@bemedev/app-contract';
 
-import { buildHelpers } from './internal';
+import { createHelpers } from './internal';
 import type { CreateOptionsWith } from './types';
 
 export type {
@@ -88,7 +88,7 @@ const mergeLegacy = (legacy: Legacy, provided: Legacy): Legacy => {
  * @returns The callable used by {@linkcode createOptions}.
  */
 const buildWith = (contract: Contract, legacy: Legacy) => {
-  const helpers = buildHelpers({ contract });
+  const helpers = createHelpers(contract);
 
   const apply = (helper: RuntimeHelper) =>
     helper(helpers, Object.freeze({ _legacy: legacy }));
