@@ -1,26 +1,13 @@
 import { interpret } from '@bemedev/app';
-import { swap as _swap } from '@bemedev/function-swap';
 
 import _raw_machine from './action.batch.cov.machine';
 
 vi.useFakeTimers();
 
 describe('Machine batch action', () => {
-  const fnBis = (data: number) => data + 1;
-
-  const swap =
-    (fn: (...args: any[]) => any) =>
-    (types: any): any =>
-      _swap(fn).constraint()(types);
-
   const machine = _raw_machine
     .provideOptions(({ assign }) => ({
-      actions: {
-        // inc1: assign(
-        //   swap(fnBis).constraint<[TT]>()({ '[0]': '[0].context' }),
-        // ),
-        inc1: assign(swap(fnBis)({ '[0]': '[0].context' })),
-      },
+      actions: { inc1: assign(({ context }) => context + 1) },
     }))
     .provideOptions(({ batch }, { _legacy }) => ({
       actions: { inc2: batch(_legacy.actions.inc1, _legacy.actions.inc1) },

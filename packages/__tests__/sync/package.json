@@ -18,7 +18,6 @@
     "@bemedev/app-cli": "workspace:^",
     "@bemedev/app-vitest": "workspace:^",
     "@bemedev/dev-utils": "catalog:",
-    "@bemedev/function-swap": "catalog:",
     "@bemedev/rx-pausable": "catalog:",
     "@types/node": "catalog:",
     "rxjs": "catalog:",

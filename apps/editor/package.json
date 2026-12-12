@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "_prebuild": "vp run --filter @bemedev/app-utils-bemedev --filter @bemedev/app-contract --filter @bemedev/app-plugins --filter @bemedev/app-options --filter @bemedev/interval3 --filter @bemedev/app --filter @bemedev/app-cli pretest",
+    "_prebuild": "vp run --filter @bemedev/app-utils-bemedev --filter @bemedev/app-contract --filter @bemedev/app-options --filter @bemedev/interval3 --filter @bemedev/app --filter @bemedev/app-cli pretest",
     "prebuild": "vp run _prebuild",
     "dev": "vp dev",
     "build": "vp build",

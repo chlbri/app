@@ -1,6 +1,5 @@
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
-import { swap as _swap } from '@bemedev/function-swap';
 import { sleep } from '@bemedev/sleep';
 
 import _machine1 from './async-actions.1.machine';
@@ -10,11 +9,6 @@ import _machine4 from './async-actions.4.machine';
 import _machine5 from './async-actions.5.machine';
 import _machine7 from './async-actions.7.machine';
 import _machine8 from './async-actions.8.machine';
-
-const swap =
-  (fn: (...args: any[]) => any) =>
-  (types: any): any =>
-    _swap(fn).constraint()(types);
 
 const emptyActionFn = () => () => ({});
 
@@ -37,11 +31,11 @@ describe('Async action helpers', () => {
       actions: {
         loadUser: assign(
           'name',
-          swap(async () => {
+          async () => {
             await sleep(TINY_DELAY);
             console.warn('ddd');
             return 'Alice';
-          })({}),
+          },
           { catch: emptyActionFn },
         ),
       },

@@ -1,18 +1,11 @@
 import { createConfig, createMachine, interpret } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
-import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 import { returnFalse } from '@bemedev/app/guards';
 import { notU } from '@bemedev/app/utils';
-import { swap as _swap } from '@bemedev/function-swap';
 
 import { DELAY } from './constants';
 import { fakeDB } from './fakeDB';
 import { machine1 } from './machine1.fsm';
-
-const swap = (fn: (...args: any[]) => any, event?: string) => (types: any) => {
-  const swapped = _swap(fn).constraint()(types);
-  return event ? reduceFnMap({ [event]: swapped }, event) : swapped;
-};
 
 // #region machine2
 
@@ -135,10 +128,7 @@ export const _machine2 = createMachine(_config2, {
     // write: assign('input', {
     //   WRITE: ({ payload: { value } }) => value,
     // }),
-    write: assign(
-      'input',
-      swap((value: string) => value, 'WRITE')({ '[0]': '[0].payload.value' }),
-    ),
+    write: assign('input', { WRITE: ({ payload: { value } }) => value }),
     insertData: assign('data', ({ context }) =>
       fakeDB
         .filter(item => item.name.includes(context?.input ?? ''))
