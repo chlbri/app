@@ -1,4 +1,4 @@
-import { SimpleMachineOptions2 } from '@bemedev/app-options/plugins';
+import { SimpleMachineOptions2 } from './types';
 
 /**
  * Detects the `any` type.

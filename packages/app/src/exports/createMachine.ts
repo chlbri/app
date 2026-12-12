@@ -1,6 +1,6 @@
 import { createContract, type Contract } from '@bemedev/app-contract';
 
-import { createAsyncMachine } from '../asyncMachine/machine';
+import { createAsyncMachine } from '../async/machine/machine';
 import { createSyncMachine } from '../sync/machine';
 import type { CreateMachine_F } from './types.types';
 export type { ContractMachine, CreateMachine_F } from './types.types';

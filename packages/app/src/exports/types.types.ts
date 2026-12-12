@@ -29,10 +29,10 @@ import type {
   ToEventObject,
   ToEvents,
 } from '#events';
-import type { AsyncInterpreterFrom } from '#interpreter';
 import type { Register } from '#registry';
 
-import type { AsyncMachine } from '../asyncMachine/machine';
+import type { AsyncInterpreterFrom } from '../async/interpreter/interpreter';
+import type { AsyncMachine } from '../async/machine/machine';
 import type { SyncInterpreterFrom } from '../sync/interpreter';
 import type { SyncMachine } from '../sync/machine';
 

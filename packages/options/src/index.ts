@@ -3,7 +3,7 @@ export * from './createOptions';
 export { buildHelpers, type BuildHelpersOptions } from './internal/engine';
 export { same } from './plugins';
 
-export type { LegacyOptions } from './utility';
+export type { LegacyOptions } from './plugins/plugin';
 
 export type {
   ResolveUtilities,

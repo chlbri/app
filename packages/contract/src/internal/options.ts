@@ -460,7 +460,7 @@ export type SyncMachineOptions2<
     children: ExtendedRecord<O['children'], SyncChildFunction2<Ct, any>>;
     emitters: ExtendedRecord<O['emitters'], SyncEmitterFunction<Ct, any>>;
   }>;
-  plugins: AnyRecord;
+  plugins: Record<string, any>;
 }>;
 
 /**
@@ -481,7 +481,7 @@ export type AsyncMachineOptions2<
     children: Partial<Record<O['children'], AsyncChildFunction2<Ct, any>>>;
     emitters: Partial<Record<O['emitters'], AsyncEmitterFunction<Ct, any>>>;
   }>;
-  plugins: AnyRecord;
+  plugins: Record<string, any>;
 }>;
 
 /**
@@ -498,7 +498,7 @@ export type SyncSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
       children: RecordS<SyncChildFunction2<Ct>>;
       emitters: SyncEmittersMap<Ct>;
     }>;
-    plugins: AnyRecord;
+    plugins: Record<string, any>;
   }>;
 
 /**
@@ -515,7 +515,7 @@ export type AsyncSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
       children: RecordS<AsyncChildFunction2<Ct>>;
       emitters: AsyncEmittersMap<Ct>;
     }>;
-    plugins: AnyRecord;
+    plugins: Record<string, any>;
   }>;
 
 /**

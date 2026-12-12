@@ -7,13 +7,14 @@ import type {
 import { _unknown } from '@bemedev/app-contract/bemedev';
 import { buildHelpers } from '@bemedev/app-options/internal';
 import { SimpleMachineOptions2 } from '@bemedev/app-options/plugins/addons';
+import { CreateOptions2_F } from '@bemedev/app-options/types';
 
 import type { CommonCreateMachine_F } from '#common/machine';
 import type { DelayFunction } from '#delays';
 import type { FlatMapN } from '#states';
 
 import { CommonMachine } from '../../common/machine';
-import type { SyncAddOptions_F, SyncProvideOptions_F } from './options.types';
+import type { SyncProvideOptions_F } from './options.types';
 
 /**
  * A class representing a synchronous state machine.
@@ -89,7 +90,7 @@ export class SyncMachine<
    *
    * @returns Option object for machine customization.
    */
-  createOptions: SyncAddOptions_F<Ct, L> = helper => {
+  createOptions: CreateOptions2_F<Ct, L> = helper => {
     const _legacy = Object.freeze({
       actions: this.__elements.actions,
       guards: this.__elements.guards,

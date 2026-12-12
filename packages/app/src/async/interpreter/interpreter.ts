@@ -49,8 +49,8 @@ import { type GuardConfig } from '#guards';
 import { initialConfig, nextSV } from '#states';
 import type { DelayedTransitions, TransitionConfig } from '#transitions';
 
-import type { AsyncMachine } from '../asyncMachine/machine';
-import { toPredicate } from '../guards/functions/toPredicate';
+import { toPredicate } from '../../guards/functions/toPredicate';
+import type { AsyncMachine } from '../machine/machine';
 import type {
   _AsyncSend_F,
   AsyncCollected0,
@@ -63,7 +63,7 @@ import type {
   AsyncPerformTransition_F,
   AsyncPerformTransitions_F,
   AsyncProvideMachineOptions_F,
-} from './interpreter.types';
+} from './options.types';
 
 /**
  * The class {@linkcode AsyncInterpreter} is responsible for interpreting and managing the state of an asynchronous machine.

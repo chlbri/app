@@ -171,3 +171,121 @@ describe('#03 => createOptions / runtime', () => {
     expect(asyncContract.config).toBe(config);
   });
 });
+
+describe('#04 => createOptions / recursive legacy', () => {
+  test('#01 => provideOptions exposes the previous options as _legacy', () => {
+    let legacy: any;
+
+    const builder = createOptions(syncContract)
+      .provideOptions(({ assign }) => ({
+        actions: { increment: assign('count', ({ context }) => context.count + 1) },
+      }))
+      .provideOptions(({ assign }, { _legacy }) => {
+        legacy = _legacy;
+
+        return { actions: { reset: assign('count', () => 0) } };
+      });
+
+    builder(() => ({}));
+
+    expect(legacy.actions.increment).toBeDefined();
+    expect(legacy.actions.reset).toBeUndefined();
+  });
+
+  test('#02 => provide is an alias of provideOptions', () => {
+    let legacy: any;
+
+    const builder = createOptions(syncContract)
+      .provide(({ assign }) => ({
+        actions: { increment: assign('count', ({ context }) => context.count + 1) },
+      }))
+      .provide((_, { _legacy }) => {
+        legacy = _legacy;
+        return {};
+      });
+
+    builder(() => ({}));
+
+    expect(legacy.actions.increment).toBeDefined();
+  });
+
+  test('#03 => the legacy is cumulative across chained calls', () => {
+    const seen: string[][] = [];
+
+    createOptions(syncContract)
+      .provideOptions(() => ({ actions: { first: () => ({}) } }))
+      .provideOptions((_, { _legacy }) => {
+        seen.push(Object.keys(_legacy.actions));
+        return { actions: { second: () => ({}) } };
+      })
+      .provideOptions((_, { _legacy }) => {
+        seen.push(Object.keys(_legacy.actions));
+        return { actions: { third: () => ({}) } };
+      })(() => ({}));
+
+    expect(seen[0]).toEqual(['first']);
+    expect(seen[1]).toEqual(['first', 'second']);
+  });
+
+  test('#04 => the latest options override the previous ones', () => {
+    const first = () => ({});
+    const second = () => ({});
+    let legacy: any;
+
+    createOptions(syncContract)
+      .provideOptions(() => ({ actions: { same: first } }))
+      .provideOptions(() => ({ actions: { same: second } }))((_, { _legacy }) => {
+      legacy = _legacy;
+      return {};
+    });
+
+    expect(legacy.actions.same).toBe(second);
+  });
+
+  test('#05 => the legacy is frozen at every level', () => {
+    let legacy: any;
+
+    createOptions(syncContract)
+      .provideOptions(({ assign }) => ({
+        actions: { increment: assign('count', ({ context }) => context.count + 1) },
+      }))
+      .provideOptions((_, { _legacy }) => {
+        legacy = _legacy;
+        return {};
+      })(() => ({}));
+
+    expect(Object.isFrozen(legacy)).toBe(true);
+    expect(Object.isFrozen(legacy.actions)).toBe(true);
+    expect(() => {
+      legacy.actions = {};
+    }).toThrow();
+  });
+
+  test('#06 => guards, delays and actors are merged in the legacy', () => {
+    const guard = () => true;
+    const child = () => ({});
+    const emitter = () => ({});
+    let legacy: any;
+
+    createOptions(syncContract)
+      .provideOptions(() => ({
+        guards: { previous: guard },
+        delays: { DELAY: 100 },
+        actors: { children: { previous: child as any } },
+      }))
+      .provideOptions(() => ({
+        guards: { current: () => false },
+        delays: { OTHER: 200 },
+        actors: { emitters: { current: emitter as any } },
+      }))((_, { _legacy }) => {
+      legacy = _legacy;
+      return {};
+    });
+
+    expect(legacy.guards.previous).toBe(guard);
+    expect(legacy.guards.current).toBeDefined();
+    expect(legacy.delays).toStrictEqual({ DELAY: 100, OTHER: 200 });
+    expect(legacy.actors.children.previous).toBe(child);
+    expect(legacy.actors.emitters.current).toBe(emitter);
+  });
+});

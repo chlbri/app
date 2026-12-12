@@ -1,3 +1,4 @@
+export type * from '#async/types.types';
 export type * from '#common/functions/types';
 export type * from '#common/types.types';
 export type * from '#exports/types.types';
@@ -235,16 +236,9 @@ export type {
 
 export type {
   AsyncAddons,
-  AsyncAddOptions_F,
-  AsyncAddOptionsParam_F,
-  AsyncChild,
-  AsyncChildFunction2,
-  AsyncConfig,
   AsyncMachine,
-  AsyncMachineOptions2,
   AsyncProvideOptions_F,
-  AsyncSimpleMachineOptions,
-} from '../asyncMachine';
+} from '#async/machine';
 
 export type {
   SyncCollectedService,
@@ -261,8 +255,6 @@ export type {
 } from '#sync/interpreter';
 
 export type {
-  SyncAddOptions_F,
-  SyncAddOptionsParam_F,
   SyncChildFunction2,
   SyncMachine,
   SyncMachineOptions2,
@@ -277,7 +269,7 @@ export type {
   AsyncPerformAfter_F,
   AsyncPerformAlway_F,
   AsyncProvideMachineOptions_F,
-} from '#interpreters';
+} from '#async/interpreter';
 
 export type {
   Decompose,
@@ -329,5 +321,3 @@ export type {
   SyncActionMap,
   ToAction_F,
 } from '#actions';
-
-export * from './merge';

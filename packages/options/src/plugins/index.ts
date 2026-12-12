@@ -9,5 +9,7 @@
  */
 
 export * from './anyMachine';
+export * from './merge';
+export * from './plugin';
 export * from './same';
 export * from './types';

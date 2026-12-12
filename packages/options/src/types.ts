@@ -10,10 +10,15 @@
 import type { Contract, ContractOptions, ContractSync } from '@bemedev/app-contract';
 
 import { Addons, AsyncAddons, SyncAddons } from './addons';
-import type { ResolveUtilities, UtilityMode } from './plugins/types';
-import type { LegacyOptions } from './utility';
+import { MergeOptions } from './plugins/merge';
+import type { LegacyOptions } from './plugins/plugin';
+import type {
+  ResolveUtilities,
+  SimpleMachineOptions2,
+  UtilityMode,
+} from './plugins/types';
 
-export type { LegacyOptions } from './utility';
+export type { LegacyOptions } from './plugins/plugin';
 
 /**
  * Helper surface injected into an options callback.
@@ -21,7 +26,7 @@ export type { LegacyOptions } from './utility';
  * @template | {@linkcode Contract} `C` - Contract type.
  * @template | {@linkcode UtilityMode} `M` - Execution mode.
  */
-export type OptionsHelpers<
+export type ResolveHelpers<
   C extends Contract,
   M extends UtilityMode,
 > = ResolveUtilities<Addons<C>, M>;
@@ -48,23 +53,44 @@ export type AsyncOptionsHelpers<C extends Contract> = AsyncAddons<C>;
  * Options helper callback resolved from the contract's `sync` flag.
  *
  * @template | {@linkcode Contract} `C` - Contract type.
+ * @template | {@linkcode SimpleMachineOptions2} `L` - Accumulated options type.
  * @template `O` - Resulting machine options type.
  */
-export type OptionsHelper<C extends Contract, O = ContractOptions<C>> =
+export type OptionsHelper_F<
+  C extends Contract,
+  O = ContractOptions<C>,
+  L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+> =
   ContractSync<C> extends true
-    ? (option: OptionsHelpers<C, 'sync'>, legacy: LegacyOptions<C>) => O
-    : (option: OptionsHelpers<C, 'async'>, legacy: LegacyOptions<C>) => O;
+    ? (option: ResolveHelpers<C, 'sync'>, legacy: LegacyOptions<L>) => O
+    : (option: ResolveHelpers<C, 'async'>, legacy: LegacyOptions<L>) => O;
+
+export type CreateOptions2_F<
+  C extends Contract,
+  L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+> = <const O extends ContractOptions<C>>(helper: OptionsHelper_F<C, O, L>) => O;
 
 /**
  * Curried options callable.
  *
  * @template | {@linkcode Contract} `C` - Contract type.
  */
-export type CreateOptionsWith<C extends Contract> = {
+export type CreateOptionsWith<
+  C extends Contract,
+  L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+> = {
   /**
    * Builds the options object.
    *
    * @param helper - Options callback receiving the resolved helpers.
    */
-  <const O extends ContractOptions<C>>(helper: OptionsHelper<C, O>): O;
+  <const O extends ContractOptions<C>>(helper: OptionsHelper_F<C, O, L>): O;
+
+  provideOptions: <const O extends ContractOptions<C>>(
+    helper: OptionsHelper_F<C, O, L>,
+  ) => CreateOptionsWith<C, MergeOptions<L, O>>;
+
+  provide: <const O extends ContractOptions<C>>(
+    helper: OptionsHelper_F<C, O, L>,
+  ) => CreateOptionsWith<C, MergeOptions<L, O>>;
 };
