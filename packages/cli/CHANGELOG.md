@@ -5,6 +5,29 @@
 <details>
 <summary>
 
+## **[4.2.1] - 12/12/2026** => _19:42_
+
+</summary>
+
+### Docs
+
+- **Upcoming 4.3.x change**: the CLI will use the `Register` interface from
+  `@bemedev/app-contract` for both app and contract generation. Since the contract is
+  now incorporated inside `@bemedev/app`, the duplicated `@bemedev/app` `Register`
+  interface is no longer needed.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.2.1 to align with the workspace
+  release of `@bemedev/app`. No runtime change.
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.7] - 12/12/2026** => _11:27_
 
 </summary>

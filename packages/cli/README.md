@@ -147,6 +147,19 @@ const tree = parseTree(configNode);
 
 ---
 
+## Roadmap
+
+In the upcoming **4.3.x** release, the CLI will use the `Register` interface from
+`@bemedev/app-contract` for **both** app and contract generation. Because the
+contract is now incorporated inside `@bemedev/app`, there is no need to duplicate the
+`Register` interface: generated declarations will target a single registry.
+
+This does not change the current 4.2.x behavior, where machine types register into
+`@bemedev/app`'s `Register` interface and contract types register into
+`@bemedev/app-contract`'s `Register` interface.
+
+---
+
 ## License
 
 [MIT](./LICENSE)
