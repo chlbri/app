@@ -7,7 +7,7 @@ import type {
   RecordS,
   SyncPredicateS2,
 } from '@bemedev/app-contract';
-import type { DefinedValue } from '@bemedev/app-plugins/addons';
+import type { DefinedValue } from '@bemedev/app-options/plugins/addons';
 import type { ReduceArray } from '~types';
 
 import type { FromActionConfig, NoExtraKeysAction } from '#actions';
@@ -160,6 +160,6 @@ export type PredicateMap<Ct extends Contract = Contract> = Partial<
 >;
 
 /**
- * `DefinedValue` is owned by `@bemedev/app-plugins/addons` and re-exported at
+ * `DefinedValue` is owned by `@bemedev/app-options/plugins/addons` and re-exported at
  * the top of this module.
  */

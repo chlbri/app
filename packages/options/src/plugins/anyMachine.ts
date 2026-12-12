@@ -94,9 +94,14 @@ export type AnyMachine<Ct extends Contract = Contract> = {
   __decomposedState: any;
 
   /**
-   * Method to add options to the machine.
+   * Method to provide options to the machine.
    */
-  addOptions: any;
+  provideOptions: any;
+
+  /**
+   * Alias of `provideOptions`.
+   */
+  provide: any;
 
   /**
    * Registered actions map.

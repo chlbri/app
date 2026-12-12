@@ -1,11 +1,9 @@
 import type { Contract, ContractOptions } from '@bemedev/app-contract';
-import type { OptionsPlugin, PluginAddons } from '@bemedev/app-options';
 import type {
   AsyncAddons,
   SimpleMachineOptions2,
-} from '@bemedev/app-plugins/addons';
-import type { ResolveUtilities } from '@bemedev/app-plugins/types';
-import type { EmptyObject } from '~types';
+} from '@bemedev/app-options/plugins/addons';
+import type { EmptyObject, MergeOptions } from '~types';
 
 import type { AsyncMachine } from './machine';
 
@@ -29,11 +27,10 @@ export type AsyncAddOptionsParam_F<
   Ct extends Contract = Contract,
   Mo = SimpleMachineOptions2,
   L = SimpleMachineOptions2,
-  Ps extends readonly OptionsPlugin<any, any>[] = [],
 > = (
-  option: AsyncAddons<Ct> & ResolveUtilities<PluginAddons<Ps>, 'async'>,
+  option: AsyncAddons<Ct>,
   /**
-   * Access to previously defined options from previous addOptions or provideOptions calls.
+   * Access to previously defined options from previous provideOptions calls.
    * Provides actions, guards, emitters, machines, promises, and delays.
    */
   legacyOptions: { _legacy: L },
@@ -52,9 +49,8 @@ export type AsyncAddOptionsParam_F<
 export type AsyncAddOptions_F<
   Ct extends Contract = Contract,
   L extends SimpleMachineOptions2 = SimpleMachineOptions2,
-  Ps extends readonly OptionsPlugin<any, any>[] = [],
 > = <const T extends ContractOptions<Ct>>(
-  option: AsyncAddOptionsParam_F<Ct, T, L, Ps>,
+  option: AsyncAddOptionsParam_F<Ct, T, L>,
 ) => ContractOptions<Ct>;
 
 /**
@@ -70,7 +66,6 @@ export type AsyncAddOptions_F<
 export type AsyncProvideOptions_F<
   Ct extends Contract = Contract,
   L extends SimpleMachineOptions2 = EmptyObject,
-  Ps extends readonly OptionsPlugin<any, any>[] = [],
 > = <const T extends ContractOptions<Ct>>(
-  option: AsyncAddOptionsParam_F<Ct, T, L, Ps>,
-) => AsyncMachine<Ct, L & T, Ps>;
+  option: AsyncAddOptionsParam_F<Ct, T, L>,
+) => AsyncMachine<Ct, MergeOptions<L, T>>;

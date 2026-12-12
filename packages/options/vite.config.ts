@@ -15,8 +15,6 @@ const buildPack = () =>
       '@bemedev/better-promise',
       '@bemedev/boolean-recursive',
       '@bemedev/decompose',
-
-      '@bemedev/app-plugins',
     ],
   });
 

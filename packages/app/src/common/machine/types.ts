@@ -26,13 +26,12 @@ import type {
   TargetDef,
   TransitionsConfig,
 } from '@bemedev/app-contract/internal';
-import type { OptionsPlugin } from '@bemedev/app-options';
 import type {
   DecomposeC,
   FnMapFilterArray,
   FnMapFilterObject,
   SimpleMachineOptions2,
-} from '@bemedev/app-plugins/addons';
+} from '@bemedev/app-options/plugins/addons';
 import type { EmptyObject, PrimitiveObject } from '@bemedev/typings';
 import type { RecordS } from '~types';
 
@@ -40,7 +39,7 @@ import type { NoExtraKeysActorConfig } from '#actors';
 import type { FlatMapN } from '#states';
 import type { AsyncTransition, NoExtraKeysTransitionConfigSoA } from '#transitions';
 
-export type { DecomposeC, OptionsPlugin };
+export type { DecomposeC };
 
 export type {
   ChildConfigDef,
@@ -167,6 +166,7 @@ export type CommonElements<Ct extends Contract = Contract> = {
   guards?: ContractOptions<Ct>['guards'];
   delays?: ContractOptions<Ct>['delays'];
   actors?: ContractOptions<Ct>['actors'];
+  plugins?: Record<string, any>;
 };
 
 /**
@@ -184,7 +184,7 @@ export type CommonTimeAction_F<Ct extends Contract = Contract> = (
 ) => (id: string) => AsyncAction2<Ct>;
 
 /**
- * `DecomposeC` is owned by `@bemedev/app-plugins/addons` and re-exported at
+ * `DecomposeC` is owned by `@bemedev/app-options/plugins/addons` and re-exported at
  * the top of this module.
  */
 
@@ -234,7 +234,7 @@ export type CommonFilterAction_F<Ct extends Contract = Contract, A = any> = <
  */
 export type CommonCreateMachine_F<T = any> = (
   contract: Contract,
-  plugins?: readonly OptionsPlugin<any, any>[],
+  plugins?: readonly Record<string, any>[],
 ) => T;
 
 /**

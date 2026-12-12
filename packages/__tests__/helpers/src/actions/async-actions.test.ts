@@ -1,16 +1,22 @@
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
+import { swap as _swap } from '@bemedev/function-swap';
 import { sleep } from '@bemedev/sleep';
 
-const emptyActionFn = () => () => ({});
 import _machine1 from './async-actions.1.machine';
 import _machine2 from './async-actions.2.machine';
 import _machine3 from './async-actions.3.machine';
 import _machine4 from './async-actions.4.machine';
 import _machine5 from './async-actions.5.machine';
-import _machine6 from './async-actions.6.machine';
 import _machine7 from './async-actions.7.machine';
 import _machine8 from './async-actions.8.machine';
+
+const swap =
+  (fn: (...args: any[]) => any) =>
+  (types: any): any =>
+    _swap(fn).constraint()(types);
+
+const emptyActionFn = () => () => ({});
 
 vi.useFakeTimers();
 
@@ -27,7 +33,7 @@ const TINY_DELAY = 200; // ms — resolves fast enough not to hit a 5 s max
 
 describe('Async action helpers', () => {
   describe('#01 => assign — async fn, no options', () => {
-    const machine = _machine1.provideOptions(({ assign, swap }) => ({
+    const machine = _machine1.provideOptions(({ assign }) => ({
       actions: {
         loadUser: assign(
           'name',

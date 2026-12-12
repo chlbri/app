@@ -17,9 +17,9 @@ describe('after', () => {
   beforeAll(() => {});
 
   describe('#01 => simple', () => {
-    const machine = _machine1;
+    let machine: any = _machine1;
 
-    machine.addOptions(() => ({ delays: { DELAY } }));
+    machine = machine.provideOptions(() => ({ delays: { DELAY } }));
 
     const service = interpret(machine);
 
@@ -36,9 +36,11 @@ describe('after', () => {
   });
 
   describe('#02 => complex, two delays', () => {
-    const machine = _machine2;
+    let machine: any = _machine2;
 
-    machine.addOptions(() => ({ delays: { DELAY1: DELAY * 3, DELAY2: DELAY * 2 } }));
+    machine = machine.provideOptions(() => ({
+      delays: { DELAY1: DELAY * 3, DELAY2: DELAY * 2 },
+    }));
 
     const service = interpret(machine);
 
@@ -58,8 +60,8 @@ describe('after', () => {
   });
 
   describe('#03 => complex, two delays with parameters', () => {
-    const machine = _machine3;
-    machine.addOptions(() => ({
+    let machine: any = _machine3;
+    machine = machine.provideOptions(() => ({
       delays: { DELAY, DELAY2: DELAY * 4 },
       guards: { returnFalse },
     }));
@@ -85,9 +87,9 @@ describe('after', () => {
 
   describe('#04 => Inside the remainings', () => {
     vi.useRealTimers();
-    const machine = _machine4;
+    let machine: any = _machine4;
 
-    machine.addOptions(() => ({ delays: { DELAY2: DELAY * 3 } }));
+    machine = machine.provideOptions(() => ({ delays: { DELAY2: DELAY * 3 } }));
 
     const service = interpret(machine);
 
@@ -130,7 +132,7 @@ describe('after', () => {
 
   describe('#05 => after transition - delay is too long', () => {
     vi.useFakeTimers();
-    const machine = _machine5;
+    let machine: any = _machine5;
 
     const unhandledTest = (error: any) => {
       const message = error instanceof Error ? error.message : String(error);
@@ -142,7 +144,7 @@ describe('after', () => {
       process.on('unhandledRejection', unhandledTest);
     });
 
-    machine.addOptions(() => ({
+    machine = machine.provideOptions(() => ({
       delays: { DELAY: DEFAULT_MAX_TIME_PROMISE * 1.5 },
     }));
 

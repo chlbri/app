@@ -13,9 +13,9 @@ describe('Integration testing for interpret, Children', () => {
   const DELAY = 1000;
 
   describe('#01 => With delay', () => {
-    const machine = _machine1;
+    let machine: any = _machine1;
 
-    machine.addOptions(() => ({ delays: { DELAY } }));
+    machine = machine.provideOptions(() => ({ delays: { DELAY } }));
 
     machine.createOptions(() => ({ delays: { DELAY }, ezre: {} }));
     const service = interpret(machine);
@@ -34,7 +34,7 @@ describe('Integration testing for interpret, Children', () => {
   describe('#01 => With delay, but cannot reach caused by guard', () => {
     const machine = _machine2;
 
-    machine.addOptions(({ isDefined }) => ({
+    machine.provideOptions(({ isDefined }) => ({
       delays: { DELAY3: DELAY * 3 },
       guards: { returnFalse: isDefined('context') },
     }));
@@ -59,7 +59,7 @@ describe('Integration testing for interpret, Children', () => {
     const machine = _machine3;
 
     // machine.addPredicates({ returnFalse });
-    machine.addOptions(({ isDefined }) => ({
+    machine.provideOptions(({ isDefined }) => ({
       guards: { returnFalse: isDefined('pContext') },
     }));
 

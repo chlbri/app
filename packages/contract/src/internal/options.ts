@@ -16,7 +16,7 @@ import type {
   ContractTagsOf,
 } from './contract';
 import type { EventArgObject, EventStrings } from './events';
-import type { RecordS } from './primitives';
+import type { AnyRecord, RecordS } from './primitives';
 
 /**
  * Merger descriptor accepted by an action result.
@@ -460,6 +460,7 @@ export type SyncMachineOptions2<
     children: ExtendedRecord<O['children'], SyncChildFunction2<Ct, any>>;
     emitters: ExtendedRecord<O['emitters'], SyncEmitterFunction<Ct, any>>;
   }>;
+  plugins: AnyRecord;
 }>;
 
 /**
@@ -480,6 +481,7 @@ export type AsyncMachineOptions2<
     children: Partial<Record<O['children'], AsyncChildFunction2<Ct, any>>>;
     emitters: Partial<Record<O['emitters'], AsyncEmitterFunction<Ct, any>>>;
   }>;
+  plugins: AnyRecord;
 }>;
 
 /**
@@ -496,6 +498,7 @@ export type SyncSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
       children: RecordS<SyncChildFunction2<Ct>>;
       emitters: SyncEmittersMap<Ct>;
     }>;
+    plugins: AnyRecord;
   }>;
 
 /**
@@ -512,6 +515,7 @@ export type AsyncSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
       children: RecordS<AsyncChildFunction2<Ct>>;
       emitters: AsyncEmittersMap<Ct>;
     }>;
+    plugins: AnyRecord;
   }>;
 
 /**
@@ -527,10 +531,11 @@ export type MachineOptions<
 
 /** Base shape satisfied by every machine options surface. */
 export type AnyMachineOptions = {
-  actions?: Record<string, any>;
-  guards?: Record<string, any>;
-  delays?: Record<string, any>;
-  actors?: { children?: Record<string, any>; emitters?: Record<string, any> };
+  actions?: AnyRecord;
+  guards?: AnyRecord;
+  delays?: AnyRecord;
+  actors?: { children?: AnyRecord; emitters?: AnyRecord };
+  plugins?: AnyRecord;
 };
 
 /**

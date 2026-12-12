@@ -18,7 +18,7 @@ import type {
   _UnionToIntersection2,
 } from '@bemedev/app-contract/bemedev';
 import { isFunction, isString } from '@bemedev/app-options/internal';
-import type { KeyU } from '@bemedev/app-plugins/addons';
+import type { KeyU } from '@bemedev/app-options/plugins/addons';
 import type { EmptyObject } from '@bemedev/typings';
 
 import type { DEFAULT_DELIMITER } from '#constants';
@@ -36,7 +36,7 @@ export type {
   FnMapFilterObject,
   SingleOrArrayL2,
   SingleOrArrayR,
-} from '@bemedev/app-plugins/addons';
+} from '@bemedev/app-options/plugins/addons';
 export type { KeyU };
 
 export type {
@@ -62,7 +62,7 @@ export type IsString_F = (value: unknown) => value is string;
 
 /**
  * `SingleOrArrayR` and `SingleOrArrayL2` are owned by
- * `@bemedev/app-plugins/addons` and re-exported at the top of this module.
+ * `@bemedev/app-options/plugins/addons` and re-exported at the top of this module.
  */
 
 /**
@@ -308,7 +308,7 @@ export type FnReduced<Ct extends Contract = Contract, R = any> = (
 
 /**
  * `FnMapFilterArray` and `FnMapFilterObject` are owned by
- * `@bemedev/app-plugins/addons` and re-exported at the top of this module.
+ * `@bemedev/app-options/plugins/addons` and re-exported at the top of this module.
  */
 
 /**

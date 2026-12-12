@@ -1,18 +1,18 @@
 import type {
-  NodeConfig2,
+  AlwaysConfig,
   AsyncPredicateS3,
   Contract,
   ContractEvents,
   ContractOptions,
-  TransitionConfig,
-  AlwaysConfig,
   DelayedTransitions,
   MaybePromise,
+  NodeConfig2,
+  TransitionConfig,
 } from '@bemedev/app-contract';
-import type { OptionsPlugin } from '@bemedev/app-options';
-import type { AnyMachine } from '@bemedev/app-plugins';
-import type { SimpleMachineOptions2 } from '@bemedev/app-plugins/addons';
+import type { AnyMachine } from '@bemedev/app-options/plugins';
+import type { SimpleMachineOptions2 } from '@bemedev/app-options/plugins/addons';
 import { EmptyObject } from '@bemedev/decompose';
+import { MergeOptions } from '~types';
 
 import type { AsyncAction2, MaybeAsyncActionResult } from '#actions';
 import type { InterpretArgs } from '#common/interpreter';
@@ -161,7 +161,6 @@ export type _AsyncSend_F<Ct extends Contract = Contract> = (
 export type AsyncProvideMachineOptions_F<
   Ct extends Contract = Contract,
   L extends SimpleMachineOptions2 = EmptyObject,
-  Ps extends readonly OptionsPlugin<any, any>[] = [],
 > = <const T extends ContractOptions<Ct>>(
-  option: AsyncAddOptionsParam_F<Ct, T, L, Ps>,
-) => AsyncInterpreter<Ct, L & T, Ps>;
+  option: AsyncAddOptionsParam_F<Ct, T, L>,
+) => AsyncInterpreter<Ct, MergeOptions<L, T>>;

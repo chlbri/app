@@ -1,5 +1,5 @@
 import type { Contract, DelayFunction3 } from '@bemedev/app-contract';
-import { reduceFnMap } from '@bemedev/app-plugins/internal';
+import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 
 import type { DelayMap } from '../types';
 

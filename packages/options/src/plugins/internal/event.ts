@@ -1,4 +1,4 @@
-import { EventObject } from '@bemedev/app-contract';
+import type { EventObject } from '@bemedev/app-contract';
 
 /** Internal event emitted when a machine starts. */
 export const INIT_EVENT = 'machine$$init' as const;

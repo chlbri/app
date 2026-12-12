@@ -2,20 +2,23 @@
  * Single engine building the helpers injected into option callbacks.
  *
  * Default options are implemented here, at build time: the built-in helpers
- * are projected for the contract mode and the plugins are then applied through
- * the lazy `createUtilities` proxy of `@bemedev/app-plugins`.
+ * are projected for the contract mode and the plugins are then applied on top
+ * of them.
  *
  * @module engine
  */
 
 import type { Contract } from '@bemedev/app-contract';
-import { createUtilities, RESOLVE, type Addons } from '@bemedev/app-plugins';
-import type { UtilityMap, UtilityMode } from '@bemedev/app-plugins/types';
 
-import type { OptionsPlugin } from '../utility';
+import type { UtilityMap, UtilityMode } from '../plugins/types';
 import { createAsyncUtilities } from './async';
 import { createCommonHelpers } from './common';
 import { createSyncUtilities } from './sync';
+
+/** Plugin record or builder accepted by the engine. */
+export type PluginItem =
+  | Record<string, any>
+  | ((args: { contract: Contract; utilities: any }) => Record<string, any>);
 
 /**
  * Options accepted by {@linkcode buildHelpers}.
@@ -30,7 +33,7 @@ export type BuildHelpersOptions<Ct extends Contract = Contract> = {
   /** Contract carried by the consumer. */
   contract: Ct;
   /** Plugins applied to this build. */
-  plugins?: readonly OptionsPlugin<any, any>[];
+  plugins?: readonly PluginItem[];
 };
 
 /** Resolved helper surface. */
@@ -39,19 +42,19 @@ type Helpers = Record<string, any>;
 /** Cache keyed by the contract and a build signature. */
 const CACHE = new WeakMap<object, Map<string, Helpers>>();
 
-/** Stable identity for plugin objects, used in cache keys. */
+/** Stable identity for plugin values, used in cache keys. */
 const PLUGIN_IDS = new WeakMap<object, number>();
 
-/** Last numeric identity allocated to a plugin object. */
+/** Last numeric identity allocated to a plugin value. */
 let nextPluginId = 0;
 
 /**
  * Reads, or lazily allocates, the stable numeric identity of a plugin.
  *
- * The identity only feeds the helper cache signature, so a given plugin object
+ * The identity only feeds the helper cache signature, so a given plugin value
  * always maps to the same key.
  *
- * @param plugin - Plugin object to identify.
+ * @param plugin - Plugin value to identify.
  *
  * @returns The stable numeric identity of the plugin.
  */
@@ -80,16 +83,27 @@ const project = (target: UtilityMap, mode: UtilityMode) =>
   ) as Helpers;
 
 /**
+ * Normalizes one plugin entry to a synchronous/asynchronous pair.
+ *
+ * A descriptor already carrying `sync` and `async` is kept as is; any other
+ * value is used for both modes.
+ *
+ * @param entry - Raw plugin entry.
+ *
+ * @returns The normalized descriptor.
+ */
+const descriptor = (entry: any) =>
+  entry && typeof entry === 'object' && 'sync' in entry && 'async' in entry
+    ? entry
+    : { sync: entry, async: entry };
+
+/**
  * Implements the default options and applies the plugins on top of them.
  *
- * The built-in helpers are the addons of the `createUtilities` builder: they
- * do not depend on any plugin, so they are computed first and merged after the
- * plugin utilities are materialized through the proxy.
- *
- * Plugins are the lazy maps returned by `createUtilities`. They are resolved in
- * the order they are given, each one receiving the utilities built so far as
- * its addons: a utility declared later replaces an earlier plugin utility with
- * the same name, while the default addons can never be replaced.
+ * Plugins are applied in the order they are given. A plugin is either a plain
+ * record of utilities or a builder receiving the contract and the utilities
+ * built so far. A utility declared later replaces an earlier plugin utility
+ * with the same name, while the default addons can never be replaced.
  *
  * @param contract - Contract the helpers are built for.
  * @param plugins - Plugins to apply, in order.
@@ -99,7 +113,7 @@ const project = (target: UtilityMap, mode: UtilityMode) =>
  */
 const build = (
   contract: Contract,
-  plugins: readonly OptionsPlugin<any, any>[],
+  plugins: readonly PluginItem[],
   mode: UtilityMode,
 ): Helpers => {
   const common = createCommonHelpers(contract);
@@ -109,31 +123,24 @@ const build = (
       ? createSyncUtilities(contract, common)
       : createAsyncUtilities(contract, common);
 
-  const defaults = { ...common.utilities, ...modeUtilities } as Addons;
+  const defaults = { ...common.utilities, ...modeUtilities } as UtilityMap;
 
-  const utilities = createUtilities({ contract, utilities: defaults }, args => {
-    const map: UtilityMap = {};
+  const added: UtilityMap = {};
 
-    for (const plugin of plugins) {
-      const addons = { ...args.utilities, ...map } as any;
+  for (const plugin of plugins) {
+    const resolved =
+      typeof plugin === 'function'
+        ? plugin({ contract, utilities: { ...defaults, ...added } })
+        : plugin;
 
-      // The plugin map is lazy: resolve it once for these addons.
-      const resolved = (plugin as any)[RESOLVE](addons) as UtilityMap;
-
-      for (const [name, entry] of Object.entries(resolved)) {
-        if (Object.hasOwn(defaults, name)) {
-          throw new Error(`A plugin cannot override the default utility "${name}"`);
-        }
-
-        map[name] = { sync: entry.sync, async: entry.async };
+    for (const [name, entry] of Object.entries(resolved)) {
+      if (Object.hasOwn(defaults, name)) {
+        throw new Error(`A plugin cannot override the default utility "${name}"`);
       }
+
+      added[name] = descriptor(entry);
     }
-
-    return map;
-  });
-
-  // Resolve the outer map eagerly: its keys are only enumerable once built.
-  const added = (utilities as any)[RESOLVE](defaults) as UtilityMap;
+  }
 
   return project({ ...defaults, ...added }, mode);
 };
@@ -143,8 +150,7 @@ const build = (
  *
  * The contract drives everything: mode, configuration and event list. The
  * default options are implemented here, then plugins are applied in order on
- * top of them through `createUtilities`. Results are cached by contract and
- * plugin signature.
+ * top of them. Results are cached by contract and plugin signature.
  *
  * @param options - Contract and optional plugins.
  *

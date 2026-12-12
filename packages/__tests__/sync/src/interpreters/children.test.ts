@@ -1,5 +1,6 @@
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
+import { swap as _swap } from '@bemedev/function-swap';
 
 import _child1 from './children.1.machine';
 import _parent2 from './children.2.machine';
@@ -12,7 +13,12 @@ describe('Integration testing for interpret, Children', () => {
     vi.useFakeTimers();
   });
 
-  const child = _child1.provideOptions(({ assign, swap }) => ({
+  const swap =
+    (fn: (...args: any[]) => any) =>
+    (types: any): any =>
+      _swap(fn).constraint()(types);
+
+  const child = _child1.provideOptions(({ assign }) => ({
     actions: {
       inc: assign(swap((data: number) => data + 1)({ '[0]': '[0].context' })),
     },

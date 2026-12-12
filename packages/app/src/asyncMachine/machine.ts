@@ -1,11 +1,11 @@
 import type {
+  AsyncPredicateS,
   Contract,
   ContractConfig,
-  AsyncPredicateS,
 } from '@bemedev/app-contract';
-import { buildHelpers, type OptionsPlugin } from '@bemedev/app-options';
+import { buildHelpers } from '@bemedev/app-options';
 import { _unknown } from '@bemedev/app-options/bemedev';
-import { SimpleMachineOptions2 } from '@bemedev/app-plugins/addons';
+import { SimpleMachineOptions2 } from '@bemedev/app-options/plugins/addons';
 import type { EmptyObject } from '@bemedev/typings';
 
 import type { AsyncAction } from '#actions';
@@ -31,7 +31,6 @@ import type { AsyncAddOptions_F, AsyncProvideOptions_F } from './machine.types';
 export class AsyncMachine<
   const Ct extends Contract = Contract,
   const L extends SimpleMachineOptions2 = EmptyObject,
-  const Ps extends readonly OptionsPlugin<any, any>[] = [],
 > extends CommonMachine<Ct> {
   /**
    * Machine type identifier string.
@@ -44,7 +43,7 @@ export class AsyncMachine<
    * @remarks Used for typing purposes only; the runtime value lives on
    * {@linkcode CommonMachine}.
    */
-  declare readonly __plugins: Ps;
+  declare readonly __plugins: readonly Record<string, any>[];
 
   /**
    * Accumulated options type marker.
@@ -110,12 +109,13 @@ export class AsyncMachine<
    *
    * @returns Option object for machine customization.
    */
-  createOptions: AsyncAddOptions_F<Ct, L, Ps> = helper => {
+  createOptions: AsyncAddOptions_F<Ct, L> = helper => {
     const _legacy = Object.freeze({
       actions: this.__elements.actions,
       guards: this.__elements.guards,
       delays: this.__elements.delays,
-      actors: this.__elements.actions,
+      actors: this.__elements.actors,
+      plugins: this.__elements.plugins,
     }) as any;
 
     const helpers = buildHelpers({
@@ -127,25 +127,23 @@ export class AsyncMachine<
   };
 
   /**
-   * Provides elements of the machine.
-   *
-   * @param helper - Option helper callback.
-   *
-   * @returns Machine options structure.
-   */
-  addOptions: AsyncAddOptions_F<Ct, L, Ps> = helper => {
-    return super.addOptions(helper) as any;
-  };
-
-  /**
    * Provides options for the machine.
    *
    * @param helper - A function that provides options for the machine.
    *
    * @returns A new instance of the machine with the provided options applied.
    */
-  provideOptions: AsyncProvideOptions_F<Ct, L, Ps> = helper =>
+  provideOptions: AsyncProvideOptions_F<Ct, L> = helper =>
     super.provideOptions(helper);
+
+  /**
+   * Alias of {@linkcode provideOptions}.
+   *
+   * @param helper - A function that provides options for the machine.
+   *
+   * @returns A new instance of the machine with the provided options applied.
+   */
+  provide: AsyncProvideOptions_F<Ct, L> = helper => this.provideOptions(helper);
 
   // #endregion
 
@@ -155,14 +153,15 @@ export class AsyncMachine<
    * @returns A new instance of this class {@linkcode AsyncMachine}.
    */
   protected __renew = (): this => {
-    const { pContext, context, guards, actions, delays, actors } = this.__elements;
+    const { pContext, context, guards, actions, delays, actors, plugins } =
+      this.__elements;
 
-    const out = new AsyncMachine<Ct, L, Ps>(this.contract, this.__plugins);
+    const out = new AsyncMachine<Ct, L>(this.contract, this.__plugins);
 
     out.__pContext = pContext;
     out.__context = context;
 
-    out.addOptions(() => ({ guards, actions, delays, actors }) as any);
+    out._addOptions(() => ({ guards, actions, delays, actors, plugins }) as any);
 
     return out as any;
   };
@@ -177,7 +176,7 @@ export class AsyncMachine<
    *
    * @param contract - Contract carrying the machine configuration.
    */
-  constructor(contract: Ct, plugins: readonly OptionsPlugin<any, any>[] = []) {
+  constructor(contract: Ct, plugins: readonly Record<string, any>[] = []) {
     super(contract, plugins);
     this.longRuns = this.config.__longRuns === true;
   }

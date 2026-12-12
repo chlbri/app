@@ -1,5 +1,5 @@
 import type { Contract } from '@bemedev/app-options';
-import { reduceFnMap } from '@bemedev/app-plugins/internal';
+import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 
 import type { AsyncAction2, AsyncActionMap } from '#actions';
 

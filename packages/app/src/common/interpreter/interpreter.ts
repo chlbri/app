@@ -23,13 +23,13 @@ import {
   type Fn,
 } from '@bemedev/app-contract/bemedev';
 import { byKey2, merge2 } from '@bemedev/app-options/internal';
-import type { AnyMachine } from '@bemedev/app-plugins';
-import { type MachineType } from '@bemedev/app-plugins';
+import type { AnyMachine } from '@bemedev/app-options/plugins';
+import { type MachineType } from '@bemedev/app-options/plugins';
 import {
   INIT_EVENT,
   IS_TEST,
   transformEventArg,
-} from '@bemedev/app-plugins/internal';
+} from '@bemedev/app-options/plugins/internal';
 import { asyncfy } from '@bemedev/better-promise';
 import {
   createInterval,
@@ -1183,22 +1183,32 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @returns Updated machine options structure.
    */
-  addOptions(helper: Fn) {
+  protected _addOptions(helper: Fn) {
     this.__machine = this.__machine.provideOptions(helper);
     return this.__machine.options;
   }
 
   /**
-   * Creates a renewed interpreter instance with custom machine options applied.
+   * Applies custom machine options to this interpreter instance in place.
    *
    * @param helper - Option provider callback function of type {@linkcode Fn}.
    *
-   * @returns A new interpreter instance.
+   * @returns This interpreter instance.
    */
-  provideOptions(helper: Fn) {
-    const out = this.renew;
-    out.addOptions(helper);
-    return out as any;
+  provideOptions(helper: Fn): any {
+    this._addOptions(helper);
+    return this;
+  }
+
+  /**
+   * Alias of {@linkcode provideOptions}.
+   *
+   * @param helper - Option provider callback function of type {@linkcode Fn}.
+   *
+   * @returns This interpreter instance.
+   */
+  provide(helper: Fn) {
+    return this.provideOptions(helper);
   }
 
   /**

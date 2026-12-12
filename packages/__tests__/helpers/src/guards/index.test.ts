@@ -13,12 +13,11 @@ describe('Interpret for guards', () => {
   describe('#01 => isDefinedS coverage', () => {
     const machine = _machine1;
 
-    machine.addOptions(({ isDefined }) => ({
+    machine.provideOptions(({ isDefined }) => ({
       guards: { guard1: isDefined('events.payload') },
     }));
 
     const service = interpret(machine);
-
     const { start, useStateValue } = constructTests(service);
 
     test(...start());
@@ -26,7 +25,7 @@ describe('Interpret for guards', () => {
   });
 
   describe('#02 => string', () => {
-    const machine = _machine2;
+    const machine: any = _machine2;
 
     const service = interpret(machine, defaultC);
     const { useStateValue, send, start } = constructTests(service);
@@ -45,7 +44,7 @@ describe('Interpret for guards', () => {
     });
 
     test('#03 => add guard', () => {
-      service.addOptions(() => ({ guards: { guard1 } }));
+      service.provideOptions(() => ({ guards: { guard1 } }));
     });
 
     test(...send('NEXT', 5));
@@ -69,7 +68,7 @@ describe('Interpret for guards', () => {
   });
 
   describe('#03 => describer', () => {
-    const machine = _machine3;
+    const machine: any = _machine3;
     const service = interpret(machine, defaultC);
     const { useStateValue, send, start } = constructTests(service);
 
@@ -87,7 +86,7 @@ describe('Interpret for guards', () => {
     });
 
     test('#03 => add guard', () => {
-      service.addOptions(() => ({ guards: { guard1 } }));
+      service.provideOptions(() => ({ guards: { guard1 } }));
     });
 
     test(...send('NEXT', 5));
@@ -111,7 +110,7 @@ describe('Interpret for guards', () => {
   describe('#04 => And/Or', () => {
     const machine = _machine4;
 
-    machine.addOptions(({ isDefined, isNotDefined }) => ({
+    machine.provideOptions(({ isDefined, isNotDefined }) => ({
       guards: {
         returnFalse: isNotDefined('events'),
         returnFalse2: isDefined('events.type'),

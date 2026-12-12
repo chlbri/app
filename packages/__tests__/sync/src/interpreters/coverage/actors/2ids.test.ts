@@ -16,9 +16,9 @@ describe('Coverage actors', () => {
       delays: { DELAY, DELAY2: DELAY * 2 },
     }));
 
-    const machine = _machine2;
+    let machine: any = _machine2;
 
-    machine.addOptions(() => ({
+    machine = machine.provideOptions(() => ({
       actors: {
         children: {
           child1: () => interpret(childMachine, { context: { iter1: 0, iter2: 0 } }),

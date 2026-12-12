@@ -35,7 +35,7 @@ describe('longRuns - no timeout limit for async actions and after', () => {
   });
 
   describe('#02 => without __longRuns: async action times out at DEFAULT_MAX_TIME_PROMISE', () => {
-    const machine = _machine3.provideOptions(({ action }) => ({
+    const machine: any = _machine3.provideOptions(({ action }) => ({
       actions: {
         slowAction: action(
           () => new Promise<void>(resolve => setTimeout(resolve, BEYOND_MAX)),
@@ -62,7 +62,7 @@ describe('longRuns - no timeout limit for async actions and after', () => {
   describe('#03 => with __longRuns: true: async action completes beyond DEFAULT_MAX_TIME_PROMISE', () => {
     const done = vi.fn();
 
-    const machine = _machine4.provideOptions(({ action }) => ({
+    const machine: any = _machine4.provideOptions(({ action }) => ({
       actions: {
         slowAction: action(
           () =>
@@ -95,9 +95,9 @@ describe('longRuns - no timeout limit for async actions and after', () => {
   describe('#04 => after transition with __longRuns: true', () => {
     const DELAY = 5_000;
 
-    const machine = _machine5;
+    let machine: any = _machine5;
 
-    machine.addOptions(() => ({ delays: { DELAY } }));
+    machine = machine.provideOptions(() => ({ delays: { DELAY } }));
 
     const service = interpret(machine, { context: 0 });
 

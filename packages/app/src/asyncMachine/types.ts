@@ -13,7 +13,7 @@ import type {
   TargetDef,
   TransitionsConfig,
 } from '@bemedev/app-contract/internal';
-import type { ConfigFrom, KeyU } from '@bemedev/app-plugins/addons';
+import type { ConfigFrom, KeyU } from '@bemedev/app-options/plugins/addons';
 import type { Recompose } from '@bemedev/decompose';
 import type { PrimitiveObject } from '@bemedev/typings';
 import type { ReduceArray } from '~types';

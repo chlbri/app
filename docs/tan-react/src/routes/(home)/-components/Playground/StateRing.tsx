@@ -19,7 +19,7 @@ const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
     if (!cannotRetry) setWiggle(false);
   }, [cannotRetry]);
 
-  service.addOptions(({ action }) => ({
+  service.provide(({ action }) => ({
     actions: { signal: action(() => setWiggle(true)) },
   }));
 

@@ -1,4 +1,4 @@
-import { nothing } from '@bemedev/app-plugins/internal';
+import { nothing } from '@bemedev/app-options/plugins/internal';
 import { DEFAULT_NOTHING } from '@bemedev/app/constants';
 
 describe('TESTS', () => {

@@ -18,11 +18,10 @@ import {
   partialCall,
   toArray,
 } from '@bemedev/app-contract/bemedev';
-import type { OptionsPlugin } from '@bemedev/app-options';
 import type { AllowedNames, Fn, NotUndefined } from '@bemedev/app-options/bemedev';
 import { _unknown } from '@bemedev/app-options/bemedev';
 import { constructEventsMap } from '@bemedev/app-options/internal';
-import type { AnyMachine, MachineType } from '@bemedev/app-plugins';
+import type { AnyMachine, MachineType } from '@bemedev/app-options/plugins';
 import { decompose, type Decompose } from '@bemedev/decompose';
 
 import { DEFAULT_DELIMITER } from '#constants';
@@ -66,7 +65,14 @@ export abstract class CommonMachine<
    * @remarks Kept public so `SyncMachine` and `AsyncMachine` can narrow its
    * type and interpreters can infer the plugin tuple.
    */
-  readonly __plugins: readonly OptionsPlugin<any, any>[];
+  readonly __plugins: readonly any[];
+
+  /**
+   * Plugin records previously added through options.
+   *
+   * @remarks Exposed to later option callbacks as `_legacy.plugins`.
+   */
+  private __pluginsRecord: Record<string, any> = {};
 
   /**
    * The contract getter.
@@ -464,7 +470,7 @@ export abstract class CommonMachine<
    * This constructor initializes the machine from its contract. It flattens the
    * configuration and prepares it for further operations ({@linkcode flat}).
    */
-  constructor(contract: Ct, plugins: readonly OptionsPlugin<any, any>[] = []) {
+  constructor(contract: Ct, plugins: readonly any[] = []) {
     this._contract = contract;
     this.__plugins = plugins;
     this.__flat = flatMap.low(this.config as any, true);
@@ -665,9 +671,18 @@ export abstract class CommonMachine<
    * @param helper - A function that provides options for the machine.
    * Options can include actions, guards, delays, promises, and child machines.
    */
-  addOptions(helper: Fn) {
+  /**
+   * Applies options to this machine and registers their elements.
+   *
+   * @param helper - A function that provides options for the machine.
+   * Options can include actions, guards, delays, promises, and child machines.
+   *
+   * @returns The options produced by the helper.
+   */
+  protected _addOptions(helper: Fn) {
     const out = this.createOptions(helper);
 
+    this._addPlugins(out?.plugins);
     this._addActions(out?.actions);
     this._addGuards(out?.guards);
     this._addDelays(out?.delays);
@@ -676,6 +691,16 @@ export abstract class CommonMachine<
 
     return out;
   }
+
+  /**
+   * Merges plugin records provided through options.
+   *
+   * @param plugins - Plugin record to register.
+   *
+   * @returns The updated plugin record.
+   */
+  private _addPlugins = (plugins?: Record<string, any>) =>
+    (this.__pluginsRecord = { ...this.__pluginsRecord, ...plugins });
 
   /**
    * Renews the machine with current configuration.
@@ -704,8 +729,19 @@ export abstract class CommonMachine<
    */
   provideOptions(helper: Fn) {
     const out = this.renew;
-    out.addOptions(helper);
+    out._addOptions(helper);
     return out as any;
+  }
+
+  /**
+   * Alias of {@linkcode provideOptions}.
+   *
+   * @param helper - A function that provides options for the machine.
+   *
+   * @returns A new instance of the machine with the provided options applied.
+   */
+  provide(helper: Fn) {
+    return this.provideOptions(helper);
   }
 
   /**
@@ -721,8 +757,9 @@ export abstract class CommonMachine<
     const guards = this._guards;
     const delays = this._delays;
     const actors = this._actors;
+    const plugins = this.__pluginsRecord;
 
-    return { config, pContext, context, actions, guards, delays, actors };
+    return { config, pContext, context, actions, guards, delays, actors, plugins };
   }
 
   /**

@@ -1,6 +1,6 @@
 import { createConfig, createMachine, interpret } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
-import { nothing } from '@bemedev/app-plugins/internal';
+import { nothing } from '@bemedev/app-options/plugins/internal';
 import { describe, expect, test, vi } from 'vite-plus/test';
 
 const config = createConfig({

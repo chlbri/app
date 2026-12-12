@@ -1,5 +1,5 @@
 import type { Contract } from '@bemedev/app-contract';
-import { reduceFnMap } from '@bemedev/app-plugins/internal';
+import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 
 import type { ChildrenMap, CommonChildFunction2 } from '#common/machine';
 

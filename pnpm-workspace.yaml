@@ -10,8 +10,6 @@ packages:
   - 'packages/utils/bemedev'
   - 'packages/cli'
   - 'packages/interval3'
-  - 'packages/plugins/core'
-  - 'packages/plugins/bemedev'
   - 'apps/*'
   - 'docs/tan-react'
 

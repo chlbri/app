@@ -3,7 +3,7 @@ import {
   ALWAYS_EVENT,
   INIT_EVENT,
   isStringEvent,
-} from '@bemedev/app-plugins/internal';
+} from '@bemedev/app-options/plugins/internal';
 import { createTests } from '@bemedev/dev-utils/vitest-extended';
 
 describe('isStringEvent', () => {

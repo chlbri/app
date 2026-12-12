@@ -9,14 +9,17 @@ import type {
   FinallyConfig,
 } from '@bemedev/app-contract/internal';
 import type { ContractEvents } from '@bemedev/app-contract/types';
-import type { Contract, OptionsPlugin } from '@bemedev/app-options';
+import type { Contract } from '@bemedev/app-options';
 import { byKey2, merge2 } from '@bemedev/app-options/internal';
-import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
+import type {
+  AnyMachine,
+  SimpleMachineOptions2,
+} from '@bemedev/app-options/plugins';
 import {
   AFTER_EVENT,
   ALWAYS_EVENT,
   transformEventArg,
-} from '@bemedev/app-plugins/internal';
+} from '@bemedev/app-options/plugins/internal';
 import {
   anyPromises,
   withTimeout,
@@ -46,7 +49,6 @@ import { type GuardConfig } from '#guards';
 import { initialConfig, nextSV } from '#states';
 import type { DelayedTransitions, TransitionConfig } from '#transitions';
 
-import type { AsyncAddOptions_F } from '../asyncMachine';
 import type { AsyncMachine } from '../asyncMachine/machine';
 import { toPredicate } from '../guards/functions/toPredicate';
 import type {
@@ -79,7 +81,6 @@ import type {
 export class AsyncInterpreter<
   const Ct extends Contract = Contract,
   const L extends SimpleMachineOptions2 = EmptyObject,
-  const Ps extends readonly OptionsPlugin<any, any>[] = [],
 > extends CommonInterpreter<Ct> {
   /**
    * The interpreter type identifier, set to `'async'`.
@@ -92,7 +93,7 @@ export class AsyncInterpreter<
    * @returns The inner class {@linkcode AsyncMachine} instance.
    */
   get machine() {
-    return super.machine as AsyncMachine<Ct, L, Ps>;
+    return super.machine as AsyncMachine<Ct, L>;
   }
 
   /**
@@ -101,7 +102,7 @@ export class AsyncInterpreter<
    * @returns A fresh class {@linkcode AsyncInterpreter} instance.
    */
   get renew() {
-    const out = new AsyncInterpreter<Ct, L, Ps>(this.machine, this.__mode);
+    const out = new AsyncInterpreter<Ct, L>(this.machine, this.__mode);
 
     out._ppC(this.__initialContexts.pContext);
     out._provideContext(this.__initialContexts.context);
@@ -483,7 +484,7 @@ export class AsyncInterpreter<
    * @returns The internal class {@linkcode AsyncMachine}.
    */
   private get __asyncMachine() {
-    return this.__machine as unknown as AsyncMachine<Ct, L, Ps>;
+    return this.__machine as unknown as AsyncMachine<Ct, L>;
   }
 
   /**
@@ -820,30 +821,25 @@ export class AsyncInterpreter<
   };
 
   /**
-   * Adds options to the inner class {@linkcode AsyncMachine} of this class {@linkcode AsyncInterpreter} service.
-   *
-   * @param helper - Option configuration helper or partial options.
-   *
-   * @returns A new interpreter instance with the updated options applied.
-   *
-   * @see -- type {@linkcode AsyncAddOptions_F}
-   */
-  addOptions: AsyncAddOptions_F<Ct, L, Ps> = helper => {
-    return super.addOptions(helper) as any;
-  };
-
-  /**
-   * Provides options for the interpreter and returns a new interpreter instance.
+   * Provides options for the interpreter in place and returns this instance.
    *
    * @param option - Function or object providing options for the machine (actions, guards, delays, child machines, etc.).
    *
-   * @returns A new interpreter instance with the provided options applied.
-   *
-   * @see -- type {@linkcode AsyncProvideMachineOptions_F}
+   * @returns This interpreter instance with the provided options applied.
    */
-  provideOptions: AsyncProvideMachineOptions_F<Ct, L, Ps> = option => {
-    return super.provideOptions(option) as any;
+  provideOptions: AsyncProvideMachineOptions_F<Ct, L> = option => {
+    super.provideOptions(option);
+    return this as any;
   };
+
+  /**
+   * Alias of {@linkcode provideOptions}.
+   *
+   * @param option - Function or object providing options for the machine.
+   *
+   * @returns This interpreter instance with the provided options applied.
+   */
+  provide = this.provideOptions;
 
   // #region Next
 
@@ -1058,29 +1054,15 @@ type AsyncLegacyOf<M> = M extends { __legacy: infer L extends SimpleMachineOptio
   : EmptyObject;
 
 /**
- * Extracts the options plugins carried by an asynchronous machine.
- *
- * @template | {@linkcode AnyMachine} `M` - Machine type carrying `__plugins`.
- */
-type AsyncPluginsOf<M> = M extends {
-  __plugins: infer Ps extends readonly OptionsPlugin<any, any>[];
-}
-  ? Ps
-  : [];
-
-/**
  * Infers the interface {@linkcode AsyncInterpreter} type corresponding to a
  * given interface {@linkcode AnyMachine}.
  *
  * @template | {@linkcode AnyMachine} `M` - The machine type from which to infer
  * the interpreter type.
- *
- * @see -- type {@linkcode ConfigFrom}, -- type {@linkcode PrivateContextFrom}, -- type {@linkcode ContextFrom}, -- type {@linkcode EventsMapFrom}, -- type {@linkcode ActorsMapFrom}, -- type {@linkcode TagFrom}, -- type {@linkcode EventsFrom}, -- type {@linkcode AllPathsFrom}, -- type {@linkcode MachineOptionsFrom}
  */
 export type AsyncInterpreterFrom<M extends AnyMachine> = AsyncInterpreter<
   M['__contract'],
-  AsyncLegacyOf<M>,
-  AsyncPluginsOf<M>
+  AsyncLegacyOf<M>
 >;
 
 /**

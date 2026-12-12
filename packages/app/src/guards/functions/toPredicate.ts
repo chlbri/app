@@ -2,7 +2,7 @@ import type { AsyncPredicateS3, SyncPredicateS3 } from '@bemedev/app-contract';
 import type { Contract } from '@bemedev/app-options';
 import { expandFn, isDefined } from '@bemedev/app-options/bemedev';
 import { isString } from '@bemedev/app-options/internal';
-import { reduceFnMap } from '@bemedev/app-plugins/internal';
+import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 import {
   default as asyncRecursive,
   default as recursive,

@@ -131,7 +131,6 @@
     "@bemedev/boolean-recursive": "catalog:",
     "@bemedev/better-promise": "catalog:",
     "@bemedev/app-contract": "workspace:^",
-    "@bemedev/app-plugins": "workspace:^",
     "@bemedev/typings": "catalog:"
   },
   "devDependencies": {

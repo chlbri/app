@@ -2,13 +2,13 @@ import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
 import { DEFAULT_MIN_ACTIVITY_TIME } from '@bemedev/app/constants';
 
-import { machine } from './constants';
+import { machine as _machine } from './constants';
 
 vi.useFakeTimers();
 describe('Delay is too long', () => {
   const activity1 = vi.fn().mockReturnValue({});
 
-  machine.addOptions(() => ({
+  const machine = _machine.provideOptions(() => ({
     actions: { activity1 },
     delays: { DELAY: DEFAULT_MIN_ACTIVITY_TIME / 2 },
   }));

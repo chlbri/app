@@ -14,7 +14,7 @@ describe('Integration testing for interpret, Children', () => {
     const machine = _machine3;
 
     // machine.addPredicates({ returnFalse });
-    machine.addOptions(({ isDefined }) => ({
+    machine.provideOptions(({ isDefined }) => ({
       guards: { returnFalse: isDefined('pContext') },
     }));
 

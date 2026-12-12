@@ -11,15 +11,14 @@
     "pretest": "vp run generate:lib"
   },
   "peerDependencies": {
-    "@bemedev/typings": "catalog:",
-    "@bemedev/app-plugins": "workspace:^"
+    "@bemedev/typings": "catalog:"
   },
   "devDependencies": {
     "@bemedev/app": "workspace:^",
     "@bemedev/app-cli": "workspace:^",
-    "@bemedev/app-bemedev-plugins": "workspace:^",
     "@bemedev/app-vitest": "workspace:^",
     "@bemedev/dev-utils": "catalog:",
+    "@bemedev/function-swap": "catalog:",
     "@bemedev/rx-pausable": "catalog:",
     "@types/node": "catalog:",
     "rxjs": "catalog:",

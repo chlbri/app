@@ -1,20 +1,19 @@
 import { interpret } from '@bemedev/app';
+
 import _machine1 from './addOptions-return.1.machine';
-import _machine2 from './addOptions-return.2.machine';
 import _machine3 from './addOptions-return.3.machine';
 import _machine4 from './addOptions-return.4.machine';
 import _machine5 from './addOptions-return.5.machine';
 
-describe.concurrent('Interpreter addOptions return', () => {
-  test('#01 => should return the options object from service.addOptions', () => {
+describe.concurrent('Interpreter provideOptions', () => {
+  test('#01 => should expose the options object after service.provideOptions', () => {
     const machine = _machine1;
 
     const service = interpret(machine, { context: 0 });
-    const result = service.addOptions(({ assign }) => ({
-      actions: {
-        increment: assign( ({ context }) => context + 1),
-      },
+    service.provideOptions(({ assign }) => ({
+      actions: { increment: assign(({ context }) => context + 1) },
     }));
+    const result = service.machine.options;
 
     expect(result).toBeDefined();
     expect(result?.actions).toBeDefined();
@@ -22,16 +21,17 @@ describe.concurrent('Interpreter addOptions return', () => {
     expect(typeof result?.actions?.increment).toBe('function');
   });
 
-  test('#03 => should return options with multiple properties', () => {
+  test('#03 => should expose options with multiple properties', () => {
     const machine = _machine3;
 
     const service = interpret(machine, { context: 0 });
 
-    const result = service.addOptions(({ assign }) => ({
-      actions: { setZero: assign( () => 0) } as any,
+    service.provideOptions(({ assign }) => ({
+      actions: { setZero: assign(() => 0) } as any,
       guards: { isPositive: ({ context }) => context > 0 },
       delays: { shortDelay: () => 100 } as any,
     }));
+    const result = service.machine.options;
 
     expect(result).toBeDefined();
     expect(result?.actions).toBeDefined();
@@ -39,17 +39,13 @@ describe.concurrent('Interpreter addOptions return', () => {
     expect(result?.delays).toBeDefined();
   });
 
-  test('#04 => should still add options to service even when capturing return value', async () => {
+  test('#04 => should still add options to service in place', async () => {
     const machine = _machine4;
 
     const service = interpret(machine, { context: 0 });
-    const result = service.addOptions(({ assign }) => ({
-      actions: {
-        increment: assign( ({ context }) => context + 1),
-      },
+    service.provideOptions(({ assign }) => ({
+      actions: { increment: assign(({ context }) => context + 1) },
     }));
-
-    expect(result).toBeDefined();
 
     // Verify the service actually has the options applied
     service.start();
@@ -59,28 +55,26 @@ describe.concurrent('Interpreter addOptions return', () => {
     expect(service.state.context).toBe(1);
   });
 
-  test('#05 => should return consistent type across multiple addOptions calls', async () => {
+  test('#05 => should keep options across multiple provideOptions calls', async () => {
     const machine = _machine5;
 
     const service = interpret(machine, { context: 0 });
 
     // First call
-    const result1 = service.addOptions(({ assign }) => ({
-      actions: { first: assign( ({ context }) => context + 1) },
+    service.provideOptions(({ assign }) => ({
+      actions: { first: assign(({ context }) => context + 1) },
     }));
 
     // Second call
-    const result2 = service.addOptions(({ assign }) => ({
-      actions: {
-        second: assign( ({ context }) => context + 10),
-      },
+    service.provideOptions(({ assign }) => ({
+      actions: { second: assign(({ context }) => context + 10) },
     }));
 
-    expect(result1).toBeDefined();
-    expect(result1?.actions?.first).toBeDefined();
+    const result = service.machine.options;
 
-    expect(result2).toBeDefined();
-    expect(result2?.actions?.second).toBeDefined();
+    expect(result).toBeDefined();
+    expect(result?.actions?.first).toBeDefined();
+    expect(result?.actions?.second).toBeDefined();
 
     // Verify both work
     service.start();

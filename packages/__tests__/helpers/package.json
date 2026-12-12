@@ -11,13 +11,11 @@
     "pretest": "vp run generate:lib"
   },
   "peerDependencies": {
-    "@bemedev/typings": "catalog:",
-    "@bemedev/app-plugins": "workspace:^"
+    "@bemedev/typings": "catalog:"
   },
   "devDependencies": {
     "@bemedev/app": "workspace:^",
     "@bemedev/app-cli": "workspace:^",
-    "@bemedev/app-bemedev-plugins": "workspace:^",
     "@bemedev/app-vitest": "workspace:^",
     "@bemedev/decompose": "catalog:",
     "@bemedev/dev-utils": "catalog:",

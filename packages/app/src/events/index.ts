@@ -11,4 +11,4 @@ export {
   AFTER_EVENT,
   ALWAYS_EVENT,
   INIT_EVENT,
-} from '@bemedev/app-plugins/internal';
+} from '@bemedev/app-options/plugins/internal';

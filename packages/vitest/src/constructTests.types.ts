@@ -1,5 +1,4 @@
 import type { Contract } from '@bemedev/app-contract';
-import type { OptionsPlugin } from '@bemedev/app-options';
 import type {
   AsyncInterpreter,
   SimpleMachineOptions2,
@@ -29,11 +28,10 @@ import type { ConstructTestsResult, Option } from './types';
 export type ConstructTests_F = <
   const Ct extends Contract = Contract,
   const L extends SimpleMachineOptions2 = SimpleMachineOptions2,
-  const Ps extends readonly OptionsPlugin<any, any>[] = [],
   const T extends object = object,
 >(
   // vi: VitestUtils,
-  service: SyncInterpreter<Ct, L, Ps> | AsyncInterpreter<Ct, L, Ps>,
-  helper?: (option: Option<Ct, L, (typeof service)['TYPE'], Ps>) => T,
+  service: SyncInterpreter<Ct, L> | AsyncInterpreter<Ct, L>,
+  helper?: (option: Option<Ct, L, (typeof service)['TYPE']>) => T,
   startIndex?: number,
 ) => ConstructTestsResult<Ct, T>;

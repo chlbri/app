@@ -64,7 +64,6 @@
     "@bemedev/app": "workspace:^",
     "@bemedev/app-contract": "workspace:^",
     "@bemedev/app-options": "workspace:^",
-    "@bemedev/app-plugins": "workspace:^",
     "@bemedev/typings": "catalog:",
     "@bemedev/sleep": "catalog:",
     "vitest": "catalog:"

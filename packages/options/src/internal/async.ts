@@ -4,13 +4,13 @@
 
 import type { Contract } from '@bemedev/app-contract';
 import { toArray } from '@bemedev/app-contract/bemedev';
-import { same, type UtilityMap } from '@bemedev/app-plugins';
-import { recompose } from '@bemedev/app-plugins/decompose';
-import { reduceFnMap } from '@bemedev/app-plugins/internal';
 import { withTimeout } from '@bemedev/better-promise';
 import bool from '@bemedev/boolean-recursive/async';
+import { recompose } from '@bemedev/decompose';
 
 import type { AsyncAddons } from '../addons';
+import { same, type UtilityMap } from '../plugins';
+import { reduceFnMap } from '../plugins/internal';
 import { createCommonHelpers } from './common';
 import { merge2 } from './merge2';
 

@@ -11,9 +11,9 @@ describe('Self Transitions', () => {
   const DELAY = 1000;
 
   describe('#01 => should handle after self transitions', () => {
-    const machine = _machine1;
+    let machine: any = _machine1;
 
-    machine.addOptions(() => ({ delays: { DELAY } }));
+    machine = machine.provideOptions(() => ({ delays: { DELAY } }));
 
     const service = interpret(machine);
 
@@ -31,7 +31,7 @@ describe('Self Transitions', () => {
   });
 
   describe('#02 => should handle always self transitions', () => {
-    const machine = _machine2;
+    const machine: any = _machine2;
 
     const service = interpret(machine);
 

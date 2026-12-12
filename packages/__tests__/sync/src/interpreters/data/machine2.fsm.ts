@@ -1,14 +1,21 @@
-import { interpret } from '@bemedev/app';
-import { createMachine } from '@bemedev/app';
-import { createConfig } from '@bemedev/app';
-import { plugin } from '@bemedev/app-bemedev-plugins';
+import { createConfig, createMachine, interpret } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
+import { same } from '@bemedev/app-options';
+import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 import { returnFalse } from '@bemedev/app/guards';
 import { notU } from '@bemedev/app/utils';
+import { swap as _swap } from '@bemedev/function-swap';
 
 import { DELAY } from './constants';
 import { fakeDB } from './fakeDB';
 import { machine1 } from './machine1.fsm';
+
+const swap = (fn: (...args: any[]) => any, event?: string) => (types: any) => {
+  const swapped = _swap(fn).constraint()(types);
+  return event ? reduceFnMap({ [event]: swapped }, event) : swapped;
+};
+
+const plugin = { swap: same(swap) };
 // #region machine2
 
 export const config2 = createConfig({
@@ -121,7 +128,7 @@ export const _machine2 = createMachine(_config2, {
   ...typings2,
   sync: true,
   plugins: [plugin],
-}).provideOptions(({ isNotValue, isValue, assign, action, swap }) => ({
+}).provideOptions(({ isNotValue, isValue, assign, action }) => ({
   actions: {
     inc: assign('iterator', ({ context }) => notU(context?.iterator) + 1),
 

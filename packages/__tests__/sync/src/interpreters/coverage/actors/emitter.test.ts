@@ -5,7 +5,7 @@ import { createPausable } from '@bemedev/rx-pausable';
 import { interval } from 'rxjs/internal/observable/interval';
 import { map } from 'rxjs/internal/operators/map';
 import { take } from 'rxjs/internal/operators/take';
-import machine from './emitter.machine';
+import _machine from './emitter.machine';
 
 vi.useFakeTimers();
 
@@ -13,7 +13,7 @@ const SHORT = 200;
 
 describe('Coverage actors', () => {
   describe('#01 => same emitter actor id in two states', () => {
-    machine.addOptions(({ assign }) => ({
+    const machine = _machine.provideOptions(({ assign }) => ({
       actions: {
         assignN: assign({
           'interval::next': ({ payload, context }) =>

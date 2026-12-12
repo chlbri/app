@@ -4,7 +4,7 @@ import {
   AFTER_EVENT,
   ALWAYS_EVENT,
   INIT_EVENT,
-} from '@bemedev/app-plugins/internal';
+} from '@bemedev/app-options/plugins/internal';
 import { constructTests } from '@bemedev/app-vitest';
 
 import _machine1 from './assign-map.1.machine';
@@ -33,7 +33,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             setValue: assign('value', ({ event }) => {
               expect(event).toHaveProperty('payload');
@@ -67,7 +67,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             setValue: assign('value', {
               SET_VALUE: ({ payload, context }) => {
@@ -110,7 +110,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             handleUnknown: assign('value', {
               SET_VALUE: ({ payload }) => payload.val,
@@ -144,7 +144,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             reset: assign('value', {
               SET_VALUE: ({ payload }) => payload.val,
@@ -178,7 +178,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             handleUnknown: assign('value', {
               SET_VALUE: ({ payload }) => payload.val,
@@ -213,7 +213,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             updateAll: assign(['name', 'age', 'role'], ({ event }) => [
               (event as any).payload.name,
@@ -261,7 +261,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             updateAll: assign(['name', 'age', 'role'], {
               UPDATE_ALL: ({ payload, context }) => {
@@ -318,7 +318,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             resetAll: assign(['name', 'age', 'role'], {
               UPDATE_ALL: ({ payload }) => [payload.name, payload.age, payload.role],
@@ -360,7 +360,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             resetAll: assign('name', {
               UPDATE_ALL: ({ payload }) => payload.name,
@@ -394,7 +394,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             updateAll: assign(['name', 'age'], {
               UPDATE_ALL: ({ payload }) => [payload.name, payload.age],
@@ -436,7 +436,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             initProp: assign('propValue', {
               TRIGGER_ALWAYS: () => 'trigger',
@@ -475,7 +475,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       const { useStateValue: useValue, start } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             initProp: assign('propValue', { TRIGGER_ALWAYS: () => 'trigger' }),
           },
@@ -502,7 +502,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ assign }) => ({
+        service.provideOptions(({ assign }) => ({
           actions: {
             initRoot: assign(['name', 'age'], {
               TRIGGER_ALWAYS: () => ['trigger', 1],
@@ -549,7 +549,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
       } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ action }) => ({
+        service.provideOptions(({ action }) => ({
           actions: {
             initAction: action(({ event }) => {
               actionSpy((event as any).type);

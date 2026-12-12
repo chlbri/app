@@ -15,7 +15,6 @@
     "@bemedev/app-cli": "workspace:^",
     "@bemedev/app-contract": "workspace:^",
     "@bemedev/app-options": "workspace:^",
-    "@bemedev/app-plugins": "workspace:^",
     "@bemedev/dev-utils": "catalog:",
     "@types/node": "catalog:",
     "tsx": "catalog:",

@@ -8,8 +8,8 @@ import type {
   SyncPredicateS3,
 } from '@bemedev/app-contract';
 import type { AlwaysConfig, TransitionConfig } from '@bemedev/app-contract/internal';
-import type { OptionsPlugin } from '@bemedev/app-options';
-import type { SimpleMachineOptions2 } from '@bemedev/app-plugins/addons';
+import type { SimpleMachineOptions2 } from '@bemedev/app-options/plugins/addons';
+import { MergeOptions } from '~types';
 
 import type { AnyInterpreter } from '#common/interpreter';
 
@@ -125,7 +125,6 @@ export type _SyncSend_F<Ct extends Contract = Contract> = (
 export type SyncProvideMachineOptions_F<
   Ct extends Contract = Contract,
   L extends SimpleMachineOptions2 = SimpleMachineOptions2,
-  Ps extends readonly OptionsPlugin<any, any>[] = [],
 > = <const T extends ContractOptions<Ct>>(
-  option: SyncAddOptionsParam_F<Ct, T, L, Ps>,
-) => SyncInterpreter<Ct, L & T, Ps>;
+  option: SyncAddOptionsParam_F<Ct, T, L>,
+) => SyncInterpreter<Ct, MergeOptions<L, T>>;

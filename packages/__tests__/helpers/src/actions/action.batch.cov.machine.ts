@@ -1,5 +1,4 @@
 import { createMachine } from '@bemedev/app';
-import { plugin } from '@bemedev/app-bemedev-plugins';
 import { type } from '@bemedev/app-contract/typings';
 
 export default createMachine(
@@ -16,5 +15,5 @@ export default createMachine(
       },
     },
   },
-  { context: type('number'), plugins: [plugin] },
+  { context: type('number') },
 );

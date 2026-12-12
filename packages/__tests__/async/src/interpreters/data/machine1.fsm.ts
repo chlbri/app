@@ -4,7 +4,7 @@ import { type } from '@bemedev/app-contract/typings';
 import { DELAY } from './constants';
 
 // #region machine1
-export const machine1 = createMachine(
+export let machine1: any = createMachine(
   {
     initial: 'idle',
     states: {
@@ -20,8 +20,8 @@ export const machine1 = createMachine(
   },
 );
 
-machine1.addOptions(({ assign }) => ({
-  actions: { inc: assign('iterator', ({ context }) => context.iterator + 1) },
+machine1 = machine1.provideOptions(({ assign }: any) => ({
+  actions: { inc: assign('iterator', ({ context }: any) => context.iterator + 1) },
 
   delays: { DELAY },
 }));

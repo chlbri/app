@@ -71,8 +71,19 @@
       "types": "./lib/internal/index.d.ts"
     },
     "./plugins": {
-      "import": "./lib/plugins.js",
-      "types": "./lib/plugins.d.ts"
+      "import": "./lib/plugins/index.js",
+      "types": "./lib/plugins/index.d.ts"
+    },
+    "./plugins/addons": {
+      "import": "./lib/plugins/addons/index.js",
+      "types": "./lib/plugins/addons/index.d.ts"
+    },
+    "./plugins/internal": {
+      "import": "./lib/plugins/internal/index.js",
+      "types": "./lib/plugins/internal/index.d.ts"
+    },
+    "./plugins/types": {
+      "types": "./lib/plugins/types.d.ts"
     },
     "./types": {
       "import": "./lib/types.js",
@@ -94,7 +105,6 @@
     "test:watch": "vp test"
   },
   "dependencies": {
-    "@bemedev/app-plugins": "workspace:^",
     "@bemedev/better-promise": "catalog:",
     "@bemedev/boolean-recursive": "catalog:"
   },

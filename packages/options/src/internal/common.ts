@@ -6,13 +6,13 @@
 
 import type { Contract } from '@bemedev/app-contract';
 import { isDefined as _isDefined } from '@bemedev/app-contract/bemedev';
-import { same, type UtilityMap } from '@bemedev/app-plugins';
+import { recompose } from '@bemedev/decompose';
+
+import { same, type UtilityMap } from '../plugins';
 import {
   reduceFnMapFilterArray,
   reduceFnMapFilterObject,
-} from '@bemedev/app-plugins/internal';
-import { recompose } from '@bemedev/decompose';
-
+} from '../plugins/internal';
 import { constructEventsMap } from './events';
 import { isDefined, isNotDefined, isNotValue, isValue } from './guards';
 import { byKey2 } from './objects';

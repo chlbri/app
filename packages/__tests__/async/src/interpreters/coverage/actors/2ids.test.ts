@@ -17,9 +17,9 @@ describe('Coverage actors', () => {
     }));
 
 
-    const machine = _machine2;
+    let machine: any = _machine2;
 
-    machine.addOptions(() => ({
+    machine = machine.provideOptions(() => ({
       actors: {
         children: {
           child1: () =>

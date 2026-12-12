@@ -4,7 +4,7 @@ import {
   AFTER_EVENT,
   ALWAYS_EVENT,
   INIT_EVENT,
-} from '@bemedev/app-plugins/internal';
+} from '@bemedev/app-options/plugins/internal';
 import { constructTests } from '@bemedev/app-vitest';
 
 import _machine1 from './filter-erase.1.machine';
@@ -40,7 +40,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('state1', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, filter }) => ({
+        service.provideOptions(({ assign, filter }) => ({
           actions: {
             addNumbers: assign('numbers', { ADD: ({ payload }) => payload.values }),
             filterEven: filter('numbers', num => num % 2 === 0),
@@ -82,7 +82,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, filter }) => ({
+        service.provideOptions(({ assign, filter }) => ({
           actions: {
             addPeople: assign('people', {
               ADD_PEOPLE: ({ payload }) => payload.people,
@@ -137,7 +137,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, filter }) => ({
+        service.provideOptions(({ assign, filter }) => ({
           actions: {
             setScores: assign('scores', {
               SET_SCORES: ({ payload }) => {
@@ -189,7 +189,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('state1', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, filter }) => ({
+        service.provideOptions(({ assign, filter }) => ({
           actions: {
             addNumbers: assign('numbers', { ADD: ({ payload }) => payload.values }),
             filterEven: filter('numbers', {
@@ -236,7 +236,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, filter, batch }) => ({
+        service.provideOptions(({ assign, filter, batch }) => ({
           actions: {
             setScores: assign('scores', {
               SET_SCORES: ({ payload }) => payload.scores,
@@ -290,7 +290,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('state1', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, filter }) => ({
+        service.provideOptions(({ assign, filter }) => ({
           actions: {
             addNumbers: assign('numbers', { ADD: ({ payload }) => payload.values }),
             filterEven: filter('numbers', {
@@ -335,7 +335,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('state1', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, filter }) => ({
+        service.provideOptions(({ assign, filter }) => ({
           actions: {
             addNumbers: assign('numbers', { ADD: ({ payload }) => payload.values }),
             filterEven: filter('numbers', { RESET: num => num % 2 !== 0 }),
@@ -377,7 +377,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, filter }) => ({
+        service.provideOptions(({ assign, filter }) => ({
           actions: {
             setScores: assign('scores', {
               SET_SCORES: ({ payload }) => payload.scores,
@@ -426,7 +426,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, filter }) => ({
+        service.provideOptions(({ assign, filter }) => ({
           actions: {
             setScores: assign('scores', {
               SET_SCORES: ({ payload }) => payload.scores,
@@ -477,7 +477,7 @@ describe('Filter and Erase actions', () => {
       } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ filter }) => ({
+        service.provideOptions(({ filter }) => ({
           actions: {
             filterInit: filter('numbers', { else: num => num <= 8 }),
             filterAlways: filter('numbers', {
@@ -510,7 +510,7 @@ describe('Filter and Erase actions', () => {
       const { useStateValue: useValue, start } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ filter }) => ({
+        service.provideOptions(({ filter }) => ({
           actions: {
             filterInit: filter('numbers', { TRIGGER_ALWAYS: num => num > 0 }),
           },
@@ -539,7 +539,7 @@ describe('Filter and Erase actions', () => {
       } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ filter }) => ({
+        service.provideOptions(({ filter }) => ({
           actions: {
             filterInit: filter('scores', { else: score => score >= 70 }),
             filterAlways: filter('scores', {
@@ -574,7 +574,7 @@ describe('Filter and Erase actions', () => {
       const { useStateValue: useValue, start } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ filter }) => ({
+        service.provideOptions(({ filter }) => ({
           actions: {
             filterInit: filter('scores', { TRIGGER_ALWAYS: score => score > 0 }),
           },
@@ -1047,7 +1047,7 @@ describe('Filter and Erase actions', () => {
       } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ filter }) => ({
+        service.provideOptions(({ filter }) => ({
           delays: { DELAY: 100 },
           actions: {
             filterAfter: filter('numbers', {
@@ -1087,7 +1087,7 @@ describe('Filter and Erase actions', () => {
       } = constructTests(service);
 
       test('#00 => Add actions', () => {
-        service.addOptions(({ filter }) => ({
+        service.provideOptions(({ filter }) => ({
           delays: { DELAY: 100 },
           actions: {
             filterAfter: filter('scores', {
@@ -1130,7 +1130,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, erase }) => ({
+        service.provideOptions(({ assign, erase }) => ({
           actions: {
             setName: assign('name', { SET_NAME: ({ payload }) => payload.name }),
             clearName: erase('name'),
@@ -1166,7 +1166,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, erase }) => ({
+        service.provideOptions(({ assign, erase }) => ({
           actions: {
             setUser: assign('user', {
               SET_USER: ({ payload }) => ({
@@ -1223,7 +1223,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, erase, batch }) => ({
+        service.provideOptions(({ assign, erase, batch }) => ({
           actions: {
             setData: assign({ SET_DATA: ({ payload }) => payload }),
             clearAll: batch(erase('name'), erase('email'), erase('age')),
@@ -1310,7 +1310,7 @@ describe('Filter and Erase actions', () => {
       test(...useValue('idle', 2));
 
       test('#03 => Add actions', () => {
-        service.addOptions(({ assign, erase }) => ({
+        service.provideOptions(({ assign, erase }) => ({
           actions: {
             setData: assign({ SET_DATA: ({ payload }) => payload }),
             clearAll: erase('name', 'email', 'age'),

@@ -15,8 +15,8 @@ export const machineWithOptions = <C extends Contract>(
   contract: C,
   options: NonNullable<C['options']>,
 ) => {
-  const machine = createMachine(contract);
-  machine.addOptions(() => ({ ...options }));
+  let machine: any = createMachine(contract);
+  machine = machine.provideOptions(() => ({ ...options }));
   return machine;
 };
 

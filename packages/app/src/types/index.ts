@@ -207,7 +207,7 @@ export type {
   StatePextendedFrom,
   StatePFrom,
   TagFrom,
-} from '@bemedev/app-plugins';
+} from '@bemedev/app-options/plugins';
 
 export type {
   AddSubscriber_F,
@@ -261,7 +261,6 @@ export type {
 } from '#sync/interpreter';
 
 export type {
-  MergeOptions,
   SyncAddOptions_F,
   SyncAddOptionsParam_F,
   SyncChildFunction2,
@@ -330,3 +329,5 @@ export type {
   SyncActionMap,
   ToAction_F,
 } from '#actions';
+
+export * from './merge';

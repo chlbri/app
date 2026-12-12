@@ -12,14 +12,16 @@ import type {
   TransitionConfig,
 } from '@bemedev/app-contract';
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
-import type { OptionsPlugin } from '@bemedev/app-options';
 import { byKey2, merge2 } from '@bemedev/app-options/internal';
-import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
+import type {
+  AnyMachine,
+  SimpleMachineOptions2,
+} from '@bemedev/app-options/plugins';
 import {
   AFTER_EVENT,
   ALWAYS_EVENT,
   transformEventArg,
-} from '@bemedev/app-plugins/internal';
+} from '@bemedev/app-options/plugins/internal';
 import { recompose } from '@bemedev/decompose';
 import { createScheduler } from '@bemedev/scheduler/sync';
 import equal from 'fast-deep-equal';
@@ -41,7 +43,6 @@ import type {
   AddSubscriber_F,
   AnyInterpreter,
 } from '../../common/interpreter/types';
-import type { SyncAddOptions_F } from '../machine';
 import type { SyncMachine } from '../machine/machine';
 import type {
   _SyncSend_F,
@@ -68,7 +69,6 @@ import type {
 export class SyncInterpreter<
   const Ct extends Contract = Contract,
   const L extends SimpleMachineOptions2 = SimpleMachineOptions2,
-  const Ps extends readonly OptionsPlugin<any, any>[] = [],
 > extends CommonInterpreter<Ct> {
   /**
    * The type identifier for the synchronous interpreter.
@@ -81,7 +81,7 @@ export class SyncInterpreter<
    * @returns The class {@linkcode SyncMachine} instance.
    */
   get machine() {
-    return super.machine as SyncMachine<Ct, L, Ps>;
+    return super.machine as SyncMachine<Ct, L>;
   }
 
   /**
@@ -90,7 +90,7 @@ export class SyncInterpreter<
    * @returns A new instance of class {@linkcode SyncInterpreter}.
    */
   get renew() {
-    const out = new SyncInterpreter<Ct, L, Ps>(this.machine, this.__mode);
+    const out = new SyncInterpreter<Ct, L>(this.machine, this.__mode);
     out._ppC(this.__initialContexts.pContext);
     out._provideContext(this.__initialContexts.context);
 
@@ -592,30 +592,25 @@ export class SyncInterpreter<
   };
 
   /**
-   * Adds options to the inner class {@linkcode SyncMachine} of this interpreter service.
-   *
-   * @param helper - The options provider callback.
-   *
-   * @returns The interpreter instance with updated options.
-   *
-   * @see -- type {@linkcode SyncAddOptions_F}
-   */
-  addOptions: SyncAddOptions_F<Ct, L, Ps> = helper => {
-    return super.addOptions(helper) as any;
-  };
-
-  /**
-   * Provides options for the interpreter and returns a new interpreter instance.
+   * Provides options for the interpreter in place and returns this instance.
    *
    * @param option - A function that provides options for the machine.
    *
-   * @returns A new interpreter instance with the provided options applied.
-   *
-   * @see -- type {@linkcode SyncProvideMachineOptions_F}
+   * @returns This interpreter instance with the provided options applied.
    */
-  provideOptions: SyncProvideMachineOptions_F<Ct, L, Ps> = option => {
-    return super.provideOptions(option) as any;
+  provideOptions: SyncProvideMachineOptions_F<Ct, L> = option => {
+    super.provideOptions(option);
+    return this as any;
   };
+
+  /**
+   * Alias of {@linkcode provideOptions}.
+   *
+   * @param option - A function that provides options for the machine.
+   *
+   * @returns This interpreter instance with the provided options applied.
+   */
+  provide = this.provideOptions;
 
   /**
    * Pre-processes an event send operation to compute state transition results.
@@ -867,17 +862,6 @@ type SyncLegacyOf<M> = M extends { __legacy: infer L extends SimpleMachineOption
   : SimpleMachineOptions2;
 
 /**
- * Extracts the options plugins carried by a synchronous machine.
- *
- * @template | {@linkcode AnyMachine} `M` - Machine type carrying `__plugins`.
- */
-type SyncPluginsOf<M> = M extends {
-  __plugins: infer Ps extends readonly OptionsPlugin<any, any>[];
-}
-  ? Ps
-  : [];
-
-/**
  * Infers the interface {@linkcode SyncInterpreter} type corresponding to a
  * given interface {@linkcode AnyMachine}.
  *
@@ -886,8 +870,7 @@ type SyncPluginsOf<M> = M extends {
  */
 export type SyncInterpreterFrom<M extends AnyMachine> = SyncInterpreter<
   M['__contract'],
-  SyncLegacyOf<M>,
-  SyncPluginsOf<M>
+  SyncLegacyOf<M>
 >;
 
 /**

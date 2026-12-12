@@ -1,13 +1,13 @@
+export type { Addons, AsyncAddons, SyncAddons } from './addons';
 export * from './createOptions';
 export { buildHelpers, type BuildHelpersOptions } from './internal/engine';
-export type { Addons, AsyncAddons, SyncAddons } from './addons';
-export { createUtilities, same } from '@bemedev/app-plugins';
+export { same } from './plugins';
 
-export type { OptionsPlugin, PluginAddons } from './utility';
+export type { LegacyOptions } from './utility';
 
 export type {
+  ResolveUtilities,
   UtilityMap,
   UtilityMode,
   UtilityPair,
-  ResolveUtilities,
-} from '@bemedev/app-plugins';
+} from './plugins';

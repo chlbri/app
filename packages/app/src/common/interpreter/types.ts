@@ -6,13 +6,13 @@ import type {
 } from '@bemedev/app-options';
 import type { Primitive } from '@bemedev/app-options/bemedev';
 import type { Decompose } from '@bemedev/app-options/decompose';
-import type { AnyMachine, MachineType } from '@bemedev/app-plugins';
+import type { AnyMachine, MachineType } from '@bemedev/app-options/plugins';
 import type {
   ContextFrom,
   KeyU,
   MachineOptionsFrom,
   PrivateContextFrom,
-} from '@bemedev/app-plugins/addons';
+} from '@bemedev/app-options/plugins/addons';
 import type { Interval3 } from '@bemedev/interval3';
 import type { IntervalParams } from '@bemedev/interval3/types';
 import type { FnMapR, OptionalDefinition, SimpleFnMapR } from '~types';

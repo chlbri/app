@@ -1,11 +1,10 @@
 import { createContract, type Contract } from '@bemedev/app-contract';
+import { toArray } from '@bemedev/app-contract/bemedev';
 
 import { createAsyncMachine } from '../asyncMachine/machine';
 import { createSyncMachine } from '../sync/machine';
 import type { CreateMachine_F } from './types.types';
 export type { ContractMachine, CreateMachine_F } from './types.types';
-import { toArray } from '@bemedev/app-contract/bemedev';
-import { OptionsPlugin } from '@bemedev/app-options';
 
 /**
  * Internal helper function to instantiate a state machine from a contract.
@@ -16,7 +15,7 @@ import { OptionsPlugin } from '@bemedev/app-options';
  */
 const builder = (
   contract: Contract,
-  plugins: readonly OptionsPlugin<any, any>[] = [],
+  plugins: readonly Record<string, any>[] = [],
 ) => {
   const check = contract.types?.sync === true;
   const fn = check ? createSyncMachine : createAsyncMachine;
@@ -32,14 +31,14 @@ const builder = (
  */
 const splitPlugins = (types?: any) => {
   if (!types || typeof types !== 'object' || Array.isArray(types)) {
-    return { plugins: [] as readonly OptionsPlugin<any, any>[], types };
+    return { plugins: [] as readonly Record<string, any>[], types };
   }
 
   const { plugins, ...rest } = types;
 
   return {
-    plugins: (Array.isArray(plugins) ? plugins : []) as readonly OptionsPlugin<
-      any,
+    plugins: (Array.isArray(plugins) ? plugins : []) as readonly Record<
+      string,
       any
     >[],
     types: rest,

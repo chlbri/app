@@ -12,7 +12,7 @@ describe('after', () => {
   });
 
   test('#01 => simple', async () => {
-    const machine = createMachine(
+    let machine: any = createMachine(
       {
         initial: 'idle',
         states: { idle: { after: { DELAY: '/active' } }, active: {} },
@@ -20,7 +20,7 @@ describe('after', () => {
       { sync: true },
     );
 
-    machine.addOptions(() => ({ delays: { DELAY } }));
+    machine = machine.provideOptions(() => ({ delays: { DELAY } }));
 
     const service = interpret(machine);
     service.start();
@@ -32,7 +32,7 @@ describe('after', () => {
   });
 
   test('#02 => complex, two delays', async () => {
-    const machine = createMachine(
+    let machine: any = createMachine(
       {
         initial: 'idle',
         states: {
@@ -44,7 +44,9 @@ describe('after', () => {
       { sync: true },
     );
 
-    machine.addOptions(() => ({ delays: { DELAY1: DELAY * 3, DELAY2: DELAY * 2 } }));
+    machine = machine.provideOptions(() => ({
+      delays: { DELAY1: DELAY * 3, DELAY2: DELAY * 2 },
+    }));
 
     const service = interpret(machine);
     service.start();
@@ -59,7 +61,7 @@ describe('after', () => {
   });
 
   test('#03 => complex, two delays with parameters', async () => {
-    const machine = createMachine(
+    let machine: any = createMachine(
       {
         initial: 'idle',
         states: {
@@ -76,7 +78,7 @@ describe('after', () => {
       { sync: true },
     );
 
-    machine.addOptions(() => ({
+    machine = machine.provideOptions(() => ({
       delays: { DELAY, DELAY2: DELAY * 4 },
       guards: { returnFalse },
     }));
@@ -94,7 +96,7 @@ describe('after', () => {
   });
 
   test('#04 => Inside the remainings', async () => {
-    const machine = createMachine(
+    let machine: any = createMachine(
       {
         initial: 'idle',
         states: {
@@ -108,7 +110,7 @@ describe('after', () => {
       { sync: true },
     );
 
-    machine.addOptions(() => ({ delays: { DELAY2: DELAY * 3 } }));
+    machine = machine.provideOptions(() => ({ delays: { DELAY2: DELAY * 3 } }));
 
     const service = interpret(machine);
     service.start();
@@ -132,7 +134,7 @@ describe('after', () => {
   });
 
   test('#05 => after transition - delay is too long', async () => {
-    const machine = createMachine(
+    let machine: any = createMachine(
       {
         initial: 'idle',
         states: { idle: { after: { DELAY: '/active' } }, active: {} },
@@ -140,7 +142,7 @@ describe('after', () => {
       { sync: true },
     );
 
-    machine.addOptions(() => ({
+    machine = machine.provideOptions(() => ({
       delays: { DELAY: DEFAULT_MAX_TIME_PROMISE * 1.1 },
     }));
 
@@ -157,7 +159,7 @@ describe('after', () => {
   });
 
   test('#06 => not-defined', async () => {
-    const machine = createMachine(
+    const machine: any = createMachine(
       {
         initial: 'idle',
         states: { idle: { after: { DELAY: '/active' } }, active: {} },
@@ -175,7 +177,7 @@ describe('after', () => {
   });
 
   describe('#07 => always and after conflict on state with context', async () => {
-    const machine = createMachine(
+    const machine: any = createMachine(
       {
         initial: 'idle',
         states: {

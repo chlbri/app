@@ -1,7 +1,7 @@
 import path from 'path';
 
 import { AsyncMachine, deepEqual, interpret } from '@bemedev/app';
-import { nothing } from '@bemedev/app-plugins/internal';
+import { nothing } from '@bemedev/app-options/plugins/internal';
 import { constructTests } from '@bemedev/app-vitest';
 import { tupleOf } from '@bemedev/app/bemedev';
 import { createTests } from '@bemedev/dev-utils/vitest-extended';

@@ -1,14 +1,16 @@
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
 
-import { DELAY, machine } from './constants';
+import { DELAY, machine as _machine } from './constants';
 
 vi.useFakeTimers();
 describe('delay is not defined', () => {
   const defaultC = { pContext: undefined, context: undefined };
   const activity = vi.fn().mockReturnValue(defaultC);
 
-  machine.addOptions(() => ({ actions: { activity1: activity } }));
+  const machine = _machine.provideOptions(() => ({
+    actions: { activity1: activity },
+  }));
 
   const service = interpret(machine);
   const { send, useStateValue, start, waiter } = constructTests(
@@ -37,7 +39,7 @@ describe('delay is not defined', () => {
   test(...useStateValue('state2', 5));
 
   test('#06 => add delay', () => {
-    service.addOptions(() => ({ delays: { DELAY } }));
+    service.provideOptions(() => ({ delays: { DELAY } }));
   });
 
   test(...send('NEXT', 7));

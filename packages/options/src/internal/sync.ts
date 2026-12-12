@@ -3,12 +3,12 @@
  */
 
 import type { Contract } from '@bemedev/app-contract';
-import { same, type UtilityMap } from '@bemedev/app-plugins';
-import { reduceFnMap } from '@bemedev/app-plugins/internal';
 import bool from '@bemedev/boolean-recursive';
 import { recompose } from '@bemedev/decompose';
 
 import type { SyncAddons } from '../addons';
+import { same, type UtilityMap } from '../plugins';
+import { reduceFnMap } from '../plugins/internal';
 import { createCommonHelpers } from './common';
 import { merge2 } from './merge2';
 

@@ -1,5 +1,5 @@
 import { deepEqual, interpret } from '@bemedev/app';
-import { nothing } from '@bemedev/app-plugins/internal';
+import { nothing } from '@bemedev/app-options/plugins/internal';
 import { constructTests } from '@bemedev/app-vitest';
 import { _any, _unknown, tupleOf } from '@bemedev/app/bemedev';
 import {

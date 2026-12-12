@@ -1,4 +1,4 @@
-import { AFTER_EVENT, ALWAYS_EVENT } from '@bemedev/app-plugins/internal';
+import { AFTER_EVENT, ALWAYS_EVENT } from '@bemedev/app-options/plugins/internal';
 
 import { DEFAULT_DELIMITER } from '#constants';
 

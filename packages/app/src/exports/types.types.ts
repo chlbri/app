@@ -3,9 +3,11 @@ import type {
   Contract,
   ContractMachineOptions,
   DescriptionProps,
-  OptionsPlugin,
 } from '@bemedev/app-options';
-import type { AnyMachine, SimpleMachineOptions2 } from '@bemedev/app-plugins';
+import type {
+  AnyMachine,
+  SimpleMachineOptions2,
+} from '@bemedev/app-options/plugins';
 import type {
   EmptyObject,
   inferT,
@@ -119,12 +121,10 @@ export type OutContract<
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
-export type OutMachine<
-  Ct extends Contract = Contract,
-  Ps extends readonly OptionsPlugin<any, any>[] = [],
-> = Ct['types']['sync'] extends true
-  ? SyncMachine<Ct, SimpleMachineOptions2, Ps>
-  : AsyncMachine<Ct, EmptyObject, Ps>;
+export type OutMachine<Ct extends Contract = Contract> =
+  Ct['types']['sync'] extends true
+    ? SyncMachine<Ct, SimpleMachineOptions2>
+    : AsyncMachine<Ct, EmptyObject>;
 
 /**
  * Function overload signature for creating an unnamed state machine.
@@ -162,7 +162,7 @@ export type CreateMachineNoName_F = <
   Tags extends string = string,
   Eo extends EventObject = ToEventObject<ToEvents<_E, _A>>,
   Sync extends true | undefined = undefined,
-  const Ps extends readonly OptionsPlugin<any, any>[] = [],
+  const Ps extends readonly Record<string, any>[] = [],
 >(
   config: NoExtraKeysConfig<C>,
   types?: {
@@ -188,8 +188,7 @@ export type CreateMachineNoName_F = <
       OutContractSurface<C, _Pc, _Tc, _E, _A, Tags, Eo, string, Sync>,
       RegisterOptions
     >
-  >,
-  Ps
+  >
 >;
 
 /**
@@ -243,7 +242,7 @@ export type CreateMachineNamed_F = <
   >,
   Eo extends EventObject = ToEventObject<ToEvents<_E, _A>>,
   Sync extends true | undefined = undefined,
-  const Ps extends readonly OptionsPlugin<any, any>[] = [],
+  const Ps extends readonly Record<string, any>[] = [],
 >(
   _: Name,
   config: NoExtraKeysConfig<C>,
@@ -280,8 +279,7 @@ export type CreateMachineNamed_F = <
       >,
       Current['options']
     >
-  >,
-  Ps
+  >
 >;
 
 /**

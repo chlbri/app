@@ -23,7 +23,6 @@ export default defineConfig({
             '../interval3/lib/**',
             '!**/.DS_Store',
             '../options/lib/**',
-            '../plugins/core/lib/**',
             '../utils/bemedev/lib/**',
           ],
           output: ['lib/**', '!**/.DS_Store'],

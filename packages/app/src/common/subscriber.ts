@@ -1,7 +1,7 @@
 import type { Contract, State } from '@bemedev/app-contract';
 import { _any, Fn } from '@bemedev/app-contract/bemedev';
 import type { SimpleState } from '@bemedev/app-contract/internal';
-import { nothing } from '@bemedev/app-plugins/internal';
+import { nothing } from '@bemedev/app-options/plugins/internal';
 import equal from 'fast-deep-equal';
 
 import { FnMapR, isFunction } from '../types/primitives';

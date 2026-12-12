@@ -5,9 +5,8 @@ import type {
   SyncAction2,
 } from '@bemedev/app-contract';
 import { _unknown } from '@bemedev/app-contract/bemedev';
-import type { OptionsPlugin } from '@bemedev/app-options';
 import { buildHelpers } from '@bemedev/app-options/internal';
-import { SimpleMachineOptions2 } from '@bemedev/app-plugins/addons';
+import { SimpleMachineOptions2 } from '@bemedev/app-options/plugins/addons';
 
 import type { CommonCreateMachine_F } from '#common/machine';
 import type { DelayFunction } from '#delays';
@@ -31,7 +30,6 @@ import type { SyncAddOptions_F, SyncProvideOptions_F } from './options.types';
 export class SyncMachine<
   const Ct extends Contract = Contract,
   const L extends SimpleMachineOptions2 = SimpleMachineOptions2,
-  const Ps extends readonly OptionsPlugin<any, any>[] = [],
 > extends CommonMachine<Ct> {
   /**
    * Machine type identifier string.
@@ -44,7 +42,7 @@ export class SyncMachine<
    * @remarks Used for typing purposes only; the runtime value lives on
    * {@linkcode CommonMachine}.
    */
-  declare readonly __plugins: Ps;
+  declare readonly __plugins: readonly Record<string, any>[];
 
   /**
    * Accumulated options type marker.
@@ -99,12 +97,13 @@ export class SyncMachine<
    *
    * @returns Option object for machine customization.
    */
-  createOptions: SyncAddOptions_F<Ct, L, Ps> = helper => {
+  createOptions: SyncAddOptions_F<Ct, L> = helper => {
     const _legacy = Object.freeze({
       actions: this.__elements.actions,
       guards: this.__elements.guards,
       delays: this.__elements.delays,
       actors: this.__elements.actors,
+      plugins: this.__elements.plugins,
     }) as any;
 
     const helpers = buildHelpers({
@@ -116,25 +115,23 @@ export class SyncMachine<
   };
 
   /**
-   * Provides elements of the machine.
-   *
-   * @param helper - Option helper callback.
-   *
-   * @returns Machine options structure.
-   */
-  addOptions: SyncAddOptions_F<Ct, L, Ps> = helper => {
-    return super.addOptions(helper) as any;
-  };
-
-  /**
    * Provides options for the machine.
    *
    * @param helper - A function that provides options for the machine.
    *
    * @returns A new instance of the machine with the provided options applied.
    */
-  provideOptions: SyncProvideOptions_F<Ct, L, Ps> = helper =>
+  provideOptions: SyncProvideOptions_F<Ct, L> = helper =>
     super.provideOptions(helper);
+
+  /**
+   * Alias of {@linkcode provideOptions}.
+   *
+   * @param helper - A function that provides options for the machine.
+   *
+   * @returns A new instance of the machine with the provided options applied.
+   */
+  provide: SyncProvideOptions_F<Ct, L> = helper => this.provideOptions(helper);
 
   // #endregion
 
@@ -144,14 +141,15 @@ export class SyncMachine<
    * @returns A new instance of this class {@linkcode SyncMachine}.
    */
   protected __renew = (): this => {
-    const { pContext, context, guards, actions, delays, actors } = this.__elements;
+    const { pContext, context, guards, actions, delays, actors, plugins } =
+      this.__elements;
 
-    const out = new SyncMachine<Ct, L, Ps>(this.contract, this.__plugins);
+    const out = new SyncMachine<Ct, L>(this.contract, this.__plugins);
 
     out.__pContext = pContext;
     out.__context = context;
 
-    out.addOptions(() => ({ guards, actions, delays, actors }) as any);
+    out._addOptions(() => ({ guards, actions, delays, actors, plugins }) as any);
 
     return out as any;
   };

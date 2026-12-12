@@ -1,7 +1,7 @@
-import { createMachine } from '@bemedev/app';
+import { createMachine, interpret } from '@bemedev/app';
 import { createContract } from '@bemedev/app-contract';
-import { createOptions, createUtilities } from '@bemedev/app-options';
-import { same } from '@bemedev/app-plugins';
+import { createOptions } from '@bemedev/app-options';
+import { same } from '@bemedev/app-options/plugins';
 
 describe('TESTS', () => {
   const config = {
@@ -12,7 +12,7 @@ describe('TESTS', () => {
   const syncContract = createContract(config, { sync: true });
   const asyncContract = createContract(config, {});
 
-  const retryPlugin = createUtilities({}, () => ({
+  const retryPlugin = {
     retry: same((times: number, fn: () => any) => (state: any) => {
       let last: unknown;
 
@@ -26,21 +26,9 @@ describe('TESTS', () => {
 
       throw last;
     }),
-  }));
+  };
 
-  const doublePlugin = createUtilities({}, () => ({
-    double: same((value: number) => value * 2),
-  }));
-
-  const quadruplePlugin = createUtilities(
-    { utilities: doublePlugin },
-    ({ utilities }) => ({
-      quadruple: same((value: number) => {
-        const fn = utilities.double.sync;
-        return fn(fn(value));
-      }),
-    }),
-  );
+  const doublePlugin = { double: same((value: number) => value * 2) };
 
   const state = () => ({ context: {}, pContext: {}, event: { type: 'START' } });
 
@@ -87,44 +75,66 @@ describe('TESTS', () => {
       expect(sync.sort()).toStrictEqual(expected);
       expect(async.sort()).toStrictEqual(expected);
     });
+  });
 
-    test('#02 => accepts an inline builder through use', () => {
-      const options = createOptions(syncContract)
-        .use(doublePlugin)
-        .use(({ contract, utilities }) => ({
-          quadruple: same((value: number) => {
-            expect(contract).toBe(syncContract);
-            const fn = utilities.double.sync;
-            return fn(fn(value));
-          }),
-        }))(({ quadruple }) => ({ actions: { quadrupled: quadruple(2) as any } }));
+  describe('#02 => machine plugins', () => {
+    test('#01 => sync machine exposes plugin helpers', () => {
+      const machine = createMachine(config, { sync: true, plugins: [doublePlugin] });
 
-      expect(options.actions!.quadrupled).toBe(8);
-    });
-
-    test('#03 => accepts a plugin through use', () => {
-      const used = createOptions(syncContract).use(doublePlugin)(({ double }) => ({
-        actions: { doubled: double(4) as any },
+      const options = machine.createOptions(({ double }: any) => ({
+        actions: { doubled: double(7) as any },
       }));
 
-      expect(used.actions!.doubled).toBe(8);
+      expect(options.actions!.doubled).toBe(14);
     });
 
-    test('#04 => accepts several plugins through use', () => {
-      const options = createOptions(syncContract).use(
-        doublePlugin,
-        quadruplePlugin,
-      )(({ quadruple }) => ({ actions: { quadrupled: quadruple(2) as any } }));
+    test('#02 => async machine exposes plugin helpers', () => {
+      const machine = createMachine(config, { plugins: [doublePlugin] });
 
-      expect(options.actions!.quadrupled).toBe(8);
+      const options = machine.createOptions(({ double }: any) => ({
+        actions: { doubled: double(8) as any },
+      }));
+
+      expect(options.actions!.doubled).toBe(16);
+    });
+
+    test('#03 => a later plugin replaces an earlier one with the same name', () => {
+      const tripler = { double: same((value: number) => value * 3) };
+
+      const machine = createMachine(config, {
+        sync: true,
+        plugins: [doublePlugin, tripler],
+      });
+
+      const options = machine.createOptions(({ double }: any) => ({
+        actions: { doubled: double(2) as any },
+      }));
+
+      expect(options.actions!.doubled).toBe(6);
+    });
+
+    test('#04 => a plugin cannot override a default addon', () => {
+      const assignPlugin = { assign: same(() => undefined) };
+
+      const machine = createMachine(config, { sync: true, plugins: [assignPlugin] });
+
+      expect(() => machine.createOptions(() => ({}))).toThrow(
+        'A plugin cannot override the default utility "assign"',
+      );
     });
 
     test('#05 => exposes the retry helper in sync and async', () => {
-      const sync = createOptions(syncContract).use(retryPlugin)(({ retry }) => ({
+      const syncMachine = createMachine(config, {
+        sync: true,
+        plugins: [retryPlugin],
+      });
+      const asyncMachine = createMachine(config, { plugins: [retryPlugin] });
+
+      const sync = syncMachine.createOptions(({ retry }: any) => ({
         actions: { retried: retry(2, () => 42) as any },
       }));
 
-      const async = createOptions(asyncContract).use(retryPlugin)(({ retry }) => ({
+      const async = asyncMachine.createOptions(({ retry }: any) => ({
         actions: { retried: retry(2, () => 42) as any },
       }));
 
@@ -138,73 +148,14 @@ describe('TESTS', () => {
       });
     });
 
-    test('#06 => forwards the contract to plugins', () => {
-      const contractPlugin = createUtilities(
-        { contract: syncContract },
-        ({ contract }) => ({ pluginContract: same(() => contract) }),
-      );
-
-      const options = createOptions(syncContract).use(contractPlugin)(
-        ({ pluginContract }) => ({ actions: { contract: pluginContract() as any } }),
-      );
-
-      expect(options.actions!.contract).toBe(syncContract);
-    });
-  });
-
-  describe('#02 => plugin precedence', () => {
-    test('#01 => a later plugin replaces an earlier one with the same name', () => {
-      const tripler = createUtilities({}, () => ({
-        double: same((value: number) => value * 3),
-      }));
-
-      const options = createOptions(syncContract).use(
-        doublePlugin,
-        tripler,
-      )(({ double }) => ({ actions: { doubled: double(2) as any } }));
-
-      expect(options.actions!.doubled).toBe(6);
-    });
-
-    test('#02 => a plugin cannot override a default addon', () => {
-      const assignPlugin = createUtilities({}, () => ({
-        assign: same(() => undefined),
-      }));
-
-      expect(() =>
-        createOptions(syncContract).use(assignPlugin)(() => ({})),
-      ).toThrow('A plugin cannot override the default utility "assign"');
-    });
-  });
-
-  describe('#03 => machine plugins', () => {
-    test('#01 => sync machine exposes plugin helpers', () => {
+    test('#06 => the interpreter exposes machine plugin helpers', () => {
       const machine = createMachine(config, { sync: true, plugins: [doublePlugin] });
-
-      const options = machine.createOptions(({ double }) => ({
-        actions: { doubled: double(7) as any },
+      const service = interpret(machine);
+      service.provideOptions(({ double }: any) => ({
+        actions: { doubled: double(9) as any },
       }));
 
-      expect(options.actions!.doubled).toBe(14);
-    });
-
-    test('#02 => async machine exposes plugin helpers', () => {
-      const machine = createMachine(config, { plugins: [doublePlugin] });
-
-      const options = machine.createOptions(({ double }) => ({
-        actions: { doubled: double(8) as any },
-      }));
-
-      expect(options.actions!.doubled).toBe(16);
-    });
-
-    test('#03 => the interpreter exposes machine plugin helpers', () => {
-      const machine = createMachine(config, { sync: true, plugins: [doublePlugin] });
-      const service = machine
-        .provideOptions(() => ({}))
-        .addOptions(({ double }) => ({ actions: { doubled: double(9) as any } }));
-
-      expect(service.actions!.doubled).toBe(18);
+      expect(service.machine.options.actions!.doubled).toBe(18);
     });
   });
 });

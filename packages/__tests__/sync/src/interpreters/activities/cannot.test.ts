@@ -1,14 +1,14 @@
 import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
 
-import { DELAY, machine } from './constants';
+import { DELAY, machine as _machine } from './constants';
 
 vi.useFakeTimers();
 describe('Cannot perform Activity', () => {
   const defaultC = { pContext: undefined, context: undefined };
   const activity1 = vi.fn().mockReturnValue(defaultC);
 
-  machine.addOptions(() => ({
+  const machine = _machine.provideOptions(() => ({
     actions: { activity1 },
     delays: { DELAY: () => DELAY * 2 },
   }));

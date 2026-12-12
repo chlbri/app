@@ -1,4 +1,4 @@
-import { INIT_EVENT } from '@bemedev/app-plugins/internal';
+import { INIT_EVENT } from '@bemedev/app-options/plugins/internal';
 import { eventToType } from '@bemedev/app/events';
 import { createTests } from '@bemedev/dev-utils/vitest-extended';
 

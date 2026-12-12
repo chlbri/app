@@ -1,9 +1,7 @@
 import type { Contract } from '@bemedev/app-contract';
-import { createUtilities, type Addons } from '@bemedev/app-plugins';
 
 import { buildHelpers } from './internal';
-import type { CreateOptionsWith, UseBuilder } from './types';
-import type { OptionsPlugin } from './utility/plugin';
+import type { CreateOptionsWith } from './types';
 
 export type {
   AsyncOptionsHelpers,
@@ -12,8 +10,6 @@ export type {
   OptionsHelper,
   OptionsHelpers,
   SyncOptionsHelpers,
-  UseBuilder,
-  UseHelpers,
 } from './types';
 
 export * from '@bemedev/app-contract';
@@ -22,8 +18,8 @@ export * from '@bemedev/app-contract';
  * Curried `createOptions` signature.
  *
  * The returned function accepts an options callback and produces the machine
- * options object, typed with the contract option surface. Plugins are chained
- * with `use`, either as maps or through an inline builder.
+ * options object, typed with the contract option surface. Plugins are part of
+ * the machine options, not of this callable.
  *
  * @example
  * ```ts
@@ -31,70 +27,16 @@ export * from '@bemedev/app-contract';
  *   actions: { increment: assign('count', ({ context }) => context.count + 1) },
  * }));
  * ```
- *
- * @example
- * ```ts
- * const options = createOptions(contract).use(retryPlugin)(({ retry }) => ({
- *   actions: { load: retry(3, fetchAction) },
- * }));
- * ```
  */
 export type CreateOptions_F = <const C extends Contract>(
   contract: C,
-) => CreateOptionsWith<C, readonly [OptionsPlugin<Addons<C>, C>]>;
-
-/** Item accepted by `use`: a plugin map or an inline builder. */
-type UseItem = OptionsPlugin<any, any> | UseBuilder<any, any>;
-
-/**
- * Normalizes a `use` item to a plugin.
- *
- * An inline builder is wrapped in a lazy `createUtilities` plugin, so the
- * engine resolves it with the utilities built so far like any other plugin.
- *
- * @param item - Plugin map or inline builder.
- * @param contract - Contract forwarded to the inline builder.
- *
- * @returns The plugin resolving the item.
- */
-const toPlugin = (item: UseItem, contract: Contract): OptionsPlugin<any, any> => {
-  if (typeof item !== 'function') return item;
-
-  return createUtilities({ contract }, ({ contract, utilities }) =>
-    item({ contract, utilities }),
-  );
-};
-
-/**
- * Builds the options callable of a contract.
- *
- * @param contract - Contract created with `createContract`.
- * @param plugins - Plugins applied to this callable.
- *
- * @returns The callable, extended with `use`.
- */
-const builder = (
-  contract: Contract,
-  plugins: readonly OptionsPlugin<any, any>[],
-): CreateOptionsWith<any, any> => {
-  const legacyOptions = Object.freeze({ _legacy: Object.freeze({}) }) as any;
-
-  const callable = (helper: (options: any, legacy: any) => any) =>
-    helper(buildHelpers({ contract, plugins }), legacyOptions);
-
-  return Object.assign(callable, {
-    use: (...more: readonly UseItem[]) =>
-      builder(contract, [...plugins, ...more.map(item => toPlugin(item, contract))]),
-  }) as CreateOptionsWith<any, any>;
-};
+) => CreateOptionsWith<C>;
 
 /**
  * Creates machine options from a contract, without a machine instance.
  *
  * The returned function receives the same helpers as
- * `machine.createOptions` and produces the contract options object. Plugins
- * are chained with `.use()`, either as maps or through an inline builder
- * receiving the contract and the utilities built so far.
+ * `machine.createOptions` and produces the contract options object.
  *
  * @example
  * ```ts
@@ -118,5 +60,9 @@ const builder = (
  *
  * @see -- type {@linkcode CreateOptions_F}
  */
-export const createOptions: CreateOptions_F = (contract =>
-  builder(contract, [])) as CreateOptions_F;
+export const createOptions: CreateOptions_F = ((contract: Contract) => {
+  const legacyOptions = Object.freeze({ _legacy: Object.freeze({}) }) as any;
+
+  return (helper: (options: any, legacy: any) => any) =>
+    helper(buildHelpers({ contract }), legacyOptions);
+}) as CreateOptions_F;
