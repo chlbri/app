@@ -97,7 +97,9 @@ class Timeout3 extends Timer3<TimeoutListener> {
     callback = this.callback,
     timeout = this.__timeout,
     pauser = this.__pauser,
-  }: RenewTimeoutParams) => new Timeout3({ id, callback, timeout, pauser });
+  }: RenewTimeoutParams) => {
+    return Timeout3.create({ id, callback, timeout, pauser });
+  };
 
   /**
    * Notifies subscribers of state changes.

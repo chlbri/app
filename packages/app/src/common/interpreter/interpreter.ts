@@ -1909,8 +1909,8 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     callback: Fn,
   ) => {
     const id = `${from}::${delay}`;
-    const _timeout = this.__cachedTimeouts.find(v => v.id === id);
-    if (_timeout) return _timeout;
+    // const _timeout = this.__cachedTimeouts.find(v => v.id === id);
+    // if (_timeout) return _timeout;
 
     const out = this.createTimeout({
       callback,

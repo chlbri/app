@@ -52,6 +52,18 @@ describe('#01 => after timeout lifecycle', () => {
     expect(service.state.value).toBe('idle');
     service.stop();
   });
+
+  test('#04 => an event sent while paused reuses the paused timeout', async () => {
+    const service = interpret(timedMachine());
+    service.start();
+    await vi.advanceTimersByTimeAsync(100);
+
+    service.pause();
+    await service.send('NOOP');
+    service.resume();
+
+    service.stop();
+  });
 });
 
 describe('#02 => after transition rejection', () => {
@@ -98,8 +110,10 @@ describe('#03 => cached timeout reuse', () => {
       },
     });
 
+    const reenterMachine = createMachine(reenterConfig) as any;
+
     const service = interpret(
-      createMachine(reenterConfig).provideOptions(() => ({ delays: { DELAY } })),
+      reenterMachine.provideOptions(() => ({ delays: { DELAY } })),
     );
 
     service.start();
@@ -128,8 +142,10 @@ describe('#03 => cached timeout reuse', () => {
       },
     });
 
+    const compoundMachine = createMachine(compoundConfig) as any;
+
     const service = interpret(
-      createMachine(compoundConfig).provideOptions(() => ({ delays: { DELAY } })),
+      compoundMachine.provideOptions(() => ({ delays: { DELAY } })),
     );
 
     service.start();

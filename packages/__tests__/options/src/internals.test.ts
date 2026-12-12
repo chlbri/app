@@ -102,3 +102,45 @@ describe('#02 => guard helper paths', () => {
     expect(options.guards!.fallback!(state as any)).toBe(true);
   });
 });
+
+describe('#03 => _for rejects non-positive counts', () => {
+  const options = createOptions(asyncContract)(({ _for }) => ({
+    actions: {
+      zero: _for(0, (() => ({})) as any),
+      negative: _for(-3, (() => ({})) as any),
+      notANumber: _for(NaN, (() => ({})) as any),
+      infinite: _for(Infinity, (() => ({})) as any),
+      positive: _for(2, (() => ({})) as any),
+    },
+  }));
+
+  test('#01 => zero count is a no-op', async () => {
+    await expect(options.actions!.zero!({} as any)).resolves.toStrictEqual({
+      mergers: [],
+    });
+  });
+
+  test('#02 => negative count is a no-op', async () => {
+    await expect(options.actions!.negative!({} as any)).resolves.toStrictEqual({
+      mergers: [],
+    });
+  });
+
+  test('#03 => NaN count is a no-op', async () => {
+    await expect(options.actions!.notANumber!({} as any)).resolves.toStrictEqual({
+      mergers: [],
+    });
+  });
+
+  test('#04 => infinite count is a no-op', async () => {
+    await expect(options.actions!.infinite!({} as any)).resolves.toStrictEqual({
+      mergers: [],
+    });
+  });
+
+  test('#05 => a positive count runs the action', async () => {
+    await expect(options.actions!.positive!({} as any)).resolves.toStrictEqual({
+      mergers: [],
+    });
+  });
+});

@@ -357,4 +357,37 @@ describe('AsyncMachine - for', () => {
     test('#05 => action returning undefined is supported', () =>
       expect(service.state.context).toEqual({ count: 0 }));
   });
+
+  describe('#10 => for computed non-positive counts', () => {
+    const machine = createTestMachine().provideOptions(({ _for, assign }) => ({
+      actions: {
+        zero: _for(
+          (() => 0) as any,
+          assign('count', async ({ context }) => context.count + 1),
+        ),
+        notANumber: _for(
+          (() => NaN) as any,
+          assign('count', async ({ context }) => context.count + 1),
+        ),
+      },
+    }));
+
+    const service = interpret(machine, { context: { count: 0 } });
+
+    test('#01 => starts the service', () => service.start());
+
+    test('#02 => sends ZERO', async () => {
+      await service.send('ZERO');
+    });
+
+    test('#03 => computed zero count is a no-op', () =>
+      expect(service.state.context).toEqual({ count: 0 }));
+
+    test('#04 => sends NOT_A_NUMBER', async () => {
+      await service.send('NOT_A_NUMBER');
+    });
+
+    test('#05 => computed NaN count is a no-op', () =>
+      expect(service.state.context).toEqual({ count: 0 }));
+  });
 });

@@ -262,16 +262,19 @@ export const createAsyncUtilities = (
             ? count
             : await reduceFnMap(count, ...eventsList)(state);
 
-        if (!Number.isFinite(raw) || raw <= 0) return { mergers, ...extendeds };
-        const iterations = Math.trunc(raw);
+        if (!Number.isFinite(raw) || raw <= 0) {
+          return { mergers, ...extendeds };
+        } else {
+          const iterations = Math.trunc(raw);
 
-        for (let index = 0; index < iterations; index++) {
-          const { mergers: m, ...ext } = await fn(state);
-          Object.assign(extendeds, ext);
+          for (let index = 0; index < iterations; index++) {
+            const { mergers: m, ...ext } = await fn(state);
+            Object.assign(extendeds, ext);
 
-          if (m && m.length > 0) {
-            mergers.push(...m);
-            state.context = merge2.multiple(state.context, ...(m as any)) as any;
+            if (m && m.length > 0) {
+              mergers.push(...m);
+              state.context = merge2.multiple(state.context, ...(m as any)) as any;
+            }
           }
         }
       }

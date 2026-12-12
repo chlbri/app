@@ -120,8 +120,9 @@ class Interval3 extends Timer3<IntervalListener> {
     interval = this.__interval,
     maxTicks = this.__maxTicks,
     pauser = this.__pauser,
-  }: RenewIntervalParams) =>
-    new Interval3({ id, callback, interval, maxTicks, pauser });
+  }: RenewIntervalParams) => {
+    return Interval3.create({ id, callback, interval, maxTicks, pauser });
+  };
 
   /**
    * Notifies subscribers of state changes and current ticks.
