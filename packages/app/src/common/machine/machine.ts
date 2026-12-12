@@ -60,21 +60,6 @@ export abstract class CommonMachine<
   private readonly _contract: Ct;
 
   /**
-   * Plugins attached to this machine.
-   *
-   * @remarks Kept public so `SyncMachine` and `AsyncMachine` can narrow its
-   * type and interpreters can infer the plugin tuple.
-   */
-  readonly __plugins: readonly any[];
-
-  /**
-   * Plugin records previously added through options.
-   *
-   * @remarks Exposed to later option callbacks as `_legacy.plugins`.
-   */
-  private __pluginsRecord: Record<string, any> = {};
-
-  /**
    * The contract getter.
    *
    * @returns The contract object of type `Ct`.
@@ -470,9 +455,8 @@ export abstract class CommonMachine<
    * This constructor initializes the machine from its contract. It flattens the
    * configuration and prepares it for further operations ({@linkcode flat}).
    */
-  constructor(contract: Ct, plugins: readonly any[] = []) {
+  constructor(contract: Ct) {
     this._contract = contract;
-    this.__plugins = plugins;
     this.__flat = flatMap.low(this.config as any, true);
 
     this._tags = Object.values<any>(this.__flat)
@@ -682,7 +666,6 @@ export abstract class CommonMachine<
   protected _addOptions(helper: Fn) {
     const out = this.createOptions(helper);
 
-    this._addPlugins(out?.plugins);
     this._addActions(out?.actions);
     this._addGuards(out?.guards);
     this._addDelays(out?.delays);
@@ -691,16 +674,6 @@ export abstract class CommonMachine<
 
     return out;
   }
-
-  /**
-   * Merges plugin records provided through options.
-   *
-   * @param plugins - Plugin record to register.
-   *
-   * @returns The updated plugin record.
-   */
-  private _addPlugins = (plugins?: Record<string, any>) =>
-    (this.__pluginsRecord = { ...this.__pluginsRecord, ...plugins });
 
   /**
    * Renews the machine with current configuration.
@@ -757,9 +730,8 @@ export abstract class CommonMachine<
     const guards = this._guards;
     const delays = this._delays;
     const actors = this._actors;
-    const plugins = this.__pluginsRecord;
 
-    return { config, pContext, context, actions, guards, delays, actors, plugins };
+    return { config, pContext, context, actions, guards, delays, actors };
   }
 
   /**

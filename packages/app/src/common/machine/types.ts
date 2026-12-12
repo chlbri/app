@@ -166,7 +166,6 @@ export type CommonElements<Ct extends Contract = Contract> = {
   guards?: ContractOptions<Ct>['guards'];
   delays?: ContractOptions<Ct>['delays'];
   actors?: ContractOptions<Ct>['actors'];
-  plugins?: Record<string, any>;
 };
 
 /**
@@ -232,10 +231,7 @@ export type CommonFilterAction_F<Ct extends Contract = Contract, A = any> = <
  *
  * @template `T` - Target machine type.
  */
-export type CommonCreateMachine_F<T = any> = (
-  contract: Contract,
-  plugins?: readonly Record<string, any>[],
-) => T;
+export type CommonCreateMachine_F<T = any> = (contract: Contract) => T;
 
 /**
  * Map of child names to child actor machine functions.

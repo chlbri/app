@@ -1,5 +1,4 @@
 import { createContract, type Contract } from '@bemedev/app-contract';
-import { toArray } from '@bemedev/app-contract/bemedev';
 
 import { createAsyncMachine } from '../asyncMachine/machine';
 import { createSyncMachine } from '../sync/machine';
@@ -13,36 +12,10 @@ export type { ContractMachine, CreateMachine_F } from './types.types';
  *
  * @returns Synchronous or asynchronous state machine instance.
  */
-const builder = (
-  contract: Contract,
-  plugins: readonly Record<string, any>[] = [],
-) => {
+const builder = (contract: Contract) => {
   const check = contract.types?.sync === true;
   const fn = check ? createSyncMachine : createAsyncMachine;
-  return fn(contract, plugins);
-};
-
-/**
- * Splits the optional `plugins` entry out of a type schema object.
- *
- * @param types - Type schema object, possibly carrying plugins.
- *
- * @returns The type schemas without `plugins`, and the extracted plugins.
- */
-const splitPlugins = (types?: any) => {
-  if (!types || typeof types !== 'object' || Array.isArray(types)) {
-    return { plugins: [] as readonly Record<string, any>[], types };
-  }
-
-  const { plugins, ...rest } = types;
-
-  return {
-    plugins: (Array.isArray(plugins) ? plugins : []) as readonly Record<
-      string,
-      any
-    >[],
-    types: rest,
-  };
+  return fn(contract);
 };
 
 /**
@@ -56,19 +29,10 @@ const splitPlugins = (types?: any) => {
  */
 const toContract = (nameOrConfig: any, configOrTypes?: any, types?: any) => {
   if (typeof nameOrConfig === 'string') {
-    const split = splitPlugins(types);
-    return {
-      contract: createContract(nameOrConfig, configOrTypes, split.types),
-      plugins: split.plugins,
-    };
+    return createContract(nameOrConfig, configOrTypes, types);
   }
 
-  const split = splitPlugins(configOrTypes);
-
-  return {
-    contract: createContract(nameOrConfig, split.types),
-    plugins: split.plugins,
-  };
+  return createContract(nameOrConfig, configOrTypes);
 };
 
 /**
@@ -102,10 +66,9 @@ export const createMachine: CreateMachine_F = (
   types?: any,
 ) => {
   if (isContract(nameOrConfig)) {
-    const plugins = (nameOrConfig.types as any)?.plugins;
-    return builder(nameOrConfig, toArray(plugins));
+    return builder(nameOrConfig);
   }
 
-  const { contract, plugins } = toContract(nameOrConfig, configOrTypes, types);
-  return builder(contract, plugins);
+  const contract = toContract(nameOrConfig, configOrTypes, types);
+  return builder(contract);
 };

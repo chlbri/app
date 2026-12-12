@@ -65,13 +65,6 @@ type ChildrenOf<O> = RecordAt<ActorsOf<O>, 'children'>;
 type EmittersOf<O> = RecordAt<ActorsOf<O>, 'emitters'>;
 
 /**
- * Extracts the `plugins` record of an options type.
- *
- * @template `O` - Options object type.
- */
-type PluginsOf<O> = RecordAt<O, 'plugins'>;
-
-/**
  * Concatenates the keys of two records.
  *
  * Every key of `A` and `B` is present in the result. When both records declare
@@ -131,5 +124,4 @@ export type MergeOptions<
     children: MergeRecord<ChildrenOf<T>, ChildrenOf<U>>;
     emitters: MergeRecord<EmittersOf<T>, EmittersOf<U>>;
   };
-  plugins: MergeRecord<PluginsOf<T>, PluginsOf<U>>;
 };

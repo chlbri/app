@@ -17,20 +17,18 @@ import _machine14 from './legacy-options.14.machine';
 
 describe.concurrent('Legacy Options Access', () => {
   test('#01 => should access previous actions via _legacy', async () => {
-    const machine = _machine1;
+    const machine = _machine1
+      // First call to addOptions - define increment
+      .provideOptions(({ assign }) => ({
+        actions: { increment: assign(({ context }) => context + 1) },
+      }))
+      // Second call to addOptions - access previous action via _legacy
+      .provideOptions(({ batch }, { _legacy }) => {
+        const prev = (_legacy as any).actions?.increment;
+        expect(prev).toBeDefined();
 
-    // First call to addOptions - define increment
-    machine.provideOptions(({ assign }) => ({
-      actions: { increment: assign(({ context }) => context + 1) },
-    }));
-
-    // Second call to addOptions - access previous action via _legacy
-    machine.provideOptions(({ batch }, { _legacy }) => {
-      const prev = (_legacy as any).actions?.increment;
-      expect(prev).toBeDefined();
-
-      return { actions: { doubleIncrement: batch(prev, prev) } };
-    });
+        return { actions: { doubleIncrement: batch(prev, prev) } };
+      });
 
     const service = interpret(machine, { context: 0 });
 
@@ -45,20 +43,18 @@ describe.concurrent('Legacy Options Access', () => {
   });
 
   test('#02 => should access previous actions via _legacy, replace the same action', async () => {
-    const machine = _machine2;
+    const machine = _machine2
+      // First call to addOptions - define increment
+      .provideOptions(({ assign }) => ({
+        actions: { increment: assign(({ context }) => context + 1) },
+      }))
+      // Second call to addOptions - access previous action via _legacy
+      .provideOptions(({ batch }, { _legacy }) => {
+        const prev = (_legacy as any).actions.increment;
+        expect(prev).toBeDefined();
 
-    // First call to addOptions - define increment
-    machine.provideOptions(({ assign }) => ({
-      actions: { increment: assign(({ context }) => context + 1) },
-    }));
-
-    // Second call to addOptions - access previous action via _legacy
-    machine.provideOptions(({ batch }, { _legacy }) => {
-      const prev = (_legacy as any).actions.increment;
-      expect(prev).toBeDefined();
-
-      return { actions: { increment: batch(prev, prev) } };
-    });
+        return { actions: { increment: batch(prev, prev) } };
+      });
 
     const service = interpret(machine, { context: 0 });
 
@@ -73,20 +69,18 @@ describe.concurrent('Legacy Options Access', () => {
   });
 
   test('#03 =>should access previous guards via _legacy', async () => {
-    const machine = _machine3;
+    const machine = _machine3
+      // First call - define isPositive
+      .provideOptions(() => ({
+        guards: { isPositive: ({ context }) => context > 0 },
+      }))
+      // Second call - access and extend with isNegative using _legacy
+      .provideOptions((_, { _legacy }) => {
+        const previousPredicates = (_legacy as any).guards;
+        expect(previousPredicates?.isPositive).toBeDefined();
 
-    // First call - define isPositive
-    machine.provideOptions(() => ({
-      guards: { isPositive: ({ context }) => context > 0 },
-    }));
-
-    // Second call - access and extend with isNegative using _legacy
-    machine.provideOptions((_, { _legacy }) => {
-      const previousPredicates = (_legacy as any).guards;
-      expect(previousPredicates?.isPositive).toBeDefined();
-
-      return { guards: { isNegative: ({ context }) => context < 0 } };
-    });
+        return { guards: { isNegative: ({ context }) => context < 0 } };
+      });
 
     const service = interpret(machine, { context: 5 });
 
@@ -140,31 +134,28 @@ describe.concurrent('Legacy Options Access', () => {
   });
 
   test('#06 => should handle multiple calls with cumulative legacy', async () => {
-    const machine = _machine6;
+    const machine = _machine6
+      // First call
+      .provideOptions(({ assign }) => ({
+        actions: { first: assign(({ context }) => context + 1) },
+      }))
+      // Second call - should see first
+      .provideOptions(({ assign }, { _legacy }) => {
+        const _actions = (_legacy as any).actions;
+        expect(_actions.first).toBeDefined();
+        expect(_actions.second).toBeUndefined();
 
-    // First call
-    machine.provideOptions(({ assign }) => ({
-      actions: { first: assign(({ context }) => context + 1) },
-    }));
+        return { actions: { second: assign(({ context }) => context + 10) } };
+      })
+      // Third call - should see first and second
+      .provideOptions(({ assign }, { _legacy }) => {
+        const _actions = (_legacy as any).actions;
+        expect(_actions.first).toBeDefined();
+        expect(_actions.second).toBeDefined();
+        expect(_actions.third).toBeUndefined();
 
-    // Second call - should see first
-    machine.provideOptions(({ assign }, { _legacy }) => {
-      const _actions = (_legacy as any).actions;
-      expect(_actions.first).toBeDefined();
-      expect(_actions.second).toBeUndefined();
-
-      return { actions: { second: assign(({ context }) => context + 10) } };
-    });
-
-    // Third call - should see first and second
-    machine.provideOptions(({ assign }, { _legacy }) => {
-      const _actions = (_legacy as any).actions;
-      expect(_actions.first).toBeDefined();
-      expect(_actions.second).toBeDefined();
-      expect(_actions.third).toBeUndefined();
-
-      return { actions: { third: assign(({ context }) => context + 100) } };
-    });
+        return { actions: { third: assign(({ context }) => context + 100) } };
+      });
 
     const service = interpret(machine, { context: 0 });
     service.start();

@@ -11,10 +11,7 @@ describe('Integration testing for interpret, Children', () => {
   const DELAY = 1000;
 
   describe('#02 => complex, two always with parameters', () => {
-    const machine = _machine3;
-
-    // machine.addPredicates({ returnFalse });
-    machine.provideOptions(({ isDefined }) => ({
+    const machine = _machine3.provideOptions(({ isDefined }) => ({
       guards: { returnFalse: isDefined('pContext') },
     }));
 

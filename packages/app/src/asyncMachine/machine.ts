@@ -38,14 +38,6 @@ export class AsyncMachine<
   readonly TYPE = 'async';
 
   /**
-   * Plugins attached to this machine.
-   *
-   * @remarks Used for typing purposes only; the runtime value lives on
-   * {@linkcode CommonMachine}.
-   */
-  declare readonly __plugins: readonly Record<string, any>[];
-
-  /**
    * Accumulated options type marker.
    *
    * @remarks Used for typing purposes only.
@@ -115,13 +107,9 @@ export class AsyncMachine<
       guards: this.__elements.guards,
       delays: this.__elements.delays,
       actors: this.__elements.actors,
-      plugins: this.__elements.plugins,
     }) as any;
 
-    const helpers = buildHelpers({
-      contract: this.contract,
-      plugins: this.__plugins,
-    }) as any;
+    const helpers = buildHelpers({ contract: this.contract }) as any;
 
     return helper(helpers, { _legacy }) as any;
   };
@@ -153,15 +141,14 @@ export class AsyncMachine<
    * @returns A new instance of this class {@linkcode AsyncMachine}.
    */
   protected __renew = (): this => {
-    const { pContext, context, guards, actions, delays, actors, plugins } =
-      this.__elements;
+    const { pContext, context, guards, actions, delays, actors } = this.__elements;
 
-    const out = new AsyncMachine<Ct, L>(this.contract, this.__plugins);
+    const out = new AsyncMachine<Ct, L>(this.contract);
 
     out.__pContext = pContext;
     out.__context = context;
 
-    out._addOptions(() => ({ guards, actions, delays, actors, plugins }) as any);
+    out._addOptions(() => ({ guards, actions, delays, actors }) as any);
 
     return out as any;
   };
@@ -176,8 +163,8 @@ export class AsyncMachine<
    *
    * @param contract - Contract carrying the machine configuration.
    */
-  constructor(contract: Ct, plugins: readonly Record<string, any>[] = []) {
-    super(contract, plugins);
+  constructor(contract: Ct) {
+    super(contract);
     this.longRuns = this.config.__longRuns === true;
   }
 }
@@ -189,6 +176,6 @@ export class AsyncMachine<
  *
  * @returns A new instance of class {@linkcode AsyncMachine}.
  */
-export const createAsyncMachine: CommonCreateMachine_F = (contract, plugins) => {
-  return new AsyncMachine(contract, plugins);
+export const createAsyncMachine: CommonCreateMachine_F = contract => {
+  return new AsyncMachine(contract);
 };

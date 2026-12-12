@@ -1,6 +1,5 @@
 import { createConfig, createMachine, interpret } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
-import { same } from '@bemedev/app-options';
 import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 import { returnFalse } from '@bemedev/app/guards';
 import { notU } from '@bemedev/app/utils';
@@ -15,7 +14,6 @@ const swap = (fn: (...args: any[]) => any, event?: string) => (types: any) => {
   return event ? reduceFnMap({ [event]: swapped }, event) : swapped;
 };
 
-const plugin = { swap: same(swap) };
 // #region machine2
 
 export const config2 = createConfig({
@@ -127,7 +125,6 @@ const _config2 = createConfig({
 export const _machine2 = createMachine(_config2, {
   ...typings2,
   sync: true,
-  plugins: [plugin],
 }).provideOptions(({ isNotValue, isValue, assign, action }) => ({
   actions: {
     inc: assign('iterator', ({ context }) => notU(context?.iterator) + 1),

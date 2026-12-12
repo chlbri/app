@@ -17,10 +17,8 @@ import _machine14 from './legacy-options.14.machine';
 
 describe.concurrent('Legacy Options Access', () => {
   test('#01 => should access previous actions via _legacy', async () => {
-    const machine = _machine1;
-
-    // First call to addOptions - define increment
-    machine
+    const machine = _machine1
+      // First call to addOptions - define increment
       .provideOptions(({ assign }) => ({
         actions: { increment: assign(({ context }) => context + 1) },
       }))
@@ -45,10 +43,8 @@ describe.concurrent('Legacy Options Access', () => {
   });
 
   test('#02 => should access previous actions via _legacy, replace the same action', async () => {
-    const machine = _machine2;
-
-    // First call to addOptions - define increment
-    machine
+    const machine = _machine2
+      // First call to addOptions - define increment
       .provideOptions(({ assign }) => ({
         actions: { increment: assign(({ context }) => context + 1) },
       }))
@@ -73,10 +69,8 @@ describe.concurrent('Legacy Options Access', () => {
   });
 
   test('#03 =>should access previous guards via _legacy', async () => {
-    const machine = _machine3;
-
-    // First call - define isPositive
-    machine
+    const machine = _machine3
+      // First call - define isPositive
       .provideOptions(() => ({
         guards: { isPositive: ({ context }) => context > 0 },
       }))
@@ -140,10 +134,8 @@ describe.concurrent('Legacy Options Access', () => {
   });
 
   test('#06 => should handle multiple calls with cumulative legacy', async () => {
-    const machine = _machine6;
-
-    // First call
-    machine
+    const machine = _machine6
+      // First call
       .provideOptions(({ assign }) => ({
         actions: { first: assign(({ context }) => context + 1) },
       }))

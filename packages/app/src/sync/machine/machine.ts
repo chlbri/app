@@ -37,14 +37,6 @@ export class SyncMachine<
   readonly TYPE = 'sync';
 
   /**
-   * Plugins attached to this machine.
-   *
-   * @remarks Used for typing purposes only; the runtime value lives on
-   * {@linkcode CommonMachine}.
-   */
-  declare readonly __plugins: readonly Record<string, any>[];
-
-  /**
    * Accumulated options type marker.
    *
    * @remarks Used for typing purposes only.
@@ -103,13 +95,9 @@ export class SyncMachine<
       guards: this.__elements.guards,
       delays: this.__elements.delays,
       actors: this.__elements.actors,
-      plugins: this.__elements.plugins,
     }) as any;
 
-    const helpers = buildHelpers({
-      contract: this.contract,
-      plugins: this.__plugins,
-    }) as any;
+    const helpers = buildHelpers({ contract: this.contract }) as any;
 
     return helper(helpers, { _legacy });
   };
@@ -141,15 +129,14 @@ export class SyncMachine<
    * @returns A new instance of this class {@linkcode SyncMachine}.
    */
   protected __renew = (): this => {
-    const { pContext, context, guards, actions, delays, actors, plugins } =
-      this.__elements;
+    const { pContext, context, guards, actions, delays, actors } = this.__elements;
 
-    const out = new SyncMachine<Ct, L>(this.contract, this.__plugins);
+    const out = new SyncMachine<Ct, L>(this.contract);
 
     out.__pContext = pContext;
     out.__context = context;
 
-    out._addOptions(() => ({ guards, actions, delays, actors, plugins }) as any);
+    out._addOptions(() => ({ guards, actions, delays, actors }) as any);
 
     return out as any;
   };
@@ -162,6 +149,6 @@ export class SyncMachine<
  *
  * @returns Instance of class {@linkcode SyncMachine}.
  */
-export const createSyncMachine: CommonCreateMachine_F = (contract, plugins) => {
-  return new SyncMachine(contract, plugins);
+export const createSyncMachine: CommonCreateMachine_F = contract => {
+  return new SyncMachine(contract);
 };

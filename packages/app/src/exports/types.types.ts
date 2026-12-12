@@ -162,17 +162,9 @@ export type CreateMachineNoName_F = <
   Tags extends string = string,
   Eo extends EventObject = ToEventObject<ToEvents<_E, _A>>,
   Sync extends true | undefined = undefined,
-  const Ps extends readonly Record<string, any>[] = [],
 >(
   config: NoExtraKeysConfig<C>,
-  types?: {
-    context?: Tc;
-    pContext?: Pc;
-    eventsMap?: E;
-    actorsMap?: A;
-    sync?: Sync;
-    plugins?: Ps;
-  },
+  types?: { context?: Tc; pContext?: Pc; eventsMap?: E; actorsMap?: A; sync?: Sync },
 ) => OutMachine<
   OutContract<
     C,
@@ -242,18 +234,10 @@ export type CreateMachineNamed_F = <
   >,
   Eo extends EventObject = ToEventObject<ToEvents<_E, _A>>,
   Sync extends true | undefined = undefined,
-  const Ps extends readonly Record<string, any>[] = [],
 >(
   _: Name,
   config: NoExtraKeysConfig<C>,
-  types?: {
-    context?: Tc;
-    pContext?: Pc;
-    eventsMap?: E;
-    actorsMap?: A;
-    sync?: Sync;
-    plugins?: Ps;
-  },
+  types?: { context?: Tc; pContext?: Pc; eventsMap?: E; actorsMap?: A; sync?: Sync },
 ) => OutMachine<
   OutContract<
     C,

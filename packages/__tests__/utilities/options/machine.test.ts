@@ -1,6 +1,5 @@
 import { createMachine } from '@bemedev/app';
 import { createContract } from '@bemedev/app-contract';
-import { same } from '@bemedev/app-options';
 
 describe('TESTS', () => {
   const config = {
@@ -9,50 +8,6 @@ describe('TESTS', () => {
   } as const;
 
   const syncContract = createContract(config, { sync: true });
-
-  const twicePlugin = { twice: same((value: number) => value * 2) };
-
-  describe('#01 => utility added directly to a machine', () => {
-    test('#01 => sync implementation', () => {
-      const machine = createMachine(config, { sync: true, plugins: [twicePlugin] });
-
-      const options = machine.createOptions(({ twice }: any) => ({
-        actions: { doubled: twice(3) as any },
-      }));
-
-      expect(options.actions!.doubled).toBe(6);
-    });
-
-    test('#02 => sync typings', () => {
-      const machine = createMachine(config, { sync: true, plugins: [twicePlugin] });
-
-      machine.createOptions(({ twice }: any) => {
-        expect(typeof twice).toBe('function');
-        return {};
-      });
-    });
-
-    test('#03 => async implementation and typings', () => {
-      const machine = createMachine(config, { plugins: [twicePlugin] });
-
-      const options = machine.createOptions(({ twice }: any) => {
-        expect(typeof twice).toBe('function');
-        return { actions: { doubled: twice(5) as any } };
-      });
-
-      expect(options.actions!.doubled).toBe(10);
-    });
-
-    test('#04 => provideOptions keeps the utility', () => {
-      const machine = createMachine(config, { sync: true, plugins: [twicePlugin] });
-
-      const next = machine.provideOptions(({ twice }: any) => ({
-        actions: { doubled: twice(4) as any },
-      }));
-
-      expect(next.actions!.doubled).toBe(8);
-    });
-  });
 
   describe('#02 => contract machine', () => {
     test('#01 => exposes the built-in helpers', () => {
