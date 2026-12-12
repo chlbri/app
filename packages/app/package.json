@@ -84,10 +84,6 @@
       "import": "./lib/guards/index.js",
       "types": "./lib/guards/index.d.ts"
     },
-    "./registry": {
-      "import": "./lib/registry.types.js",
-      "types": "./lib/registry.types.d.ts"
-    },
     "./states": {
       "import": "./lib/states/index.js",
       "types": "./lib/states/index.d.ts"

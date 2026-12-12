@@ -1688,7 +1688,7 @@ pnpm run generate:watch
 `app.gen.ts` is a TypeScript module augmentation file. It declares:
 
 ```typescript
-declare module '@bemedev/app' {
+declare module '@bemedev/app-contract' {
   interface Register {
     './src/auth/auth.machine.ts': {
       paths: { map: { '/idle': ..., '/loading': ... }; all: string };

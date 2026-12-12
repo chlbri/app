@@ -1,6 +1,6 @@
 import { createOptions } from '@bemedev/app-options';
 
-import timer from './contracts/timer.contract';
+import timer from './contracts/timer.fsm';
 import { interpretContract, machineWithOptions } from './fixtures';
 
 beforeAll(() => {

@@ -13,11 +13,11 @@ import { join, resolve } from 'path';
 const HERE = import.meta.dirname;
 const PACKAGE = resolve(HERE, '..');
 
-const SOURCE = resolve(HERE, 'auth.contract.ts');
+const SOURCE = resolve(HERE, 'auth.fsm.ts');
 
-const MACHINE_CONTENT = `import { createMachine } from '@bemedev/app';
+const LEGACY_CONTENT = `import { createContract } from '@bemedev/app-contract';
 
-export default createMachine('sample-machine', {
+export default createContract('legacy', {
   initial: 'idle',
   states: { idle: {} },
 });
@@ -47,44 +47,36 @@ describe('#01 => app-cli generate', () => {
 
   beforeEach(() => {
     dir = mkdtempSync(join(tmpdir(), 'app-cli-contract-'));
-    cpSync(SOURCE, join(dir, 'auth.contract.ts'));
+    cpSync(SOURCE, join(dir, 'auth.fsm.ts'));
   });
 
   afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-  test('#01 => generates nothing for *.contract.ts without --contract', () => {
+  test('#01 => registers a contract from an *.fsm.ts file', () => {
     cli(['generate', '-c', dir]);
 
-    expect(existsSync(join(dir, 'app.gen.ts'))).toBe(false);
-    expect(existsSync(join(dir, 'app.contract.gen.ts'))).toBe(false);
-  });
-
-  test('#02 => excludes contracts from machine generation', () => {
-    writeFileSync(join(dir, 'sample.machine.ts'), MACHINE_CONTENT);
-    cli(['generate', '-c', dir]);
-
-    const content = readFileSync(join(dir, 'app.gen.ts'), 'utf8');
-
-    expect(content).toContain('sample-machine');
-    expect(content).not.toMatch(/\bauth'?\s*:/);
-    expect(existsSync(join(dir, 'app.contract.gen.ts'))).toBe(false);
-  });
-
-  test('#03 => generates app.contract.gen.ts with --contract', () => {
-    cli(['generate', '-c', dir, '--contract']);
-
-    const output = join(dir, 'app.contract.gen.ts');
+    const output = join(dir, 'app.gen.ts');
     expect(existsSync(output)).toBe(true);
-    expect(existsSync(join(dir, 'app.gen.ts'))).toBe(false);
+    expect(existsSync(join(dir, 'app.contract.gen.ts'))).toBe(false);
 
     const content = readFileSync(output, 'utf8');
     expect(content).toContain("declare module '@bemedev/app-contract'");
     expect(content).toMatch(/\bauth'?\s*:/);
   });
+
+  test('#02 => ignores legacy *.contract.ts files', () => {
+    writeFileSync(join(dir, 'legacy.contract.ts'), LEGACY_CONTENT);
+    cli(['generate', '-c', dir]);
+
+    const content = readFileSync(join(dir, 'app.gen.ts'), 'utf8');
+
+    expect(content).toMatch(/\bauth'?\s*:/);
+    expect(content).not.toMatch(/\blegacy'?\s*:/);
+  });
 });
 
 describe('#02 => committed generated file', () => {
-  const content = readFileSync(resolve(HERE, 'app.contract.gen.ts'), 'utf8');
+  const content = readFileSync(resolve(HERE, 'app.gen.ts'), 'utf8');
 
   test('#01 => targets the contract register', () => {
     expect(content).toContain("declare module '@bemedev/app-contract'");

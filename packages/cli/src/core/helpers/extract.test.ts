@@ -28,7 +28,7 @@ export default createMachine('sample', {
 
   test('#02 => extracts a createContract call', () => {
     const project = createProject();
-    const path = '/virtual/sample.contract.ts';
+    const path = '/virtual/sample.fsm.ts';
 
     project.createSourceFile(
       path,

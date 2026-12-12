@@ -1,6 +1,6 @@
 import { relative } from 'path';
 
-import { array, command, flag, multioption, option, string } from 'cmd-ts';
+import { array, command, multioption, option, string } from 'cmd-ts';
 import nodeWatch from 'node-watch';
 
 import { DEFAULT_REGEX } from '../core/constants';
@@ -15,10 +15,8 @@ import { createStarter } from '../core/helpers/starter';
  *
  * Behavior:
  * 1. **Initial generation**: Performs full generation on startup
- * 2. **Watch phase**: Monitors all *.machine.ts, *.fsm.ts and *.contract.ts files
- *    for changes (generation itself stays exclusive: `--contract` regenerates
- *    contract types only into `app.contract.gen.ts`, otherwise machine types
- *    only into `app.gen.ts`)
+ * 2. **Watch phase**: Monitors all *.machine.ts and *.fsm.ts files for changes
+ *    and regenerates the single `app.gen.ts` output
  * 3. **Debounced, serialized regeneration**: Waits 300ms of stability before
  *    regenerating, queues overlapping events and logs generation failures
  *    instead of crashing (handles editor save sequences and git checkouts
@@ -34,7 +32,6 @@ import { createStarter } from '../core/helpers/starter';
  *
  * **Arguments:**
  * - `--excludes, -e [patterns...]` - Glob patterns to exclude (default: node_modules, dist, lib)
- * - `--contract` - Generate types for `*.contract.ts` files instead of machine files (writes `app.contract.gen.ts`)
  * - `--cwd, -c [path]` - Directory where the glob pattern is applied (default: current working directory)
  *
  * **Usage Examples:**
@@ -48,9 +45,6 @@ import { createStarter } from '../core/helpers/starter';
  * # Exclude additional directories
  * app watch --excludes temp build
  *
- * # Generate contract types only, into app.contract.gen.ts
- * app watch --contract
- *
  * # Run alongside dev server
  * pnpm run dev &
  * pnpm run generate:watch
@@ -59,10 +53,10 @@ import { createStarter } from '../core/helpers/starter';
  * **Important Notes:**
  * - Runs indefinitely until Ctrl+C is pressed
  * - Handles file stabilization with a 300ms debounce applied to change events
- * - Automatically scaffolds a new `.machine.ts` / `.fsm.ts` / `.contract.ts` file
- *   with
- *   `export default createMachine('name', { initial: 'idle', states: { idle: {} } })`
- *   when the file is created and initially empty
+ * - Automatically scaffolds a new `.machine.ts` / `.fsm.ts` file with
+ *   `createMachine('name', ...)` when `@bemedev/app` is installed in the
+ *   current package, or `createContract('name', ...)` otherwise. The check is
+ *   performed against the nearest `package.json`, never the monorepo root.
  * - Ignores changes in excluded directories and output file itself
  * - Logs are written to stderr for script integration
  *
@@ -73,7 +67,7 @@ import { createStarter } from '../core/helpers/starter';
 export const watch = command({
   name: 'watch',
   description:
-    'Watch *.machine.ts / *.fsm.ts files and regenerate app.gen.ts on change (use --contract for app.contract.gen.ts from *.contract.ts only)',
+    'Watch *.machine.ts / *.fsm.ts files and regenerate app.gen.ts on change',
   aliases: ['dev'],
   args: {
     excludes: multioption({
@@ -81,12 +75,6 @@ export const watch = command({
       long: 'excludes',
       short: 'e',
       description: 'Directories to exclude',
-    }),
-
-    contract: flag({
-      long: 'contract',
-      description:
-        'Generate types for *.contract.ts files into app.contract.gen.ts instead of machine files',
     }),
 
     cwd: option({

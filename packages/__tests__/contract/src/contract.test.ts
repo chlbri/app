@@ -16,7 +16,7 @@ import {
 } from '@bemedev/app-contract';
 import type { StateValue } from '@bemedev/app-contract/bemedev';
 
-import contract, { config, types } from './auth.contract';
+import contract, { config, types } from './auth.fsm';
 
 /** Empty object with no keys, matching the initial/after/always event payloads. */
 type EmptyObject = Record<never, never>;

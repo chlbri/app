@@ -1,3 +1,4 @@
+import type { Register } from '@bemedev/app-contract';
 import type { RegisterOptions } from '@bemedev/app-contract/registry';
 import type {
   Contract,
@@ -29,7 +30,6 @@ import type {
   ToEventObject,
   ToEvents,
 } from '#events';
-import type { Register } from '#registry';
 
 import type { AsyncInterpreterFrom } from '../async/interpreter/interpreter';
 import type { AsyncMachine } from '../async/machine/machine';

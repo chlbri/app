@@ -28,7 +28,6 @@
       "#emitters": ["./src/emitters/index.ts"],
       "#machine": ["./src/async/machine/machine.ts"],
       "#machines": ["./src/async/machine/index.ts"],
-      "#registry": ["./src/registry.types.ts"],
       "#config": ["./src/config/index.ts"]
     }
   }

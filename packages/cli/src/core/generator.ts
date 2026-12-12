@@ -7,9 +7,7 @@ import { Project } from 'ts-morph';
 
 import { parseTree } from '../utils/parseTree';
 import {
-  CONTRACT_GLOB,
   CONTRACT_LIB,
-  CONTRACT_OUTPUT,
   DEFAULT_EXCLUDES,
   DEFAULT_OUTPUT,
   LIB,
@@ -17,31 +15,25 @@ import {
 } from './constants';
 import { emitRegisterEntry, extractMachineInfo } from './helpers';
 
-// ── Helpers delegated to src/core/helpers ─────────────────────────────────
-
-// ── Public API ────────────────────────────────────────────────────────
-
 /**
- * Generate machine or contract type declarations.
+ * Generate machine and contract type declarations.
  *
- * By default, only `*.machine.ts` and `*.fsm.ts` files are discovered, their
- * types are emitted into the `@bemedev/app` register, and the result is written
- * to `app.gen.ts`. Passing `options.contract` switches generation to contract
- * files only (`*.contract.ts`): the types are emitted into the
- * `@bemedev/app-contract` register and written to `app.contract.gen.ts`.
- * Machine and contract generation are mutually exclusive because contracts
- * expose a completely different typing surface.
+ * `*.machine.ts` and `*.fsm.ts` files are discovered, their types are emitted
+ * into the `@bemedev/app-contract` register, and the result is written to
+ * `app.gen.ts`. Both `createMachine` and `createContract` calls are extracted
+ * by the same pass, because contracts are now incorporated inside
+ * `@bemedev/app` and share a single registry.
  *
  * Main entry point for CLI commands. Orchestrates the entire 4-phase generation pipeline:
- * 1. **Discovery**: Find all machine (or contract) files matching the glob pattern
+ * 1. **Discovery**: Find all machine files matching the glob pattern
  * 2. **Extraction**: Use ts-morph to parse and extract config + typings from each file
  * 3. **Analysis**: Delegate to function {@linkcode parseTree} for symbol set extraction
  * 4. **Emission**: Generate TypeScript type definitions inlined into the output file
  *
  * The resulting file is a single module declaration augmenting
- * `'@bemedev/app'` (machines) or `'@bemedev/app-contract'` (contracts):
+ * `'@bemedev/app-contract'`:
  * ```typescript
- * declare module '@bemedev/app' {
+ * declare module '@bemedev/app-contract' {
  *   interface Register {
  *     'machine-name': { paths: {...}, events, options, pContext?, tags? }
  *     // ... one entry per machine, sorted alphabetically
@@ -60,7 +52,6 @@ import { emitRegisterEntry, extractMachineInfo } from './helpers';
  * @param options.excludes - Glob patterns to exclude (e.g., `['node_modules', 'dist']`).
  * @param options.cwd - Working directory path.
  * @param options.dryRun - Optional flag. If `true`, outputs content to stdout without writing to file.
- * @param options.contract - Optional flag. If `true`, generates types only for `*.contract.ts` files instead of machine files, into `app.contract.gen.ts`.
  *
  * @returns Generated file lines when `options.dryRun` is enabled, otherwise
  * `void` once the output file is written.
@@ -86,48 +77,34 @@ import { emitRegisterEntry, extractMachineInfo } from './helpers';
  * });
  * ```
  *
- * @example
- * ```ts
- * // Generate contract types only
- * await generator({ excludes: [], cwd: process.cwd(), contract: true });
- * ```
- *
  * @see {@linkcode extractMachineInfo}, {@linkcode emitRegisterEntry}
  */
 export const generator = async (options: {
   excludes: string[];
   cwd: string;
   dryRun?: boolean;
-  contract?: boolean;
 }) => {
   console.warn(
     `[app] Starting generation with options: ${JSON.stringify(options.excludes)}`,
   );
   const EXCLUDES = options.excludes.filter(Boolean);
   const cwd = options.cwd;
-  const outputPath = resolve(
-    cwd,
-    options.contract ? CONTRACT_OUTPUT : DEFAULT_OUTPUT,
-  );
+  const outputPath = resolve(cwd, DEFAULT_OUTPUT);
 
-  // Discover machine files, or contract files when explicitly requested
-  const pattern = options.contract ? CONTRACT_GLOB : MACHINE_GLOB;
-  const files = await fg.async(pattern, {
+  const files = await fg.async(MACHINE_GLOB, {
     cwd,
     ignore: [...EXCLUDES, ...DEFAULT_EXCLUDES],
     dot: true,
     absolute: true,
   });
 
-  const typeM = options.contract ? 'contract' : 'machine';
-
   if (files.length === 0) {
     if (existsSync(outputPath)) {
       unlinkSync(outputPath);
       console.log(
-        `[app] Removed ${relative(cwd, outputPath)} because no ${typeM} files were found.`,
+        `[app] Removed ${relative(cwd, outputPath)} because no machine files were found.`,
       );
-    } else console.log(`[app] No ${typeM} files found.`);
+    } else console.log('[app] No machine files found.');
 
     return;
   }
@@ -182,16 +159,14 @@ export const generator = async (options: {
   // #endregion
 
   /** Emit the generated file */
-  const target = options.contract ? CONTRACT_LIB : LIB;
-  const flag = options.contract ? ' --contract' : '';
   const contentArray = [
     `/**`,
     ` * This file is auto-generated by the ${LIB} CLI.`,
-    ` * Do not edit manually. Re-run \`app generate${flag}\` or restart \`app watch${flag}\`.`,
+    ` * Do not edit manually. Re-run \`app generate\` or restart \`app watch\`.`,
     ` *`,
     ` */`,
     ``,
-    `declare module '${target}' {`,
+    `declare module '${CONTRACT_LIB}' {`,
     `  interface Register {`,
     entries.join('\n\n'),
     ``,
@@ -211,7 +186,7 @@ export const generator = async (options: {
   /* v8 ignore start -- @preserve */
   return writeFile(outputPath, content, 'utf-8').then(() => {
     console.log(
-      `[app] Written: ${relative(cwd, outputPath)} (${entries.length} ${options.contract ? 'contracts' : 'machines'})`,
+      `[app] Written: ${relative(cwd, outputPath)} (${entries.length} machines)`,
     );
   });
   /* v8 ignore stop -- @preserve */

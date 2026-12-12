@@ -28,9 +28,10 @@ describe('#01 => generate', () => {
   let dir: string;
 
   beforeAll(() => {
-    dir = mkdtempSync(join(tmpdir(), 'app-cli-contract-'));
+    dir = mkdtempSync(join(tmpdir(), 'app-cli-generate-'));
     writeFileSync(join(dir, 'sample.machine.ts'), MACHINE_CONTENT);
-    writeFileSync(join(dir, 'sample.contract.ts'), CONTRACT_CONTENT);
+    writeFileSync(join(dir, 'sample.fsm.ts'), CONTRACT_CONTENT);
+    writeFileSync(join(dir, 'legacy.contract.ts'), MACHINE_CONTENT);
   });
 
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -40,33 +41,26 @@ describe('#01 => generate', () => {
     return (result as string[]).join('\n');
   };
 
-  test('#01 => ignores contract files by default', async () => {
+  test('#01 => registers machines and contracts into the shared register', async () => {
     const content = await dryRun();
 
-    expect(content).toContain("declare module '@bemedev/app'");
-    expect(content).toContain("'sample-machine'");
-    expect(content).not.toContain("'sample-contract'");
-  });
-
-  test('#02 => generates contract files only with --contract', async () => {
-    const content = await dryRun(['--contract']);
-
     expect(content).toContain("declare module '@bemedev/app-contract'");
+    expect(content).toContain("'sample-machine'");
     expect(content).toContain("'sample-contract'");
-    expect(content).not.toContain("'sample-machine'");
   });
 
-  test('#03 => writes machine types to app.gen.ts', async () => {
+  test('#02 => ignores legacy *.contract.ts files', async () => {
+    const content = await dryRun();
+
+    expect(content).not.toContain("'legacy'");
+    expect(content).not.toContain('*.contract.ts');
+  });
+
+  test('#03 => writes every entry to app.gen.ts', async () => {
     await run(generate, ['-c', dir]);
 
     expect(existsSync(join(dir, 'app.gen.ts'))).toBe(true);
     expect(existsSync(join(dir, 'app.contract.gen.ts'))).toBe(false);
-  });
-
-  test('#04 => writes contract types to app.contract.gen.ts', async () => {
-    await run(generate, ['-c', dir, '--contract']);
-
-    expect(existsSync(join(dir, 'app.contract.gen.ts'))).toBe(true);
   });
 });
 

@@ -22,7 +22,7 @@ pnpm add @bemedev/app-contract
 ## Usage
 
 ```typescript
-// auth.contract.ts
+// auth.fsm.ts
 import { createContract } from '@bemedev/app-contract';
 import { type } from '@bemedev/typings';
 
@@ -158,26 +158,21 @@ authMachine.addOptions(() => options);
 
 ## CLI compatibility
 
-`@bemedev/app-cli` handles `*.contract.ts` files in a dedicated pass, separate from
-machines. Machine generation (`*.machine.ts` and `*.fsm.ts`) is the default, and
-contract generation is opt-in through `--contract`, which then only scans
-`*.contract.ts` files. Machine types are written to `app.gen.ts`, while contract
-types are written to `app.contract.gen.ts` and registered in the
-`@bemedev/app-contract` `Register` interface. A default-exported named
-`createContract('name', ...)` call is parsed exactly like `createMachine(...)`. The
-unnamed form is not discoverable, because it carries no name:
+`@bemedev/app-cli` handles both machines and contracts in a single pass. It scans
+`*.machine.ts` and `*.fsm.ts` files only, and a default-exported named
+`createContract('name', ...)` call is parsed exactly like `createMachine(...)`. Both
+register into the `@bemedev/app-contract` `Register` interface and are written to
+`app.gen.ts`. The unnamed form is not discoverable, because it carries no name:
 
 ```bash
-# Machine types only, into app.gen.ts (default)
+# Registers machines and contracts into app.gen.ts
 npx app-cli generate
-
-# Contract types only, into app.contract.gen.ts
-npx app-cli generate --contract
 ```
 
-Creating a new empty `*.contract.ts` file while `app-cli watch` is running scaffolds
-it with a `createContract` starter. Run `app-cli watch --contract` to regenerate
-contract types on change.
+Creating a new empty `*.machine.ts` or `*.fsm.ts` file while `app-cli watch` is
+running scaffolds a `createMachine` starter when `@bemedev/app` is installed in the
+current package, and a `createContract` starter otherwise. Run `app-cli watch` to
+regenerate types on change.
 
 ---
 

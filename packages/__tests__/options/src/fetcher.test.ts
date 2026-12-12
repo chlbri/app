@@ -1,6 +1,6 @@
 import { createOptions } from '@bemedev/app-options';
 
-import fetcher from './contracts/fetcher.contract';
+import fetcher from './contracts/fetcher.fsm';
 import { interpretContract, machineWithOptions } from './fixtures';
 
 describe('#01 => fetcher', () => {

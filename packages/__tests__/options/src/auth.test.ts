@@ -1,6 +1,6 @@
 import { createOptions } from '@bemedev/app-options';
 
-import auth from './contracts/auth.contract';
+import auth from './contracts/auth.fsm';
 import { interpretContract, machineWithOptions } from './fixtures';
 
 describe('#01 => auth', () => {

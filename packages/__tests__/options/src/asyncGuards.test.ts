@@ -1,6 +1,6 @@
 import { createOptions } from '@bemedev/app-options';
 
-import asyncGuards from './contracts/asyncGuards.contract';
+import asyncGuards from './contracts/asyncGuards.fsm';
 import { interpretContract, machineWithOptions } from './fixtures';
 
 const options = createOptions(asyncGuards)(({ guardBatch, isValue }) => ({

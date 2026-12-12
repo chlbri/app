@@ -65,7 +65,6 @@
     "vite-plus": "catalog:"
   },
   "peerDependencies": {
-    "@bemedev/app": "workspace:^",
     "@bemedev/app-contract": "workspace:^"
   },
   "engines": {

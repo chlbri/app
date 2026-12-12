@@ -6,8 +6,8 @@
     "test": "vp test run",
     "test:only": "vp test run",
     "_ci": "vp run test",
-    "generate": "app-cli generate -c ./src --contract && vp fmt ./src/app.contract.gen.ts",
-    "generate:watch": "app-cli watch -c ./src --contract",
+    "generate": "app-cli generate -c ./src && vp fmt ./src/app.gen.ts",
+    "generate:watch": "app-cli watch -c ./src",
     "pretest": "vp run generate:lib"
   },
   "devDependencies": {

@@ -20,12 +20,8 @@ export default defineConfig({
     tasks: {
       'generate:lib': {
         dependsOn: ['@bemedev/app-cli#pretest'],
-        command:
-          'vpx app-cli generate -c ./src --contract && vp fmt ./src/app.contract.gen.ts',
-        cache: {
-          input: ['src/**', '!src/app.contract.gen.ts'],
-          output: ['src/app.contract.gen.ts'],
-        },
+        command: 'vpx app-cli generate -c ./src && vp fmt ./src/app.gen.ts',
+        cache: { input: ['src/**', '!src/app.gen.ts'], output: ['src/app.gen.ts'] },
       },
     },
   },

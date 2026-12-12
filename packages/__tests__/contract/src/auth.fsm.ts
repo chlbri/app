@@ -16,10 +16,10 @@ export const types = {
 } as const;
 
 /**
- * Named contract registered by the CLI-generated `app.contract.gen.ts`.
+ * Named contract registered by the CLI-generated `app.gen.ts`.
  *
  * Its paths, events and `pContext` are resolved from the register entry, so the
  * type tests in `contract.test.ts` only pass when the CLI generated the file
- * with `--contract`.
+ * from this `*.fsm.ts` source.
  */
 export default createContract('auth', config, types);

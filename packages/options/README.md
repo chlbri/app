@@ -46,7 +46,7 @@ there; `createUtilities` from `@bemedev/app-plugins` is the only utility factory
 ## Usage
 
 ```typescript
-// counter.contract.ts
+// counter.fsm.ts
 import { createContract } from '@bemedev/app-contract';
 import { type } from '@bemedev/typings';
 

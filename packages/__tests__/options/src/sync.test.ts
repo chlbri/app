@@ -1,13 +1,13 @@
 import { createOptions } from '@bemedev/app-options';
 
-import counter from './contracts/counter.contract';
-import filters from './contracts/filters.contract';
-import parallel from './contracts/parallel.contract';
-import pipeline from './contracts/pipeline.contract';
-import queue from './contracts/queue.contract';
-import stairs from './contracts/stairs.contract';
-import toggle from './contracts/toggle.contract';
-import wizard from './contracts/wizard.contract';
+import counter from './contracts/counter.fsm';
+import filters from './contracts/filters.fsm';
+import parallel from './contracts/parallel.fsm';
+import pipeline from './contracts/pipeline.fsm';
+import queue from './contracts/queue.fsm';
+import stairs from './contracts/stairs.fsm';
+import toggle from './contracts/toggle.fsm';
+import wizard from './contracts/wizard.fsm';
 import { interpretContract, machineWithOptions } from './fixtures';
 
 describe('#01 => counter', () => {

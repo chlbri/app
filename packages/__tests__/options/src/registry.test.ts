@@ -6,12 +6,12 @@ import type {
   ContractTags,
 } from '@bemedev/app-contract';
 
-import asyncGuards from './contracts/asyncGuards.contract';
-import auth from './contracts/auth.contract';
-import counter from './contracts/counter.contract';
-import parallel from './contracts/parallel.contract';
-import stairs from './contracts/stairs.contract';
-import wizard from './contracts/wizard.contract';
+import asyncGuards from './contracts/asyncGuards.fsm';
+import auth from './contracts/auth.fsm';
+import counter from './contracts/counter.fsm';
+import parallel from './contracts/parallel.fsm';
+import stairs from './contracts/stairs.fsm';
+import wizard from './contracts/wizard.fsm';
 
 describe('#01 => generated contract register', () => {
   test('#01 => resolves counter paths', () => {

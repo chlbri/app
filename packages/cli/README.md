@@ -22,13 +22,12 @@ yarn add -D @bemedev/app-cli
 ## CLI Usage
 
 The CLI binary `app-cli` scans your workspace for machine definition files
-(`*.machine.ts`, `*.fsm.ts`) and, with `--contract`, for contract files
-(`*.contract.ts`), parses their configurations using AST traversal, and generates
-ambient type definitions registering them into `@bemedev/app`'s `Register` interface.
-Machine types are written to `app.gen.ts`, while contract types are written to
-`app.contract.gen.ts` and register into `@bemedev/app-contract`'s `Register`
-interface. Machine and contract generation are separate passes: a given run handles
-either machines or contracts, never both.
+(`*.machine.ts`, `*.fsm.ts`), parses their configurations using AST traversal, and
+generates ambient type definitions registering them into `@bemedev/app-contract`'s
+`Register` interface. Both `createMachine` calls from `@bemedev/app` and
+`createContract` calls from `@bemedev/app-contract` are discovered in a single pass,
+because contracts are incorporated inside `@bemedev/app`. Every entry is written to
+`app.gen.ts`.
 
 ```bash
 npx app-cli <command> [options]
@@ -37,32 +36,28 @@ npx app-cli <command> [options]
 ### 1. `generate`
 
 Performs a one-time generation of `app.gen.ts` by discovering and parsing all machine
-files in the workspace. With `--contract`, it generates `app.contract.gen.ts` from
-contract files instead.
+files in the workspace.
 
 #### How it works:
 
 1. **Discovery**: Searches for all files matching `*.machine.ts` and `*.fsm.ts`
-   (ignoring excluded directories such as `node_modules`, `dist`, `lib`). With
-   `--contract`, it searches `*.contract.ts` files instead.
+   (ignoring excluded directories such as `node_modules`, `dist`, `lib`).
 2. **Extraction & AST Analysis**: Uses `ts-morph` and the internal `parseTree`
    utility to extract machine names, initial states, target paths, events, options,
-   and context types (`pContext`).
+   and context types (`pContext`). Both `createMachine` and `createContract`
+   factories are supported.
 3. **Type Emission**: Generates a strongly typed module declaration in `app.gen.ts`
-   augmenting `@bemedev/app`'s `Register` interface (or in `app.contract.gen.ts`
-   augmenting `@bemedev/app-contract`'s `Register` interface with `--contract`).
-4. **Cleanup**: Automatically removes the generated file (`app.gen.ts` or
-   `app.contract.gen.ts`) if all scanned files are deleted or no valid entries are
-   found.
+   augmenting `@bemedev/app-contract`'s `Register` interface.
+4. **Cleanup**: Automatically removes the generated file (`app.gen.ts`) if all
+   scanned files are deleted or no valid entries are found.
 
 #### Options:
 
-| Option                 | Short | Description                                                                                   | Default                                     |
-| ---------------------- | ----- | --------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `--cwd <path>`         | `-c`  | The directory where machine files are searched.                                               | Current working directory (`process.cwd()`) |
-| `--excludes <dirs...>` | `-e`  | List of directories or glob patterns to ignore during file discovery.                         | `['node_modules', 'dist', 'lib']`           |
-| `--contract`           |       | Generate types for `*.contract.ts` files into `app.contract.gen.ts` instead of machine files. | `false`                                     |
-| `--dry-run`            | `-d`  | Prints the generated module declaration to `stdout` without writing to disk.                  | `false`                                     |
+| Option                 | Short | Description                                                                  | Default                                     |
+| ---------------------- | ----- | ---------------------------------------------------------------------------- | ------------------------------------------- |
+| `--cwd <path>`         | `-c`  | The directory where machine files are searched.                              | Current working directory (`process.cwd()`) |
+| `--excludes <dirs...>` | `-e`  | List of directories or glob patterns to ignore during file discovery.        | `['node_modules', 'dist', 'lib']`           |
+| `--dry-run`            | `-d`  | Prints the generated module declaration to `stdout` without writing to disk. | `false`                                     |
 
 #### Examples:
 
@@ -76,9 +71,6 @@ npx app-cli generate -c ./src
 # Exclude additional folders
 npx app-cli generate -e temp coverage
 
-# Generate contract types only, into app.contract.gen.ts
-npx app-cli generate --contract
-
 # Dry-run inspection
 npx app-cli generate --dry-run
 ```
@@ -87,31 +79,30 @@ npx app-cli generate --dry-run
 
 ### 2. `watch` (Alias: `dev`)
 
-Starts a persistent file watcher that monitors machine and contract files and
-dynamically regenerates their type declarations (`app.gen.ts` or
-`app.contract.gen.ts` with `--contract`) whenever changes occur.
+Starts a persistent file watcher that monitors machine files and dynamically
+regenerates `app.gen.ts` whenever changes occur.
 
 #### How it works:
 
 1. **Initial Build**: Executes an initial full generation on launch.
-2. **File Monitoring**: Uses `node-watch` to recursively monitor `*.machine.ts`,
-   `*.fsm.ts` and `*.contract.ts` files in real-time. Generation stays exclusive:
-   `--contract` regenerates `app.contract.gen.ts` only, otherwise `app.gen.ts` only.
+2. **File Monitoring**: Uses `node-watch` to recursively monitor `*.machine.ts` and
+   `*.fsm.ts` files in real-time.
 3. **Debounced Regeneration**: Debounces changes (300ms delay) to handle file saving
    sequences smoothly.
-4. **Auto-Scaffolding**: Automatically populates newly created empty `.machine.ts`,
-   `.fsm.ts` or `.contract.ts` files with starter boilerplate code
-   (`createMachine(...)` or `createContract(...)`).
+4. **Auto-Scaffolding**: Automatically populates newly created empty `.machine.ts`
+   and `.fsm.ts` files with starter boilerplate code. The CLI checks whether
+   `@bemedev/app` is installed in the nearest `package.json` (at package level, not
+   monorepo level): when it is, a `createMachine(...)` starter is written; otherwise
+   a `createContract(...)` starter is written.
 5. **Clean Shutdown**: Listens for `SIGINT` (`Ctrl+C`) to terminate the watcher
    gracefully.
 
 #### Options:
 
-| Option                 | Short | Description                                                                                   | Default                                     |
-| ---------------------- | ----- | --------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `--cwd <path>`         | `-c`  | The directory to watch for machine file modifications.                                        | Current working directory (`process.cwd()`) |
-| `--excludes <dirs...>` | `-e`  | List of directories to exclude from watcher events.                                           | `['node_modules', 'dist', 'lib']`           |
-| `--contract`           |       | Generate types for `*.contract.ts` files into `app.contract.gen.ts` instead of machine files. | `false`                                     |
+| Option                 | Short | Description                                            | Default                                     |
+| ---------------------- | ----- | ------------------------------------------------------ | ------------------------------------------- |
+| `--cwd <path>`         | `-c`  | The directory to watch for machine file modifications. | Current working directory (`process.cwd()`) |
+| `--excludes <dirs...>` | `-e`  | List of directories to exclude from watcher events.    | `['node_modules', 'dist', 'lib']`           |
 
 #### Examples:
 
@@ -124,9 +115,6 @@ npx app-cli dev
 
 # Watch a specific directory
 npx app-cli watch -c ./packages/feature
-
-# Generate contract types only, into app.contract.gen.ts
-npx app-cli watch --contract
 ```
 
 ---
@@ -147,16 +135,12 @@ const tree = parseTree(configNode);
 
 ---
 
-## Roadmap
+## Registry
 
-In the upcoming **4.3.x** release, the CLI will use the `Register` interface from
-`@bemedev/app-contract` for **both** app and contract generation. Because the
-contract is now incorporated inside `@bemedev/app`, there is no need to duplicate the
-`Register` interface: generated declarations will target a single registry.
-
-This does not change the current 4.2.x behavior, where machine types register into
-`@bemedev/app`'s `Register` interface and contract types register into
-`@bemedev/app-contract`'s `Register` interface.
+The CLI registers both machines and contracts into the single `Register` interface
+exported by `@bemedev/app-contract`. Because contracts are incorporated inside
+`@bemedev/app`, there is no separate registry to duplicate: generated declarations
+always target `@bemedev/app-contract`.
 
 ---
 
