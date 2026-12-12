@@ -543,8 +543,7 @@ export class AsyncInterpreter<
    * @param reason - The rejection reason.
    */
   private __rejectTimeout = (timeout: Timeout3, reason: any) => {
-    const waiters = this.__timeoutWaiters.get(timeout);
-    if (!waiters) return;
+    const waiters = this.__timeoutWaiters.get(timeout)!;
 
     this.__timeoutWaiters.delete(timeout);
     waiters.forEach(({ reject }) => reject(reason));

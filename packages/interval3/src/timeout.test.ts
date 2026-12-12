@@ -35,6 +35,16 @@ describe('TESTS', () => {
       expect(create).toBe(createTimeout3);
       expect(createTimeout).toBe(createTimeout3);
     });
+
+    test('#10 => renew carries the current configuration', () => {
+      const next = timer.renew({ id: 'renewed' });
+
+      expect(next).not.toBe(timer);
+      expect(next.id).toBe('renewed');
+      expect(next.callback).toBe(callback);
+      expect(next.timeout).toBe(timeout);
+      expect(next.pauser).toBe(timer.pauser);
+    });
   });
 
   describe('#02 => fires once', () => {

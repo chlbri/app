@@ -37,7 +37,6 @@ export const isChildConfig = <T extends string[] = string[]>(
 
   const { on, contexts } = _value;
 
-  if (on === undefined && contexts === undefined) return false;
   if (!isOn.orUndefined(on, ...keys)) return false;
 
   if (contexts === undefined) return true;

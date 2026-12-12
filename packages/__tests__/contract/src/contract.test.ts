@@ -108,6 +108,22 @@ describe('#01 => createContract', () => {
       'Still idle',
     ]);
   });
+
+  test('#10 => covers empty and partial description arms', () => {
+    const described = createContract({ initial: 'idle', states: { idle: {} } });
+
+    described.describe({ general: [] });
+    expect(described.descriptions?.general).toBeUndefined();
+
+    described.describe({ states: { '/idle': [] } });
+    expect(described.descriptions?.states?.['/idle']).toBeUndefined();
+
+    described.describe({ actors: {} });
+    expect(described.descriptions?.actors).toStrictEqual({
+      children: {},
+      emitters: {},
+    });
+  });
 });
 
 describe('#02 => contract types', () => {

@@ -184,8 +184,6 @@ class Interval3 extends Timer3<IntervalListener> {
    * @returns Current timer state of type {@linkcode Timer3.state}.
    */
   private __cb = () => {
-    if (this.state !== 'active') return this.pause();
-
     this.callback();
     this.__ticks++;
     if (this.__ticks >= this.__maxTicks) return this.pause();

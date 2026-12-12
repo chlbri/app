@@ -35,6 +35,17 @@ describe('TESTS', () => {
       expect(create).toBe(createInterval3);
       expect(createInterval).toBe(createInterval3);
     });
+
+    test('#11 => renew carries the current configuration', () => {
+      const next = timer.renew({ id: 'renewed' });
+
+      expect(next).not.toBe(timer);
+      expect(next.id).toBe('renewed');
+      expect(next.callback).toBe(callback);
+      expect(next.interval).toBe(interval);
+      expect(next.maxTicks).toBe(timer.maxTicks);
+      expect(next.pauser).toBe(timer.pauser);
+    });
   });
 
   describe('#02 => recomputes the delay on every pass', () => {

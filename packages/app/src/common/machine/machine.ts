@@ -709,13 +709,9 @@ export abstract class CommonMachine<
   /**
    * Alias of {@linkcode provideOptions}.
    *
-   * @param helper - A function that provides options for the machine.
-   *
-   * @returns A new instance of the machine with the provided options applied.
+   * @remarks Implemented by the concrete machine classes.
    */
-  provide(helper: Fn) {
-    return this.provideOptions(helper);
-  }
+  abstract provide: Fn<[Fn]>;
 
   /**
    * Get all meaningful elements of the machine.

@@ -670,7 +670,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    */
   private __getFrom = (id: string) => {
     const index = id.lastIndexOf('::');
-    return index < 0 ? id : id.substring(0, index);
+    return id.substring(0, index);
   };
 
   /**
@@ -1201,17 +1201,6 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   }
 
   /**
-   * Alias of {@linkcode provideOptions}.
-   *
-   * @param helper - Option provider callback function of type {@linkcode Fn}.
-   *
-   * @returns This interpreter instance.
-   */
-  provide(helper: Fn) {
-    return this.provideOptions(helper);
-  }
-
-  /**
    * Subscribes a listener to state changes of this interpreter.
    *
    * The subscription is seeded with the current state, so it observes changes
@@ -1249,11 +1238,6 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    */
   protected __subscribe: AddSubscriber_F<Ct> = (_subscriber, options) => {
     const events = this.__machine.eventsList;
-    const id = options?.id;
-    const find = id
-      ? Array.from(this.__innerSubscribers).find(f => f.id === id)
-      : undefined;
-    if (find) return find;
 
     const subscriber = createSubscriber<Ct>(_subscriber, options, ...events);
     subscriber.seed(this.__state);

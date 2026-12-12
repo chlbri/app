@@ -381,6 +381,41 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
       service.stop();
     });
 
+    test('#01.04.05 => emitInitial ignores a paused subscriber', async () => {
+      const service = interpret(machine1, baseConfig);
+      const mockFn = vi.fn();
+
+      const subscriber = service.subscribe(mockFn);
+      subscriber.close();
+
+      await service.start();
+
+      expect(subscriber.state).toBe('paused');
+      expect(mockFn).not.toHaveBeenCalled();
+
+      service.stop();
+    });
+
+    test('#01.04.06 => open notifies when the value changed while paused', async () => {
+      const service = interpret(machine1, baseConfig);
+      const mockFn = vi.fn();
+
+      const subscriber = service.subscribe(mockFn);
+
+      await service.start();
+      subscriber.close();
+
+      const changed = { ...service.state, value: 'changed' } as any;
+      subscriber.fn(changed);
+
+      const calls = mockFn.mock.calls.length;
+      subscriber.open();
+
+      expect(mockFn.mock.calls.length).toBe(calls + 1);
+
+      service.stop();
+    });
+
     test('#01.04.04 => should handle subscriber ID uniqueness', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn1 = vi.fn(() => 'first-subscriber');

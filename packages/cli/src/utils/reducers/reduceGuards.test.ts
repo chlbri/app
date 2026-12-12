@@ -41,6 +41,11 @@ describe('reduceGuards', () => {
         parameters: ['g1', { and: ['g1', 'g2'] }, { or: ['g2', 'g3'] }],
         expected: ['g1', 'g2', 'g3'],
       },
+      {
+        invite: 'guard object without and/or',
+        parameters: [{} as any],
+        expected: [],
+      },
     ),
   );
 });

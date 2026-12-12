@@ -149,10 +149,6 @@ export class SubscriberBase<T, R = T> implements Disposable, AsyncDisposable {
 
     if (this.__cannotPerform) return;
 
-    if (previous === undefined) {
-      return this._subscriber(this.__currenValue);
-    }
-
     const _equals = this.__equals(
       this._selector(previous),
       this._selector(this.__currenValue),

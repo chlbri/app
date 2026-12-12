@@ -158,8 +158,6 @@ class Timeout3 extends Timer3<TimeoutListener> {
    * @returns Current timer state of type {@linkcode Timer3.state}.
    */
   private __cb = () => {
-    if (this.state !== 'active') return this.pause();
-
     this.callback();
     this.__timer = undefined;
     if (this.state === 'active') return (this.state = 'idle');

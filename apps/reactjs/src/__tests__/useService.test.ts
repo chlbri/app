@@ -366,3 +366,17 @@ describe('#05 => stateEquals vs equals difference in useState', () => {
 
   test('#10 => stops the service', () => act(() => service.stop()));
 });
+
+describe('#06 => wrap', () => {
+  const service = interpret(_machine, { context: { count: 0 } });
+
+  const { result } = renderHook(() =>
+    useService(service).wrap(s => s.context.count),
+  );
+
+  test('#00 => builds a render-prop component', () => {
+    expect(typeof result.current).toBe('function');
+  });
+
+  test('#01 => stops the service', () => act(() => service.stop()));
+});

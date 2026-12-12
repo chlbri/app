@@ -234,3 +234,15 @@ describe('#07 => effect option forwarding', () => {
     expect(call?.[1]).toEqual({ equals });
   });
 });
+
+describe('#08 => effect without options', () => {
+  const service = createService();
+
+  const { result } = renderHook(() => useService(service).effect());
+
+  test('#00 => does not subscribe or run a hook', () => {
+    expect(result.current).toBeUndefined();
+  });
+
+  test('#01 => stops the service', () => act(() => service.stop()));
+});

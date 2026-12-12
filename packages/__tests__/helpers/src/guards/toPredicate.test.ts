@@ -1,5 +1,5 @@
 import type { Fn } from '@bemedev/app/bemedev';
-import { toPredicate, _toPredicate } from '@bemedev/app/guards';
+import { _toPredicate, toPredicate } from '@bemedev/app/guards';
 import { sleep } from '@bemedev/sleep';
 
 describe('toPredicate - coverage', () => {
@@ -122,6 +122,57 @@ describe('toPredicate - coverage', () => {
         const res = await predicate!({} as any);
         expect(res).toBe(false);
       });
+    });
+  });
+
+  describe('#05 => empty logical groups and boolean guards', () => {
+    test('#01 => sync empty and returns only errors', () => {
+      expect(_toPredicate({ and: [] }, {})).toStrictEqual({ errors: [] });
+    });
+
+    test('#02 => sync empty or returns only errors', () => {
+      expect(_toPredicate({ or: [] }, {})).toStrictEqual({ errors: [] });
+    });
+
+    test('#03 => async empty or returns only errors', () => {
+      expect(_toPredicate.async({ or: [] }, {})).toStrictEqual({ errors: [] });
+    });
+
+    test('#04 => a boolean guard resolves to a constant predicate', () => {
+      const { func, errors } = _toPredicate.async('flag', { flag: true } as any);
+
+      expect(errors).toHaveLength(0);
+      expect((func as Fn)()).toBe(true);
+    });
+
+    test('#05 => sync and resolves when a guard exists', () => {
+      const { predicate, errors } = toPredicate(
+        { and: ['yes'] },
+        { yes: () => true },
+      );
+
+      expect(errors).toHaveLength(0);
+      expect(predicate!({} as any)).toBe(true);
+    });
+
+    test('#06 => sync or resolves when a guard exists', () => {
+      const { predicate, errors } = toPredicate(
+        { or: ['yes'] },
+        { yes: () => true },
+      );
+
+      expect(errors).toHaveLength(0);
+      expect(predicate!({} as any)).toBe(true);
+    });
+
+    test('#07 => async or resolves when a guard exists', async () => {
+      const { predicate, errors } = toPredicate.async(
+        { or: ['yes'] },
+        { yes: () => true },
+      );
+
+      expect(errors).toHaveLength(0);
+      expect(await predicate!({} as any)).toBe(true);
     });
   });
 
