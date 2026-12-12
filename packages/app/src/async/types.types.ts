@@ -1,5 +1,5 @@
 import { Contract, ContractActorsMap } from '@bemedev/app-contract';
-import type { Equals, Identitfy, Keys } from '@bemedev/app-contract/bemedev';
+import type { Equals, Identify, Keys } from '@bemedev/app-contract/bemedev';
 import type {
   ActivityConfig,
   AsyncAction2,
@@ -493,7 +493,7 @@ export type AsyncChild<
 > = {
   src: AsyncChildFunction2<Ct, R>;
   id: string;
-  on: Identitfy<RecordS<AsyncTransition<Ct>>>[];
+  on: Identify<RecordS<AsyncTransition<Ct>>>[];
   contexts: string[];
 };
 

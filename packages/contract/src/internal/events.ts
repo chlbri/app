@@ -5,16 +5,10 @@
  * without importing `@bemedev/app`.
  */
 
-import { NotUndefined, Unionize, Equals } from '@bemedev/app-utils-bemedev';
+import { Equals, NotUndefined, Unionize } from '@bemedev/app-utils-bemedev';
 import type { PrimitiveObject } from '@bemedev/typings';
 
-/**
- * Empty event payload.
- *
- * `Record<never, never>` is required: `Record<string, never>` adds a string
- * index signature, which changes event payload equality checks.
- */
-type EmptyObject = Record<never, never>;
+import { EmptyObject } from './primitives';
 
 /** Type of the initial machine event. */
 export type InitEvent = 'machine$$init';

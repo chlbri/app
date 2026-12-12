@@ -41,6 +41,8 @@ export default defineConfig(({ mode }) => ({
             'vite.config.ts',
             '!**/.DS_Store',
             '!**/*.gen.ts',
+            // `@bemedev/app-utils-bemedev` is bundled into `lib`
+            '../utils/bemedev/lib/**',
           ],
           output: ['lib/**', '!**/.DS_Store'],
         },

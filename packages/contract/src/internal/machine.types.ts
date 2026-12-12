@@ -140,9 +140,6 @@ export type AlwaysConfig<Paths = string> =
  */
 export type DelayedTransitions<Paths = string> = RecordS<SingleOrArrayT<Paths>>;
 
-/** Base actor configuration. */
-export type CommonActor = Record<never, never>;
-
 /** Completion transition map without a target. */
 export type _FinallyConfig = Omit<TransitionConfigMapA, 'target'>;
 
@@ -160,7 +157,7 @@ export type FinallyConfig = (_FinallyConfig | string) | FinallyConfigArray;
  *
  * @template `Paths` - Allowed target paths.
  */
-export type EmitterConfig<Paths = string> = CommonActor & {
+export type EmitterConfig<Paths = string> = {
   readonly next: SingleOrArrayT<Paths>;
   readonly error?: SingleOrArrayT<Paths>;
   readonly complete?: FinallyConfig;
@@ -171,17 +168,15 @@ export type EmitterConfig<Paths = string> = CommonActor & {
  *
  * @template `Paths` - Allowed target paths.
  */
-export type ChildConfig<Paths = string> = CommonActor &
-  (
-    | {
-        readonly on: DelayedTransitions<Paths>;
-        readonly contexts?: Record<string, string>;
-      }
-    | {
-        readonly on?: DelayedTransitions<Paths>;
-        readonly contexts: Record<string, string>;
-      }
-  );
+export type ChildConfig<Paths = string> =
+  | {
+      readonly on: DelayedTransitions<Paths>;
+      readonly contexts?: Record<string, string>;
+    }
+  | {
+      readonly on?: DelayedTransitions<Paths>;
+      readonly contexts: Record<string, string>;
+    };
 
 /**
  * Actor configuration (emitter or child actor).

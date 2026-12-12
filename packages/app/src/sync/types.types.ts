@@ -4,9 +4,9 @@ import type {
   Contract,
   DelayedTransitions,
   FnMap,
-  FnR,
   RecordS,
   StateType,
+  SyncChildFunction2,
   TargetDef,
 } from '@bemedev/app-contract';
 import { Identify } from '~types';
@@ -106,20 +106,6 @@ export type SyncEmitter<Ct extends Contract = Contract, R = any> = {
 };
 
 /**
- * Synchronous child function returning return type `R`.
- *
- * @template | {@linkcode EventObject} `E` - Event object type.
- * @template `Pc` - Private context type.
- * @template | {@linkcode PrimitiveObject} `Tc` - Internal context type.
- * @template `T` - State path type.
- * @template `R` - Return type.
- */
-export type ChildFunction2<
-  Ct extends Contract = Contract,
-  R extends { eventsMap: any } = { eventsMap: any },
-> = FnR<Ct, R>;
-
-/**
  * Synchronous child actor configuration.
  *
  * @template | {@linkcode EventObject} `E` - Event object type.
@@ -132,7 +118,7 @@ export type SyncChild<
   Ct extends Contract = Contract,
   R extends { eventsMap: any } = { eventsMap: any },
 > = {
-  src: ChildFunction2<Ct, R>;
+  src: SyncChildFunction2<Ct, R>;
   id: string;
   on: Identify<RecordS<SyncTransition<Ct>>>[];
   contexts: string[];

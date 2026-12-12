@@ -20,3 +20,11 @@ export type ResolveUtilities<U, M extends UtilityMode> = {
  * @see -- type {@linkcode UtilityPair}
  */
 export type UtilityMap = Record<string, UtilityPair>;
+
+/**
+ * Key-less object used when a context is absent.
+ *
+ * `Record<never, never>` is required here: `Record<string, never>` still
+ * satisfies `TrueObject`, which makes `KeysMatching` recurse on itself.
+ */
+export type NoKeys = Record<never, never>;

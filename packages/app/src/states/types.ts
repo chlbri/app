@@ -10,10 +10,12 @@ import type {
 } from '@bemedev/app-contract';
 import type {
   Equals,
+  Identify,
   Keys,
   UnionToIntersection,
 } from '@bemedev/app-contract/bemedev';
-import type { Identify, ReduceArray } from '~types';
+import type { NoKeys } from '@bemedev/app-options/plugins/types';
+import type { ReduceArray } from '~types';
 
 import type { AsyncAction, FromActionConfig } from '#actions';
 import type { FromGuard, GuardConfig } from '#guards';
@@ -140,14 +142,6 @@ export type ExtractTagsFromFlat<Flat extends FlatMapN> =
     : string;
 
 // #endregion
-
-/**
- * Neutral key-less object used for nodes without children.
- *
- * `Record<never, never>` is required here: `Record<string, never>` adds a
- * string index signature, which widens `keyof FlatMapN` to `string`.
- */
-type NoKeys = Record<never, never>;
 
 /**
  * Internal helper to compute a recursive flat map of state node configurations.

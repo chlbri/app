@@ -9,6 +9,7 @@ import type {
   EventArgObject,
   EventObject,
   FinallyConfig,
+  SyncChildFunction2,
   TransitionConfig,
 } from '@bemedev/app-contract';
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
@@ -32,7 +33,6 @@ import {
   type InterpretArgs,
   type Mode,
 } from '#common/interpreter';
-import type { CommonChildFunction2 } from '#common/machine';
 import { DEFAULT_MAX_SELF_TRANSITIONS } from '#constants';
 import { eventToType, type ExtractSender } from '#events';
 import { type GuardConfig } from '#guards';
@@ -716,7 +716,7 @@ export class SyncInterpreter<
    * @returns An array of spawned child service objects.
    */
   protected __collectChildren = () => {
-    type _Child = ChildConfig & { childFn: CommonChildFunction2<Ct>; id: string };
+    type _Child = ChildConfig & { childFn: SyncChildFunction2<Ct>; id: string };
 
     return this.__collectedChildrenConfig
       .filter(([from]) => this.__isInsideValue(from))
@@ -822,11 +822,11 @@ export class SyncInterpreter<
   /**
    * Executes a child machine factory function with the current cloned state.
    *
-   * @param child - The child factory function of type {@linkcode CommonChildFunction2}.
+   * @param child - The child factory function of type {@linkcode SyncChildFunction2}.
    *
    * @returns The spawned child machine interpreter instance.
    */
-  private __executeChild = (child: CommonChildFunction2<Ct>) => {
+  private __executeChild = (child: SyncChildFunction2<Ct>) => {
     const instance = child(this.__cloneState);
     return instance;
   };

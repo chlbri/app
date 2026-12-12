@@ -14,7 +14,7 @@ export * from './filter';
  *
  * @returns Action of type `A` erasing the supplied context keys.
  */
-export type CommonEraseAction<Ct extends Contract = Contract, A = any> = <
+export type CommonEraseAction_F<Ct extends Contract = Contract, A = any> = <
   D = 0 extends 1 & ContractContext<Ct>
     ? Record<string, any>
     : SubTypeLow<DecomposeC<ContractContext<Ct>>, undefined>,

@@ -8,7 +8,7 @@
  * @module engine
  */
 
-import type { Contract } from '@bemedev/app-contract';
+import type { AnyRecord, Contract } from '@bemedev/app-contract';
 
 import type { UtilityMap, UtilityMode } from '../plugins/types';
 import { createAsyncUtilities } from './async';
@@ -36,11 +36,8 @@ export type BuildHelpersOptions<Ct extends Contract = Contract> = {
   plugins?: readonly PluginItem[];
 };
 
-/** Resolved helper surface. */
-type Helpers = Record<string, any>;
-
 /** Cache keyed by the contract and a build signature. */
-const CACHE = new WeakMap<object, Map<string, Helpers>>();
+const CACHE = new WeakMap<object, Map<string, AnyRecord>>();
 
 /** Stable identity for plugin values, used in cache keys. */
 const PLUGIN_IDS = new WeakMap<object, number>();
@@ -80,7 +77,7 @@ const project = (target: UtilityMap, mode: UtilityMode) =>
     Object.fromEntries(
       Object.entries(target).map(([name, descriptor]) => [name, descriptor[mode]]),
     ),
-  ) as Helpers;
+  ) as AnyRecord;
 
 /**
  * Normalizes one plugin entry to a synchronous/asynchronous pair.
@@ -115,7 +112,7 @@ const build = (
   contract: Contract,
   plugins: readonly PluginItem[],
   mode: UtilityMode,
-): Helpers => {
+): AnyRecord => {
   const common = createCommonHelpers(contract);
 
   const modeUtilities =
@@ -159,7 +156,7 @@ const build = (
 export const buildHelpers = <Ct extends Contract = Contract>({
   contract,
   plugins = [],
-}: BuildHelpersOptions<Ct>): Helpers => {
+}: BuildHelpersOptions<Ct>): AnyRecord => {
   const mode: UtilityMode = contract.types?.sync === true ? 'sync' : 'async';
   const cacheOwner = contract as object;
   const signature = [mode, ...plugins.map(pluginId)].join('|');
@@ -168,7 +165,7 @@ export const buildHelpers = <Ct extends Contract = Contract>({
 
   const helpers = build(contract, plugins, mode);
 
-  const bucket = CACHE.get(cacheOwner) ?? new Map<string, Helpers>();
+  const bucket = CACHE.get(cacheOwner) ?? new Map<string, AnyRecord>();
   bucket.set(signature, helpers);
   CACHE.set(cacheOwner, bucket);
   return helpers;

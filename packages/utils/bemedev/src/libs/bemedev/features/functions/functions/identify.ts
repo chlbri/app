@@ -1,9 +1,9 @@
-import type { Identitfy } from '../../../globals/types';
+import type { Identify } from '../../../globals/types';
 
 /**
  * Function interface to attach `__id` properties from object keys into array elements.
  */
-type Identify_F = <const T>(arg?: Record<string, T>) => Identitfy<T>[];
+type Identify_F = <const T>(arg?: Record<string, T>) => Identify<T>[];
 
 /**
  * identify variable - Auto-generated expression

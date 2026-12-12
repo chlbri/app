@@ -20,8 +20,8 @@ import type {
   AsyncActionHelper,
   AsyncAssign,
   AsyncOptions,
-  CommonEraseAction,
-  CommonFilterAction,
+  CommonEraseAction_F,
+  CommonFilterAction_F,
   FnMapFilterArray,
   FnMapFilterObject,
   SyncAssign,
@@ -131,14 +131,14 @@ export type Addons<Ct extends Contract = Contract> = {
 
   /** Filters an array or object context property. */
   filter: {
-    sync: CommonFilterAction<Ct, SyncAction2<Ct>>;
-    async: CommonFilterAction<Ct, AsyncAction2<Ct>>;
+    sync: CommonFilterAction_F<Ct, SyncAction2<Ct>>;
+    async: CommonFilterAction_F<Ct, AsyncAction2<Ct>>;
   };
 
   /** Erases context properties. */
   erase: {
-    sync: CommonEraseAction<Ct, SyncAction2<Ct>>;
-    async: CommonEraseAction<Ct, AsyncAction2<Ct>>;
+    sync: CommonEraseAction_F<Ct, SyncAction2<Ct>>;
+    async: CommonEraseAction_F<Ct, AsyncAction2<Ct>>;
   };
 
   /** Creates an action running a side effect. */

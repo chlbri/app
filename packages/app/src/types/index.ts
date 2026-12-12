@@ -146,8 +146,6 @@ export type {
   CommonConfigNode,
   CommonCreateMachine_F,
   CommonElements,
-  CommonEraseAction_F,
-  CommonFilterAction_F,
   CommonMachine,
   CommonTimeAction_F,
   DecomposeC,
@@ -283,7 +281,6 @@ export type {
 export type {
   ActorConfig,
   ChildConfig,
-  CommonActor,
   EmitterConfig,
   ExtractSrcFromActor,
   FinallyConfig,

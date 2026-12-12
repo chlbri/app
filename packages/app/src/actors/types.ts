@@ -2,7 +2,6 @@ import type {
   _FinallyConfig,
   ActorConfig,
   ChildConfig,
-  CommonActor,
   EmitterConfig,
   FinallyConfig,
   FinallyConfigArray,
@@ -17,7 +16,6 @@ export type {
   _FinallyConfig,
   ActorConfig,
   ChildConfig,
-  CommonActor,
   EmitterConfig,
   FinallyConfig,
   FinallyConfigArray,
@@ -64,7 +62,7 @@ export type NoExtraKeysFinallyConfig<T extends FinallyConfig> =
  *
  * @template | {@linkcode EmitterConfig} `T` - Input emitter config.
  */
-export type NoExtraKeysEmitterConfig<T extends EmitterConfig> = CommonActor & {
+export type NoExtraKeysEmitterConfig<T extends EmitterConfig> = {
   readonly next: NoExtraKeysTransitionConfigSoA<T['next']>;
   readonly error?: NoExtraKeysTransitionConfigSoA<T['error']>;
   readonly complete?: NoExtraKeysFinallyConfig<NonNullable<T['complete']>>;

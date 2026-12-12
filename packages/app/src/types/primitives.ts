@@ -49,8 +49,6 @@ export type {
   SingleOrArrayL,
 } from '@bemedev/app-contract';
 
-export { EmptyObject };
-
 /**
  * Type guard function signature for checking if a value is of type `string`.
  *

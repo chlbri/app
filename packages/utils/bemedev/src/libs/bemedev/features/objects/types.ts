@@ -879,7 +879,7 @@ export interface StateValueMap {
 // #endregion NoExtraKeys
 
 /**
- * Identitfy type - Auto-generated expression
+ * Identify type - Auto-generated expression
  *
  * ⚠️ WARNING: This expression is auto-generated and should not be modified.
  * Any manual changes will be overwritten during the next generation.
@@ -888,4 +888,4 @@ export interface StateValueMap {
  * @readonly
  * @author chlbri (bri_lvi@icloud.com)
  */
-export type Identitfy<T> = T extends object ? T & { __id: string } : T;
+export type Identify<T> = T extends object ? T & { __id: string } : T;

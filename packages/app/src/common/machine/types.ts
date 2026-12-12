@@ -8,16 +8,7 @@ import type {
   FnR,
   MaybePromise,
 } from '@bemedev/app-contract';
-import type {
-  Fn,
-  Identitfy,
-  NotUndefined,
-  Ru,
-  SubType,
-  SubTypeLow,
-  TrueObject,
-  ValuesOf,
-} from '@bemedev/app-contract/bemedev';
+import type { Fn, Identify, NotUndefined } from '@bemedev/app-contract/bemedev';
 import type {
   ActorsConfigMap,
   AsyncAction2,
@@ -28,8 +19,6 @@ import type {
 } from '@bemedev/app-contract/internal';
 import type {
   DecomposeC,
-  FnMapFilterArray,
-  FnMapFilterObject,
   SimpleMachineOptions2,
 } from '@bemedev/app-options/plugins/addons';
 import type { EmptyObject, PrimitiveObject } from '@bemedev/typings';
@@ -183,50 +172,6 @@ export type CommonTimeAction_F<Ct extends Contract = Contract> = (
 ) => (id: string) => AsyncAction2<Ct>;
 
 /**
- * `DecomposeC` is owned by `@bemedev/app-options/plugins/addons` and re-exported at
- * the top of this module.
- */
-
-/**
- * Function type signature for creating an erase property action helper.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- * @template `A` - Action return type.
- *
- * @returns Action of type `A` erasing the supplied context keys.
- */
-export type CommonEraseAction_F<Ct extends Contract = Contract, A = any> = <
-  D = 0 extends 1 & ContractContext<Ct>
-    ? Record<string, any>
-    : SubTypeLow<DecomposeC<ContractContext<Ct>>, undefined>,
-  K extends keyof D & string = keyof D & string,
->(
-  ...keys: K[]
-) => A;
-
-/**
- * Function type signature for creating a filter property action helper.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- * @template `A` - Action return type.
- *
- * @returns Action of type `A` filtering the supplied context key.
- */
-export type CommonFilterAction_F<Ct extends Contract = Contract, A = any> = <
-  D = 0 extends 1 & ContractContext<Ct>
-    ? Record<string, any>
-    : SubType<DecomposeC<ContractContext<Ct>>, TrueObject | any[] | undefined>,
-  K extends keyof D & string = keyof D & string,
->(
-  key: K,
-  fn: NotUndefined<D[K]> extends Array<infer Item>
-    ? FnMapFilterArray<Ct, Item>
-    : NotUndefined<D[K]> extends Ru
-      ? FnMapFilterObject<Ct, ValuesOf<NotUndefined<D[K]>>>
-      : never,
-) => A;
-
-/**
  * Generic machine creator function signature.
  *
  * @template `T` - Target machine type.
@@ -319,6 +264,6 @@ export type CommonChild<
 > = {
   src: CommonChildFunction2<Ct, R>;
   id: string;
-  on: Identitfy<RecordS<AsyncTransition<Ct>>>[];
+  on: Identify<RecordS<AsyncTransition<Ct>>>[];
   contexts: string[];
 };

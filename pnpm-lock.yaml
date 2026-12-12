@@ -388,8 +388,8 @@ catalogs:
       specifier: ^4.18.26
       version: 4.18.26
     react-window:
-      specifier: ^2.5.5
-      version: 2.5.5
+      specifier: ^2.5.6
+      version: 2.5.6
     reactflow:
       specifier: 11.11.4
       version: 11.11.4
@@ -704,7 +704,7 @@ importers:
         version: 4.18.26(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-window:
         specifier: 'catalog:'
-        version: 2.5.5(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.5.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwind-merge:
         specifier: 'catalog:'
         version: 3.7.3
@@ -6276,8 +6276,8 @@ packages:
       react: '>=16 || >=17 || >= 18 || >= 19'
       react-dom: '>=16 || >=17 || >= 18 || >=19'
 
-  react-window@2.5.5:
-    resolution: {integrity: sha512-kRlQEZGY/Bpgbn5+XanlDffHgBxIWNxEjLGJH6PejDGrr654d8tVTCHVwXb33ipJxfMIgEGoiZOhsMZ6FasPNg==}
+  react-window@2.5.6:
+    resolution: {integrity: sha512-MZTg/fckHCtSU1uo6MoBzzEzhg73dTYA2Y0shFOUvfKatGDg7/0awwX3NoSbMC2Ana/a1GOK+w76evLYLAHgIQ==}
     peerDependencies:
       '@types/react': ^18.2.6 || ^19.0.0
       react: ^18.0.0 || ^19.0.0
@@ -6487,8 +6487,8 @@ packages:
     resolution: {integrity: sha512-CqbIVfk/7GL3ITwZI55lcPbpQbjHZ2DD5cUj4iH7E9YsCfHNJV1mx7yNp86Z84w5IpmkZZS/2s5vPOWmVWSdQg==}
     engines: {node: '>=10'}
 
-  seroval@1.9.1:
-    resolution: {integrity: sha512-sbu29ChyHTsd9QlGijwu1O89KPToJWudE2rIZAjybMd7jfZv3ZeWG2XUxhmI6JZPQityPb6MI0c6NmfqYuNfKg==}
+  seroval@1.9.2:
+    resolution: {integrity: sha512-1aaZepo0ziJKy2adVCNRosQwkXGdmpNgMhHbZsr2fZndMfWDm3gmMZ/QjvEEZFK54+qwOoZymqjCE0FpGhMEsw==}
     engines: {node: '>=20'}
 
   serve-placeholder@2.0.2:
@@ -8627,8 +8627,8 @@ snapshots:
   '@solidjs/web@2.0.5(solid-js@1.9.21)':
     dependencies:
       csstype: 3.2.4
-      seroval: 1.9.1
-      seroval-plugins: 1.9.0(seroval@1.9.1)
+      seroval: 1.9.2
+      seroval-plugins: 1.9.0(seroval@1.9.2)
       solid-js: 1.9.21
 
   '@speed-highlight/core@1.2.24': {}
@@ -8897,8 +8897,8 @@ snapshots:
     dependencies:
       '@tanstack/history': 1.162.5
       cookie-es: 3.1.1
-      seroval: 1.9.1
-      seroval-plugins: 1.9.0(seroval@1.9.1)
+      seroval: 1.9.2
+      seroval-plugins: 1.9.0(seroval@1.9.2)
 
   '@tanstack/router-devtools-core@1.168.5(@tanstack/router-core@1.172.0)(csstype@3.2.4)':
     dependencies:
@@ -9020,7 +9020,7 @@ snapshots:
       '@tanstack/router-core': 1.172.0
       '@tanstack/start-fn-stubs': 1.162.0
       '@tanstack/start-storage-context': 1.167.42
-      seroval: 1.9.1
+      seroval: 1.9.2
 
   '@tanstack/start-fn-stubs@1.162.0': {}
 
@@ -9039,7 +9039,7 @@ snapshots:
       lightningcss: 1.33.0
       pathe: 2.0.3
       picomatch: 4.0.7
-      seroval: 1.9.1
+      seroval: 1.9.2
       source-map: 0.7.6
       srvx: 1.0.10
       tinyglobby: 0.2.17
@@ -9070,7 +9070,7 @@ snapshots:
       '@tanstack/start-storage-context': 1.167.42
       cookie-es: 3.1.1
       fetchdts: 0.2.2
-      seroval: 1.9.1
+      seroval: 1.9.2
 
   '@tanstack/start-storage-context@1.167.42':
     dependencies:
@@ -11788,7 +11788,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  react-window@2.5.5(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-window@2.5.6(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -12078,13 +12078,13 @@ snapshots:
     dependencies:
       seroval: 1.6.12
 
-  seroval-plugins@1.9.0(seroval@1.9.1):
+  seroval-plugins@1.9.0(seroval@1.9.2):
     dependencies:
-      seroval: 1.9.1
+      seroval: 1.9.2
 
   seroval@1.6.12: {}
 
-  seroval@1.9.1: {}
+  seroval@1.9.2: {}
 
   serve-placeholder@2.0.2:
     dependencies:

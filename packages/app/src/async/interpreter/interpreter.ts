@@ -1,5 +1,6 @@
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
 import type {
+  AsyncChildFunction2,
   AsyncEmitterFunction,
   ChildConfig,
   EmitterConfig,
@@ -38,7 +39,7 @@ import {
   type ExecuteActivity_F,
   type Mode,
 } from '#common/interpreter';
-import { CommonChildFunction2, getEntries } from '#common/machine';
+import { getEntries } from '#common/machine';
 import {
   DEFAULT_MAX_SELF_TRANSITIONS,
   DEFAULT_MAX_TIME_PROMISE,
@@ -906,7 +907,7 @@ export class AsyncInterpreter<
    * @returns An array of spawned child service records.
    */
   protected __collectChildren = () => {
-    type _Child = ChildConfig & { childFn: CommonChildFunction2<Ct>; id: string };
+    type _Child = ChildConfig & { childFn: AsyncChildFunction2<Ct>; id: string };
 
     return this.__collectedChildrenConfig
       .filter(([from]) => this.__isInsideValue(from))
@@ -1017,7 +1018,7 @@ export class AsyncInterpreter<
    *
    * @returns The created child interpreter instance of interface {@linkcode AnyInterpreter}.
    */
-  private __executeChild = (child: CommonChildFunction2<Ct>) => {
+  private __executeChild = (child: AsyncChildFunction2<Ct>) => {
     const instance = child(this.__cloneState);
     return instance;
   };

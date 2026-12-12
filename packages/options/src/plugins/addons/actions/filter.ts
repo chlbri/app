@@ -91,7 +91,7 @@ export type FnMapFilterObject<
  *
  * @returns Action of type `A` filtering the supplied context key.
  */
-export type CommonFilterAction<Ct extends Contract = Contract, A = any> = <
+export type CommonFilterAction_F<Ct extends Contract = Contract, A = any> = <
   D = 0 extends 1 & ContractContext<Ct>
     ? Record<string, any>
     : SubType<DecomposeC<ContractContext<Ct>>, TrueObject | any[] | undefined>,

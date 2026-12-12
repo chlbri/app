@@ -15,39 +15,7 @@ export { default as byKey } from '#bemedev/features/objects/typings/byKey';
 export { default as keysOf } from '#bemedev/features/objects/typings/keysOf';
 export type { ExtractS } from '#bemedev/features/strings/types';
 export { default as stringsT } from '#bemedev/features/strings/typings';
-export type {
-  _UnionToIntersection2,
-  AllowedNames,
-  AnyArray,
-  DeepPartial,
-  DeepReadonly,
-  Equals,
-  Fn,
-  FnBasic,
-  Identitfy,
-  IndexesOfArray,
-  Keys,
-  NoExtraKeys,
-  NoExtraKeysStrict,
-  NOmit,
-  NotReadonly,
-  NotUndefined,
-  Primitive,
-  Require,
-  Ru,
-  SoA,
-  SoRa,
-  StateValue,
-  StateValueMap,
-  SubType,
-  SubTypeLow,
-  To,
-  TrueObject,
-  Unionize,
-  UnionToIntersection,
-  UnionToTuple,
-  ValuesOf,
-} from '#bemedev/globals/types';
+export type * from '#bemedev/globals/types';
 export * from '#bemedev/globals/utils/_unknown';
 export * from '#bemedev/globals/utils/expandFn';
 export { identity } from '#bemedev/globals/utils/identity';
