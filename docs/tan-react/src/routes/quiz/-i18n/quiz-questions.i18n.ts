@@ -957,7 +957,7 @@ export const machine = create(
       },
       q100: {
         prompt: 'How many libraries are published in the `@bemedev/app*` family?',
-        answer: 'Ten',
+        answer: 'Eight',
         distractors: ['Three', 'Seven', 'Twenty'],
         why: 'The family ships ten published libraries: core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 and shared helpers.',
       },
@@ -1946,7 +1946,7 @@ export const machine = create(
       q100: {
         prompt:
           'Combien de bibliothèques sont publiées dans la famille `@bemedev/app*` ?',
-        answer: 'Dix',
+        answer: 'Huit',
         distractors: ['Trois', 'Sept', 'Vingt'],
         why: 'La famille fournit dix bibliothèques publiées : core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 et les assistants partagés.',
       },
@@ -2924,7 +2924,7 @@ export const machine = create(
       },
       q100: {
         prompt: '¿Cuántas bibliotecas se publican en la familia `@bemedev/app*`?',
-        answer: 'Diez',
+        answer: 'Ocho',
         distractors: ['Tres', 'Siete', 'Veinte'],
         why: 'La familia incluye diez bibliotecas publicadas: core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 y los ayudantes compartidos.',
       },
