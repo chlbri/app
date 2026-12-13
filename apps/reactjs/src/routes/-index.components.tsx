@@ -98,13 +98,10 @@ export const useComponents = expandFn(
 
     const StateValue = hooks.wrap(s => JSON.stringify(s.value, null, 2));
 
-    const _isReady = () =>
-      hooks.state({ selector: s => s.status !== 'idle' && s.status !== 'stopped' });
-
-    const StateIdle = wrap.noParams(
-      () => {
-        const isIdle = hooks.isInside('idle');
-        const isReady = _isReady();
+    const StateIdle = hooks.wrap.noParams(
+      s => {
+        const isIdle = s.value === 'idle';
+        const isReady = s.status !== 'idle' && s.status !== 'stopped';
         return isReady && isIdle;
       },
       open => (
@@ -123,11 +120,11 @@ export const useComponents = expandFn(
       ),
     );
 
-    const StateActive = wrap.noParams(
-      () => {
-        const isActive = hooks.isInside('active');
-        const isReady = _isReady();
-        return isReady && isActive;
+    const StateActive = hooks.wrap.noParams(
+      s => {
+        const isIdle = s.value === 'active';
+        const isReady = s.status !== 'idle' && s.status !== 'stopped';
+        return isReady && isIdle;
       },
       open => (
         <div
@@ -152,9 +149,9 @@ export const useComponents = expandFn(
     );
 
     const StateFinal = hooks.wrap.noParams(
-      ({ value }) => {
-        const isFinal = value === 'final';
-        const isReady = _isReady();
+      s => {
+        const isFinal = s.value === 'final';
+        const isReady = s.status !== 'idle' && s.status !== 'stopped';
         return isReady && isFinal;
       },
       open => (
@@ -173,32 +170,34 @@ export const useComponents = expandFn(
       ),
     );
 
-    const StartStop = wrap.noParams(_isReady, isReady =>
-      isReady ? (
-        <Button
-          variant='destructive'
-          size='sm'
-          onClick={service.stop}
-          className='gap-1.5'
-        >
-          <Square className='size-4' /> Stop
-        </Button>
-      ) : (
-        <Button
-          variant='default'
-          size='sm'
-          onClick={service.start}
-          className='gap-1.5'
-        >
-          <Play className='size-4' /> Start
-        </Button>
-      ),
+    const StartStop = hooks.wrap.noParams(
+      s => s.status !== 'idle' && s.status !== 'stopped',
+      isReady =>
+        isReady ? (
+          <Button
+            variant='destructive'
+            size='sm'
+            onClick={service.stop}
+            className='gap-1.5'
+          >
+            <Square className='size-4' /> Stop
+          </Button>
+        ) : (
+          <Button
+            variant='default'
+            size='sm'
+            onClick={service.start}
+            className='gap-1.5'
+          >
+            <Play className='size-4' /> Start
+          </Button>
+        ),
     );
 
-    const ActivateCounters = wrap.noParams(
-      () => {
-        const canStart = hooks.can('START');
-        const isReady = _isReady();
+    const ActivateCounters = hooks.wrap.noParams(
+      s => {
+        const canStart = service.canEvents('START');
+        const isReady = s.status !== 'idle' && s.status !== 'stopped';
         return !isReady || !canStart;
       },
       disabled => (
@@ -213,16 +212,16 @@ export const useComponents = expandFn(
       ),
     );
 
-    const CanStop = wrap(() => {
-      const canStop = hooks.can('STOP');
-      const isReady = _isReady();
+    const CanStop = hooks.wrap(s => {
+      const canStop = service.canEvents('STOP');
+      const isReady = s.status !== 'idle' && s.status !== 'stopped';
       return !isReady || !canStop;
     });
 
-    const Reset = wrap.noParams(
-      () => {
-        const isReady = _isReady();
-        const canReset = hooks.can('RESET');
+    const Reset = hooks.wrap.noParams(
+      s => {
+        const isReady = s.status !== 'idle' && s.status !== 'stopped';
+        const canReset = service.canEvents('RESET');
         return isReady && canReset;
       },
       canReset =>

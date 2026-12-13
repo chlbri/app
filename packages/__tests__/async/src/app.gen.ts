@@ -4,7 +4,7 @@
  *
  */
 
-declare module '@bemedev/app' {
+declare module '@bemedev/app-contract' {
   interface Register {
     'src/__tests__/emitters/emitter1.machine': {
       paths: {
