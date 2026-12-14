@@ -162,13 +162,13 @@ Both are statechart-inspired and hierarchical. The distinctive choices here:
 
 From the `eventsMap` schema: `type({ LOGIN: 'undefined', TOGGLE: 'string' })`.
 `'never'` means the event accepts no payload. The same schema produces the `send`
-signature, the event union (`ContractEvents`) and the action callback arguments.
+signature, the event union (`ContractEventsOf`) and the action callback arguments.
 
 ### How is context typed?
 
 Through the `context` schema in `types` — primitives, nested objects and
 `array(...)`. The initial value is given at `interpret` time and TypeScript checks it
-against the derived `ContractContext`.
+against the derived `ContractContextOf`.
 
 ### What is the `Register` interface?
 

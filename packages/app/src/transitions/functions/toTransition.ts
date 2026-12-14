@@ -1,6 +1,6 @@
 import type {
   Contract,
-  ContractOptions,
+  ContractOptionsOf,
   GuardConfig,
   TransitionConfig,
 } from '@bemedev/app-contract';
@@ -26,7 +26,7 @@ import type { AsyncTransition } from '#transitions';
  */
 export type ToTransition_F = <Ct extends Contract = Contract>(
   config: TransitionConfig,
-  options: Pick<ContractOptions<Ct>, 'actions' | 'guards'> | undefined,
+  options: Pick<ContractOptionsOf<Ct>, 'actions' | 'guards'> | undefined,
   ...events: string[]
 ) => AsyncTransition<Ct>;
 

@@ -1,7 +1,7 @@
 import type {
   AnyMachineOptions,
   Contract,
-  ContractOptions,
+  ContractOptionsOf,
 } from '@bemedev/app-contract';
 import type { MergeOptions } from '@bemedev/app-options/plugins';
 import type { OptionsHelper_F } from '@bemedev/app-options/types';
@@ -27,6 +27,6 @@ export type {
 export type SyncProvideOptions_F<
   Ct extends Contract = Contract,
   L extends AnyMachineOptions = AnyMachineOptions,
-> = <const T extends ContractOptions<Ct>>(
+> = <const T extends ContractOptionsOf<Ct>>(
   option: OptionsHelper_F<Ct, T, L>,
 ) => SyncMachine<Ct, MergeOptions<L, T>>;

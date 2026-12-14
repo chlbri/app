@@ -104,7 +104,7 @@ export type CreateContractNoName_F = <
  * {@linkcode Register}.
  *
  * The registered entry drives the typing surface: its `paths.all` union is the
- * resolved type {@linkcode ContractPaths}, its `events` union feeds the events map,
+ * resolved type {@linkcode ContractPathsOf}, its `events` union feeds the events map,
  * its `pContext` types the private context, and its `options` unions narrow the
  * returned type {@linkcode MachineOptions}. Names missing from type
  * {@linkcode Register} resolve from the config instead.

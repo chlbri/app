@@ -1,10 +1,11 @@
 import type {
+  _ActionResult,
   AlwaysConfig,
   AnyMachineOptions,
   AsyncEmitterFunction,
   ChildConfig,
   Contract,
-  ContractEvents,
+  ContractEventsOf,
   DelayedTransitions,
   EmitterConfig,
   EmptyO,
@@ -125,7 +126,7 @@ export class SyncInterpreter<
    * @param forceSend - The optional event payload of type {@linkcode EventArgObject} to force send.
    */
   protected __performForceSendAction = (
-    forceSend?: EventArgObject<ContractEvents<Ct>>,
+    forceSend?: EventArgObject<ContractEventsOf<Ct>>,
   ) => {
     if (!forceSend) return;
     const values = Object.values(this.machine.flat);
@@ -174,7 +175,7 @@ export class SyncInterpreter<
   protected __executeAction: SyncPerformAction_F<Ct> = action => {
     this.__setStatus('busy');
     this._iterate();
-    const { mergers, ...extendeds } = action(this.__cloneState);
+    const { mergers, ...extendeds } = action(this.__cloneState) as _ActionResult<Ct>;
 
     if (mergers && mergers.length > 0) {
       this.__mergeContexts({ mergers });
@@ -206,7 +207,7 @@ export class SyncInterpreter<
    */
   private __performPredicate: SyncPerformPredicate_F<Ct> = predicate => {
     this._iterate();
-    return predicate(this.__cloneState);
+    return predicate(this.__cloneState) as boolean;
   };
 
   /**
@@ -647,17 +648,17 @@ export class SyncInterpreter<
   /**
    * Creates a curried sender function for the given event type.
    *
-   * @template `T` - The event type string extending `ContractEvents<Ct>['type']`.
+   * @template `T` - The event type string extending `ContractEventsOf<Ct>['type']`.
    *
    * @param type - The event type string.
    *
    * @returns A function that accepts payload data and sends the event.
    */
-  sender = <const T extends ContractEvents<Ct>['type']>(type: T) => {
-    return (...data: ExtractSender<ContractEvents<Ct>, T>) => {
+  sender = <const T extends ContractEventsOf<Ct>['type']>(type: T) => {
+    return (...data: ExtractSender<ContractEventsOf<Ct>, T>) => {
       const payload = data.length === 1 ? data[0] : {};
       const event = { type, payload } as unknown as EventArgObject<
-        ContractEvents<Ct>
+        ContractEventsOf<Ct>
       >;
       return this.send(event);
     };
@@ -694,7 +695,7 @@ export class SyncInterpreter<
    *
    * @param _event - The event argument object of type {@linkcode EventArgObject}.
    */
-  protected __send = (_event: EventArgObject<ContractEvents<Ct>>) => {
+  protected __send = (_event: EventArgObject<ContractEventsOf<Ct>>) => {
     const event = transformEventArg(_event);
     const next = this.__presend(event as any);
 

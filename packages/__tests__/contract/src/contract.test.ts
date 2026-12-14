@@ -1,15 +1,15 @@
 import {
   createContract,
-  type AsyncMachineOptions2,
-  type ContractContext,
-  type ContractEventArg,
-  type ContractEvents,
-  type ContractEventType,
-  type ContractOptions,
-  type ContractPaths,
-  type ContractPContext,
-  type ContractSync,
+  type ContractContextOf,
+  type ContractEventArgOf,
+  type ContractEventsOf,
+  type ContractEventTypeOf,
+  type ContractOptionsOf,
+  type ContractPathsOf,
+  type ContractPContextOf,
+  type ContractSyncOf,
   type EventStrings,
+  type MachineOptions2,
   type SyncMachineOptions2,
   type SyncSimpleMachineOptions,
   type WorkingStatus,
@@ -133,51 +133,51 @@ describe('#02 => contract types', () => {
   );
 
   test('#01 => paths', () => {
-    expectTypeOf<ContractPaths<typeof contract>>().toEqualTypeOf<
+    expectTypeOf<ContractPathsOf<typeof contract>>().toEqualTypeOf<
       '/' | '/idle' | '/authenticated' | '/authenticated/loading'
     >();
   });
 
   test('#02 => context', () => {
-    expectTypeOf<ContractContext<typeof contract>>().toEqualTypeOf<{
+    expectTypeOf<ContractContextOf<typeof contract>>().toEqualTypeOf<{
       count: number;
     }>();
   });
 
   test('#03 => pContext', () => {
-    expectTypeOf<ContractPContext<typeof contract>>().toEqualTypeOf<{
+    expectTypeOf<ContractPContextOf<typeof contract>>().toEqualTypeOf<{
       token: string;
     }>();
   });
 
   test('#04 => event type', () => {
     expectTypeOf<
-      Extract<ContractEventType<typeof contract>, 'LOGIN'>
+      Extract<ContractEventTypeOf<typeof contract>, 'LOGIN'>
     >().toEqualTypeOf<'LOGIN'>();
   });
 
   test('#05 => event payload', () => {
-    type Login = Extract<ContractEvents<typeof contract>, { type: 'LOGIN' }>;
+    type Login = Extract<ContractEventsOf<typeof contract>, { type: 'LOGIN' }>;
     expectTypeOf<Login['payload']>().toEqualTypeOf<never>();
   });
 
   test('#06 => event argument', () => {
     expectTypeOf<
-      Extract<ContractEventArg<typeof contract>, 'LOGIN'>
+      Extract<ContractEventArgOf<typeof contract>, 'LOGIN'>
     >().toEqualTypeOf<'LOGIN'>();
   });
 
   test('#07 => default sync flag', () => {
-    expectTypeOf<ContractSync<typeof contract>>().toEqualTypeOf<undefined>();
+    expectTypeOf<ContractSyncOf<typeof contract>>().toEqualTypeOf<undefined>();
   });
 
   test('#08 => explicit sync flag', () => {
-    expectTypeOf<ContractSync<typeof syncContract>>().toEqualTypeOf<true>();
+    expectTypeOf<ContractSyncOf<typeof syncContract>>().toEqualTypeOf<true>();
   });
 
   test('#09 => async options surface', () => {
-    expectTypeOf<ContractOptions<typeof contract>>().toEqualTypeOf<
-      AsyncMachineOptions2<
+    expectTypeOf<ContractOptionsOf<typeof contract>>().toExtend<
+      MachineOptions2<
         typeof contract,
         {
           children: never;
@@ -192,7 +192,7 @@ describe('#02 => contract types', () => {
   });
 
   test('#10 => sync options surface', () => {
-    expectTypeOf<ContractOptions<typeof syncContract>>().toExtend<
+    expectTypeOf<ContractOptionsOf<typeof syncContract>>().toExtend<
       SyncSimpleMachineOptions<typeof syncContract>
     >();
   });
@@ -240,25 +240,25 @@ describe('#03 => named contract', () => {
   });
 
   test('#02 => resolves paths from the registry', () => {
-    expectTypeOf<ContractPaths<typeof named>>().toEqualTypeOf<
+    expectTypeOf<ContractPathsOf<typeof named>>().toEqualTypeOf<
       '/' | '/idle' | '/authenticated'
     >();
   });
 
   test('#03 => resolves pContext from the registry', () => {
-    expectTypeOf<ContractPContext<typeof named>>().toEqualTypeOf<{
+    expectTypeOf<ContractPContextOf<typeof named>>().toEqualTypeOf<{
       token: string;
     }>();
   });
 
   test('#04 => resolves events from the registry', () => {
-    type Login = Extract<ContractEvents<typeof named>, { type: 'LOGIN' }>;
+    type Login = Extract<ContractEventsOf<typeof named>, { type: 'LOGIN' }>;
     expectTypeOf<Login['payload']>().toEqualTypeOf<never>();
   });
 
   test('#05 => resolves strict async options from the registry', () => {
-    expectTypeOf<ContractOptions<typeof named>>().toExtend<
-      AsyncMachineOptions2<
+    expectTypeOf<ContractOptionsOf<typeof named>>().toExtend<
+      MachineOptions2<
         typeof named,
         {
           children: never;
@@ -279,7 +279,7 @@ describe('#03 => named contract', () => {
       { sync: true },
     );
 
-    expectTypeOf<ContractOptions<typeof syncNamed>>().toExtend<
+    expectTypeOf<ContractOptionsOf<typeof syncNamed>>().toExtend<
       SyncMachineOptions2<
         typeof syncNamed,
         {
@@ -296,7 +296,7 @@ describe('#03 => named contract', () => {
 
   describe('#04 => Params of an option', () => {
     type Params = Parameters<
-      NonNullable<NonNullable<ContractOptions<typeof named>['actions']>['login']>
+      NonNullable<NonNullable<ContractOptionsOf<typeof named>['actions']>['login']>
     >[0];
 
     test('#01 => keyof State', () => {

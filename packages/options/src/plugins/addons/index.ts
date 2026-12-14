@@ -7,7 +7,7 @@
 import type {
   AsyncAction2,
   Contract,
-  ContractEventArg,
+  ContractEventArgOf,
   FnMap,
   FnR,
   MaybePromise,
@@ -175,14 +175,14 @@ export type Addons<Ct extends Contract = Contract> = {
 
   /** Resends an event. */
   resend: {
-    sync: (event: ContractEventArg<Ct>) => SyncAction2<Ct>;
-    async: (event: ContractEventArg<Ct>) => AsyncAction2<Ct>;
+    sync: (event: ContractEventArgOf<Ct>) => SyncAction2<Ct>;
+    async: (event: ContractEventArgOf<Ct>) => AsyncAction2<Ct>;
   };
 
   /** Forcibly sends an event. */
   forceSend: {
-    sync: (event: ContractEventArg<Ct>) => SyncAction2<Ct>;
-    async: (event: ContractEventArg<Ct>) => AsyncAction2<Ct>;
+    sync: (event: ContractEventArgOf<Ct>) => SyncAction2<Ct>;
+    async: (event: ContractEventArgOf<Ct>) => AsyncAction2<Ct>;
   };
 
   /** Pauses an activity. */

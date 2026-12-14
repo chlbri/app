@@ -1,7 +1,7 @@
 import type {
   Contract,
-  ContractEventType,
-  ContractEvents,
+  ContractEventTypeOf,
+  ContractEventsOf,
   EventStrings,
   RecordS,
   SimpleCommonState,
@@ -326,8 +326,8 @@ type _SimpleFnMapReduced = Partial<Record<string, SimpleFnReducedP>> &
  * @template `Ex` - Event types to exclude.
  */
 type _FnMapReduced<Ct extends Contract, R = any, Ex extends string = never> = {
-  [key in Exclude<ContractEventType<Ct>, Ex>]?: (
-    state: StatePOf<Ct, Extract<ContractEvents<Ct>, { type: key }>>,
+  [key in Exclude<ContractEventTypeOf<Ct>, Ex>]?: (
+    state: StatePOf<Ct, Extract<ContractEventsOf<Ct>, { type: key }>>,
   ) => R;
 } & Partial<Record<EventStrings | 'else', FnReduced<Ct, R>>>;
 

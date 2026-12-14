@@ -1,7 +1,7 @@
 import {
   AsyncAction2,
   Contract,
-  ContractContext,
+  ContractContextOf,
   FnMap,
   SyncAction2,
 } from '@bemedev/app-contract';
@@ -63,7 +63,7 @@ export type AsyncOptions<C extends Contract = Contract> = {
  */
 export type SyncAssign<
   Ct extends Contract = Contract,
-  D = DecomposeC<ContractContext<Ct>>,
+  D = DecomposeC<ContractContextOf<Ct>>,
 > = {
   <
     const K extends SingleOrArrayL2<keyof D>,
@@ -73,7 +73,7 @@ export type SyncAssign<
     fn: FnMap<Ct, NoInfer<F>>,
   ): SyncAction2<Ct>;
 
-  (fn: FnMap<Ct, ContractContext<Ct>>): SyncAction2<Ct>;
+  (fn: FnMap<Ct, ContractContextOf<Ct>>): SyncAction2<Ct>;
 };
 
 /**
@@ -99,7 +99,7 @@ type AsyncArgs<F, Ct extends Contract = Contract> = unknown extends F
 /** Asynchronous `assign` overloads. */
 export type AsyncAssign<
   Ct extends Contract = Contract,
-  D = DecomposeC<ContractContext<Ct>>,
+  D = DecomposeC<ContractContextOf<Ct>>,
 > = {
   <
     const K extends SingleOrArrayL2<keyof D>,
@@ -110,7 +110,7 @@ export type AsyncAssign<
     ...args: AsyncArgs<F, Ct>
   ): AsyncAction2<Ct>;
 
-  <F extends ContractContext<Ct> | Promise<ContractContext<Ct>>>(
+  <F extends ContractContextOf<Ct> | Promise<ContractContextOf<Ct>>>(
     fn: FnMap<Ct, F>,
     ...args: AsyncArgs<F, Ct>
   ): AsyncAction2<Ct>;

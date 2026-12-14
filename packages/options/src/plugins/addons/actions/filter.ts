@@ -1,8 +1,8 @@
 import type {
   Contract,
-  ContractContext,
-  ContractEventType,
-  ContractEvents,
+  ContractContextOf,
+  ContractEventTypeOf,
+  ContractEventsOf,
   EventStrings,
   StateExtended,
   StatePextendedOf,
@@ -25,10 +25,10 @@ import type { DecomposeC } from '../types';
  * @template `Ex` - Event types to exclude.
  */
 type _FnMapFilterArray<Ct extends Contract, Item, Ex extends string> = {
-  [key in Exclude<ContractEventType<Ct>, EventStrings | Ex>]?: (
+  [key in Exclude<ContractEventTypeOf<Ct>, EventStrings | Ex>]?: (
     item: Item,
     index: number,
-    state: StatePextendedOf<Ct, Extract<ContractEvents<Ct>, { type: key }>>,
+    state: StatePextendedOf<Ct, Extract<ContractEventsOf<Ct>, { type: key }>>,
   ) => boolean;
 } & Partial<
   Record<
@@ -60,9 +60,9 @@ export type FnMapFilterArray<
  * @template `Ex` - Event types to exclude.
  */
 type _FnMapFilterObject<Ct extends Contract, Item, Ex extends string> = {
-  [key in Exclude<ContractEventType<Ct>, EventStrings | Ex>]?: (
+  [key in Exclude<ContractEventTypeOf<Ct>, EventStrings | Ex>]?: (
     item: Item,
-    state: StatePextendedOf<Ct, Extract<ContractEvents<Ct>, { type: key }>>,
+    state: StatePextendedOf<Ct, Extract<ContractEventsOf<Ct>, { type: key }>>,
   ) => boolean;
 } & Partial<
   Record<EventStrings | 'else', (item: Item, state: StateExtended<Ct>) => boolean>
@@ -92,9 +92,9 @@ export type FnMapFilterObject<
  * @returns Action of type `A` filtering the supplied context key.
  */
 export type CommonFilterAction_F<Ct extends Contract = Contract, A = any> = <
-  D = 0 extends 1 & ContractContext<Ct>
+  D = 0 extends 1 & ContractContextOf<Ct>
     ? Record<string, any>
-    : SubType<DecomposeC<ContractContext<Ct>>, TrueObject | any[] | undefined>,
+    : SubType<DecomposeC<ContractContextOf<Ct>>, TrueObject | any[] | undefined>,
   K extends keyof D & string = keyof D & string,
 >(
   key: K,

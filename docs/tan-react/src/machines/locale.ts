@@ -1,6 +1,6 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
-import type { ContractEventKeys } from '@bemedev/app/contract';
+import type { ContractEventKeysOf } from '@bemedev/app/contract';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
 
 export const LOCALES = ['en', 'fr-FR', 'es-ES'] as const;
@@ -61,4 +61,4 @@ export const localeMachine = createMachine(
 }));
 
 export type LocaleService = SyncInterpreterFrom<typeof localeMachine>;
-export type LocaleEvent = ContractEventKeys<(typeof localeMachine)['contract']>;
+export type LocaleEvent = ContractEventKeysOf<(typeof localeMachine)['contract']>;

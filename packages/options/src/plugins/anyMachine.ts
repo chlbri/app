@@ -1,14 +1,14 @@
 import type {
   Contract,
-  ContractActorsMap,
-  ContractConfig,
-  ContractContext,
-  ContractEvents,
-  ContractEventsMap,
-  ContractOptions,
-  ContractPContext,
-  ContractPaths,
-  ContractTags,
+  ContractActorsMapOf,
+  ContractConfigOf,
+  ContractContextOf,
+  ContractEventsOf,
+  ContractEventsMapOf,
+  ContractOptionsOf,
+  ContractPContextOf,
+  ContractPathsOf,
+  ContractTagsOf,
 } from '@bemedev/app-contract';
 import type { Fn, StateValue } from '@bemedev/app-contract/bemedev';
 
@@ -36,12 +36,12 @@ export type AnyMachine<Ct extends Contract = Contract> = {
   /**
    * Machine options object.
    */
-  options: ContractOptions<Ct>;
+  options: ContractOptionsOf<Ct>;
 
   /**
    * Machine configuration object.
    */
-  config: ContractConfig<Ct>;
+  config: ContractConfigOf<Ct>;
 
   /**
    * Classification type of the machine ('sync' or 'async').
@@ -56,22 +56,22 @@ export type AnyMachine<Ct extends Contract = Contract> = {
   /**
    * Machine context object.
    */
-  context: ContractContext<Ct>;
+  context: ContractContextOf<Ct>;
 
   /**
    * Machine private context object.
    */
-  pContext: ContractPContext<Ct>;
+  pContext: ContractPContextOf<Ct>;
 
   /**
    * Map of machine events.
    */
-  eventsMap: ContractEventsMap<Ct>;
+  eventsMap: ContractEventsMapOf<Ct>;
 
   /**
    * Map of machine actor configurations.
    */
-  actorsMap: ContractActorsMap<Ct>;
+  actorsMap: ContractActorsMapOf<Ct>;
 
   /**
    * Internal contract type marker.
@@ -81,7 +81,7 @@ export type AnyMachine<Ct extends Contract = Contract> = {
   /**
    * Internal event object type marker.
    */
-  __events: ContractEvents<Ct>;
+  __events: ContractEventsOf<Ct>;
 
   /**
    * Internal state object type marker.
@@ -121,17 +121,17 @@ export type AnyMachine<Ct extends Contract = Contract> = {
   /**
    * Internal state path string type marker.
    */
-  __allPaths: ContractPaths<Ct>;
+  __allPaths: ContractPathsOf<Ct>;
 
   /**
    * Internal state tag string type marker.
    */
-  __tag: ContractTags<Ct>;
+  __tag: ContractTagsOf<Ct>;
 
   /**
    * Array of state tag strings defined on the machine.
    */
-  tags: ContractTags<Ct>[];
+  tags: ContractTagsOf<Ct>[];
 
   /**
    * Registered child actors map.

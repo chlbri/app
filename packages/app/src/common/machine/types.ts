@@ -1,10 +1,10 @@
 import type {
   CommonConfig3,
   Contract,
-  ContractConfig,
-  ContractContext,
-  ContractOptions,
-  ContractPContext,
+  ContractConfigOf,
+  ContractContextOf,
+  ContractOptionsOf,
+  ContractPContextOf,
   FnR,
   MaybePromise,
 } from '@bemedev/app-contract';
@@ -147,14 +147,14 @@ export type CommonAddOptions_F<Mo extends AnyMachineOptions = AnyMachineOptions>
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
 export type CommonElements<Ct extends Contract = Contract> = {
-  config: ContractConfig<Ct>;
-  pContext: ContractPContext<Ct>;
-  context: ContractContext<Ct>;
-  actions?: ContractOptions<Ct>['actions'];
-  guards?: ContractOptions<Ct>['guards'];
-  delays?: ContractOptions<Ct>['delays'];
-  actors?: ContractOptions<Ct>['actors'];
-  plugins?: ContractOptions<Ct>['plugins'];
+  config: ContractConfigOf<Ct>;
+  pContext: ContractPContextOf<Ct>;
+  context: ContractContextOf<Ct>;
+  actions?: ContractOptionsOf<Ct>['actions'];
+  guards?: ContractOptionsOf<Ct>['guards'];
+  delays?: ContractOptionsOf<Ct>['delays'];
+  actors?: ContractOptionsOf<Ct>['actors'];
+  plugins?: ContractOptionsOf<Ct>['plugins'];
 };
 
 /**

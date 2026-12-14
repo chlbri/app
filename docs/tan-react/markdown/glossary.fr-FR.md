@@ -151,7 +151,7 @@ provideOptions(({ assign }) => ({
 Partie des **types** de la machine : un schéma décrivant les événements et les
 payloads de chaque acteur, afin que les émetteurs et les enfants soient entièrement
 typés. Déclaré sous `types.actorsMap` et lisible sous la forme
-`ContractActorsMap<typeof contract>`.
+`ContractActorsMapOf<typeof contract>`.
 
 ---
 
@@ -243,7 +243,7 @@ exclusivement via les actions `assign`.
 interpret(machine, { context: { count: 0, logs: [] } });
 ```
 
-Accessible via `ContractContext<typeof contract>`.
+Accessible via `ContractContextOf<typeof contract>`.
 
 ### `contract`
 
@@ -256,7 +256,7 @@ partagé avec des couches API et des consommateurs qui n'ont besoin que des type
 ```typescript
 const contract = createContract(config, types);
 const machine = createMachine(contract);
-type Events = ContractEvents<typeof contract>;
+type Events = ContractEventsOf<typeof contract>;
 ```
 
 Également disponible en version nommée : `createContract('auth', config, types)` — le
@@ -379,7 +379,7 @@ traitant d'abord les candidats associés à des gardes.
 Partie des **types** de la machine : un schéma associant chaque nom d'événement à son
 type de payload — `'never'` (aucun payload accepté), `'undefined'`, `'string'`, des
 schémas d'objet, … Il pilote à la fois la signature de `send` et l'union des
-événements (`ContractEvents`).
+événements (`ContractEventsOf`).
 
 ---
 
@@ -495,7 +495,7 @@ générateur.
 
 Le **contexte privé** : l'état qui remonte des enfants vers leur parent. Déclaré avec
 `types.pContext` ; les enfants projettent leur contexte public dedans via leur
-mapping `contexts`. Accessible via `ContractPContext<typeof contract>`.
+mapping `contexts`. Accessible via `ContractPContextOf<typeof contract>`.
 
 ### `Pausable<T>`
 
@@ -506,7 +506,7 @@ mettre en pause et reprendre. Voir `emitter`.
 
 Tous les chemins d'état déclarés par une config, sous forme d'union de chaînes — par
 exemple `'/' | '/idle' | '/authenticated/loading'`. Accessible via
-`ContractPaths<typeof contract>` / `StatePaths<T>`.
+`ContractPathsOf<typeof contract>` / `StatePaths<T>`.
 
 ### `provideOptions` / `addOptions`
 
@@ -565,7 +565,7 @@ Un nœud de l'arbre `states` de la config. Un nœud d'état peut déclarer : des
 imbriqués et `initial`, des transitions `on`/`after`/`always`, des actions
 `entry`/`exit`, des `activities`, des `actors` et des `tags`.
 
-### `StatePaths` / `ContractPaths`
+### `StatePaths` / `ContractPathsOf`
 
 Helpers de types qui résolvent l'union de tous les chemins d'état d'une config ou
 d'un contrat.

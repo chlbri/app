@@ -1,4 +1,8 @@
-import type { Contract, ContractOptions, NodeConfig2 } from '@bemedev/app-contract';
+import type {
+  Contract,
+  ContractOptionsOf,
+  NodeConfig2,
+} from '@bemedev/app-contract';
 import { _any, identify, toArray } from '@bemedev/app-contract/bemedev';
 
 import { toAction } from '#actions';
@@ -25,7 +29,7 @@ import { stateType } from './stateType';
  */
 export type ResolveNode_F = <Ct extends Contract = Contract>(
   config: NodeConfig2,
-  options?: ContractOptions<Ct>,
+  options?: ContractOptionsOf<Ct>,
   ...events: string[]
 ) => Node<Ct>;
 

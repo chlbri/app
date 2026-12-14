@@ -1,4 +1,10 @@
-import type { AsyncPredicateS3, SyncPredicateS3 } from '@bemedev/app-contract';
+import type {
+  FnMap,
+  FnR,
+  MaybePromise,
+  RecordS,
+  SyncPredicateS3,
+} from '@bemedev/app-contract';
 import type { Contract } from '@bemedev/app-options';
 import { expandFn, isDefined } from '@bemedev/app-options/bemedev';
 import { isString } from '@bemedev/app-options/internal';
@@ -46,7 +52,7 @@ export type _ToPredicateF = <Ct extends Contract = Contract>(
  */
 export type _ToPredicateAsyncF = <Ct extends Contract = Contract>(
   guard: GuardConfig,
-  guards: PredicateMap<Ct> | undefined,
+  guards: RecordS<boolean | FnMap<Ct, MaybePromise<boolean>>> | undefined,
   ...events: string[]
 ) => {
   func?: AsyncGuardDefUnion<[StateExtended<Ct>]> | undefined;
@@ -90,9 +96,9 @@ export type ToPredicate_F = <Ct extends Contract = Contract>(
  */
 export type ToPredicateAsync_F = <Ct extends Contract = Contract>(
   guard: GuardConfig,
-  guards: PredicateMap<Ct> | undefined,
+  guards: RecordS<boolean | FnMap<Ct, MaybePromise<boolean>>> | undefined,
   ...events: string[]
-) => { predicate?: AsyncPredicateS3<Ct> | undefined; errors: string[] };
+) => { predicate?: FnR<Ct, Promise<boolean>> | undefined; errors: string[] };
 
 /**
  * Combined type for sync and async guard predicate converters.

@@ -1,4 +1,4 @@
-import type { Contract, ContractContext } from '@bemedev/app-contract';
+import type { Contract, ContractContextOf } from '@bemedev/app-contract';
 import type { SubTypeLow } from '@bemedev/app-contract/bemedev';
 
 import type { DecomposeC } from '../types';
@@ -15,9 +15,9 @@ export * from './filter';
  * @returns Action of type `A` erasing the supplied context keys.
  */
 export type CommonEraseAction_F<Ct extends Contract = Contract, A = any> = <
-  D = 0 extends 1 & ContractContext<Ct>
+  D = 0 extends 1 & ContractContextOf<Ct>
     ? Record<string, any>
-    : SubTypeLow<DecomposeC<ContractContext<Ct>>, undefined>,
+    : SubTypeLow<DecomposeC<ContractContextOf<Ct>>, undefined>,
   K extends keyof D & string = keyof D & string,
 >(
   ...keys: K[]

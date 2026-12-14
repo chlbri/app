@@ -1,8 +1,9 @@
 import type { Equals, Fn } from '@bemedev/app-contract/bemedev';
 import type {
+  _ActionResult,
   Contract,
-  ContractContext,
-  ContractPContext,
+  ContractContextOf,
+  ContractPContextOf,
 } from '@bemedev/app-options';
 import type { Primitive } from '@bemedev/app-options/bemedev';
 import type { Decompose } from '@bemedev/app-options/decompose';
@@ -17,7 +18,6 @@ import type { Interval3 } from '@bemedev/interval3';
 import type { IntervalParams } from '@bemedev/interval3/types';
 import type { FnMapR, OptionalDefinition, SimpleFnMapR } from '~types';
 
-import type { ActionResult } from '#actions';
 import type { DelayFunction3 } from '#delays';
 import type { Pausable } from '#emitters';
 import type { EventsMap } from '#events';
@@ -282,7 +282,7 @@ export type PerformDelay_F<Ct extends Contract = Contract> = (
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
 export type DirectMerge_F<Ct extends Contract = Contract> = Fn<
-  [result?: ActionResult<Ct>],
+  [result?: _ActionResult<Ct>],
   void
 >;
 
@@ -313,8 +313,8 @@ export type DiffNext = {
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
 export type Contexts<Ct extends Contract = Contract> = {
-  pContext?: ContractPContext<Ct>;
-  context?: ContractContext<Ct>;
+  pContext?: ContractPContextOf<Ct>;
+  context?: ContractContextOf<Ct>;
 };
 
 /**

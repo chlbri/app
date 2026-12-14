@@ -1,7 +1,7 @@
 import type {
   AnyMachineOptions,
   Contract,
-  ContractOptions,
+  ContractOptionsOf,
 } from '@bemedev/app-contract';
 import type { MergeOptions } from '@bemedev/app-options/plugins';
 import type { AsyncAddons } from '@bemedev/app-options/plugins/addons';
@@ -24,6 +24,6 @@ export type { AsyncAddons };
 export type AsyncProvideOptions_F<
   Ct extends Contract = Contract,
   L extends AnyMachineOptions = AnyMachineOptions,
-> = <const T extends ContractOptions<Ct>>(
+> = <const T extends ContractOptionsOf<Ct>>(
   option: OptionsHelper_F<Ct, T, L>,
 ) => AsyncMachine<Ct, MergeOptions<L, T>>;

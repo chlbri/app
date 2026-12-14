@@ -67,8 +67,8 @@ const contract = createContract(config, types);
 const machine = createMachine(contract);
 const service = interpret(machine);
 
-type Events = ContractEvents<typeof contract>;
-type Options = ContractOptions<typeof contract>;
+type Events = ContractEventsOf<typeof contract>;
+type Options = ContractOptionsOf<typeof contract>;
 ```
 
 The second class parameter, `L`, is intentionally **outside** the contract: it only

@@ -171,14 +171,14 @@ ici :
 
 Depuis le schéma `eventsMap` : `type({ LOGIN: 'undefined', TOGGLE: 'string' })`.
 `'never'` signifie que l’événement n’accepte aucun payload. Le même schéma produit la
-signature de `send`, l’union des événements (`ContractEvents`) et les arguments des
+signature de `send`, l’union des événements (`ContractEventsOf`) et les arguments des
 callbacks d’action.
 
 ### Comment le contexte est-il typé ?
 
 Via le schéma `context` dans `types` — primitives, objets imbriqués et `array(...)`.
 La valeur initiale est fournie au moment de l’`interpret` et TypeScript la vérifie
-par rapport au `ContractContext` dérivé.
+par rapport au `ContractContextOf` dérivé.
 
 ### Qu’est-ce que l’interface `Register` ?
 

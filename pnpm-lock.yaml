@@ -373,8 +373,8 @@ catalogs:
       specifier: ^7.1.0
       version: 7.1.0
     prettier:
-      specifier: ^3.10.2
-      version: 3.10.2
+      specifier: ^3.10.3
+      version: 3.10.3
     pretty-quick:
       specifier: ^4.2.2
       version: 4.2.2
@@ -498,7 +498,7 @@ importers:
         version: 7.1.0
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -1263,7 +1263,7 @@ importers:
         version: 7.1.0
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -1333,7 +1333,7 @@ importers:
         version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -1376,7 +1376,7 @@ importers:
         version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -1416,7 +1416,7 @@ importers:
         version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -1461,7 +1461,7 @@ importers:
         version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -1513,7 +1513,7 @@ importers:
         version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/ui@5.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -1604,10 +1604,10 @@ importers:
         version: 7.1.0
       prettier:
         specifier: 'catalog:'
-        version: 3.10.2
+        version: 3.10.3
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -1689,10 +1689,10 @@ importers:
         version: 7.1.0
       prettier:
         specifier: 'catalog:'
-        version: 3.10.2
+        version: 3.10.3
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       size-limit:
         specifier: 'catalog:'
         version: 14.3.0
@@ -1731,7 +1731,7 @@ importers:
         version: 9.1.7
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -1786,7 +1786,7 @@ importers:
         version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -1847,7 +1847,7 @@ importers:
         version: 5.1.2(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)
       pretty-quick:
         specifier: 'catalog:'
-        version: 4.2.2(prettier@3.10.2)
+        version: 4.2.2(prettier@3.10.3)
       rimraf:
         specifier: 'catalog:'
         version: 6.1.5
@@ -6006,8 +6006,8 @@ packages:
       encoding:
         optional: true
 
-  node-forge@1.4.4:
-    resolution: {integrity: sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==}
+  node-forge@1.4.5:
+    resolution: {integrity: sha512-z5BfO63F15VDXH2JaidFCClCyILPNIKoy1IewBTLXecAmQGNsSGbepQR+jOpam3QXvs94vj1VP6j6i4QtOojmA==}
     engines: {node: '>= 6.13.0'}
 
   node-gyp-build@4.8.4:
@@ -6170,8 +6170,8 @@ packages:
     resolution: {integrity: sha512-Ie3c3F+7WJOUCr0r8V8uEunY5Sj4PGFDoBZvFw7JmHJs/+H5GZK+GsIM8tHMcZy7c27Zj+U1NOcVzqlC7tBJpg==}
     engines: {node: 18 || 20 || >=22}
 
-  path-scurry@4.1.1:
-    resolution: {integrity: sha512-OUNyapo6VSWqXnt5z4+jhcd6/f8wYPXsxSPPkZXCI6fNHj+2AQk4wmc1KzDMVTKdSMNFjUbTOQGam3WNMIQ+LQ==}
+  path-scurry@4.1.2:
+    resolution: {integrity: sha512-oq4e9nNEdqaaFQVKfx2agcXj8kQbUq0R3dHXYuI5vOUfDKgCamsNKqvpeEaCTJa2MkYSvsfH9s2RH0CSIzoBug==}
     engines: {node: 20 || >=22}
 
   path-to-regexp@6.3.0:
@@ -6231,8 +6231,8 @@ packages:
     resolution: {integrity: sha512-C+y9x90UElAddDZmV4qOx9W53B61PO7cIqWz2dQsWlwswuq4mr8NEwytdGKboYbQlGZ3awrkTeNvcZiZNHnQ8A==}
     engines: {node: '>=20'}
 
-  prettier@3.10.2:
-    resolution: {integrity: sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ==}
+  prettier@3.10.3:
+    resolution: {integrity: sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==}
     engines: {node: '>=14'}
     hasBin: true
 
@@ -8958,7 +8958,7 @@ snapshots:
       '@tanstack/virtual-file-routes': 1.162.0
       jiti: 2.7.0
       magic-string: 0.30.21
-      prettier: 3.10.2
+      prettier: 3.10.3
       zod: 4.6.7
     transitivePeerDependencies:
       - supports-color
@@ -9433,7 +9433,7 @@ snapshots:
       http-shutdown: 1.2.2
       jiti: 1.21.7
       mlly: 1.8.2
-      node-forge: 1.4.4
+      node-forge: 1.4.5
       pathe: 1.1.2
       std-env: 3.10.0
       ufo: 1.6.4
@@ -10464,7 +10464,7 @@ snapshots:
   glob@15.0.3:
     dependencies:
       minimatch: 11.0.13
-      path-scurry: 4.1.1
+      path-scurry: 4.1.2
 
   globals@17.15.0: {}
 
@@ -10918,7 +10918,7 @@ snapshots:
       h3: 1.15.11
       http-shutdown: 1.2.2
       jiti: 2.7.0
-      node-forge: 1.4.4
+      node-forge: 1.4.5
       pathe: 2.0.3
       std-env: 4.3.0
       tinyclip: 0.1.15
@@ -11498,7 +11498,7 @@ snapshots:
     dependencies:
       whatwg-url: 5.0.0
 
-  node-forge@1.4.4: {}
+  node-forge@1.4.5: {}
 
   node-gyp-build@4.8.4: {}
 
@@ -11712,7 +11712,7 @@ snapshots:
       lru-cache: 11.6.0
       minipass: 7.1.3
 
-  path-scurry@4.1.1: {}
+  path-scurry@4.1.2: {}
 
   path-to-regexp@6.3.0: {}
 
@@ -11763,7 +11763,7 @@ snapshots:
 
   powershell-utils@0.2.1: {}
 
-  prettier@3.10.2: {}
+  prettier@3.10.3: {}
 
   pretty-bytes@7.2.0: {}
 
@@ -11773,14 +11773,14 @@ snapshots:
       ansi-styles: 5.2.0
       react-is: 17.0.2
 
-  pretty-quick@4.2.2(prettier@3.10.2):
+  pretty-quick@4.2.2(prettier@3.10.3):
     dependencies:
       '@pkgr/core': 0.2.10
       ignore: 7.0.17
       mri: 1.2.0
       picocolors: 1.1.1
       picomatch: 4.0.7
-      prettier: 3.10.2
+      prettier: 3.10.3
       tinyexec: 0.3.2
       tslib: 2.9.1
 

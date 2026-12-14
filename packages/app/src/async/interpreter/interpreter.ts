@@ -1,3 +1,4 @@
+import type { _ActionResult, ContractEventsOf } from '@bemedev/app-contract';
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
 import type {
   AnyMachineOptions,
@@ -9,8 +10,8 @@ import type {
   EventObject,
   ExtendedActionsParams,
   FinallyConfig,
+  PredicateS3,
 } from '@bemedev/app-contract/internal';
-import type { ContractEvents } from '@bemedev/app-contract/types';
 import type { Contract } from '@bemedev/app-options';
 import { byKey2, merge2 } from '@bemedev/app-options/internal';
 import type { AnyMachine } from '@bemedev/app-options/plugins';
@@ -58,7 +59,6 @@ import type {
   AsyncPerformActionLater_F,
   AsyncPerformAfter_F,
   AsyncPerformAlway_F,
-  AsyncPerformPredicate_F,
   AsyncPerformTransition_F,
   AsyncPerformTransitions_F,
   AsyncProvideMachineOptions_F,
@@ -193,7 +193,7 @@ export class AsyncInterpreter<
    */
   protected __performForceSendAction = async (
     from: string | false,
-    forceSend?: EventArgObject<ContractEvents<Ct>>,
+    forceSend?: EventArgObject<ContractEventsOf<Ct>>,
   ) => {
     if (!forceSend) return;
     const values = Object.values(this.machine.flat);
@@ -249,7 +249,9 @@ export class AsyncInterpreter<
   protected __executeAction: AsyncPerformAction_F<Ct> = async (from, action) => {
     this.__setStatus('busy');
 
-    const { mergers, ...extendeds } = await this.__performAction(action);
+    const { mergers, ...extendeds } = (await this.__performAction(
+      action,
+    )) as _ActionResult<Ct>;
 
     if (from !== false && this.__cannotPerform(from)) return;
     if (mergers && mergers.length > 0) {
@@ -285,7 +287,7 @@ export class AsyncInterpreter<
    *
    * @returns The boolean result or a promise resolving to a boolean.
    */
-  private __performPredicate: AsyncPerformPredicate_F<Ct> = predicate => {
+  private __performPredicate = (predicate: PredicateS3<Ct>) => {
     this._iterate();
     return predicate(this.__cloneState);
   };
@@ -297,7 +299,7 @@ export class AsyncInterpreter<
    *
    * @returns The boolean result or a promise resolving to a boolean.
    */
-  private __executePredicate: AsyncPerformPredicate_F<Ct> = async predicate => {
+  private __executePredicate = async (predicate: PredicateS3<Ct>) => {
     this.__setStatus('busy');
     const out = await this.__performPredicate(predicate);
     this.__setStatus('working');
@@ -334,7 +336,7 @@ export class AsyncInterpreter<
 
     const predicates = guards.map(this.toPredicateFn).filter(isDefined);
     for (const predicate of predicates) {
-      const out = await this.__executePredicate(predicate);
+      const out = await this.__executePredicate(predicate as any);
       if (!out) return false;
     }
 
@@ -884,7 +886,7 @@ export class AsyncInterpreter<
    *
    * @returns A promise resolving when event processing and state updates complete.
    */
-  protected __send = async (_event: EventArgObject<ContractEvents<Ct>>) => {
+  protected __send = async (_event: EventArgObject<ContractEventsOf<Ct>>) => {
     const event = transformEventArg(_event);
     const next = await this.__presend(event as any);
 

@@ -54,25 +54,25 @@ returned object.
 
 ```typescript
 import type {
-  ContractContext,
-  ContractEventArg,
-  ContractEvents,
-  ContractOptions,
-  ContractPaths,
-  ContractPContext,
+  ContractContextOf,
+  ContractEventArgOf,
+  ContractEventsOf,
+  ContractOptionsOf,
+  ContractPathsOf,
+  ContractPContextOf,
 } from '@bemedev/app-contract';
 
 import { authContract } from './auth.contract';
 
-type Paths = ContractPaths<typeof authContract>;
+type Paths = ContractPathsOf<typeof authContract>;
 // '/' | '/idle' | '/authenticated' | '/authenticated/loading'
 
-type Context = ContractContext<typeof authContract>; // { count: number }
-type PrivateContext = ContractPContext<typeof authContract>; // { token: string }
+type Context = ContractContextOf<typeof authContract>; // { count: number }
+type PrivateContext = ContractPContextOf<typeof authContract>; // { token: string }
 
-type Events = ContractEvents<typeof authContract>;
-type EventArg = ContractEventArg<typeof authContract>;
-type Options = ContractOptions<typeof authContract>; // MachineOptions
+type Events = ContractEventsOf<typeof authContract>;
+type EventArg = ContractEventArgOf<typeof authContract>;
+type Options = ContractOptionsOf<typeof authContract>; // MachineOptions
 ```
 
 The returned object is frozen and has the shape
@@ -193,8 +193,8 @@ regenerate types on change.
 | `DescriptionProps`          | Type | Typed description hierarchy attached to a contract.               |
 | `Helper`                    | Type | Description hierarchy for one token category.                     |
 | `mergeDescriptions`         | Fn   | Merges a description hierarchy into another.                      |
-| `ContractDescriptions`      | Type | Description hierarchy of a contract.                              |
-| `ContractEventKeys`         | Type | Union of event names declared by a contract.                      |
+| `ContractDescriptionsOf`    | Type | Description hierarchy of a contract.                              |
+| `ContractEventKeysOf`       | Type | Union of event names declared by a contract.                      |
 | `ContractTypes`             | Type | Inferred typing surface shape.                                    |
 | `MachineOptions`            | Type | Union of async and sync machine options.                          |
 | `AnyMachineOptions`         | Type | Base shape satisfied by every machine options surface.            |
@@ -203,19 +203,19 @@ regenerate types on change.
 | `SyncMachineOptions2`       | Type | Registered sync machine options.                                  |
 | `AsyncSimpleMachineOptions` | Type | Loose async machine options.                                      |
 | `SyncSimpleMachineOptions`  | Type | Loose sync machine options.                                       |
-| `ContractConfig`            | Type | Machine JSON config.                                              |
+| `ContractConfigOf`          | Type | Machine JSON config.                                              |
 | `ContractTypesOf`           | Type | Inferred types.                                                   |
-| `ContractOptions`           | Type | Machine options surface.                                          |
-| `ContractEvents`            | Type | Union of typed event objects.                                     |
-| `ContractEventType`         | Type | Union of event names.                                             |
-| `ContractEventArg`          | Type | Accepted arguments when sending an event.                         |
-| `ContractEventsMap`         | Type | Raw events map.                                                   |
-| `ContractActorsMap`         | Type | Raw actors map.                                                   |
-| `ContractContext`           | Type | Public context.                                                   |
-| `ContractPContext`          | Type | Private context.                                                  |
-| `ContractTags`              | Type | Union of tags declared by the contract.                           |
-| `ContractPaths`             | Type | Union of state paths.                                             |
-| `ContractSync`              | Type | Sync execution flag.                                              |
+| `ContractOptionsOf`         | Type | Machine options surface.                                          |
+| `ContractEventsOf`          | Type | Union of typed event objects.                                     |
+| `ContractEventTypeOf`       | Type | Union of event names.                                             |
+| `ContractEventArgOf`        | Type | Accepted arguments when sending an event.                         |
+| `ContractEventsMapOf`       | Type | Raw events map.                                                   |
+| `ContractActorsMapOf`       | Type | Raw actors map.                                                   |
+| `ContractContextOf`         | Type | Public context.                                                   |
+| `ContractPContextOf`        | Type | Private context.                                                  |
+| `ContractTagsOf`            | Type | Union of tags declared by the contract.                           |
+| `ContractPathsOf`           | Type | Union of state paths.                                             |
+| `ContractSyncOf`            | Type | Sync execution flag.                                              |
 | `SimpleCommonState`         | Type | Contract-agnostic common state fields.                            |
 | `SimpleState`               | Type | Contract-agnostic state carrying the current event.               |
 | `ExtendedRecord`            | Type | Record accepting registered keys plus arbitrary string keys.      |

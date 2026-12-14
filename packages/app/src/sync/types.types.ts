@@ -15,7 +15,7 @@ import type { SyncAction } from '#actions';
 import type { ActorConfig } from '#actor';
 import type { NoExtraKeysTargetDef } from '#common/machine';
 import type { AsyncEmitterFunction } from '#emitters';
-import type { AsyncPredicate } from '#guards';
+import type { Predicate } from '#guards';
 
 /**
  * Transitions configuration container for synchronous state machines.
@@ -81,12 +81,12 @@ export type SyncConfig<
  * @template | {@linkcode PrimitiveObject} `Tc` - Internal context type.
  * @template `T` - State path string type.
  *
- * @see -- type {@linkcode SyncAction}, -- type {@linkcode AsyncPredicate}
+ * @see -- type {@linkcode SyncAction}, -- type {@linkcode Predicate}
  */
 export type SyncTransition<Ct extends Contract = Contract> = {
   readonly target?: string;
   readonly actions: SyncAction<Ct>[];
-  readonly guards: AsyncPredicate<Ct>[];
+  readonly guards: Predicate<Ct>[];
 };
 
 /**

@@ -1,4 +1,4 @@
-import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
+import type { Contract, ContractEventTypeOf, State } from '@bemedev/app-contract';
 import { expandFn, identity } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
 import { deepEqual } from '@bemedev/app/utils';
@@ -24,11 +24,11 @@ import { useCallback } from 'react';
 export function useCan<const Ct extends Contract = Contract>(service: {
   subscribe: AddSubscriber_F<Ct>;
   state: State<Ct>;
-  canEvents: (...events: ContractEventType<Ct>[]) => boolean;
+  canEvents: (...events: ContractEventTypeOf<Ct>[]) => boolean;
 }) {
   const dispatch =
     (matcher: 'some' | 'every') =>
-    (...events: ContractEventType<Ct>[]) => {
+    (...events: ContractEventTypeOf<Ct>[]) => {
       const selector = () => events[matcher](event => service.canEvents(event));
       return useSync(
         listener => {

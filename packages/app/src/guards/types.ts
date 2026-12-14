@@ -1,11 +1,11 @@
 import type {
-  AsyncPredicateS,
   Contract,
   GuardAnd,
   GuardConfig,
   GuardOr,
+  PredicateS,
+  PredicateS2,
   RecordS,
-  SyncPredicateS2,
 } from '@bemedev/app-contract';
 import type { DefinedValue } from '@bemedev/app-options/plugins/addons';
 import type { ReduceArray } from '~types';
@@ -15,16 +15,13 @@ import type { FromActionConfig, NoExtraKeysAction } from '#actions';
 export type { DefinedValue };
 
 export type {
-  AsyncPredicateS,
-  AsyncPredicateS2,
-  AsyncPredicateS3,
   GuardAnd,
   GuardConfig,
   GuardOr,
   GuardUnion,
-  SyncPredicateS,
-  SyncPredicateS2,
-  SyncPredicateS3,
+  PredicateS,
+  PredicateS2,
+  PredicateS3,
 } from '@bemedev/app-contract';
 
 /**
@@ -94,69 +91,37 @@ export type FromGuard<T extends GuardConfig> = T extends string
  * @returns A union type that can be a single predicate function, a combination
  * of guards with AND logic, or a combination of guards with OR logic.
  *
- * @see {@linkcode AsyncPredicateS2}, {@linkcode AsyncPredicateAnd}, {@linkcode AsyncPredicateOr}
+ * @see {@linkcode AsyncPredicateS2}, {@linkcode PredicateAnd}, {@linkcode PredicateOr}
  */
-export type AsyncPredicate<Ct extends Contract = Contract> =
-  | AsyncPredicateS<Ct>
-  | AsyncPredicateAnd<Ct>
-  | AsyncPredicateOr<Ct>;
+export type Predicate<Ct extends Contract = Contract> =
+  | PredicateS2<Ct>
+  | PredicateAnd<Ct>
+  | PredicateOr<Ct>;
 
 /**
  * Async logical AND predicate wrapper.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
-export type AsyncPredicateAnd<Ct extends Contract = Contract> = {
-  and: AsyncPredicate<Ct>[];
-};
+export type PredicateAnd<Ct extends Contract = Contract> = { and: Predicate<Ct>[] };
 
 /**
  * Async logical OR predicate wrapper.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
-export type AsyncPredicateOr<Ct extends Contract = Contract> = {
-  or: AsyncPredicate<Ct>[];
-};
-
-/**
- * Sync logical AND predicate wrapper.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- */
-export type SyncPredicateAnd<Ct extends Contract = Contract> = {
-  and: SyncPredicate<Ct>[];
-};
-
-/**
- * Sync logical OR predicate wrapper.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- */
-export type SyncPredicateOr<Ct extends Contract = Contract> = {
-  or: SyncPredicate<Ct>[];
-};
-
-/**
- * Sync predicate union structure.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- */
-export type SyncPredicate<Ct extends Contract = Contract> =
-  | SyncPredicateS2<Ct>
-  | AsyncPredicateAnd<Ct>
-  | AsyncPredicateOr<Ct>;
+export type PredicateOr<Ct extends Contract = Contract> = { or: Predicate<Ct>[] };
 
 /**
  * Represents a map of guards, where each key is a string and each value is an
- * {@linkcode AsyncPredicate}.
+ * {@linkcode Predicate}.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  *
  * @see -- type {@linkcode RecordS}
  */
 export type PredicateMap<Ct extends Contract = Contract> = Partial<
-  RecordS<AsyncPredicateS<Ct>>
+  RecordS<PredicateS<Ct>>
 >;
 
 /**

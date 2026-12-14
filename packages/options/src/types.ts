@@ -10,8 +10,8 @@
 import type {
   AnyMachineOptions,
   Contract,
-  ContractOptions,
-  ContractSync,
+  ContractOptionsOf,
+  ContractSyncOf,
 } from '@bemedev/app-contract';
 
 import { Addons, AsyncAddons, SyncAddons } from './addons';
@@ -59,10 +59,10 @@ export type AsyncOptionsHelpers<C extends Contract> = AsyncAddons<C>;
  */
 export type OptionsHelper_F<
   C extends Contract,
-  O = ContractOptions<C>,
+  O = ContractOptionsOf<C>,
   L extends AnyMachineOptions = AnyMachineOptions,
 > =
-  ContractSync<C> extends true
+  ContractSyncOf<C> extends true
     ? (option: ResolveHelpers<C, 'sync'>, legacy: LegacyOptions<L>) => O
     : (option: ResolveHelpers<C, 'async'>, legacy: LegacyOptions<L>) => O;
 
@@ -81,7 +81,7 @@ export type OptionsHelper_F<
 export type CreateOptions2_F<
   C extends Contract,
   L extends AnyMachineOptions = AnyMachineOptions,
-> = <const O extends ContractOptions<C>>(helper: OptionsHelper_F<C, O, L>) => O;
+> = <const O extends ContractOptionsOf<C>>(helper: OptionsHelper_F<C, O, L>) => O;
 
 /**
  * Curried options callable.
@@ -97,13 +97,13 @@ export type CreateOptionsWith<
    *
    * @param helper - Options callback receiving the resolved helpers.
    */
-  <const O extends ContractOptions<C>>(helper: OptionsHelper_F<C, O, L>): O;
+  <const O extends ContractOptionsOf<C>>(helper: OptionsHelper_F<C, O, L>): O;
 
-  provideOptions: <const O extends ContractOptions<C>>(
+  provideOptions: <const O extends ContractOptionsOf<C>>(
     helper: OptionsHelper_F<C, O, L>,
   ) => CreateOptionsWith<C, MergeOptions<L, O>>;
 
-  provide: <const O extends ContractOptions<C>>(
+  provide: <const O extends ContractOptionsOf<C>>(
     helper: OptionsHelper_F<C, O, L>,
   ) => CreateOptionsWith<C, MergeOptions<L, O>>;
 };

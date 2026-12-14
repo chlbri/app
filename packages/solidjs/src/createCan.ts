@@ -1,4 +1,4 @@
-import { State, Contract, ContractEventType } from '@bemedev/app-contract';
+import { State, Contract, ContractEventTypeOf } from '@bemedev/app-contract';
 import { expandFn } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
 import { deepEqual } from '@bemedev/app/utils';
@@ -23,10 +23,10 @@ import { createSignal, onCleanup } from 'solid-js';
 export function createCan<const Ct extends Contract = Contract>(service: {
   subscribe: AddSubscriber_F<Ct>;
   state: State<Ct>;
-  canEvents: (...events: ContractEventType<Ct>[]) => boolean;
+  canEvents: (...events: ContractEventTypeOf<Ct>[]) => boolean;
 }) {
   const dispatch = (matcher: 'some' | 'every') => {
-    return (...events: ContractEventType<Ct>[]) => {
+    return (...events: ContractEventTypeOf<Ct>[]) => {
       const selector = () => {
         return events[matcher](event => service.canEvents(event));
       };

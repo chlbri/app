@@ -1,14 +1,14 @@
 import type {
   AnyMachineOptions,
   Contract,
-  ContractActorsMap,
-  ContractContext,
-  ContractEvents,
-  ContractEventsMap,
-  ContractOptions,
-  ContractPContext,
-  ContractPaths,
-  ContractTags,
+  ContractActorsMapOf,
+  ContractContextOf,
+  ContractEventsOf,
+  ContractEventsMapOf,
+  ContractOptionsOf,
+  ContractPContextOf,
+  ContractPathsOf,
+  ContractTagsOf,
   DescriptionProps,
   EmptyO,
 } from '@bemedev/app-contract';
@@ -106,7 +106,7 @@ export abstract class CommonMachine<
   /**
    * Protected event name list.
    */
-  protected readonly __eventsList: Extract<keyof ContractEventsMap<Ct>, string>[];
+  protected readonly __eventsList: Extract<keyof ContractEventsMapOf<Ct>, string>[];
 
   /**
    * List of event name strings getter.
@@ -159,7 +159,7 @@ export abstract class CommonMachine<
    * @returns The events map as a type.
    */
   get eventsMap() {
-    return _unknown<ContractEventsMap<Ct>>();
+    return _unknown<ContractEventsMapOf<Ct>>();
   }
 
   /**
@@ -168,7 +168,7 @@ export abstract class CommonMachine<
    * @returns The actors configuration map as a type.
    */
   get actorsMap() {
-    return _unknown<ContractActorsMap<Ct>>();
+    return _unknown<ContractActorsMapOf<Ct>>();
   }
 
   /**
@@ -181,7 +181,7 @@ export abstract class CommonMachine<
    * @returns The event object type.
    */
   get __events() {
-    return _unknown<ContractEvents<Ct>>();
+    return _unknown<ContractEventsOf<Ct>>();
   }
 
   /**
@@ -213,9 +213,9 @@ export abstract class CommonMachine<
    */
   get __actionParams() {
     return _unknown<{
-      pContext: ContractPContext<Ct>;
-      context: ContractContext<Ct>;
-      map: ContractEventsMap<Ct>;
+      pContext: ContractPContextOf<Ct>;
+      context: ContractContextOf<Ct>;
+      map: ContractEventsMapOf<Ct>;
     }>();
   }
 
@@ -378,28 +378,28 @@ export abstract class CommonMachine<
    * @returns The state tag string type.
    */
   get __tag() {
-    return _unknown<ContractTags<Ct>>();
+    return _unknown<ContractTagsOf<Ct>>();
   }
 
   /**
    * Private actions map store.
    */
-  private _actions?: ContractOptions<Ct>['actions'];
+  private _actions?: ContractOptionsOf<Ct>['actions'];
 
   /**
    * Private guards map store.
    */
-  private _guards?: ContractOptions<Ct>['guards'];
+  private _guards?: ContractOptionsOf<Ct>['guards'];
 
   /**
    * Private delays map store.
    */
-  private _delays?: ContractOptions<Ct>['delays'];
+  private _delays?: ContractOptionsOf<Ct>['delays'];
 
   /**
    * Private actors map store.
    */
-  private _actors?: ContractOptions<Ct>['actors'];
+  private _actors?: ContractOptionsOf<Ct>['actors'];
 
   /**
    * Private plugins record store.
@@ -409,17 +409,17 @@ export abstract class CommonMachine<
   /**
    * Context for this {@linkcode CommonMachine}.
    */
-  protected __context!: ContractContext<Ct>;
+  protected __context!: ContractContextOf<Ct>;
 
   /**
    * Private context for this {@linkcode CommonMachine}.
    */
-  protected __pContext!: ContractPContext<Ct>;
+  protected __pContext!: ContractPContextOf<Ct>;
 
   /**
    * Private tags array store.
    */
-  private _tags: ContractTags<Ct>[];
+  private _tags: ContractTagsOf<Ct>[];
 
   /**
    * Array of state tag strings defined on this machine.
@@ -561,7 +561,7 @@ export abstract class CommonMachine<
    * @returns All possible state paths as a type.
    */
   get __allPaths() {
-    return _unknown<ContractPaths<Ct>>();
+    return _unknown<ContractPathsOf<Ct>>();
   }
 
   /**
@@ -602,7 +602,7 @@ export abstract class CommonMachine<
    *
    * @returns The updated actions map.
    */
-  private _addActions = (actions?: ContractOptions<Ct>['actions']) =>
+  private _addActions = (actions?: ContractOptionsOf<Ct>['actions']) =>
     (this._actions = { ...this._actions, ...actions });
 
   /**
@@ -612,7 +612,7 @@ export abstract class CommonMachine<
    *
    * @returns The updated guards map.
    */
-  private _addGuards = (guards?: ContractOptions<Ct>['guards']) =>
+  private _addGuards = (guards?: ContractOptionsOf<Ct>['guards']) =>
     (this._guards = { ...this._guards, ...guards });
 
   /**
@@ -622,7 +622,7 @@ export abstract class CommonMachine<
    *
    * @returns The updated delays map.
    */
-  private _addDelays = (delays?: ContractOptions<Ct>['delays']) =>
+  private _addDelays = (delays?: ContractOptionsOf<Ct>['delays']) =>
     (this._delays = { ...this._delays, ...delays });
 
   /**
@@ -633,7 +633,7 @@ export abstract class CommonMachine<
    * @returns The updated actors store.
    */
   private _addChildren = (
-    children?: NotUndefined<ContractOptions<Ct>['actors']>['children'],
+    children?: NotUndefined<ContractOptionsOf<Ct>['actors']>['children'],
   ) =>
     (this._actors = {
       ...this._actors,
@@ -648,7 +648,7 @@ export abstract class CommonMachine<
    * @returns The updated actors store.
    */
   private _addEmitters = (
-    emitters?: NotUndefined<ContractOptions<Ct>['actors']>['emitters'],
+    emitters?: NotUndefined<ContractOptionsOf<Ct>['actors']>['emitters'],
   ) =>
     (this._actors = {
       ...this._actors,
@@ -662,7 +662,7 @@ export abstract class CommonMachine<
    *
    * @returns The updated plugins record.
    */
-  private _addPlugins = (plugins?: ContractOptions<Ct>['plugins']) =>
+  private _addPlugins = (plugins?: ContractOptionsOf<Ct>['plugins']) =>
     (this._plugins = { ...this._plugins, ...plugins });
 
   /**
@@ -779,7 +779,7 @@ export abstract class CommonMachine<
    *
    * @param pContext - Private context value.
    */
-  addPrivateContext = (pContext: ContractPContext<Ct>) => {
+  addPrivateContext = (pContext: ContractPContextOf<Ct>) => {
     this.__pContext = pContext;
   };
 
@@ -788,7 +788,7 @@ export abstract class CommonMachine<
    *
    * @param context - Internal context value.
    */
-  addContext = (context: ContractContext<Ct>) => {
+  addContext = (context: ContractContextOf<Ct>) => {
     this.__context = context;
   };
 
@@ -842,7 +842,7 @@ export abstract class CommonMachine<
     const actors = this._actors;
     const plugins = this._plugins;
 
-    const out = _unknown<ContractOptions<Ct>>({
+    const out = _unknown<ContractOptionsOf<Ct>>({
       guards,
       actions,
       delays,

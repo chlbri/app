@@ -1,4 +1,4 @@
-import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
+import type { Contract, ContractEventTypeOf, State } from '@bemedev/app-contract';
 import type { AddSubscriber_F } from '@bemedev/app/types';
 
 import { createCan } from './createCan';
@@ -25,7 +25,7 @@ import type { CreateStateOptions } from './types';
 export function createService<const Ct extends Contract = Contract>(service: {
   subscribe: AddSubscriber_F<Ct>;
   state: State<Ct>;
-  canEvents: (...events: ContractEventType<Ct>[]) => boolean;
+  canEvents: (...events: ContractEventTypeOf<Ct>[]) => boolean;
 }) {
   return {
     state: <T = State<Ct>>(options?: CreateStateOptions<Ct, T>) => {

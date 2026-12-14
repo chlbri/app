@@ -2,10 +2,10 @@ import type {
   ActivityConfig,
   AlwaysConfig,
   Contract,
-  ContractContext,
-  ContractEvents,
-  ContractPContext,
-  ContractTags,
+  ContractContextOf,
+  ContractEventsOf,
+  ContractPContextOf,
+  ContractTagsOf,
   EventArgObject,
   EventObject,
   Pausable,
@@ -204,7 +204,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   /**
    * The active event object currently processed by this interpreter service.
    */
-  private __event: ContractEvents<Ct> = transformEventArg(INIT_EVENT);
+  private __event: ContractEventsOf<Ct> = transformEventArg(INIT_EVENT);
 
   /**
    * The initial node configuration of the state machine.
@@ -240,9 +240,9 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   protected __initialContexts: Required<Contexts<Ct>> = {} as any;
 
   /**
-   * Public accessor for the current public context of type `ContractContext<Ct>`.
+   * Public accessor for the current public context of type `ContractContextOf<Ct>`.
    *
-   * @returns The active context object of type `ContractContext<Ct>`.
+   * @returns The active context object of type `ContractContextOf<Ct>`.
    */
   get context() {
     return this.__contexts.context;
@@ -359,7 +359,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @deprecated Use for testing only. Returns `undefined` in production.
    *
-   * @returns The active private context object of type `ContractPContext<Ct>`, or `undefined` in production.
+   * @returns The active private context object of type `ContractPContextOf<Ct>`, or `undefined` in production.
    *
    * @see {@linkcode context}
    */
@@ -397,7 +397,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @see -- type {@linkcode Selector_F} · {@linkcode byKey2}
    */
-  get select(): Selector_F<ContractContext<Ct>> {
+  get select(): Selector_F<ContractContextOf<Ct>> {
     const check = isPrimitive(this.__contexts.context);
     if (check) return undefined as any;
     const out = (path: string) => byKey2.low(this.__state.context, path);
@@ -413,7 +413,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @see -- type {@linkcode Selector_F} · {@linkcode byKey2}
    */
-  get _pSelect(): Selector_F<ContractPContext<Ct>> {
+  get _pSelect(): Selector_F<ContractPContextOf<Ct>> {
     /* v8 ignore else -- @preserve */
     if (IS_TEST()) {
       const pContext = this.__contexts.pContext;
@@ -434,7 +434,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   }
 
   /**
-   * Accessor for the current event object of type `ContractEvents<Ct>`.
+   * Accessor for the current event object of type `ContractEventsOf<Ct>`.
    *
    * @deprecated Intended primarily for type inference and debugging.
    *
@@ -463,12 +463,12 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   }
 
   /**
-   * Accessor for the active state tags of type `ContractTags<Ct>[]`.
+   * Accessor for the active state tags of type `ContractTagsOf<Ct>[]`.
    *
    * @returns An array of active state tag strings.
    */
   get tags() {
-    return getTags<ContractTags<Ct>>(this.__config);
+    return getTags<ContractTagsOf<Ct>>(this.__config);
   }
 
   /**
@@ -554,11 +554,11 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   /**
    * Schedules a change to the current active event.
    *
-   * @param event - The new event object of type `ContractEvents<Ct>`.
+   * @param event - The new event object of type `ContractEventsOf<Ct>`.
    *
    * @returns The scheduled task result.
    */
-  protected __changeEvent = (event: ContractEvents<Ct>) => {
+  protected __changeEvent = (event: ContractEventsOf<Ct>) => {
     const cb = () => {
       this.__performStates({ event });
       this.__event = event;
@@ -576,7 +576,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    */
   protected __changeEventInternal = (__internal: EventStrings) => {
     const __event = this.__event;
-    const event: ContractEvents<Ct> = { ...__event, __internal };
+    const event: ContractEventsOf<Ct> = { ...__event, __internal };
 
     return this.__changeEvent(event);
   };
@@ -1165,11 +1165,11 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @deprecated Internal method.
    *
-   * @param context - The context object of type `ContractContext<Ct>`.
+   * @param context - The context object of type `ContractContextOf<Ct>`.
    *
    * @returns The updated inner machine instance.
    */
-  _provideContext = (context: ContractContext<Ct>) => {
+  _provideContext = (context: ContractContextOf<Ct>) => {
     this.__initialContexts.context = this.__contexts.context = context;
     this.__performStates({ context });
     this.__machine.addContext(context);
@@ -1318,11 +1318,11 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   /**
    * Extracts valid transition definitions matching a given event.
    *
-   * @param event - Event object of type `ContractEvents<Ct>`.
+   * @param event - Event object of type `ContractEventsOf<Ct>`.
    *
    * @returns Sorted array of state path and transition tuples.
    */
-  protected __extractTransitions = (event: ContractEvents<Ct>) => {
+  protected __extractTransitions = (event: ContractEventsOf<Ct>) => {
     type FlatArray = [from: string, transitions: TransitionConfig[]][];
     const entriesFlat = Object.entries(this.__flat);
     const flat: FlatArray = [];
@@ -1368,7 +1368,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   /**
    * Abstract pre-send handler hook.
    */
-  protected abstract __presend: Fn<[event: ContractEvents<Ct>], any>;
+  protected abstract __presend: Fn<[event: ContractEventsOf<Ct>], any>;
 
   /**
    * Accessor for all event types that can currently trigger state transitions.
@@ -1386,7 +1386,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @returns `true` if all events can be performed; otherwise, `false`.
    */
-  canEvents = (...events: ContractEvents<Ct>['type'][]) => {
+  canEvents = (...events: ContractEventsOf<Ct>['type'][]) => {
     return events.every(event => this.possibleEvents.includes(event));
   };
 
@@ -1397,7 +1397,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @returns `true` if the event cannot be processed; otherwise, `false`.
    */
-  private __cannotPerformEvents = (_event: EventArgObject<ContractEvents<Ct>>) => {
+  private __cannotPerformEvents = (_event: EventArgObject<ContractEventsOf<Ct>>) => {
     const type = eventToType(_event);
     const check = !this.possibleEvents.includes(type);
     return check;
@@ -1406,17 +1406,17 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   /**
    * Creates a curried event sender function for a specific event type.
    *
-   * @template `T` - Event type string extending `ContractEvents<Ct>['type']`.
+   * @template `T` - Event type string extending `ContractEventsOf<Ct>['type']`.
    *
    * @param type - Target event type string.
    *
    * @returns Function accepting payload data and sending the event.
    */
-  sender = <const T extends ContractEvents<Ct>['type']>(type: T) => {
-    return (...data: ExtractSender<ContractEvents<Ct>, T>) => {
+  sender = <const T extends ContractEventsOf<Ct>['type']>(type: T) => {
+    return (...data: ExtractSender<ContractEventsOf<Ct>, T>) => {
       const payload = data.length === 1 ? data[0] : {};
       const event = { type, payload } as unknown as EventArgObject<
-        ContractEvents<Ct>
+        ContractEventsOf<Ct>
       >;
       return this.send(event);
     };
@@ -1669,7 +1669,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @param _event - Event argument object of type {@linkcode EventArgObject}.
    */
-  protected abstract __send: (_event: EventArgObject<ContractEvents<Ct>>) => any;
+  protected abstract __send: (_event: EventArgObject<ContractEventsOf<Ct>>) => any;
 
   /**
    * Dispatches an event to the interpreter if permitted by active state rules.
@@ -1678,7 +1678,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @returns Dispatch operation result.
    */
-  send = (_event: EventArgObject<ContractEvents<Ct>>) => {
+  send = (_event: EventArgObject<ContractEventsOf<Ct>>) => {
     const check = !this.isReady || this.__cannotPerformEvents(_event);
     if (check) return;
     return this.__send(_event);
@@ -1704,7 +1704,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    * @returns Event dispatch result.
    */
   protected __performResendAction = (
-    resend?: EventArgObject<ContractEvents<Ct>>,
+    resend?: EventArgObject<ContractEventsOf<Ct>>,
   ) => {
     if (!resend) return;
     const cannot = this.__cannotPerformEvents(resend);
@@ -1722,11 +1722,11 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     const contexts = this.__contexts;
 
     return {
-      get pContext(): ContractPContext<Ct> {
+      get pContext(): ContractPContextOf<Ct> {
         return contexts.pContext;
       },
 
-      set pContext(val: ContractPContext<Ct>) {
+      set pContext(val: ContractPContextOf<Ct>) {
         contexts.pContext = val;
       },
 
@@ -2020,11 +2020,11 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
    *
    * @deprecated Internal method.
    *
-   * @param pContext - Private context object of type `ContractPContext<Ct>`.
+   * @param pContext - Private context object of type `ContractPContextOf<Ct>`.
    *
    * @returns Updated machine instance.
    */
-  _providePrivateContext = (pContext: ContractPContext<Ct>) => {
+  _providePrivateContext = (pContext: ContractPContextOf<Ct>) => {
     // this.__initialPpc = this.__pContext = pContext;
     this.__initialContexts.pContext = this.__contexts.pContext = pContext;
     this.__machine.addPrivateContext(pContext);

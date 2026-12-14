@@ -1,8 +1,8 @@
 import type {
   AsyncPredicateS,
   Contract,
-  ContractContext,
-  ContractPContext,
+  ContractContextOf,
+  ContractPContextOf,
   FnR,
   MaybePromise,
   SyncPredicateS,
@@ -59,7 +59,7 @@ type _DefinedValue<Pc = any, Tc = any> = SafeKeysMatching<{
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
 export type DefinedValue<Ct extends Contract = Contract> =
-  | _DefinedValue<ContractPContext<Ct>, ContractContext<Ct>>
+  | _DefinedValue<ContractPContextOf<Ct>, ContractContextOf<Ct>>
   | 'events'
   | 'events.type'
   | 'events.payload';

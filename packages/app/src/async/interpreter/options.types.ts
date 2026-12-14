@@ -1,20 +1,21 @@
 import type {
+  ActionResult,
   AlwaysConfig,
   AnyMachineOptions,
   AsyncPredicateS3,
   Contract,
-  ContractEvents,
-  ContractOptions,
+  ContractEventsOf,
+  ContractOptionsOf,
   DelayedTransitions,
   EmptyObject,
-  MaybePromise,
+  MaybePromise2,
   NodeConfig2,
   TransitionConfig,
 } from '@bemedev/app-contract';
 import type { AnyMachine, MergeOptions } from '@bemedev/app-options/plugins';
 import type { OptionsHelper_F } from '@bemedev/app-options/types';
 
-import type { AsyncAction2, MaybeAsyncActionResult } from '#actions';
+import type { AsyncAction2 } from '#actions';
 import type { InterpretArgs } from '#common/interpreter';
 
 import type { AsyncInterpreter, AsyncInterpreterFrom } from './interpreter';
@@ -37,11 +38,11 @@ export type AsyncInterpreter_F = <M extends AnyMachine>(
 
  * @param action - Async action type {@linkcode AsyncAction2}.
  *
- * @returns Result type {@linkcode MaybeAsyncActionResult}.
+ * @returns Promise resolving to the action result type {@linkcode ActionResult}.
  */
 export type AsyncPerformActionLater_F<Ct extends Contract = Contract> = (
   action: AsyncAction2<Ct>,
-) => MaybeAsyncActionResult<Ct>;
+) => Promise<ActionResult<Ct>>;
 
 /**
  * Function type signature for performing an async action immediately.
@@ -67,7 +68,7 @@ export type AsyncPerformAction_F<Ct extends Contract = Contract> = (
  */
 export type AsyncPerformPredicate_F<Ct extends Contract = Contract> = (
   predicate: AsyncPredicateS3<Ct>,
-) => MaybePromise<boolean>;
+) => MaybePromise2<Ct, boolean>;
 
 /**
  * Function type signature for performing an after delay transition asynchronously.
@@ -144,7 +145,7 @@ export type AsyncPerformTransitions_F = (
  * @returns Promise resolving to state node configuration type {@linkcode NodeConfig2} or `undefined`.
  */
 export type _AsyncSend_F<Ct extends Contract = Contract> = (
-  event: ContractEvents<Ct>,
+  event: ContractEventsOf<Ct>,
 ) => Promise<NodeConfig2 | undefined>;
 
 /**
@@ -160,6 +161,6 @@ export type _AsyncSend_F<Ct extends Contract = Contract> = (
 export type AsyncProvideMachineOptions_F<
   Ct extends Contract = Contract,
   L extends AnyMachineOptions = EmptyObject,
-> = <const T extends ContractOptions<Ct>>(
+> = <const T extends ContractOptionsOf<Ct>>(
   option: OptionsHelper_F<Ct, T, L>,
 ) => AsyncInterpreter<Ct, MergeOptions<L, T>>;

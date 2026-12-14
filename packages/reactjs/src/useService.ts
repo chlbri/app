@@ -1,4 +1,4 @@
-import type { Contract, ContractEventType, State } from '@bemedev/app-contract';
+import type { Contract, ContractEventTypeOf, State } from '@bemedev/app-contract';
 import { expandFn, type NOmit } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
 import { type ReactNode } from 'react';
@@ -50,7 +50,7 @@ type ServiceWrapper<Ct extends Contract> = {
 export function useService<const Ct extends Contract = Contract>(service: {
   subscribe: AddSubscriber_F<Ct>;
   state: State<Ct>;
-  canEvents: (...events: ContractEventType<Ct>[]) => boolean;
+  canEvents: (...events: ContractEventTypeOf<Ct>[]) => boolean;
 }) {
   const Wrapper: ServiceWrapper<Ct> = (args: any) => {
     return _Wrapper({ ...args, service });

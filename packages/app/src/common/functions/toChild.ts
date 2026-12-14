@@ -1,4 +1,4 @@
-import type { Contract, ContractOptions } from '@bemedev/app-contract';
+import type { Contract, ContractOptionsOf } from '@bemedev/app-contract';
 import { _any, identify } from '@bemedev/app-contract/bemedev';
 
 import type { CommonChild } from '#common/machine';
@@ -27,7 +27,7 @@ export type ToChild_F = <
   R extends { eventsMap: any } = { eventsMap: any },
 >(
   child: ChildConfig & { __id: string },
-  options: ContractOptions<Ct> | undefined,
+  options: ContractOptionsOf<Ct> | undefined,
   ...events: string[]
 ) => CommonChild<Ct, R>;
 

@@ -13,8 +13,9 @@ import type {
   ContractEventsOf,
   ContractLike,
   ContractPContextOf,
+  ContractSyncOf,
   ContractTagsOf,
-} from './contract';
+} from './contractLike';
 import type { EventArgObject, EventStrings } from './events';
 import type { AnyRecord, RecordS } from './primitives';
 
@@ -52,23 +53,9 @@ export type ExtendedActionsParams<Ct extends ContractLike = ContractLike> = Part
   sentEvent: SendToEvent<EventArgObject<ContractEventsOf<Ct>>>;
 }>;
 
-/**
- * Result of executing an action.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
-export type ActionResult<Ct extends ContractLike = ContractLike> = {
+export type _ActionResult<Ct extends ContractLike = ContractLike> = {
   mergers?: Merger<ContractContextOf<Ct>, string>[];
 } & ExtendedActionsParams<Ct>;
-
-/**
- * Action result, synchronous or asynchronous.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
-export type MaybeAsyncActionResult<Ct extends ContractLike = ContractLike> =
-  | ActionResult<Ct>
-  | Promise<ActionResult<Ct>>;
 
 /**
  * Value or promise of that value.
@@ -76,6 +63,22 @@ export type MaybeAsyncActionResult<Ct extends ContractLike = ContractLike> =
  * @template `T` - Resolved value type.
  */
 export type MaybePromise<T> = T | Promise<T>;
+
+export type MaybePromise2<
+  Ct extends ContractLike,
+  T,
+  S extends ContractSyncOf<Ct> = ContractSyncOf<Ct>,
+> = true extends S ? T : MaybePromise<T>;
+
+/**
+ * Result of executing an action.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
+ */
+export type ActionResult<Ct extends ContractLike = ContractLike> = MaybePromise2<
+  Ct,
+  _ActionResult<Ct>
+>;
 
 /** Machine lifecycle status strings. */
 export type WorkingStatus =
@@ -251,80 +254,82 @@ export type FnMap<
 > = FnR<Ct, R> | _FnMap<Ct, R, Ex>;
 
 /**
- * Synchronous action function.
+ * Action function.
+ *
+ * The synchronous or asynchronous shape is resolved from the contract `sync`
+ * flag through {@linkcode ActionResult}.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
-export type SyncAction2<Ct extends ContractLike = ContractLike> = FnR<
+export type Action2<Ct extends ContractLike = ContractLike> = FnR<
   Ct,
   ActionResult<Ct>
 >;
 
 /**
- * Asynchronous action function.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
+ * @deprecated Use {@linkcode Action2}: the sync/async distinction is resolved
+ * from the contract.
  */
-export type AsyncAction2<Ct extends ContractLike = ContractLike> = FnR<
-  Ct,
-  MaybeAsyncActionResult<Ct>
->;
+export type SyncAction2<Ct extends ContractLike = ContractLike> = Action2<Ct>;
 
 /**
- * Synchronous predicate.
+ * @deprecated Use {@linkcode Action2}: the sync/async distinction is resolved
+ * from the contract.
+ */
+export type AsyncAction2<Ct extends ContractLike = ContractLike> = Action2<Ct>;
+
+/**
+ * Predicate value or function.
+ *
+ * The synchronous or asynchronous shape is resolved from the contract `sync`
+ * flag through {@linkcode MaybePromise2}.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
-export type SyncPredicateS<Ct extends ContractLike = ContractLike> =
+export type PredicateS<Ct extends ContractLike = ContractLike> =
   | boolean
-  | FnMap<Ct, boolean>;
+  | FnMap<Ct, MaybePromise2<Ct, boolean>>;
 
 /**
- * Asynchronous predicate.
+ * Predicate runner.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
-export type AsyncPredicateS<Ct extends ContractLike = ContractLike> =
+export type PredicateS3<Ct extends ContractLike = ContractLike> = FnR<
+  Ct,
+  MaybePromise2<Ct, boolean>
+>;
+
+/**
+ * Predicate value or runner.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
+ */
+export type PredicateS2<Ct extends ContractLike = ContractLike> =
   | boolean
-  | FnMap<Ct, MaybePromise<boolean>>;
+  | PredicateS3<Ct>;
 
-/**
- * Synchronous predicate runner.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
-export type SyncPredicateS3<Ct extends ContractLike = ContractLike> = FnR<
-  Ct,
-  boolean
->;
+/** @deprecated Use {@linkcode PredicateS}. */
+export type SyncPredicateS<Ct extends ContractLike = ContractLike> = PredicateS<Ct>;
 
-/**
- * Asynchronous predicate runner.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
-export type AsyncPredicateS3<Ct extends ContractLike = ContractLike> = FnR<
-  Ct,
-  MaybePromise<boolean>
->;
+/** @deprecated Use {@linkcode PredicateS}. */
+export type AsyncPredicateS<Ct extends ContractLike = ContractLike> = PredicateS<Ct>;
 
-/**
- * Synchronous predicate or runner.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
+/** @deprecated Use {@linkcode PredicateS3}. */
+export type SyncPredicateS3<Ct extends ContractLike = ContractLike> =
+  PredicateS3<Ct>;
+
+/** @deprecated Use {@linkcode PredicateS3}. */
+export type AsyncPredicateS3<Ct extends ContractLike = ContractLike> =
+  PredicateS3<Ct>;
+
+/** @deprecated Use {@linkcode PredicateS2}. */
 export type SyncPredicateS2<Ct extends ContractLike = ContractLike> =
-  | boolean
-  | SyncPredicateS3<Ct>;
+  PredicateS2<Ct>;
 
-/**
- * Asynchronous predicate or runner.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
+/** @deprecated Use {@linkcode PredicateS2}. */
 export type AsyncPredicateS2<Ct extends ContractLike = ContractLike> =
-  | boolean
-  | AsyncPredicateS3<Ct>;
+  PredicateS2<Ct>;
 
 /**
  * Delay runner.
@@ -376,59 +381,64 @@ export type Pausable<R = any> = {
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template `R` - Emitted value type.
  */
-export type SyncEmitterFunction<Ct extends ContractLike = ContractLike, R = any> = (
+export type EmitterFunction<Ct extends ContractLike = ContractLike, R = any> = (
   state: StateExtended<Ct>,
 ) => Pausable<R>;
 
-/**
- * Asynchronous emitter factory function.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- * @template `R` - Emitted value type.
- */
-export type AsyncEmitterFunction<Ct extends ContractLike = ContractLike, R = any> = (
-  state: StateExtended<Ct>,
-) => Pausable<R>;
+/** @deprecated Use {@linkcode EmitterFunction}. */
+export type SyncEmitterFunction<
+  Ct extends ContractLike = ContractLike,
+  R = any,
+> = EmitterFunction<Ct, R>;
+
+/** @deprecated Use {@linkcode EmitterFunction}. */
+export type AsyncEmitterFunction<
+  Ct extends ContractLike = ContractLike,
+  R = any,
+> = EmitterFunction<Ct, R>;
 
 /**
  * Map of emitter names to emitter factories.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
-export type SyncEmittersMap<Ct extends ContractLike = ContractLike> = RecordS<
-  SyncEmitterFunction<Ct>
+export type EmittersMap<Ct extends ContractLike = ContractLike> = RecordS<
+  EmitterFunction<Ct>
 >;
 
+/** @deprecated Use {@linkcode EmittersMap}. */
+export type SyncEmittersMap<Ct extends ContractLike = ContractLike> =
+  EmittersMap<Ct>;
+
+/** @deprecated Use {@linkcode EmittersMap}. */
+export type AsyncEmittersMap<Ct extends ContractLike = ContractLike> =
+  EmittersMap<Ct>;
+
 /**
- * Map of emitter names to asynchronous emitter factories.
+ * Child machine factory.
  *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
-export type AsyncEmittersMap<Ct extends ContractLike = ContractLike> = RecordS<
-  AsyncEmitterFunction<Ct>
->;
-
-/**
- * Synchronous child machine factory.
+ * The synchronous or asynchronous shape is resolved from the contract `sync`
+ * flag through {@linkcode MaybePromise2}.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template `R` - Child machine type.
  */
+export type ChildFunction2<
+  Ct extends ContractLike = ContractLike,
+  R extends { eventsMap: any } = { eventsMap: any },
+> = FnR<Ct, MaybePromise2<Ct, R>>;
+
+/** @deprecated Use {@linkcode ChildFunction2}. */
 export type SyncChildFunction2<
   Ct extends ContractLike = ContractLike,
   R extends { eventsMap: any } = { eventsMap: any },
-> = FnR<Ct, R>;
+> = ChildFunction2<Ct, R>;
 
-/**
- * Asynchronous child machine factory.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- * @template `R` - Child machine type.
- */
+/** @deprecated Use {@linkcode ChildFunction2}. */
 export type AsyncChildFunction2<
   Ct extends ContractLike = ContractLike,
   R extends { eventsMap: any } = { eventsMap: any },
-> = FnR<Ct, MaybePromise<R>>;
+> = ChildFunction2<Ct, R>;
 
 /**
  * Record accepting both the registered keys `S` and any arbitrary string key.
@@ -443,83 +453,66 @@ export type ExtendedRecord<S extends string, R = any> = Partial<Record<string, R
   Partial<Record<S, R>>;
 
 /**
- * Machine options for synchronous machines registered with a type
- * {@linkcode RegisterOptions} entry.
+ * Machine options registered with a type {@linkcode RegisterOptions} entry.
+ *
+ * A single shape covers synchronous and asynchronous machines: the contract
+ * `sync` flag selects action, predicate, child and emitter return types.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template | {@linkcode RegisterOptions} `O` - Registered option identifiers.
  */
+export type MachineOptions2<
+  Ct extends ContractLike = ContractLike,
+  O extends RegisterOptions = RegisterOptions,
+> = Partial<{
+  actions: ExtendedRecord<O['actions'], Action2<Ct>>;
+  guards: ExtendedRecord<O['guards'], PredicateS<Ct>>;
+  delays: ExtendedRecord<O['delays'], DelayFunction2<Ct>>;
+  actors: Partial<{
+    children: ExtendedRecord<O['children'], ChildFunction2<Ct, any>>;
+    emitters: ExtendedRecord<O['emitters'], EmitterFunction<Ct, any>>;
+  }>;
+  plugins: Record<string, any>;
+}>;
+
+/** @deprecated Use {@linkcode MachineOptions2}. */
 export type SyncMachineOptions2<
   Ct extends ContractLike = ContractLike,
   O extends RegisterOptions = RegisterOptions,
-> = Partial<{
-  actions: ExtendedRecord<O['actions'], SyncAction2<Ct>>;
-  guards: ExtendedRecord<O['guards'], SyncPredicateS<Ct>>;
-  delays: ExtendedRecord<O['delays'], DelayFunction2<Ct>>;
-  actors: Partial<{
-    children: ExtendedRecord<O['children'], SyncChildFunction2<Ct, any>>;
-    emitters: ExtendedRecord<O['emitters'], SyncEmitterFunction<Ct, any>>;
-  }>;
-  plugins: Record<string, any>;
-}>;
+> = MachineOptions2<Ct, O>;
 
-/**
- * Machine options for asynchronous machines registered with a type
- * {@linkcode RegisterOptions} entry.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- * @template | {@linkcode RegisterOptions} `O` - Registered option identifiers.
- */
+/** @deprecated Use {@linkcode MachineOptions2}. */
 export type AsyncMachineOptions2<
   Ct extends ContractLike = ContractLike,
   O extends RegisterOptions = RegisterOptions,
-> = Partial<{
-  actions: Partial<Record<O['actions'], AsyncAction2<Ct>>>;
-  guards: Partial<Record<O['guards'], AsyncPredicateS<Ct>>>;
-  delays: Partial<Record<O['delays'], DelayFunction2<Ct>>>;
+> = MachineOptions2<Ct, O>;
+
+/**
+ * Simple machine options.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
+ */
+export type SimpleMachineOptions<Ct extends ContractLike = ContractLike> = Partial<{
+  actions: Partial<RecordS<Action2<Ct>>>;
+  guards: Partial<RecordS<PredicateS2<Ct>>>;
+  delays: Partial<RecordS<DelayFunction2<Ct>>>;
   actors: Partial<{
-    children: Partial<Record<O['children'], AsyncChildFunction2<Ct, any>>>;
-    emitters: Partial<Record<O['emitters'], AsyncEmitterFunction<Ct, any>>>;
+    children: RecordS<ChildFunction2<Ct>>;
+    emitters: EmittersMap<Ct>;
   }>;
   plugins: Record<string, any>;
 }>;
 
-/**
- * Simple machine options for synchronous machines.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
+/** @deprecated Use {@linkcode SimpleMachineOptions}. */
 export type SyncSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
-  Partial<{
-    actions: Partial<RecordS<SyncAction2<Ct>>>;
-    guards: Partial<RecordS<SyncPredicateS2<Ct>>>;
-    delays: Partial<RecordS<DelayFunction2<Ct>>>;
-    actors: Partial<{
-      children: RecordS<SyncChildFunction2<Ct>>;
-      emitters: SyncEmittersMap<Ct>;
-    }>;
-    plugins: Record<string, any>;
-  }>;
+  SimpleMachineOptions<Ct>;
 
-/**
- * Simple machine options for asynchronous machines.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
+/** @deprecated Use {@linkcode SimpleMachineOptions}. */
 export type AsyncSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
-  Partial<{
-    actions: Partial<RecordS<AsyncAction2<Ct>>>;
-    guards: Partial<RecordS<AsyncPredicateS2<Ct>>>;
-    delays: Partial<RecordS<DelayFunction2<Ct>>>;
-    actors: Partial<{
-      children: RecordS<AsyncChildFunction2<Ct>>;
-      emitters: AsyncEmittersMap<Ct>;
-    }>;
-    plugins: Record<string, any>;
-  }>;
+  SimpleMachineOptions<Ct>;
 
 /**
- * Union of every machine options surface supported by a contract.
+ * Machine options surface supported by a contract.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template | {@linkcode RegisterOptions} `O` - Registered option identifiers.
@@ -527,7 +520,7 @@ export type AsyncSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
 export type MachineOptions<
   Ct extends ContractLike = ContractLike,
   O extends RegisterOptions = RegisterOptions,
-> = AsyncMachineOptions2<Ct, O> | SyncMachineOptions2<Ct, O>;
+> = MachineOptions2<Ct, O>;
 
 /** Base shape satisfied by every machine options surface. */
 export type AnyMachineOptions = {
@@ -539,16 +532,7 @@ export type AnyMachineOptions = {
 };
 
 /**
- * Union of every simple machine options surface supported by a contract.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
- */
-export type SimpleMachineOptions<Ct extends ContractLike = ContractLike> =
-  | AsyncSimpleMachineOptions<Ct>
-  | SyncSimpleMachineOptions<Ct>;
-
-/**
- * Selects the machine options surface matching the contract `sync` flag.
+ * Machine options surface matching the contract `sync` flag.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template | {@linkcode RegisterOptions} `O` - Registered option identifiers.
@@ -556,16 +540,12 @@ export type SimpleMachineOptions<Ct extends ContractLike = ContractLike> =
 export type ContractMachineOptions<
   Ct extends ContractLike = ContractLike,
   O extends RegisterOptions = RegisterOptions,
-> = Ct['types']['sync'] extends true
-  ? SyncMachineOptions2<Ct, O>
-  : AsyncMachineOptions2<Ct, O>;
+> = MachineOptions2<Ct, O>;
 
 /**
- * Selects the simple machine options surface matching the contract `sync` flag.
+ * Simple machine options surface matching the contract `sync` flag.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
 export type ContractSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
-  Ct['types']['sync'] extends true
-    ? SyncSimpleMachineOptions<Ct>
-    : AsyncSimpleMachineOptions<Ct>;
+  SimpleMachineOptions<Ct>;

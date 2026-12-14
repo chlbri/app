@@ -88,7 +88,7 @@ catalog:
   globals: ^17.15.0
   husky: '^9.1.7'
   onchange: '^7.1.0'
-  prettier: ^3.10.2
+  prettier: ^3.10.3
   pretty-quick: '^4.2.2'
   rimraf: ^6.1.5
   size-limit: '^14.3.0'

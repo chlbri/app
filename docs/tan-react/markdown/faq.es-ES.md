@@ -167,14 +167,14 @@ aquí:
 
 Del esquema `eventsMap`: `type({ LOGIN: 'undefined', TOGGLE: 'string' })`. `'never'`
 significa que el evento no acepta payload. El mismo esquema produce la firma de
-`send`, la unión de eventos (`ContractEvents`) y los argumentos de los callbacks de
+`send`, la unión de eventos (`ContractEventsOf`) y los argumentos de los callbacks de
 acción.
 
 ### ¿Cómo se tipa el contexto?
 
 A través del esquema `context` en `types`: primitivas, objetos anidados y
 `array(...)`. El valor inicial se proporciona en el momento de `interpret` y
-TypeScript lo comprueba contra el `ContractContext` derivado.
+TypeScript lo comprueba contra el `ContractContextOf` derivado.
 
 ### ¿Qué es la interfaz `Register`?
 

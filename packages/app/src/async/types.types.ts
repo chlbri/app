@@ -1,4 +1,4 @@
-import { Contract, ContractActorsMap } from '@bemedev/app-contract';
+import { Contract, ContractActorsMapOf } from '@bemedev/app-contract';
 import type { Equals, Identify, Keys } from '@bemedev/app-contract/bemedev';
 import type {
   ActivityConfig,
@@ -41,7 +41,7 @@ export type {
   AsyncMachineOptions2,
   AsyncSimpleMachineOptions,
 } from '@bemedev/app-contract';
-export type { AsyncChildFunction2, Contract, ContractActorsMap };
+export type { AsyncChildFunction2, Contract, ContractActorsMapOf };
 
 /**
  * Type representing the main JSON node config of a state machine.
@@ -261,7 +261,7 @@ export type GetEmittersSrcFromFlat<
 > = {
   [key in _GetEmitterSrcKeyFromFlat<Flat>]: AsyncEmitterFunction<
     Ct,
-    EmitterReturn<key, ContractActorsMap<Ct>>
+    EmitterReturn<key, ContractActorsMapOf<Ct>>
   >;
 };
 
@@ -339,7 +339,7 @@ export type GetChildrenSrcFromFlat<
   [key in G['src']]: AsyncChildFunction2<
     Ct,
     {
-      eventsMap: ChildEvents<key & string, ContractActorsMap<Ct>>;
+      eventsMap: ChildEvents<key & string, ContractActorsMapOf<Ct>>;
       context: Recomposer<keyof Extract<G, { src: key }>['contexts']>;
     }
   >;

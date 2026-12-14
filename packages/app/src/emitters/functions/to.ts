@@ -2,7 +2,7 @@ import type {
   // oxlint-disable-next-line no-unused-vars
   AnyMachineOptions,
   Contract,
-  ContractOptions,
+  ContractOptionsOf,
   EmitterConfig,
 } from '@bemedev/app-contract';
 import { toArray } from '@bemedev/app-contract/bemedev';
@@ -29,7 +29,7 @@ import { toEmitterSrc } from './src';
  */
 export type ToEmitter_F = <Ct extends Contract = Contract, R = any>(
   emitter: EmitterConfig & { __id: string },
-  options: ContractOptions<Ct> | undefined,
+  options: ContractOptionsOf<Ct> | undefined,
   ...events: string[]
 ) => AsyncEmitter<Ct, R>;
 

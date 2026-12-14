@@ -31,12 +31,7 @@ import type {
 } from '#actions';
 import type { CommonChild } from '#common/machine';
 import type { AsyncEmitter } from '#emitters';
-import type {
-  AsyncPredicate,
-  FromGuard,
-  NoExtraKeysGuardConfigSoA,
-  SyncPredicate,
-} from '#guards';
+import type { FromGuard, NoExtraKeysGuardConfigSoA, Predicate } from '#guards';
 
 export type {
   _TransitionConfigMap,
@@ -457,12 +452,12 @@ export type ExtractChildKeysFromTransitions<T extends TransitionsConfig> =
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  *
- * @see -- type {@linkcode AsyncAction}, -- type {@linkcode AsyncPredicate}
+ * @see -- type {@linkcode AsyncAction}, -- type {@linkcode Predicate}
  */
 export type AsyncTransition<Ct extends Contract = Contract> = {
   readonly target?: string;
   readonly actions: AsyncAction<Ct>[];
-  readonly guards: AsyncPredicate<Ct>[];
+  readonly guards: Predicate<Ct>[];
 };
 
 /**
@@ -473,7 +468,7 @@ export type AsyncTransition<Ct extends Contract = Contract> = {
 export type SyncTransition<Ct extends Contract = Contract> = {
   readonly target?: string;
   readonly actions: SyncAction<Ct>[];
-  readonly guards: SyncPredicate<Ct>[];
+  readonly guards: Predicate<Ct>[];
 };
 
 /**

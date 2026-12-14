@@ -143,7 +143,7 @@ provideOptions(({ assign }) => ({
 
 Part of the machine **types**: a schema describing each actor's events and payloads,
 so emitters and children are fully typed. Declared as `types.actorsMap` and readable
-as `ContractActorsMap<typeof contract>`.
+as `ContractActorsMapOf<typeof contract>`.
 
 ---
 
@@ -231,7 +231,7 @@ time; updates happen exclusively through `assign` actions.
 interpret(machine, { context: { count: 0, logs: [] } });
 ```
 
-Read as `ContractContext<typeof contract>`.
+Read as `ContractContextOf<typeof contract>`.
 
 ### `contract`
 
@@ -244,7 +244,7 @@ layers and consumers that only need the types.
 ```typescript
 const contract = createContract(config, types);
 const machine = createMachine(contract);
-type Events = ContractEvents<typeof contract>;
+type Events = ContractEventsOf<typeof contract>;
 ```
 
 Also available named: `createContract('auth', config, types)` — the name is
@@ -361,7 +361,7 @@ guarded candidates first.
 
 Part of the machine **types**: a schema mapping each event name to its payload type —
 `'never'` (no payload accepted), `'undefined'`, `'string'`, object schemas, … It
-drives both `send`'s signature and the event union (`ContractEvents`).
+drives both `send`'s signature and the event union (`ContractEventsOf`).
 
 ---
 
@@ -471,7 +471,7 @@ statically, extracting names, configs and types to feed the generator.
 
 The **private context**: state that flows from children into their parent. Declared
 with `types.pContext`; children map their public context into it through their
-`contexts` mapping. Read as `ContractPContext<typeof contract>`.
+`contexts` mapping. Read as `ContractPContextOf<typeof contract>`.
 
 ### `Pausable<T>`
 
@@ -481,8 +481,8 @@ resume. See `emitter`.
 ### `paths`
 
 Every state path declared by a config, as a union of strings — e.g.
-`'/' | '/idle' | '/authenticated/loading'`. Read as `ContractPaths<typeof contract>`
-/ `StatePaths<T>`.
+`'/' | '/idle' | '/authenticated/loading'`. Read as
+`ContractPathsOf<typeof contract>` / `StatePaths<T>`.
 
 ### `provideOptions` / `addOptions`
 
@@ -541,7 +541,7 @@ A node of the config's `states` tree. A state node can declare: nested `states` 
 `initial`, `on`/`after`/`always` transitions, `entry`/`exit` actions, `activities`,
 `actors` and `tags`.
 
-### `StatePaths` / `ContractPaths`
+### `StatePaths` / `ContractPathsOf`
 
 Type helpers resolving the union of all state paths of a config or contract.
 

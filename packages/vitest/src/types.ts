@@ -3,10 +3,10 @@ import type { ProcessEventMap } from 'process';
 import type {
   AnyMachineOptions,
   Contract,
-  ContractContext,
-  ContractEvents,
-  ContractPContext,
-  ContractTags,
+  ContractContextOf,
+  ContractEventsOf,
+  ContractPContextOf,
+  ContractTagsOf,
   EventArgObject,
   EventObject,
 } from '@bemedev/app-contract';
@@ -65,10 +65,10 @@ export type ConstructTestsResult<
   T extends object = object,
 > = T &
   CommonTestsResult & {
-    send: (_event: EventArgObject<ContractEvents<Ct>>, index?: number) => TestArr;
-  } & (Equals<ContractTags<Ct>, never> extends true
+    send: (_event: EventArgObject<ContractEventsOf<Ct>>, index?: number) => TestArr;
+  } & (Equals<ContractTagsOf<Ct>, never> extends true
     ? EmptyObject
-    : { useTags: (...tags: ContractTags<Ct>[]) => TestArr });
+    : { useTags: (...tags: ContractTagsOf<Ct>[]) => TestArr });
 
 /**
  * Internal result structure for type {@linkcode constructTests} execution.
@@ -119,12 +119,12 @@ export type Option<
   Type extends MachineType = 'async',
 > = {
   waiter: ConstructWaiter_F;
-  contexts: ConstructContexts_F<ContractPContext<Ct>, ContractContext<Ct>>;
+  contexts: ConstructContexts_F<ContractPContextOf<Ct>, ContractContextOf<Ct>>;
   getIndex: (_index?: number) => string;
   tupleOf: OptionTupleOf;
   service: Type extends 'async' ? AsyncInterpreter<Ct, L> : SyncInterpreter<Ct, L>;
 
-  sender: <const T extends ContractEvents<Ct>['type']>(
+  sender: <const T extends ContractEventsOf<Ct>['type']>(
     type: T,
-  ) => (...data: ExtractSender<ContractEvents<Ct>, T>) => TestArr;
+  ) => (...data: ExtractSender<ContractEventsOf<Ct>, T>) => TestArr;
 };

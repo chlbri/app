@@ -1,16 +1,15 @@
-import { PrimitiveObject, StandardOutput } from '@bemedev/typings/types';
+import type { PrimitiveObject, StandardOutput } from '@bemedev/typings/types';
 
 import type { DescriptionProps } from './descriptions';
 import type {
   ActorsConfigMap,
   AnyMachineOptions,
   CommonConfig3,
-  EventArgAll,
-  EventObject,
+  ContractTypes,
   EventsMap,
 } from './internal';
 
-export * from './registry.types';
+export type * from './registry.types';
 
 /**
  * Joins a parent state path with a child state key.
@@ -76,33 +75,6 @@ export type ContractSchemas = {
 };
 
 /**
- * Inferred typing surface of a contract.
- *
- * It is the resolved counterpart of type {@linkcode ContractSchemas}: raw
- * schemas become events, contexts and state paths. These fields are type-only;
- * they are never present at runtime and are read through the helper types
- * exported by this package.
- */
-export type ContractTypes = {
-  /** Union of every typed event object accepted by the machine. */
-  events: EventObject;
-  /** Inferred events map declared by the contract. */
-  eventMap: EventsMap;
-  /** Inferred actors map declared by the contract. */
-  actorsMap: ActorsConfigMap;
-  /** Public machine context. */
-  context: PrimitiveObject;
-  /** Private machine context. */
-  pContext: any;
-  /** Union of every state path declared by the config. */
-  paths: string;
-  /** Union of tags declared by the contract states. */
-  tags: string;
-  /** Synchronous execution flag. */
-  sync?: true;
-};
-
-/**
  * A lightweight state machine contract: the machine JSON config, its inferred
  * types and the machine options surface.
  *
@@ -145,110 +117,3 @@ export type Contract<
     props: DescriptionProps<Contract<Config, Types, Options>>,
   ): Contract<Config, Types, Options>;
 };
-
-/**
- * Extracts the description hierarchy of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractDescriptions<C extends Contract> = C['descriptions'];
-
-/**
- * Extracts the inferred typing surface of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractTypesOf<C extends Contract> = C['types'];
-
-/**
- * Extracts the machine configuration of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractConfig<C extends Contract> = C['config'];
-
-/**
- * Extracts the machine options surface of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractOptions<C extends Contract> = NonNullable<C['options']>;
-
-/**
- * Extracts every typed event object of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractEvents<C extends Contract> = ContractTypesOf<C>['events'];
-
-/**
- * Extracts the union of event names declared by a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractEventType<C extends Contract> = ContractEvents<C>['type'];
-
-/**
- * Extracts every argument accepted when sending an event of the contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractEventArg<C extends Contract> = EventArgAll<ContractEvents<C>>;
-
-/**
- * Extracts the raw events map of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractEventsMap<C extends Contract> = ContractTypesOf<C>['eventMap'];
-
-/**
- * Extracts the union of event names declared by a contract.
- *
- * @template `C` - Contract type.
- *
- * @see -- type {@linkcode ContractEventsMap}
- */
-export type ContractEventKeys<C extends Contract> = keyof ContractEventsMap<C>;
-
-/**
- * Extracts the raw actors map of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractActorsMap<C extends Contract> = ContractTypesOf<C>['actorsMap'];
-
-/**
- * Extracts the public context of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractContext<C extends Contract> = ContractTypesOf<C>['context'];
-
-/**
- * Extracts the private context of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractPContext<C extends Contract> = ContractTypesOf<C>['pContext'];
-
-/**
- * Extracts the union of tags declared by a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractTags<C extends Contract> = ContractTypesOf<C>['tags'];
-
-/**
- * Extracts the union of state paths declared by a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractPaths<C extends Contract> = ContractTypesOf<C>['paths'];
-
-/**
- * Extracts the synchronous execution flag of a contract.
- *
- * @template `C` - Contract type.
- */
-export type ContractSync<C extends Contract> = ContractTypesOf<C>['sync'];

@@ -1,9 +1,9 @@
 import type {
-  ContractEvents,
-  ContractPaths,
-  ContractPContext,
-  ContractSync,
-  ContractTags,
+  ContractEventsOf,
+  ContractPathsOf,
+  ContractPContextOf,
+  ContractSyncOf,
+  ContractTagsOf,
 } from '@bemedev/app-contract';
 
 import asyncGuards from './contracts/asyncGuards.fsm';
@@ -15,19 +15,19 @@ import wizard from './contracts/wizard.fsm';
 
 describe('#01 => generated contract register', () => {
   test('#01 => resolves counter paths', () => {
-    expectTypeOf<ContractPaths<typeof counter>>().toEqualTypeOf<
+    expectTypeOf<ContractPathsOf<typeof counter>>().toEqualTypeOf<
       '/' | '/idle' | '/active'
     >();
   });
 
   test('#02 => resolves nested compound paths', () => {
-    expectTypeOf<ContractPaths<typeof stairs>>().toEqualTypeOf<
+    expectTypeOf<ContractPathsOf<typeof stairs>>().toEqualTypeOf<
       '/' | '/ground' | '/first' | '/first/landing' | '/first/closet' | '/second'
     >();
   });
 
   test('#03 => resolves parallel region paths', () => {
-    expectTypeOf<ContractPaths<typeof parallel>>().toEqualTypeOf<
+    expectTypeOf<ContractPathsOf<typeof parallel>>().toEqualTypeOf<
       | '/'
       | '/left'
       | '/left/off'
@@ -40,27 +40,29 @@ describe('#01 => generated contract register', () => {
 
   test('#04 => resolves typed event payloads', () => {
     expectTypeOf<
-      Extract<ContractEvents<typeof wizard>, { type: 'SET_NAME' }>['payload']
+      Extract<ContractEventsOf<typeof wizard>, { type: 'SET_NAME' }>['payload']
     >().toEqualTypeOf<{ name: string }>();
   });
 
   test('#05 => marks sync contracts', () => {
-    expectTypeOf<ContractSync<typeof counter>>().toEqualTypeOf<true>();
-    expectTypeOf<ContractSync<typeof parallel>>().toEqualTypeOf<true>();
+    expectTypeOf<ContractSyncOf<typeof counter>>().toEqualTypeOf<true>();
+    expectTypeOf<ContractSyncOf<typeof parallel>>().toEqualTypeOf<true>();
   });
 
   test('#06 => marks async contracts', () => {
-    expectTypeOf<ContractSync<typeof auth>>().toEqualTypeOf<undefined>();
-    expectTypeOf<ContractSync<typeof asyncGuards>>().toEqualTypeOf<undefined>();
+    expectTypeOf<ContractSyncOf<typeof auth>>().toEqualTypeOf<undefined>();
+    expectTypeOf<ContractSyncOf<typeof asyncGuards>>().toEqualTypeOf<undefined>();
   });
 
   test('#07 => resolves the private context', () => {
-    expectTypeOf<ContractPContext<typeof auth>>().toEqualTypeOf<{ token: string }>();
+    expectTypeOf<ContractPContextOf<typeof auth>>().toEqualTypeOf<{
+      token: string;
+    }>();
   });
 
   test('#08 => resolves the tags declared by a contract', () => {
-    expectTypeOf<ContractTags<typeof counter>>().toEqualTypeOf<'counting'>();
-    expectTypeOf<ContractTags<typeof auth>>().toEqualTypeOf<never>();
+    expectTypeOf<ContractTagsOf<typeof counter>>().toEqualTypeOf<'counting'>();
+    expectTypeOf<ContractTagsOf<typeof auth>>().toEqualTypeOf<never>();
   });
 
   test('#09 => keeps contracts frozen at runtime', () => {

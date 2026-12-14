@@ -1,16 +1,6 @@
-import type {
-  ActionResult,
-  Contract,
-  FnMap,
-  MaybeAsyncActionResult,
-} from '@bemedev/app-contract';
+import type { ActionResult, Contract, FnMap } from '@bemedev/app-contract';
 
-export type {
-  ActionResult,
-  AsyncAction2,
-  MaybeAsyncActionResult,
-  SyncAction2,
-} from '@bemedev/app-contract';
+export type { ActionResult, AsyncAction2, SyncAction2 } from '@bemedev/app-contract';
 
 /**
  * Action names are plain strings, so there is nothing to strip.
@@ -56,7 +46,7 @@ export type FromActionConfig<T> = T;
  */
 export type AsyncAction<Ct extends Contract = Contract> = FnMap<
   Ct,
-  MaybeAsyncActionResult<Ct>
+  ActionResult<Ct>
 >;
 
 /**

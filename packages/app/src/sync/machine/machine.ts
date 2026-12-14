@@ -2,7 +2,7 @@ import type {
   AnyMachineOptions,
   AsyncPredicateS,
   Contract,
-  ContractConfig,
+  ContractConfigOf,
   EmptyO,
   SyncAction2,
 } from '@bemedev/app-contract';
@@ -58,7 +58,7 @@ export class SyncMachine<
    * @returns The flat map of state nodes.
    */
   get flat() {
-    return this.__flat as FlatMapN<ContractConfig<Ct>, true>;
+    return this.__flat as FlatMapN<ContractConfigOf<Ct>, true>;
   }
 
   /**

@@ -151,7 +151,7 @@ provideOptions(({ assign }) => ({
 Parte de los **types** de la máquina: un esquema que describe los eventos y payloads
 de cada actor, de modo que los emisores y los hijos estén completamente tipados. Se
 declara como `types.actorsMap` y se puede leer como
-`ContractActorsMap<typeof contract>`.
+`ContractActorsMapOf<typeof contract>`.
 
 ---
 
@@ -243,7 +243,7 @@ mediante acciones `assign`.
 interpret(machine, { context: { count: 0, logs: [] } });
 ```
 
-Se lee como `ContractContext<typeof contract>`.
+Se lee como `ContractContextOf<typeof contract>`.
 
 ### `contract`
 
@@ -256,7 +256,7 @@ que puede compartirse con capas de API y consumidores que solo necesitan los tip
 ```typescript
 const contract = createContract(config, types);
 const machine = createMachine(contract);
-type Events = ContractEvents<typeof contract>;
+type Events = ContractEventsOf<typeof contract>;
 ```
 
 También disponible con nombre: `createContract('auth', config, types)` — el nombre
@@ -378,7 +378,7 @@ candidatos con guardas.
 Parte de los **types** de la máquina: un esquema que asigna a cada nombre de evento
 su tipo de payload — `'never'` (no acepta payload), `'undefined'`, `'string'`,
 esquemas de objeto, … Determina tanto la firma de `send` como la unión de eventos
-(`ContractEvents`).
+(`ContractEventsOf`).
 
 ---
 
@@ -493,7 +493,7 @@ generador.
 
 El **contexto privado**: estado que fluye de los hijos hacia su padre. Se declara con
 `types.pContext`; los hijos proyectan su contexto público en él mediante su mapeo
-`contexts`. Se lee como `ContractPContext<typeof contract>`.
+`contexts`. Se lee como `ContractPContextOf<typeof contract>`.
 
 ### `Pausable<T>`
 
@@ -504,7 +504,7 @@ pausar y reanudar. Véase `emitter`.
 
 Todas las rutas de estado que declara una config, como unión de cadenas — por ejemplo
 `'/' | '/idle' | '/authenticated/loading'`. Se lee como
-`ContractPaths<typeof contract>` / `StatePaths<T>`.
+`ContractPathsOf<typeof contract>` / `StatePaths<T>`.
 
 ### `provideOptions` / `addOptions`
 
@@ -564,7 +564,7 @@ Un nodo del árbol `states` de la config. Un nodo de estado puede declarar: `sta
 anidados e `initial`, transiciones `on`/`after`/`always`, acciones `entry`/`exit`,
 `activities`, `actors` y `tags`.
 
-### `StatePaths` / `ContractPaths`
+### `StatePaths` / `ContractPathsOf`
 
 Helpers de tipos que resuelven la unión de todas las rutas de estado de una config o
 un contrato.

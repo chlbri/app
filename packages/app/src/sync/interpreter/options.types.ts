@@ -1,7 +1,7 @@
 import type {
   Contract,
-  ContractEvents,
-  ContractOptions,
+  ContractEventsOf,
+  ContractOptionsOf,
   GuardConfig,
   SyncAction2,
   SyncPredicateS2,
@@ -112,7 +112,7 @@ export type SyncPerformAlway_F = (always: AlwaysConfig) => string | false;
  * @returns Synchronous state node configuration type {@linkcode SyncNodeConfig} or `undefined`.
  */
 export type _SyncSend_F<Ct extends Contract = Contract> = (
-  event: ContractEvents<Ct>,
+  event: ContractEventsOf<Ct>,
 ) => SyncNodeConfig | undefined;
 
 /**
@@ -128,6 +128,6 @@ export type _SyncSend_F<Ct extends Contract = Contract> = (
 export type SyncProvideMachineOptions_F<
   Ct extends Contract = Contract,
   L extends AnyMachineOptions = AnyMachineOptions,
-> = <const T extends ContractOptions<Ct>>(
+> = <const T extends ContractOptionsOf<Ct>>(
   option: OptionsHelper_F<Ct, T, L>,
 ) => SyncInterpreter<Ct, MergeOptions<L, T>>;

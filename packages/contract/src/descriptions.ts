@@ -1,9 +1,9 @@
 import type {
-  Contract,
-  ContractEventKeys,
-  ContractOptions,
-  ContractPaths,
-} from './types';
+  ContractEventKeysOf,
+  ContractOptionsOf,
+  ContractPathsOf,
+} from './internal';
+import type { Contract } from './types';
 
 /**
  * Strongly typed description hierarchy for each category of machine tokens.
@@ -13,6 +13,18 @@ import type {
  * can better understand what the user really wants.
  */
 export type Helper<S extends keyof any = keyof any> = Partial<Record<S, string[]>>;
+export type SimpleHelper = Helper<string>;
+
+export type SimpleDescriptionProps = Partial<{
+  general: string[];
+  states: SimpleHelper;
+  guards: SimpleHelper;
+  actions: SimpleHelper;
+  delays: SimpleHelper;
+  events: SimpleHelper;
+
+  actors: Partial<{ children: SimpleHelper; emitters: SimpleHelper }>;
+}>;
 
 /**
  * Description hierarchy attached to a contract with `describe`.
@@ -26,14 +38,14 @@ export type Helper<S extends keyof any = keyof any> = Partial<Record<S, string[]
  */
 export type DescriptionProps<
   Ct extends Contract,
-  Opts extends Required<ContractOptions<Ct>> = Required<ContractOptions<Ct>>,
+  Opts extends Required<ContractOptionsOf<Ct>> = Required<ContractOptionsOf<Ct>>,
 > = Partial<{
   general: string[];
-  states: Helper<ContractPaths<Ct>>;
+  states: Helper<ContractPathsOf<Ct>>;
   guards: Helper<keyof Opts['guards']>;
   actions: Helper<keyof Opts['actions']>;
   delays: Helper<keyof Opts['delays']>;
-  events: Helper<keyof ContractEventKeys<Ct>>;
+  events: Helper<keyof ContractEventKeysOf<Ct>>;
 
   actors: Partial<{
     children: Helper<keyof NonNullable<NonNullable<Opts['actors']>['children']>>;
