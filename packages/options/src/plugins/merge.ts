@@ -1,4 +1,4 @@
-import { SimpleMachineOptions2 } from './types';
+import type { AnyMachineOptions } from '@bemedev/app-contract/internal';
 
 /**
  * Detects the `any` type.
@@ -9,6 +9,25 @@ import { SimpleMachineOptions2 } from './types';
  * @template `T` - Type to test.
  */
 type IsAny<T> = 0 extends 1 & T ? true : false;
+
+/**
+ * Detects a record that behaves like `any`.
+ *
+ * This covers both the `any` type itself and records carrying a string index
+ * signature whose values are `any`, such as `Record<string, any>`. Such a
+ * surface carries no usable information, so merging must let the other side
+ * win instead of intersecting with it.
+ *
+ * @template `T` - Type to test.
+ */
+type IsAnyRecord<T> =
+  IsAny<T> extends true
+    ? true
+    : string extends keyof T
+      ? T extends { [key: string]: infer V }
+        ? IsAny<V>
+        : false
+      : false;
 
 /**
  * Extracts the record stored under `K` in `O`, dropping `undefined`.
@@ -64,14 +83,17 @@ type ChildrenOf<O> = RecordAt<ActorsOf<O>, 'children'>;
  */
 type EmittersOf<O> = RecordAt<ActorsOf<O>, 'emitters'>;
 
+type PluginsOf<O> = RecordAt<O, 'plugins'>;
+
 /**
  * Concatenates the keys of two records.
  *
  * Every key of `A` and `B` is present in the result. When both records declare
  * the same key, the value of `B` wins, mirroring the runtime behavior where the
  * options provided last override the previous ones. `never` acts as an empty
- * record, and `any` is ignored so an untyped options surface does not erase the
- * keys of the other side.
+ * record, and an `any`-valued surface (the `any` type or an `any`-valued string
+ * index signature such as `Record<string, any>`) is ignored so it does not
+ * erase the keys of the other side.
  *
  * @template `A` - Existing record.
  * @template `B` - Incoming record.
@@ -82,11 +104,11 @@ type MergeRecord<A, B> = [A] extends [never]
     : B
   : [B] extends [never]
     ? A
-    : IsAny<A> extends true
-      ? IsAny<B> extends true
+    : IsAnyRecord<A> extends true
+      ? IsAnyRecord<B> extends true
         ? any
         : B
-      : IsAny<B> extends true
+      : IsAnyRecord<B> extends true
         ? A
         : Omit<A, keyof B> & B;
 
@@ -99,8 +121,8 @@ type MergeRecord<A, B> = [A] extends [never]
  * override `T` on key collisions. Groups absent from both sides become empty
  * records.
  *
- * @template | {@linkcode SimpleMachineOptions2} `T` - Existing options.
- * @template | {@linkcode SimpleMachineOptions2} `U` - Incoming options.
+ * @template | {@linkcode AnyMachineOptions} `T` - Existing options.
+ * @template | {@linkcode AnyMachineOptions} `U` - Incoming options.
  *
  * @example
  * ```ts
@@ -114,8 +136,8 @@ type MergeRecord<A, B> = [A] extends [never]
  * ```
  */
 export type MergeOptions<
-  T extends SimpleMachineOptions2,
-  U extends SimpleMachineOptions2,
+  T extends AnyMachineOptions,
+  U extends AnyMachineOptions,
 > = {
   actions: MergeRecord<ActionsOf<T>, ActionsOf<U>>;
   guards: MergeRecord<GuardsOf<T>, GuardsOf<U>>;
@@ -124,4 +146,5 @@ export type MergeOptions<
     children: MergeRecord<ChildrenOf<T>, ChildrenOf<U>>;
     emitters: MergeRecord<EmittersOf<T>, EmittersOf<U>>;
   };
+  plugins: MergeRecord<PluginsOf<T>, PluginsOf<U>>;
 };

@@ -18,7 +18,7 @@ describe('Integration testing for interpret, Children', () => {
   }));
 
   describe('#01 => context are same', () => {
-    const parent = _parent2.provideOptions(() => ({
+    const parent = _parent2.provide(() => ({
       actors: { children: { child: () => interpret(child, { context: 0 }) } },
     }));
 

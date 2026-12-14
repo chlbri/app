@@ -11,17 +11,16 @@ import type {
 import type { Fn, Identify, NotUndefined } from '@bemedev/app-contract/bemedev';
 import type {
   ActorsConfigMap,
+  AnyMachineOptions,
   AsyncAction2,
+  EmptyObject,
   FnMap,
   NodeConfig2,
   TargetDef,
   TransitionsConfig,
 } from '@bemedev/app-contract/internal';
-import type {
-  DecomposeC,
-  SimpleMachineOptions2,
-} from '@bemedev/app-options/plugins/addons';
-import type { EmptyObject, PrimitiveObject } from '@bemedev/typings';
+import type { DecomposeC } from '@bemedev/app-options/plugins/addons';
+import type { PrimitiveObject } from '@bemedev/typings';
 import type { RecordS } from '~types';
 
 import type { NoExtraKeysActorConfig } from '#actors';
@@ -127,20 +126,20 @@ export type NoExtraKeysConfig<T extends CommonConfig3> = T & {
 /**
  * Options resolution function parameter type.
  *
- * @template | {@linkcode SimpleMachineOptions2} `Mo` - Machine options type.
+ * @template | {@linkcode AnyMachineOptions} `Mo` - Machine options type.
  */
 export type CommonAddOptionsParam_F<
-  Mo extends SimpleMachineOptions2 = SimpleMachineOptions2,
+  Mo extends AnyMachineOptions = AnyMachineOptions,
 > = Fn<any[], Mo | undefined>;
 
 /**
  * Options addition function signature.
  *
- * @template | {@linkcode SimpleMachineOptions2} `Mo` - Machine options type.
+ * @template | {@linkcode AnyMachineOptions} `Mo` - Machine options type.
  */
-export type CommonAddOptions_F<
-  Mo extends SimpleMachineOptions2 = SimpleMachineOptions2,
-> = (option: CommonAddOptionsParam_F<Mo>) => Mo | undefined;
+export type CommonAddOptions_F<Mo extends AnyMachineOptions = AnyMachineOptions> = (
+  option: CommonAddOptionsParam_F<Mo>,
+) => Mo | undefined;
 
 /**
  * Core elements of a state machine initialization payload.
@@ -155,6 +154,7 @@ export type CommonElements<Ct extends Contract = Contract> = {
   guards?: ContractOptions<Ct>['guards'];
   delays?: ContractOptions<Ct>['delays'];
   actors?: ContractOptions<Ct>['actors'];
+  plugins?: ContractOptions<Ct>['plugins'];
 };
 
 /**

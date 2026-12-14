@@ -1,5 +1,6 @@
 import type {
   ActorsConfigMap,
+  AnyMachineOptions,
   Contract,
   EventArgObject,
   EventObject,
@@ -10,7 +11,7 @@ import type {
 import type { NotUndefined } from '@bemedev/app-contract/bemedev';
 import { PrimitiveObject } from '@bemedev/typings';
 
-import type { KeyU, SimpleMachineOptions2 } from './types';
+import type { KeyU } from './types';
 
 /**
  * Transforms an event map into arguments to send to the machine.
@@ -271,9 +272,9 @@ export type ChildrenKeysFrom<T extends KeyU<'__childKey'>> = T['__childKey'];
  *
  * @template `T` - Type of machine options.
  *
- * @see -- type {@linkcode SimpleMachineOptions2}
+ * @see -- type {@linkcode AnyMachineOptions}
  */
 export type MachineOptionsFrom<T extends KeyU<'options'>> = Extract<
   T['options'],
-  SimpleMachineOptions2
+  AnyMachineOptions
 >;

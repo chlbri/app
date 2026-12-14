@@ -1,4 +1,5 @@
 import type {
+  AnyMachineOptions,
   Contract,
   ContractActorsMap,
   ContractContext,
@@ -9,6 +10,7 @@ import type {
   ContractPaths,
   ContractTags,
   DescriptionProps,
+  EmptyO,
 } from '@bemedev/app-contract';
 import {
   byKey,
@@ -20,8 +22,9 @@ import {
 } from '@bemedev/app-contract/bemedev';
 import type { AllowedNames, Fn, NotUndefined } from '@bemedev/app-options/bemedev';
 import { _unknown } from '@bemedev/app-options/bemedev';
-import { constructEventsMap } from '@bemedev/app-options/internal';
+import { constructEventsMap, createHelpers } from '@bemedev/app-options/internal';
 import type { AnyMachine, MachineType } from '@bemedev/app-options/plugins';
+import { CreateOptions2_F } from '@bemedev/app-options/types';
 import { decompose, type Decompose } from '@bemedev/decompose';
 
 import { DEFAULT_DELIMITER } from '#constants';
@@ -53,6 +56,7 @@ import type { CommonElements, GetIO_F } from './types';
  */
 export abstract class CommonMachine<
   const Ct extends Contract = Contract,
+  const L extends AnyMachineOptions = EmptyO,
 > implements AnyMachine<Ct> {
   /**
    * The contract carried by this {@linkcode CommonMachine}.
@@ -398,6 +402,11 @@ export abstract class CommonMachine<
   private _actors?: ContractOptions<Ct>['actors'];
 
   /**
+   * Private plugins record store.
+   */
+  private _plugins: L['plugins'] = {};
+
+  /**
    * Context for this {@linkcode CommonMachine}.
    */
   protected __context!: ContractContext<Ct>;
@@ -534,6 +543,15 @@ export abstract class CommonMachine<
   }
 
   /**
+   * Registered plugins record getter.
+   *
+   * @returns The merged plugins record, or `undefined` when none are registered.
+   */
+  get plugins() {
+    return this._plugins;
+  }
+
+  /**
    * @deprecated
    *
    * This property provides all possible paths for this {@linkcode CommonMachine} as a type.
@@ -638,11 +656,35 @@ export abstract class CommonMachine<
     } as any);
 
   /**
-   * Abstract factory function for creating machine options.
+   * Internal helper method to merge plugins into machine options.
    *
-   * @param helper - Option helper callback function.
+   * @param plugins - Plugins record to merge into the current store.
+   *
+   * @returns The updated plugins record.
    */
-  abstract createOptions: (helper: Fn) => ContractOptions<Ct> | undefined;
+  private _addPlugins = (plugins?: ContractOptions<Ct>['plugins']) =>
+    (this._plugins = { ...this._plugins, ...plugins });
+
+  /**
+   * Create options for the machine.
+   *
+   * @param helper - A function that provides options for the machine.
+   * Options can include actions, guards, delays, promises, and child machines.
+   *
+   * @returns Option object for machine customization.
+   */
+  createOptions: CreateOptions2_F<Ct, L> = helper => {
+    const _legacy = Object.freeze({
+      actions: this.__elements.actions,
+      guards: this.__elements.guards,
+      delays: this.__elements.delays,
+      actors: this.__elements.actors,
+      plugins: this.__elements.plugins,
+    }) as any;
+
+    const helpers = createHelpers(this.contract) as any;
+    return helper(helpers, { _legacy });
+  };
 
   /**
    * Machine classification type ('sync' or 'async').
@@ -663,7 +705,7 @@ export abstract class CommonMachine<
    *
    * @returns The options produced by the helper.
    */
-  protected _addOptions(helper: Fn) {
+  protected _addOptions: CreateOptions2_F<Ct, L> = helper => {
     const out = this.createOptions(helper);
 
     this._addActions(out?.actions);
@@ -671,9 +713,10 @@ export abstract class CommonMachine<
     this._addDelays(out?.delays);
     this._addChildren(out?.actors?.children);
     this._addEmitters(out?.actors?.emitters);
+    this._addPlugins(out?.plugins);
 
     return out;
-  }
+  };
 
   /**
    * Renews the machine with current configuration.
@@ -726,8 +769,9 @@ export abstract class CommonMachine<
     const guards = this._guards;
     const delays = this._delays;
     const actors = this._actors;
+    const plugins = this._plugins;
 
-    return { config, pContext, context, actions, guards, delays, actors };
+    return { config, pContext, context, actions, guards, delays, actors, plugins };
   }
 
   /**
@@ -796,8 +840,15 @@ export abstract class CommonMachine<
     const actions = this._actions;
     const delays = this._delays;
     const actors = this._actors;
+    const plugins = this._plugins;
 
-    const out = _unknown<ContractOptions<Ct>>({ guards, actions, delays, actors });
+    const out = _unknown<ContractOptions<Ct>>({
+      guards,
+      actions,
+      delays,
+      actors,
+      plugins,
+    });
 
     return out;
   }

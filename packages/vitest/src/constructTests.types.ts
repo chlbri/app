@@ -1,9 +1,5 @@
-import type { Contract } from '@bemedev/app-contract';
-import type {
-  AsyncInterpreter,
-  SimpleMachineOptions2,
-  SyncInterpreter,
-} from '@bemedev/app/types';
+import type { AnyMachineOptions, Contract } from '@bemedev/app-contract';
+import type { AsyncInterpreter, SyncInterpreter } from '@bemedev/app/types';
 
 // import type { VitestUtils } from 'vitest';
 import type { ConstructTestsResult, Option } from './types';
@@ -15,7 +11,7 @@ import type { ConstructTestsResult, Option } from './types';
  * and every generated helper derives its events, contexts and tags from it.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the tested machine.
- * @template | {@linkcode SimpleMachineOptions2} `L` - Accumulated options.
+ * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options.
  * @template `Ps` - Plugins attached to the tested service.
  * @template `T` - Custom helper return type extending `object`.
  *
@@ -27,7 +23,7 @@ import type { ConstructTestsResult, Option } from './types';
  */
 export type ConstructTests_F = <
   const Ct extends Contract = Contract,
-  const L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+  const L extends AnyMachineOptions = AnyMachineOptions,
   const T extends object = object,
 >(
   // vi: VitestUtils,

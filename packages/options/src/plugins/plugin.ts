@@ -1,12 +1,11 @@
-import type { SimpleMachineOptions2 } from './types';
+import { AnyMachineOptions } from '@bemedev/app-contract';
 
 /**
  * Access to previously defined options.
  *
- * @template | {@linkcode SimpleMachineOptions2} `L` - Options type.
+ * @template | {@linkcode AnyMachineOptions} `L` - Options type.
  */
-export type LegacyOptions<L extends SimpleMachineOptions2 = SimpleMachineOptions2> =
-  {
-    /** Previously defined options, empty for a freshly built contract. */
-    readonly _legacy: L;
-  };
+export type LegacyOptions<L extends AnyMachineOptions = AnyMachineOptions> = {
+  /** Previously defined options, empty for a freshly built contract. */
+  readonly _legacy: L;
+};

@@ -176,7 +176,7 @@ describe('#02 => contract types', () => {
   });
 
   test('#09 => async options surface', () => {
-    expectTypeOf<ContractOptions<typeof contract>>().toMatchTypeOf<
+    expectTypeOf<ContractOptions<typeof contract>>().toEqualTypeOf<
       AsyncMachineOptions2<
         typeof contract,
         {
@@ -192,7 +192,7 @@ describe('#02 => contract types', () => {
   });
 
   test('#10 => sync options surface', () => {
-    expectTypeOf<ContractOptions<typeof syncContract>>().toMatchTypeOf<
+    expectTypeOf<ContractOptions<typeof syncContract>>().toExtend<
       SyncSimpleMachineOptions<typeof syncContract>
     >();
   });
@@ -257,7 +257,7 @@ describe('#03 => named contract', () => {
   });
 
   test('#05 => resolves strict async options from the registry', () => {
-    expectTypeOf<ContractOptions<typeof named>>().toMatchTypeOf<
+    expectTypeOf<ContractOptions<typeof named>>().toExtend<
       AsyncMachineOptions2<
         typeof named,
         {
@@ -279,7 +279,7 @@ describe('#03 => named contract', () => {
       { sync: true },
     );
 
-    expectTypeOf<ContractOptions<typeof syncNamed>>().toMatchTypeOf<
+    expectTypeOf<ContractOptions<typeof syncNamed>>().toExtend<
       SyncMachineOptions2<
         typeof syncNamed,
         {

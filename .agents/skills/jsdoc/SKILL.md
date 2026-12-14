@@ -73,8 +73,8 @@ export type AsyncAddOptions_F<
   Pc = any,
   Tc extends PrimitiveObject = PrimitiveObject,
   Ta extends string = string,
-  Mo extends SimpleMachineOptions2 = SimpleMachineOptions2,
-  L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+  Mo extends AnyMachineOptions = AnyMachineOptions,
+  L extends AnyMachineOptions = AnyMachineOptions,
 > = <const T extends Mo>(
   option: AsyncAddOptionsParam_F<E, Pc, Tc, Ta, T, L>,
 ) => L & T;

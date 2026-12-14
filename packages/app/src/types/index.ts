@@ -200,7 +200,6 @@ export type {
   PredicateSFrom,
   PredicatesMapFrom,
   PrivateContextFrom,
-  SimpleMachineOptions2,
   StateExtendedFrom,
   StateFrom,
   StatePextendedFrom,

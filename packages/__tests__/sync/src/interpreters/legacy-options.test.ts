@@ -155,6 +155,13 @@ describe.concurrent('Legacy Options Access', () => {
         expect(_actions.third).toBeUndefined();
 
         return { actions: { third: assign(({ context }) => context + 100) } };
+      })
+      .provideOptions((_, { _legacy: { actions } }) => {
+        expect(actions.first).toBeDefined();
+        expect(actions.second).toBeDefined();
+        expect(actions.third).toBeDefined();
+
+        return {};
       });
 
     const service = interpret(machine, { context: 0 });

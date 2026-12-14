@@ -7,16 +7,17 @@
  * the asynchronous surface.
  */
 
-import type { Contract, ContractOptions, ContractSync } from '@bemedev/app-contract';
+import type {
+  AnyMachineOptions,
+  Contract,
+  ContractOptions,
+  ContractSync,
+} from '@bemedev/app-contract';
 
 import { Addons, AsyncAddons, SyncAddons } from './addons';
 import { MergeOptions } from './plugins/merge';
 import type { LegacyOptions } from './plugins/plugin';
-import type {
-  ResolveUtilities,
-  SimpleMachineOptions2,
-  UtilityMode,
-} from './plugins/types';
+import type { ResolveUtilities, UtilityMode } from './plugins/types';
 
 export type { LegacyOptions } from './plugins/plugin';
 
@@ -53,13 +54,13 @@ export type AsyncOptionsHelpers<C extends Contract> = AsyncAddons<C>;
  * Options helper callback resolved from the contract's `sync` flag.
  *
  * @template | {@linkcode Contract} `C` - Contract type.
- * @template | {@linkcode SimpleMachineOptions2} `L` - Accumulated options type.
+ * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options type.
  * @template `O` - Resulting machine options type.
  */
 export type OptionsHelper_F<
   C extends Contract,
   O = ContractOptions<C>,
-  L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+  L extends AnyMachineOptions = AnyMachineOptions,
 > =
   ContractSync<C> extends true
     ? (option: ResolveHelpers<C, 'sync'>, legacy: LegacyOptions<L>) => O
@@ -73,13 +74,13 @@ export type OptionsHelper_F<
  * accumulated in `L` for chained `provideOptions` calls.
  *
  * @template | {@linkcode Contract} `C` - Contract type.
- * @template | {@linkcode SimpleMachineOptions2} `L` - Accumulated options type.
+ * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options type.
  *
  * @see -- type {@linkcode OptionsHelper_F}
  */
 export type CreateOptions2_F<
   C extends Contract,
-  L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+  L extends AnyMachineOptions = AnyMachineOptions,
 > = <const O extends ContractOptions<C>>(helper: OptionsHelper_F<C, O, L>) => O;
 
 /**
@@ -89,7 +90,7 @@ export type CreateOptions2_F<
  */
 export type CreateOptionsWith<
   C extends Contract,
-  L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+  L extends AnyMachineOptions = AnyMachineOptions,
 > = {
   /**
    * Builds the options object.

@@ -1,6 +1,7 @@
 import type { ProcessEventMap } from 'process';
 
 import type {
+  AnyMachineOptions,
   Contract,
   ContractContext,
   ContractEvents,
@@ -9,10 +10,7 @@ import type {
   EventArgObject,
   EventObject,
 } from '@bemedev/app-contract';
-import type {
-  MachineType,
-  SimpleMachineOptions2,
-} from '@bemedev/app-options/plugins';
+import type { MachineType } from '@bemedev/app-options/plugins';
 import type { Equals, Fn, StateValue } from '@bemedev/app/bemedev';
 import type {
   AsyncInterpreter,
@@ -111,13 +109,13 @@ type ConstructContexts_F<Pc = any, Tc extends PrimitiveObject = PrimitiveObject>
  * Contexts, events, tags and the service type are all derived from the contract.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the tested machine.
- * @template | {@linkcode SimpleMachineOptions2} `L` - Accumulated options.
+ * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options.
  * @template | {@linkcode MachineType} `Type` - Machine type ('sync' or 'async').
  * @template `Ps` - Plugins attached to the tested service.
  */
 export type Option<
   Ct extends Contract = Contract,
-  L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+  L extends AnyMachineOptions = AnyMachineOptions,
   Type extends MachineType = 'async',
 > = {
   waiter: ConstructWaiter_F;

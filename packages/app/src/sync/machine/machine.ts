@@ -1,13 +1,12 @@
 import type {
+  AnyMachineOptions,
   AsyncPredicateS,
   Contract,
   ContractConfig,
+  EmptyO,
   SyncAction2,
 } from '@bemedev/app-contract';
 import { _unknown } from '@bemedev/app-contract/bemedev';
-import { createHelpers } from '@bemedev/app-options/internal';
-import { SimpleMachineOptions2 } from '@bemedev/app-options/plugins/addons';
-import { CreateOptions2_F } from '@bemedev/app-options/types';
 
 import type { CommonCreateMachine_F } from '#common/machine';
 import type { DelayFunction } from '#delays';
@@ -26,12 +25,12 @@ import type { SyncProvideOptions_F } from './options.types';
  * calls.
  *
  * @template | {@linkcode Contract} `Ct` - Contract describing the machine.
- * @template | {@linkcode SimpleMachineOptions2} `L` - Accumulated options.
+ * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options.
  */
 export class SyncMachine<
   const Ct extends Contract = Contract,
-  const L extends SimpleMachineOptions2 = SimpleMachineOptions2,
-> extends CommonMachine<Ct> {
+  const L extends AnyMachineOptions = EmptyO,
+> extends CommonMachine<Ct, L> {
   /**
    * Machine type identifier string.
    */
@@ -83,27 +82,6 @@ export class SyncMachine<
   // #region Providers
 
   /**
-   * Create options for the machine.
-   *
-   * @param helper - A function that provides options for the machine.
-   * Options can include actions, guards, delays, promises, and child machines.
-   *
-   * @returns Option object for machine customization.
-   */
-  createOptions: CreateOptions2_F<Ct, L> = helper => {
-    const _legacy = Object.freeze({
-      actions: this.__elements.actions,
-      guards: this.__elements.guards,
-      delays: this.__elements.delays,
-      actors: this.__elements.actors,
-    }) as any;
-
-    const helpers = createHelpers(this.contract) as any;
-
-    return helper(helpers, { _legacy });
-  };
-
-  /**
    * Provides options for the machine.
    *
    * @param helper - A function that provides options for the machine.
@@ -120,7 +98,9 @@ export class SyncMachine<
    *
    * @returns A new instance of the machine with the provided options applied.
    */
-  provide: SyncProvideOptions_F<Ct, L> = helper => this.provideOptions(helper);
+  provide: SyncProvideOptions_F<Ct, L> = helper => {
+    return this.provideOptions(helper) as any;
+  };
 
   // #endregion
 
@@ -130,14 +110,15 @@ export class SyncMachine<
    * @returns A new instance of this class {@linkcode SyncMachine}.
    */
   protected __renew = (): this => {
-    const { pContext, context, guards, actions, delays, actors } = this.__elements;
+    const { pContext, context, guards, actions, delays, actors, plugins } =
+      this.__elements;
 
     const out = new SyncMachine<Ct, L>(this.contract);
 
     out.__pContext = pContext;
     out.__context = context;
 
-    out._addOptions(() => ({ guards, actions, delays, actors }) as any);
+    out._addOptions(() => ({ guards, actions, delays, actors, plugins }) as any);
 
     return out as any;
   };

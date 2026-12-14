@@ -1,4 +1,6 @@
 import type {
+  // oxlint-disable-next-line no-unused-vars
+  AnyMachineOptions,
   Contract,
   ContractOptions,
   EmitterConfig,
@@ -34,7 +36,7 @@ export type ToEmitter_F = <Ct extends Contract = Contract, R = any>(
 /**
  * Converts an emitter config to an emitter object with a source and transitions.
  * @param emitter of type {@linkcode EmitterConfig}, the emitter config.
- * @param options of type {@linkcode SimpleMachineOptions2}, the machine options.
+ * @param options of type {@linkcode AnyMachineOptions}, the machine options.
  * @param events of type {@linkcode string[]}, list of events of the machine.
  * @returns an emitter object with a source and transitions.
  *

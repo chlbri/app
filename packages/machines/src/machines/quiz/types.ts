@@ -1,0 +1,94 @@
+import type { inferT } from '@bemedev/app/types';
+import { type } from '@bemedev/app/typings';
+
+export const answer = type(({ optional }) => ({
+  choice: 'number',
+  correct: optional('number'),
+  revealed: 'boolean',
+}));
+
+export const question = type(({ array, optional, union }) => ({
+  id: 'string',
+  prompt: 'string',
+  answer: 'string',
+  why: optional('string'),
+  distractors: array(union('string', { token: 'string', why: 'string' })),
+}));
+
+export const quizSession = type(({ intersection, use, array }) =>
+  intersection(use(question), { options: array('string'), correct: 'number' }),
+);
+
+/**
+ * One question merged with its recorded answer and the explanations to show.
+ *
+ * `whyAnswer` is the explanation of the correct answer; `whyWrong` is the
+ * explanation of the selected distractor when one was provided.
+ */
+export const currentSession = type(({ intersection, optional, use }) =>
+  intersection(use(quizSession), use(answer), {
+    whyAnswer: 'string',
+    whyWrong: optional('string'),
+  }),
+);
+
+/**
+ * Public context: only the current question is exposed, one at a time.
+ */
+export const context = type(({ optional, use }) => ({
+  currentSession: optional(use(currentSession)),
+  index: 'number',
+  total: 'number',
+  score: 'number',
+}));
+
+/**
+ * Private context: the full session, every recorded answer and the cursor.
+ */
+export const pContext = type(({ array, use, optional }) => ({
+  bank: array(use(question)),
+  size: 'number',
+  session: array(use(quizSession)),
+  answers: array(use(answer)),
+  index: 'number',
+  score: 'number',
+  delay: optional('number'),
+}));
+
+export type Answer = inferT<typeof answer>;
+export type Question = inferT<typeof question>;
+export type SessionQuestion = inferT<typeof quizSession>;
+
+/**
+ * Public machine context.
+ *
+ * Only the current question is exposed, one at a time; the full session and
+ * every recorded answer live in the private context ({@linkcode QuizPContext}).
+ */
+export type QuizContext = inferT<typeof context>;
+
+/** Private machine context: full session, answers and cursor. */
+export type QuizPContext = inferT<typeof pContext>;
+
+/**
+ * The one question currently shown, merged with its answer.
+ *
+ * Derived from the machine `currentSession` schema: a session question, the
+ * recorded answer, `whyAnswer` (the explanation of the correct answer) and
+ * `whyWrong` (the explanation of the selected distractor, when one exists).
+ */
+export type CurrentSession = inferT<typeof currentSession>;
+
+/**
+ * A score threshold and the message to show once it is reached.
+ *
+ * Thresholds are compared with the inclusive `>=` operator, so several entries
+ * may match a given score; the highest matching {@linkcode min} wins.
+ */
+export type ScoreMessage = {
+  /** Minimum number of correct answers (inclusive) for this message. */
+  min: number;
+
+  /** Text associated with the threshold. */
+  message: string;
+};

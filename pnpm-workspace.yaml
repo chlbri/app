@@ -1,6 +1,7 @@
 packages:
   - 'packages/app'
   - 'packages/contract'
+  - 'packages/machines'
   - 'packages/options'
   - 'packages/valibot'
   - 'packages/vitest'
@@ -58,6 +59,7 @@ catalog:
   '@bemedev/better-promise': '^0.1.1'
   '@bemedev/better-set': '^0.2.1'
   '@bemedev/boolean-recursive': '^0.0.3'
+  '@bemedev/codebase': '^3.0.0'
   '@bemedev/decompose': '^2.3.0'
   '@bemedev/dev-utils': '^1.6.2'
   '@bemedev/hook-wrapper': ^1.2.0
@@ -88,10 +90,10 @@ catalog:
   onchange: '^7.1.0'
   prettier: ^3.10.2
   pretty-quick: '^4.2.2'
-  rimraf: '^6.1.4'
+  rimraf: ^6.1.5
   size-limit: '^14.3.0'
   tslib: '^2.9.1'
-  tsx: '^4.23.15'
+  tsx: ^4.23.16
   typescript: 6.0.3
   vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
   vite-plus: 1.10.0
@@ -131,7 +133,7 @@ catalog:
   class-variance-authority: '^0.7.1'
   clsx: '^2.1.1'
   cn: '^0.5.2'
-  jsdom: ^31.2.0
+  jsdom: ^31.3.0
   lucide-react: ^1.91.0
   lucide-solid: ^1.91.0
   nitro: 3.0.261211-rc

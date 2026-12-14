@@ -1,11 +1,13 @@
 import type {
   AlwaysConfig,
+  AnyMachineOptions,
   AsyncEmitterFunction,
   ChildConfig,
   Contract,
   ContractEvents,
   DelayedTransitions,
   EmitterConfig,
+  EmptyO,
   EventArgObject,
   EventObject,
   FinallyConfig,
@@ -14,10 +16,7 @@ import type {
 } from '@bemedev/app-contract';
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
 import { byKey2, merge2 } from '@bemedev/app-options/internal';
-import type {
-  AnyMachine,
-  SimpleMachineOptions2,
-} from '@bemedev/app-options/plugins';
+import type { AnyMachine } from '@bemedev/app-options/plugins';
 import {
   AFTER_EVENT,
   ALWAYS_EVENT,
@@ -64,11 +63,11 @@ import type {
  * calls.
  *
  * @template | {@linkcode Contract} `Ct` - Contract describing the machine.
- * @template | {@linkcode SimpleMachineOptions2} `L` - Accumulated options.
+ * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options.
  */
 export class SyncInterpreter<
   const Ct extends Contract = Contract,
-  const L extends SimpleMachineOptions2 = SimpleMachineOptions2,
+  const L extends AnyMachineOptions = EmptyO,
 > extends CommonInterpreter<Ct> {
   /**
    * The type identifier for the synchronous interpreter.
@@ -857,9 +856,9 @@ export class SyncInterpreter<
  *
  * @template | {@linkcode AnyMachine} `M` - Machine type carrying `__legacy`.
  */
-type SyncLegacyOf<M> = M extends { __legacy: infer L extends SimpleMachineOptions2 }
+type SyncLegacyOf<M> = M extends { __legacy: infer L extends AnyMachineOptions }
   ? L
-  : SimpleMachineOptions2;
+  : AnyMachineOptions;
 
 /**
  * Infers the interface {@linkcode SyncInterpreter} type corresponding to a

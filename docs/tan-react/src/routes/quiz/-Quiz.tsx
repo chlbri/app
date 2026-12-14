@@ -177,11 +177,7 @@ export function Quiz() {
   const { challenge } = useSearch({ from: '/quiz/' });
   const { locale } = useLocale();
   const tiers = translate('tiers').to(locale);
-  const bank = translateQuestions('questions').to(locale) as Record<
-    string,
-    QuestionCopy
-  >;
-
+  const bank = translateQuestions('questions').to(locale);
   const [screen, setScreen] = useState<Screen>('intro');
   const [session, setSession] = useState<SessionQuestion[] | null>(null);
   const [answers, setAnswers] = useState<AnswerState[]>([]);

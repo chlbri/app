@@ -1,4 +1,3 @@
-import type { RecordS } from '@bemedev/app-contract';
 import type { Fn, NotReadonly } from '@bemedev/app-contract/bemedev';
 import type { Decompose } from '@bemedev/decompose';
 import type { PrimitiveObject } from '@bemedev/typings';
@@ -28,16 +27,6 @@ export type KeyU<S extends string, R = unknown> = Record<S, R>;
  * @template `A` - Asynchronous implementation type.
  */
 export type UtilityPair<S = Fn, A = Fn> = { sync: S; async: A };
-
-/**
- * Second version of simple machine options.
- *
- * @see -- type {@linkcode Partial}, -- type {@linkcode Record}
- */
-export type SimpleMachineOptions2 = Partial<
-  Record<'actions' | 'guards' | 'delays', any> &
-    Record<'actors', { children?: RecordS<any>; emitters?: RecordS<any> }>
->;
 
 /**
  * Decomposed context paths of type `Tc`, excluding array index segments.

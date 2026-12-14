@@ -12,8 +12,8 @@
 ### Breaking Changes
 
 - **Plugin generics removed**: `ConstructTests_F` and `Option` no longer take an
-  `OptionsPlugin` generic parameter, and `MachineType` / `SimpleMachineOptions2` now
-  come from `@bemedev/app-options/plugins`.
+  `OptionsPlugin` generic parameter, and `MachineType` / `AnyMachineOptions` now come
+  from `@bemedev/app-options/plugins`.
 
 ### Dependencies
 

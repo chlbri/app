@@ -1,14 +1,11 @@
-import type { Register } from '@bemedev/app-contract';
+import type { AnyMachineOptions, Register } from '@bemedev/app-contract';
 import type { RegisterOptions } from '@bemedev/app-contract/registry';
 import type {
   Contract,
   ContractMachineOptions,
   DescriptionProps,
 } from '@bemedev/app-options';
-import type {
-  AnyMachine,
-  SimpleMachineOptions2,
-} from '@bemedev/app-options/plugins';
+import type { AnyMachine } from '@bemedev/app-options/plugins';
 import type {
   EmptyObject,
   inferT,
@@ -123,7 +120,7 @@ export type OutContract<
  */
 export type OutMachine<Ct extends Contract = Contract> =
   Ct['types']['sync'] extends true
-    ? SyncMachine<Ct, SimpleMachineOptions2>
+    ? SyncMachine<Ct, AnyMachineOptions>
     : AsyncMachine<Ct, EmptyObject>;
 
 /**
