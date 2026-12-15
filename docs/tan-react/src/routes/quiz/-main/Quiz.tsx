@@ -249,6 +249,7 @@ export function Quiz() {
                               ? translate('intro.accept').to(locale)
                               : translate('intro.start').to(locale)}
                           </span>
+
                           <svg
                             className={BUTTON_ICON}
                             viewBox='0 0 24 24'
@@ -263,10 +264,11 @@ export function Quiz() {
                             <path d='m13 6 6 6-6 6' />
                           </svg>
                         </button>
-                        ;
+
                         <p className='text-mono-comment mt-[0.9rem] text-[0.8rem]'>
                           {translate('intro.noTracking').to(locale)}
                         </p>
+
                         <p className='text-mono-comment mt-[1.6rem] text-[0.86rem] text-pretty'>
                           {translate('intro.builtLead').to(locale)}
                           <a
@@ -275,10 +277,13 @@ export function Quiz() {
                           >
                             {translate('intro.appName').to(locale)}
                           </a>
+
                           {translate('intro.builtMiddle').to(locale)}
+
                           <Link to='/docs' className={INLINE_LINK}>
                             {translate('intro.handbook').to(locale)}
                           </Link>
+
                           {translate('intro.builtTail').to(locale)}
                         </p>
                       </section>
@@ -373,6 +378,7 @@ export function Quiz() {
                                       <legend className='sr-only'>
                                         {translate('question.legend').to(locale)}
                                       </legend>
+
                                       <h2
                                         id='question-title'
                                         className='mt-[0.15rem] mb-[1.35rem] text-[clamp(1.25rem,4.5vw,1.6rem)] leading-[1.35] font-bold tracking-[-0.02em] text-pretty'
@@ -449,9 +455,11 @@ export function Quiz() {
                                                     )}
                                                   />
                                                 </span>
+
                                                 <span className='min-w-0 flex-1 wrap-anywhere'>
                                                   <Inline text={option} />
                                                 </span>
+
                                                 {correct ? (
                                                   <span className='text-mono-green ml-auto shrink-0 self-start rounded-[0.35rem] border border-current px-[0.45rem] py-[0.22rem] font-mono text-[0.62rem] font-bold tracking-[0.08em] whitespace-nowrap uppercase'>
                                                     {translate(
@@ -510,6 +518,7 @@ export function Quiz() {
                                                 locale,
                                               )}
                                         </p>
+
                                         <p className='text-mono-dim m-0 text-[0.95rem] text-pretty'>
                                           <Inline text={currentSession.whyAnswer} />
                                         </p>
@@ -526,6 +535,7 @@ export function Quiz() {
                                           {translate('question.back').to(locale)}
                                         </button>
                                       ) : null}
+
                                       <button
                                         type='submit'
                                         className={cn(BUTTON_PRIMARY, 'flex-1')}
@@ -698,6 +708,7 @@ export function Quiz() {
                                         </span>
                                         {tierName}
                                       </h2>
+
                                       <p className='text-mono-dim max-w-152 text-[clamp(1.05rem,2.6vw,1.2rem)] text-pretty'>
                                         {tierCopy.blurb}
                                       </p>
@@ -708,6 +719,7 @@ export function Quiz() {
                                     <strong>
                                       {translate('result.nextStep').to(locale)}
                                     </strong>
+
                                     <span>
                                       <Inline text={tierCopy.tip} />
                                     </span>
@@ -740,6 +752,7 @@ export function Quiz() {
                                         <path d='m8.6 13.5 6.8 4' />
                                       </svg>
                                     </button>
+
                                     <button
                                       type='button'
                                       className={BUTTON_SECONDARY}
@@ -747,6 +760,7 @@ export function Quiz() {
                                     >
                                       {translate('result.copy').to(locale)}
                                     </button>
+
                                     <button
                                       type='button'
                                       className={BUTTON_GHOST}
@@ -766,13 +780,17 @@ export function Quiz() {
 
                                   <p className='text-mono-dim mt-8 text-[0.95rem] text-pretty'>
                                     {translate('links.closingLead').to(locale)}
+
                                     <Link to='/q-a' className={INLINE_LINK}>
                                       {translate('links.qa').to(locale)}
                                     </Link>
+
                                     {translate('links.closingMiddle').to(locale)}
+
                                     <Link to='/' className={INLINE_LINK}>
                                       {translate('links.overview').to(locale)}
                                     </Link>
+
                                     {translate('links.closingTail').to(locale)}
                                   </p>
 
@@ -780,6 +798,7 @@ export function Quiz() {
                                     <h3 className='mb-3 text-[1.05rem] font-bold'>
                                       {translate('links.deeper').to(locale)}
                                     </h3>
+                                    
                                     <ul
                                       role='list'
                                       className='m-0 grid list-none gap-2 p-0'
