@@ -8,6 +8,41 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.4.0] - 15/12/2026** => _02:20_
+
+</summary>
+
+### Breaking Changes
+
+- **Unified helper aliases**: the sync/async-prefixed aliases `SyncAction2`,
+  `AsyncAction2`, `Sync/AsyncPredicateS*`, `Sync/AsyncEmitterFunction`,
+  `Sync/AsyncEmittersMap`, `Sync/AsyncChildFunction2`, `Sync/AsyncMachineOptions2`
+  and `Sync/AsyncSimpleMachineOptions` are removed in favor of `Action2`,
+  `PredicateS*`, `EmitterFunction`, `EmittersMap`, `ChildFunction2`,
+  `MachineOptions2` and `SimpleMachineOptions`. Syncness is derived from the contract
+  `sync` flag.
+- **Options surface**: `SimpleMachineOptions2` is replaced by `AnyMachineOptions`
+  from `@bemedev/app-contract` across machine and interpreter types.
+- **Contract helper names**: imports now use the `*Of` suffixed helpers
+  (`ContractEventsOf`, `ContractContextOf`, `ContractOptionsOf`, `ContractPathsOf`,
+  ...) re-exported from `@bemedev/app-contract`.
+
+### Refactor
+
+- **Contract-aware typings**: machine, interpreter, action, guard, emitter and
+  transition types were unified around the contract helpers.
+- **JSDoc**: completed documentation of exported helpers and the `interpret` entry
+  point.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.3.0] - 12/12/2026** => _20:55_
 
 </summary>

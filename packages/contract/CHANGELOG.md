@@ -5,6 +5,46 @@
 <details>
 <summary>
 
+## **[4.4.0] - 15/12/2026** => _02:20_
+
+</summary>
+
+### Breaking Changes
+
+- **`*Of` helper suffix**: `ContractEvents`, `ContractContext`, `ContractPContext`,
+  `ContractTags`, `ContractPaths`, `ContractOptions`, `ContractEventArg`,
+  `ContractEventsMap`, `ContractActorsMap`, `ContractEventType`, `ContractSync`,
+  `ContractDescriptions`, `ContractEventKeys` and `ContractConfig` are renamed to
+  their `*Of` variants; the old names are removed.
+- **Unified sync/async aliases**: `Sync/AsyncAction2`, `Sync/AsyncPredicateS*`,
+  `Sync/AsyncEmitterFunction`, `Sync/AsyncEmittersMap`, `Sync/AsyncChildFunction2`,
+  `Sync/AsyncMachineOptions2` and `Sync/AsyncSimpleMachineOptions` are replaced by
+  `Action2`, `PredicateS*`, `EmitterFunction`, `EmittersMap`, `ChildFunction2`,
+  `MachineOptions2` and `SimpleMachineOptions`. `SimpleMachineOptions2` is replaced
+  by `AnyMachineOptions`.
+- **`MaybePromise2` arity**: the type now takes a contract and a value type; its
+  third type parameter is removed.
+
+### Features
+
+- **New helpers**: `ContractDescriptionsOf`, `ContractEventKeysOf`, `IsSync` and
+  `_ActionResult`; description helpers `SimpleHelper` and `SimpleDescriptionProps`.
+
+### Refactor
+
+- **Contract helpers module**: contract-like helpers moved to
+  `internal/contractLike.ts` and are exported type-only.
+- **JSDoc**: documented the new contract helpers and description types.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.3.0] - 12/12/2026** => _20:55_
 
 </summary>

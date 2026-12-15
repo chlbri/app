@@ -8,6 +8,39 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.4.0] - 15/12/2026** => _02:20_
+
+</summary>
+
+### Breaking Changes
+
+- **Unified helper aliases**: `SyncAssign` and `AsyncAssign` are removed in favor of
+  `Assign`; `AsyncActionHelper` is renamed to `ActionHelper`. Helper aliases collapse
+  into contract-aware `PredicateS3`, `Action2`, `GuardUnion` and `Assign`, with
+  syncness derived from `IsSync` / `MaybePromise2`.
+- **`TraversableTuple` moved**: the type now lives in the actions addon types.
+- **Options surface**: `SimpleMachineOptions2` is replaced by `AnyMachineOptions`
+  from `@bemedev/app-contract`.
+
+### Fixes
+
+- **Plugin merge**: `MergeOptions` preserves concrete plugin records when merging
+  any-valued signatures.
+
+### Docs
+
+- **JSDoc and README**: documented the addon action types and aligned the sync/async
+  table with `SyncAddons` / `AsyncAddons`.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.3.0] - 12/12/2026** => _20:55_
 
 </summary>

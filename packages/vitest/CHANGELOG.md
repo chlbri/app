@@ -5,6 +5,31 @@
 <details>
 <summary>
 
+## **[4.4.0] - 15/12/2026** => _02:20_
+
+</summary>
+
+### Breaking Changes
+
+- **Options generic**: `ConstructTests_F` and `Option` now use `AnyMachineOptions`
+  from `@bemedev/app-contract` instead of `SimpleMachineOptions2`.
+- **Contract helper names**: types now use `ContractEventsOf`, `ContractContextOf`,
+  `ContractPContextOf` and `ContractTagsOf`.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.4.0 to align with the workspace
+  release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.2.0] - 12/12/2026** => _19:26_
 
 </summary>

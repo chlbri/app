@@ -1,8 +1,9 @@
 # Test libraries — last report
 
-Generated: 2026-12-12T20:58:56.330Z
+Generated: 2026-12-15T02:23:16.528Z
 
-Results directory: `/tmp/test-libs-2AGfrT`
+Results directory:
+`/private/var/folders/pw/yvkswj892l9cmc1dt43f111m0000gn/T/zed-agent-terminal-SEhRMT/test-libs-V3wRGd`
 
 **Summary:** 8 libraries · 8 PASS · 0 PASS_WITH_WARNINGS · 0 FAIL
 

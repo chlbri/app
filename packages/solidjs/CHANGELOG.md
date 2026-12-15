@@ -5,6 +5,29 @@
 <details>
 <summary>
 
+## **[4.4.0] - 15/12/2026** => _02:20_
+
+</summary>
+
+### Refactor
+
+- **Contract typing**: `createCan` and `createService` now consume
+  `ContractEventTypeOf` from `@bemedev/app-contract`.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.4.0 to align with the workspace
+  release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.1.7] - 12/12/2026** => _11:27_
 
 </summary>
