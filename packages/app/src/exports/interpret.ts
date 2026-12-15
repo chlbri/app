@@ -12,7 +12,7 @@ export type { CreateInterpreter_F, OutInterpreter } from './types.types';
  * @param machine - The state machine instance to interpret.
  * @param config - Options and implementations required by the interpreter.
  *
- * @returns Running interpreter instance of type {@linkcode OutInterpreter}.
+ * @returns Running interpreter instance.
  *
  * @see -- type {@linkcode CreateInterpreter_F}
  */

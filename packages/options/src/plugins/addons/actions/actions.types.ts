@@ -74,6 +74,17 @@ export type _TraversableTuple<T, K extends SingleOrArrayL2<keyof T>> =
       ? NotReadonly<T[K]>
       : never;
 
+/**
+ * Maps the selected keys `K` of type `T` into a traversable tuple, resolved
+ * according to the contract syncness.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
+ * @template `T` - Source object type.
+ * @template `K` - Keys extending type {@linkcode SingleOrArrayL2} of `keyof T`.
+ * @template `R` - Traversable tuple of `T` for the selected keys.
+ *
+ * @see -- type {@linkcode MaybePromise2}
+ */
 export type TraversableTuple<
   Ct extends ContractLike,
   T,

@@ -3,6 +3,10 @@ import type { Action2 } from '@bemedev/app/contract';
 
 import { context, pContext } from './types';
 
+/**
+ * Quiz session contract: a synchronous state machine guiding through delay,
+ * waiting, answering, reveal and completion states.
+ */
 export const contract = createContract(
   'quiz',
   {
@@ -80,4 +84,8 @@ export const contract = createContract(
   },
 );
 
+/**
+ * Action type derived from -- type {@linkcode Action2} for the quiz
+ * {@linkcode contract}.
+ */
 export type Action = Action2<typeof contract>;

@@ -54,6 +54,11 @@ export type ContractLike = {
  */
 export type ContractConfigOf<C extends ContractLike> = C['config'];
 
+/**
+ * Extracts the description hierarchy attached to a contract.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract type.
+ */
 export type ContractDescriptionsOf<Ct extends ContractLike> = Ct['descriptions'];
 
 /**

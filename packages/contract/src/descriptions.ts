@@ -13,8 +13,21 @@ import type { Contract } from './types';
  * can better understand what the user really wants.
  */
 export type Helper<S extends keyof any = keyof any> = Partial<Record<S, string[]>>;
+
+/**
+ * Description hierarchy keyed by plain strings, used when no contract typing is
+ * available.
+ *
+ * @see -- type {@linkcode Helper}
+ */
 export type SimpleHelper = Helper<string>;
 
+/**
+ * Untyped description hierarchy accepted by contracts that do not expose a
+ * precise option surface.
+ *
+ * @see -- type {@linkcode SimpleHelper}
+ */
 export type SimpleDescriptionProps = Partial<{
   general: string[];
   states: SimpleHelper;

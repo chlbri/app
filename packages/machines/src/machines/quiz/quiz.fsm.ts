@@ -3,6 +3,10 @@ import { createMachine } from '@bemedev/app';
 import { type Action, contract } from './contract.fsm';
 import { buildView, resetStore, revealStore } from './session';
 
+/**
+ * Quiz state machine built on the quiz {@linkcode contract}, wiring the
+ * actions, guards and delays used to move through the session.
+ */
 export const machine = createMachine(contract)
   .provide(({ assign, action }) => ({
     actions: { view: assign(buildView) },

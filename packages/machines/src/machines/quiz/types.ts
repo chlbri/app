@@ -1,12 +1,20 @@
 import type { inferT } from '@bemedev/app/types';
 import { type } from '@bemedev/app/typings';
 
+/**
+ * Recorded answer for a single question: the selected choice, the correct
+ * choice once known, and whether it has been revealed.
+ */
 export const answer = type(({ optional }) => ({
   choice: 'number',
   correct: optional('number'),
   revealed: 'boolean',
 }));
 
+/**
+ * Quiz question with its prompt, correct answer, optional explanation and
+ * distractors.
+ */
 export const question = type(({ array, optional, union }) => ({
   id: 'string',
   prompt: 'string',
@@ -15,6 +23,10 @@ export const question = type(({ array, optional, union }) => ({
   distractors: array(union('string', { token: 'string', why: 'string' })),
 }));
 
+/**
+ * Session question: a quiz question combined with its shuffled options and
+ * the index of the correct option.
+ */
 export const quizSession = type(({ intersection, use, array }) =>
   intersection(use(question), { options: array('string'), correct: 'number' }),
 );
@@ -55,8 +67,11 @@ export const pContext = type(({ array, use, optional }) => ({
   delay: optional('number'),
 }));
 
+/** Inferred type of {@linkcode answer}. */
 export type Answer = inferT<typeof answer>;
+/** Inferred type of {@linkcode question}. */
 export type Question = inferT<typeof question>;
+/** Inferred type of {@linkcode quizSession}. */
 export type SessionQuestion = inferT<typeof quizSession>;
 
 /**

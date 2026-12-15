@@ -54,6 +54,14 @@ export type ExtendedActionsParams<Ct extends ContractLike = ContractLike> = Part
   sentEvent: SendToEvent<EventArgObject<ContractEventsOf<Ct>>>;
 }>;
 
+/**
+ * Payload returned by an action: optional context mergers combined with the
+ * extended action parameters.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
+ *
+ * @see -- type {@linkcode ExtendedActionsParams}, -- type {@linkcode Merger}
+ */
 export type _ActionResult<Ct extends ContractLike = ContractLike> = {
   mergers?: Merger<ContractContextOf<Ct>, string>[];
 } & ExtendedActionsParams<Ct>;
@@ -65,11 +73,27 @@ export type _ActionResult<Ct extends ContractLike = ContractLike> = {
  */
 export type MaybePromise<T> = T | Promise<T>;
 
+/**
+ * Resolves whether a contract runs synchronously: `true` when its `sync` flag
+ * is strictly `true`, `false` otherwise.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract type.
+ * @template `S` - Sync flag of the contract.
+ */
 export type IsSync<
   Ct extends ContractLike,
   S extends ContractSyncOf<Ct> = ContractSyncOf<Ct>,
 > = undefined extends S ? false : true extends S ? true : false;
 
+/**
+ * Resolves a value type according to the contract syncness: plain `T` for a
+ * synchronous contract, a promise of `T` otherwise.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract type.
+ * @template `T` - Resolved value type.
+ *
+ * @see -- type {@linkcode IsSync}, -- type {@linkcode MaybePromise}
+ */
 export type MaybePromise2<Ct extends ContractLike, T> =
   IsSync<Ct> extends true ? T : MaybePromise<T>;
 
