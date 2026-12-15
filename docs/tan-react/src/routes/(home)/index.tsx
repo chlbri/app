@@ -19,8 +19,18 @@ export const Route = createFileRoute('/(home)/')({
     const { Locale: LocaleC } = useLocale();
 
     return (
-      <div className='px-4 py-10 sm:px-8 sm:py-14'>
-        <div className='mx-auto max-w-7xl space-y-24 sm:space-y-32'>
+      <div className='relative px-4 py-10 sm:px-8 sm:py-14'>
+        <div
+          aria-hidden='true'
+          className='parallax-scene pointer-events-none absolute inset-0 overflow-clip'
+        >
+          <div className='parallax-deep bg-mono-orange-light/5 absolute top-1/4 -right-32 size-96 rounded-full blur-3xl' />
+          <div className='parallax-medium bg-mono-cyan/5 absolute top-1/2 -left-40 size-80 rounded-full blur-3xl' />
+          <div className='parallax-deep bg-mono-green/5 absolute top-2/3 -right-28 size-96 rounded-full blur-3xl' />
+          <div className='parallax-medium bg-mono-purple/5 absolute bottom-10 left-1/4 size-80 rounded-full blur-3xl' />
+        </div>
+
+        <div className='relative mx-auto max-w-7xl space-y-24 sm:space-y-32'>
           <HeroSection />
           <PhilosophySection />
           <QuickStartSection />

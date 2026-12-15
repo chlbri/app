@@ -12,9 +12,9 @@ export const HeroSection = () => {
   return (
     <LocaleC>
       {locale => (
-        <section className='border-mono-line from-mono-panel to-mono-bg relative overflow-hidden rounded-3xl border bg-linear-to-b p-8 shadow-2xl sm:p-10 lg:p-12'>
-          <div className='bg-mono-orange-light/10 absolute top-0 right-0 -mt-24 -mr-24 h-72 w-72 rounded-full blur-3xl' />
-          <div className='bg-mono-green/10 absolute bottom-0 left-1/4 -mb-24 h-72 w-72 rounded-full blur-3xl' />
+        <section className='parallax-scene border-mono-line from-mono-panel to-mono-bg relative overflow-hidden rounded-3xl border bg-linear-to-b p-8 shadow-2xl sm:p-10 lg:p-12'>
+          <div className='parallax-medium bg-mono-orange-light/10 absolute top-0 right-0 -mt-24 -mr-24 h-72 w-72 rounded-full blur-3xl' />
+          <div className='parallax-deep bg-mono-green/10 absolute bottom-0 left-1/4 -mb-24 h-72 w-72 rounded-full blur-3xl' />
 
           <div className='relative z-10 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12'>
             <div className='rise-in space-y-7'>
@@ -99,7 +99,7 @@ export const HeroSection = () => {
             </div>
 
             <div className='rise-in relative' style={{ animationDelay: '140ms' }}>
-              <div className='border-mono-line/70 bg-mono-bg/40 rounded-2xl border p-3 shadow-xl shadow-black/30 sm:p-4'>
+              <div className='parallax-soft border-mono-line/70 bg-mono-bg/40 rounded-2xl border p-3 shadow-xl shadow-black/30 sm:p-4'>
                 <HeroVisual ariaLabel={translate('hero.visualAria').to(locale)} />
               </div>
             </div>

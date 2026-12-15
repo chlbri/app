@@ -30,14 +30,14 @@ export const SvgArrowMarker = ({
   </marker>
 );
 
-export const SvgDotPattern = ({ id }: { id: string }) => (
+export const SvgDotPattern = ({
+  id,
+  color = 'var(--color-mono-line)',
+}: {
+  id: string;
+  color?: string;
+}) => (
   <pattern id={id} width='20' height='20' patternUnits='userSpaceOnUse'>
-    <circle
-      cx='1.5'
-      cy='1.5'
-      r='1'
-      fill='var(--color-mono-line)'
-      fillOpacity='0.55'
-    />
+    <circle cx='1.5' cy='1.5' r='1' fill={color} fillOpacity='0.55' />
   </pattern>
 );

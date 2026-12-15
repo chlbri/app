@@ -18,7 +18,7 @@ export const PhilosophySection: FC = () => {
         const items = translate('philosophy.items').to(locale);
 
         return (
-          <section className='space-y-10'>
+          <section id='philosophy' className='scroll-mt-24 space-y-10'>
             <div className='reveal-fade space-y-3'>
               <Kicker>{translate('philosophy.kicker').to(locale)}</Kicker>
               <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>

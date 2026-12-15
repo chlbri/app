@@ -24,12 +24,23 @@ export const RoadmapHero: FC = () => {
   return (
     <LocaleC>
       {locale => (
-        <section className='border-mono-line from-mono-panel to-mono-bg relative overflow-hidden rounded-3xl border bg-linear-to-b p-8 shadow-2xl sm:p-10 lg:p-12'>
-          <div className='bg-mono-orange-light/10 absolute top-0 right-0 -mt-24 -mr-24 size-72 rounded-full blur-3xl' />
-          <div className='bg-mono-purple/10 absolute bottom-0 left-1/4 -mb-24 size-72 rounded-full blur-3xl' />
+        <section className='parallax-scene border-mono-line from-mono-panel to-mono-bg relative overflow-hidden rounded-3xl border bg-linear-to-b p-8 shadow-2xl sm:p-10 lg:p-12'>
+          <div className='parallax-medium bg-mono-orange-light/10 absolute top-0 right-0 -mt-24 -mr-24 size-72 rounded-full blur-3xl' />
+          <div className='parallax-deep bg-mono-purple/10 absolute bottom-0 left-1/4 -mb-24 size-72 rounded-full blur-3xl' />
 
-          <div className='relative z-10 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12'>
-            <div className='reveal space-y-6'>
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute top-1/2 right-2 w-[min(88%,22rem)] -translate-y-1/2 opacity-20 sm:right-6 sm:w-[min(65%,24rem)] sm:opacity-40 lg:right-8 lg:w-[20rem] lg:opacity-100 xl:w-[22rem]'
+          >
+            <div className='parallax-soft roadmap-pipeline-scene'>
+              <RoadmapHeroVisual
+                ariaLabel={translate('roadmap.hero.visualAria').to(locale)}
+              />
+            </div>
+          </div>
+
+          <div className='relative z-10 flex min-h-[26rem] flex-col justify-center lg:min-h-[44rem]'>
+            <div className='reveal max-w-xl space-y-6 lg:max-w-[30rem] xl:max-w-[34rem]'>
               <div className='flex flex-wrap items-center gap-2'>
                 <Badge variant='blue'>
                   <Workflow className='size-3.5' />{' '}
@@ -90,14 +101,6 @@ export const RoadmapHero: FC = () => {
                 <code className='text-mono-yellow font-mono'>PREV</code>
                 {translate('roadmap.hero.bodyTail').to(locale)}
               </p>
-            </div>
-
-            <div className='reveal relative'>
-              <div className='border-mono-line/70 bg-mono-bg/40 rounded-2xl border p-3 shadow-xl shadow-black/30 sm:p-4'>
-                <RoadmapHeroVisual
-                  ariaLabel={translate('roadmap.hero.visualAria').to(locale)}
-                />
-              </div>
             </div>
           </div>
         </section>

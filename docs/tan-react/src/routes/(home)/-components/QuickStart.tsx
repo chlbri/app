@@ -29,7 +29,7 @@ export const QuickStartSection = () => {
         const steps = translate('quickStart.steps').to(locale);
 
         return (
-          <section className='space-y-10'>
+          <section id='quickstart' className='scroll-mt-24 space-y-10'>
             <div className='reveal-fade space-y-3'>
               <Kicker>{translate('quickStart.kicker').to(locale)}</Kicker>
               <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>
@@ -84,25 +84,21 @@ export const QuickStartSection = () => {
               ))}
             </ol>
 
-            <div className='grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]'>
-              <div className='reveal'>
-                <CodeBlock code={QUICK_START} title='quickstart.ts' />
-              </div>
+            <div className='reveal min-w-0'>
+              <CodeBlock code={QUICK_START} title='quickstart.ts' />
+            </div>
 
-              <div className='reveal space-y-4'>
-                <div className='border-mono-line bg-mono-panel/60 rounded-2xl border p-4'>
-                  <EventsFlowVisual
-                    ariaLabel={translate('quickStart.visualAria').to(locale)}
-                  />
+            <div className='reveal border-mono-line bg-mono-panel/60 rounded-2xl border p-4 sm:p-5'>
+              <EventsFlowVisual
+                ariaLabel={translate('quickStart.visualAria').to(locale)}
+              />
 
-                  <div className='border-mono-line/70 bg-mono-bg/60 text-mono-comment mt-3 rounded-xl border p-3 font-mono text-xs leading-relaxed'>
-                    <span className='text-mono-red'>await</span>{' '}
-                    <span className='text-mono-cyan'>service</span>.
-                    <span className='text-mono-yellow'>send</span>(
-                    <span className='text-mono-yellow'>'START'</span>)
-                    {translate('quickStart.eventsOnly').to(locale)}
-                  </div>
-                </div>
+              <div className='border-mono-line/70 bg-mono-bg/60 text-mono-comment mt-4 rounded-xl border px-4 py-3 font-mono text-xs leading-relaxed'>
+                <span className='text-mono-red'>await</span>{' '}
+                <span className='text-mono-cyan'>service</span>.
+                <span className='text-mono-yellow'>send</span>(
+                <span className='text-mono-yellow'>'START'</span>)
+                {translate('quickStart.eventsOnly').to(locale)}
               </div>
             </div>
 

@@ -169,6 +169,14 @@ declare module '@bemedev/i18n' {
         | 'family.layers.foundation'
         | 'family.layers.tooling'
         | 'family.qa'
+        | 'family.relations'
+        | 'family.relations.attach'
+        | 'family.relations.bundled'
+        | 'family.relations.contract'
+        | 'family.relations.interval'
+        | 'family.relations.options'
+        | 'family.relations.runtime'
+        | 'family.relations.types'
         | 'family.roles'
         | 'family.roles.app'
         | 'family.roles.cli'
@@ -348,6 +356,15 @@ declare module '@bemedev/i18n' {
           title: string;
           internal: string;
           layers: { foundation: string; core: string; tooling: string };
+          relations: {
+            bundled: string;
+            types: string;
+            options: string;
+            attach: string;
+            interval: string;
+            contract: string;
+            runtime: string;
+          };
           roles: {
             app: string;
             contract: string;
@@ -378,6 +395,22 @@ declare module '@bemedev/i18n' {
         'family.layers.foundation': string;
         'family.layers.tooling': string;
         'family.qa': string;
+        'family.relations': {
+          bundled: string;
+          types: string;
+          options: string;
+          attach: string;
+          interval: string;
+          contract: string;
+          runtime: string;
+        };
+        'family.relations.attach': string;
+        'family.relations.bundled': string;
+        'family.relations.contract': string;
+        'family.relations.interval': string;
+        'family.relations.options': string;
+        'family.relations.runtime': string;
+        'family.relations.types': string;
         'family.roles': {
           app: string;
           contract: string;
@@ -782,6 +815,15 @@ declare module '@bemedev/i18n' {
             foundation: _I18nMessage;
             core: _I18nMessage;
             tooling: _I18nMessage;
+          };
+          relations: {
+            bundled: _I18nMessage;
+            types: _I18nMessage;
+            options: _I18nMessage;
+            attach: _I18nMessage;
+            interval: _I18nMessage;
+            contract: _I18nMessage;
+            runtime: _I18nMessage;
           };
           roles: {
             app: _I18nMessage;

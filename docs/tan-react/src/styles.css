@@ -137,6 +137,81 @@
   }
 }
 
+/* Parallax layers: a scene declares a named view timeline; decorative layers
+ * drift at different rates while the scene crosses the viewport. */
+@utility parallax-scene {
+  view-timeline: --parallax-scene block;
+}
+
+@utility parallax-soft {
+  --parallax-from: -12px;
+  --parallax-to: 12px;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      animation: parallax-drift auto linear both;
+      animation-timeline: --parallax-scene;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@utility parallax-medium {
+  --parallax-from: -32px;
+  --parallax-to: 32px;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      animation: parallax-drift auto linear both;
+      animation-timeline: --parallax-scene;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@utility parallax-deep {
+  --parallax-from: -64px;
+  --parallax-to: 64px;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      animation: parallax-drift auto linear both;
+      animation-timeline: --parallax-scene;
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+/* Scroll-driven reveals for the tall roadmap pipeline SVG. Every stage and
+ * connector sets --reveal-start / --reveal-end on the shared scene timeline,
+ * so arrows draw in and library colors light up in sequence while scrolling. */
+@utility roadmap-pipeline-scene {
+  view-timeline: --roadmap-pipeline block;
+}
+
+@utility roadmap-reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      animation: roadmap-reveal-fade auto linear both;
+      animation-timeline: --roadmap-pipeline;
+      animation-range: var(--reveal-start, cover 0%) var(--reveal-end, cover 100%);
+    }
+  }
+}
+
+@utility roadmap-draw {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      animation: roadmap-draw auto linear both;
+      animation-timeline: --roadmap-pipeline;
+      animation-range: var(--reveal-start, cover 0%) var(--reveal-end, cover 100%);
+    }
+  }
+}
+
 /* Animated dashed connector between pipeline stages. The dashes live on a
  * pseudo-element and translate instead of repainting a background-position. */
 @utility flow-dash {
@@ -196,6 +271,26 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes parallax-drift {
+  from {
+    transform: translateY(var(--parallax-from, 0px));
+  }
+  to {
+    transform: translateY(var(--parallax-to, 0px));
+  }
+}
+@keyframes roadmap-reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes roadmap-draw {
+  from {
+    stroke-dashoffset: 100;
   }
 }
 

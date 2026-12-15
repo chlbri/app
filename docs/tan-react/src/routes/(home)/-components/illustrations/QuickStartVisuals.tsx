@@ -43,189 +43,209 @@ export const StepGlyph: FC<{ step: number }> = ({ step }) => (
   </svg>
 );
 
-export const EventsFlowVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
+export const EventsFlowVisual: FC<{ ariaLabel?: string; className?: string }> = ({
+  ariaLabel,
+  className,
+}) => {
   const uid = useSvgId('events');
   const gridId = `${uid}-grid`;
-  const arrowId = `${uid}-arrow`;
   const accentArrowId = `${uid}-arrow-accent`;
 
   return (
     <svg
-      viewBox='0 0 320 170'
-      role='img'
+      viewBox='0 0 1200 340'
+      role={ariaLabel ? 'img' : undefined}
       aria-label={ariaLabel}
-      className='h-auto w-full'
+      aria-hidden={ariaLabel ? undefined : true}
+      className={className ?? 'h-auto w-full'}
     >
       <defs>
         <SvgDotPattern id={gridId} />
-        <SvgArrowMarker id={arrowId} />
         <SvgArrowMarker id={accentArrowId} color='var(--color-mono-orange-light)' />
       </defs>
 
-      <rect width='320' height='170' fill={`url(#${gridId})`} />
+      <rect width='1200' height='340' fill={`url(#${gridId})`} />
 
       <g>
         <rect
-          x='12'
-          y='64'
-          width='64'
-          height='42'
-          rx='12'
+          x='40'
+          y='128'
+          width='170'
+          height='84'
+          rx='20'
           fill='var(--color-mono-yellow)'
-          fillOpacity='0.1'
+          fillOpacity='0.12'
           stroke='var(--color-mono-yellow)'
-          strokeOpacity='0.6'
-          strokeWidth='1.5'
+          strokeOpacity='0.7'
+          strokeWidth='2'
         />
         <text
-          x='44'
-          y='90'
+          x='125'
+          y='181'
           textAnchor='middle'
-          className='fill-mono-yellow font-mono text-[11px] font-bold'
+          className='fill-mono-yellow font-mono text-[20px] font-bold'
         >
           START
         </text>
       </g>
 
       <path
-        d='M 78 85 H 106'
+        d='M 210 170 H 308'
         fill='none'
         stroke='var(--color-mono-orange-light)'
-        strokeWidth='1.5'
-        strokeDasharray='4 6'
+        strokeWidth='2.4'
+        strokeDasharray='8 10'
         markerEnd={`url(#${accentArrowId})`}
         className='animate-quiz-dash motion-reduce:animate-none'
       />
       <text
-        x='92'
-        y='74'
+        x='260'
+        y='152'
         textAnchor='middle'
-        className='fill-mono-comment font-mono text-[8px] font-semibold'
+        className='fill-mono-comment font-mono text-[13px] font-semibold'
       >
         send
       </text>
 
       <rect
-        x='112'
-        y='34'
-        width='116'
-        height='102'
-        rx='16'
+        x='320'
+        y='50'
+        width='500'
+        height='240'
+        rx='30'
         fill='var(--color-mono-panel)'
-        fillOpacity='0.65'
+        fillOpacity='0.55'
         stroke='var(--color-mono-line)'
+        strokeWidth='2'
       />
       <text
-        x='170'
-        y='54'
+        x='570'
+        y='86'
         textAnchor='middle'
-        className='fill-mono-comment font-mono text-[9px] font-semibold tracking-[0.14em] uppercase'
+        className='fill-mono-comment font-mono text-[13px] font-semibold tracking-[0.16em] uppercase'
       >
         machine
       </text>
 
       <g>
         <rect
-          x='122'
-          y='62'
-          width='44'
-          height='22'
-          rx='7'
+          x='356'
+          y='114'
+          width='160'
+          height='54'
+          rx='16'
           fill='var(--color-mono-cyan)'
           fillOpacity='0.12'
           stroke='var(--color-mono-cyan)'
-          strokeOpacity='0.6'
+          strokeOpacity='0.65'
+          strokeWidth='2'
         />
         <text
-          x='144'
-          y='77'
+          x='436'
+          y='149'
           textAnchor='middle'
-          className='fill-mono-fg font-mono text-[9px] font-semibold'
+          className='fill-mono-fg font-mono text-[19px] font-semibold'
         >
           idle
         </text>
       </g>
       <path
-        d='M 160 82 C 170 86 174 90 178 94'
+        d='M 490 168 C 520 186 536 196 552 204'
         fill='none'
         stroke='var(--color-mono-orange-light)'
-        strokeWidth='1.3'
+        strokeWidth='2'
         markerEnd={`url(#${accentArrowId})`}
       />
       <g>
         <rect
-          x='166'
-          y='98'
-          width='52'
-          height='22'
-          rx='7'
+          x='540'
+          y='208'
+          width='200'
+          height='54'
+          rx='16'
           fill='var(--color-mono-green)'
           fillOpacity='0.12'
           stroke='var(--color-mono-green)'
-          strokeOpacity='0.6'
+          strokeOpacity='0.65'
+          strokeWidth='2'
         />
         <text
-          x='192'
-          y='113'
+          x='640'
+          y='243'
           textAnchor='middle'
-          className='fill-mono-fg font-mono text-[9px] font-semibold'
+          className='fill-mono-fg font-mono text-[19px] font-semibold'
         >
           running
         </text>
       </g>
 
       <path
-        d='M 230 85 H 244'
+        d='M 820 170 H 908'
         fill='none'
         stroke='var(--color-mono-orange-light)'
-        strokeWidth='1.4'
+        strokeWidth='2.4'
         markerEnd={`url(#${accentArrowId})`}
       />
+      <text
+        x='864'
+        y='152'
+        textAnchor='middle'
+        className='fill-mono-comment font-mono text-[12px] font-semibold'
+      >
+        value
+      </text>
 
       <g>
         <rect
-          x='250'
-          y='60'
-          width='58'
-          height='50'
-          rx='12'
+          x='920'
+          y='102'
+          width='240'
+          height='136'
+          rx='26'
           fill='var(--color-mono-cyan)'
-          fillOpacity='0.1'
+          fillOpacity='0.12'
           stroke='var(--color-mono-cyan)'
-          strokeOpacity='0.55'
-          strokeWidth='1.4'
+          strokeOpacity='0.6'
+          strokeWidth='2'
         />
         <text
-          x='279'
-          y='79'
+          x='1040'
+          y='140'
           textAnchor='middle'
-          className='fill-mono-comment font-mono text-[8px] font-semibold tracking-[0.12em] uppercase'
+          className='fill-mono-comment font-mono text-[13px] font-semibold tracking-[0.14em] uppercase'
         >
           value
         </text>
         <text
-          x='279'
-          y='95'
+          x='1040'
+          y='184'
           textAnchor='middle'
-          className='fill-mono-cyan font-mono text-[9px] font-semibold'
+          className='fill-mono-cyan font-mono text-[24px] font-semibold'
         >
           'running'
         </text>
       </g>
 
       <circle
-        cx='26'
-        cy='36'
-        r='3'
+        cx='1130'
+        cy='48'
+        r='4'
         fill='var(--color-mono-cyan)'
         fillOpacity='0.4'
       />
       <circle
-        cx='296'
-        cy='136'
-        r='2.5'
+        cx='58'
+        cy='286'
+        r='4'
         fill='var(--color-mono-purple)'
         fillOpacity='0.45'
+      />
+      <circle
+        cx='1150'
+        cy='292'
+        r='3'
+        fill='var(--color-mono-yellow)'
+        fillOpacity='0.4'
       />
     </svg>
   );

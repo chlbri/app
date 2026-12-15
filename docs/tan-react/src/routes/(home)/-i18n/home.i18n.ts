@@ -83,6 +83,15 @@ export const machine = create(
         core: 'Core',
         tooling: 'Tooling & integrations',
       },
+      relations: {
+        bundled: 'bundled into',
+        types: 'config + types',
+        options: 'createOptions',
+        attach: 'attach',
+        interval: 'delays & activities',
+        contract: 'generates & validates',
+        runtime: 'binds & tests',
+      },
       roles: {
         app: 'Core runtime — createMachine, interpret, actors, delays, guards.',
         contract: 'Machine config and its full typing surface — no implementations.',
@@ -319,6 +328,15 @@ export const machine = create(
         foundation: 'Fondation',
         core: 'Cœur',
         tooling: 'Outillage et intégrations',
+      },
+      relations: {
+        bundled: 'intégré au',
+        types: 'config + types',
+        options: 'createOptions',
+        attach: 'attache',
+        interval: 'délais et activités',
+        contract: 'génère et valide',
+        runtime: 'lie et teste',
       },
       roles: {
         app: 'Runtime principal — createMachine, interpret, acteurs, délais, gardes.',
@@ -557,6 +575,15 @@ export const machine = create(
         foundation: 'Fundación',
         core: 'Núcleo',
         tooling: 'Herramientas e integraciones',
+      },
+      relations: {
+        bundled: 'incluido en',
+        types: 'config + tipos',
+        options: 'createOptions',
+        attach: 'adjunta',
+        interval: 'retrasos y actividades',
+        contract: 'genera y valida',
+        runtime: 'vincula y prueba',
       },
       roles: {
         app: 'Runtime principal — createMachine, interpret, actores, retrasos, guardas.',
