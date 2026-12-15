@@ -4,6 +4,7 @@
     "packages/contract",
     "packages/options",
     "packages/cli",
+    "packages/machines",
     "packages/reactjs",
     "packages/solidjs",
     "packages/valibot",

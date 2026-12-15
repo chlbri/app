@@ -198,6 +198,19 @@ jobs:
       package: ./packages/options
       artifact: built-workspace
 
+  machines:
+    needs: [build]
+    uses: chlbri/node-github-actions/.github/workflows/publish-vp.yml@main
+    secrets: inherit
+
+    with:
+      type:
+        ${{ github.ref_name == 'beta' && 'beta' || github.ref_name == 'canary' &&
+        'canary' || 'latest' }}
+
+      package: ./packages/machines
+      artifact: built-workspace
+
   cleanup:
     name: Cleanup Artifacts
     runs-on: ubuntu-latest
