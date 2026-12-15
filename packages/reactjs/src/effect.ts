@@ -10,7 +10,8 @@ import { useEffect } from 'react';
  * Every type is derived from the return type `T` of the selector.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the service.
- * @template `T` - Return type of the selector, defaults to `State<Ct>`.
+ * @template `T` - Return type of the selector, defaults to
+ * -- type {@linkcode State}`<Ct>`.
  *
  * @property equals - Optional equality comparator of type {@linkcode Dequal_F}
  * comparing selected values.
@@ -40,7 +41,8 @@ export type EffectOptions<Ct extends Contract = Contract, T = State<Ct>> = {
  * Every type is derived from the contract of the service.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the service.
- * @template `T` - Return type of the selector, defaults to `State<Ct>`.
+ * @template `T` - Return type of the selector, defaults to
+ * -- type {@linkcode State}`<Ct>`.
  *
  * @param service - The service containing state and subscribe method.
  * @param service.subscribe - Subscription handler function of type

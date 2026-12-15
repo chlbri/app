@@ -39,7 +39,7 @@ type ServiceWrapper<Ct extends Contract> = {
  *
  * @param service - Service instance containing `subscribe`, `state`, and `canEvents`.
  * @param service.subscribe - Subscription handler function of type {@linkcode AddSubscriber_F}.
- * @param service.state - Current state derived from the contract.
+ * @param service.state - Current state derived from -- type {@linkcode Contract}.
  * @param service.canEvents - Method to check event execution capability.
  *
  * @returns Service hooks object containing `state`, `can`, `isInside`, `effect`,

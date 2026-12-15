@@ -8,7 +8,15 @@ import type {
   SessionQuestion,
 } from './types';
 
-/** Fisher-Yates shuffle on a copy of the input. */
+/**
+ * Fisher-Yates shuffle on a copy of the input.
+ *
+ * @template `T` - Type of the items to shuffle.
+ *
+ * @param items - The array to shuffle. It is never mutated.
+ *
+ * @returns A new array containing the same items in a random order.
+ */
 export function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
 
@@ -43,6 +51,8 @@ export function normalizeSize(size: number | undefined, available: number): numb
  *
  * `choice` uses `-1` as the "nothing selected" sentinel because the machine
  * schema types it as a number.
+ *
+ * @returns A new {@linkcode Answer} with `choice: -1` and `revealed: false`.
  */
 export function emptyAnswer(): Answer {
   return { choice: -1, revealed: false };
@@ -54,6 +64,11 @@ export function emptyAnswer(): Answer {
  * The draw is without replacement and deduplicates by both `id` and `prompt`,
  * so a session can never contain the same question twice even if the bank is
  * edited carelessly and gains a duplicate entry.
+ *
+ * @param bank - The question bank to draw from.
+ * @param limit - Maximum number of questions to draw.
+ *
+ * @returns Up to `limit` unique questions of type {@linkcode Question}.
  */
 export function drawQuestions(bank: Question[], limit: number): Question[] {
   if (limit <= 0) return [];
@@ -76,7 +91,13 @@ export function drawQuestions(bank: Question[], limit: number): Question[] {
   return picked;
 }
 
-/** Canonical option list of a question: answer first, then distractors. */
+/**
+ * Canonical option list of a question: answer first, then distractors.
+ *
+ * @param question - The question whose options are listed.
+ *
+ * @returns The answer followed by every distractor text.
+ */
 function canonicalOptions(question: Question): string[] {
   return [
     question.answer,
@@ -97,10 +118,12 @@ function canonicalOptions(question: Question): string[] {
  *
  * Answers, score and cursor are untouched.
  *
- * @param session - The current session to update.
- * @param bank - The new question bank, usually a translation of the old one.
+ * @param session - The current session to update of type
+ * {@linkcode SessionQuestion}.
+ * @param bank - The new question bank of type {@linkcode Question}, usually a
+ * translation of the old one.
  *
- * @returns A new session array with updated texts.
+ * @returns A new array of {@linkcode SessionQuestion} with updated texts.
  */
 export function resyncSession(
   session: SessionQuestion[],
@@ -171,7 +194,15 @@ export function resolveScoreMessage(
   return message;
 }
 
-/** Explanation attached to the selected wrong distractor, when available. */
+/**
+ * Explanation attached to the selected wrong distractor, when available.
+ *
+ * @param question - The session question being answered.
+ * @param choice - Index of the selected option, or a negative value when
+ * nothing is selected.
+ *
+ * @returns The distractor explanation, or `undefined` when unavailable.
+ */
 function whyWrong(question: SessionQuestion, choice: number) {
   if (choice < 0) return undefined;
 
@@ -187,7 +218,14 @@ function whyWrong(question: SessionQuestion, choice: number) {
   return undefined;
 }
 
-/** Merges the current question, its answer and the explanations. */
+/**
+ * Merges the current question, its answer and the explanations.
+ *
+ * @param question - The session question of type {@linkcode SessionQuestion}.
+ * @param answer - The recorded answer of type {@linkcode Answer}.
+ *
+ * @returns The merged {@linkcode CurrentSession} exposed to the UI.
+ */
 export function mergeCurrent(
   question: SessionQuestion,
   answer: Answer,
@@ -205,6 +243,13 @@ export function mergeCurrent(
  * Projects the private context onto the public one.
  *
  * Only the current question is exposed, merged with its recorded answer.
+ *
+ * @param args - Machine context pair.
+ * @param args.pContext - The private quiz context of type
+ * {@linkcode QuizPContext}.
+ * @param args.context - The public quiz context of type {@linkcode QuizContext}.
+ *
+ * @returns The projected {@linkcode QuizContext}.
  */
 export function buildView({
   pContext,
@@ -225,7 +270,16 @@ export function buildView({
   };
 }
 
-/** Reveals the answer at `index`. A timeout never scores. */
+/**
+ * Reveals the answer at `index`. A timeout never scores.
+ *
+ * @param pContext - The private quiz context to mutate of type
+ * {@linkcode QuizPContext}.
+ * @param index - Index of the question to reveal.
+ * @param scorable - Whether a correct answer increases the score.
+ *
+ * @returns Nothing.
+ */
 export function revealStore(
   pContext: QuizPContext,
   index: number,
@@ -243,7 +297,15 @@ export function revealStore(
   pContext.answers[index] = { ...answer, revealed: true, correct: question.correct };
 }
 
-/** Rebuilds the private store from the original bank and size. */
+/**
+ * Rebuilds the private store from the original bank and size.
+ *
+ * @param args - Machine context pair.
+ * @param args.pContext - The private quiz context to reset of type
+ * {@linkcode QuizPContext}.
+ *
+ * @returns Nothing.
+ */
 export function resetStore({ pContext }: { pContext: QuizPContext }) {
   const session = createSession(pContext.bank, pContext.size);
 

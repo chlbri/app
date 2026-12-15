@@ -31,7 +31,9 @@ import { QuizMachine, buildView, createSession } from '@bemedev/machines/quiz';
 
 The package root exposes the `add`, `remove` and `list` helpers used by the CLI. The
 `./quiz` subpath exposes `QuizMachine`, its session helpers (`createSession`,
-`buildView`, `revealStore`, ...) and the quiz types.
+`resyncSession`, `buildView`, `revealStore`, ...) and the quiz types. Send the
+`CHANGE_BANK` event to swap the question bank; `resyncSession` updates the texts of
+an existing session while keeping its order, option positions and answers.
 
 <br/>
 

@@ -5,6 +5,24 @@
 <details>
 <summary>
 
+## **[4.4.1] - 15/12/2026** => _12:51_
+
+</summary>
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.4.1 to align with the workspace
+  release. No runtime change.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.4.0] - 15/12/2026** => _02:20_
 
 </summary>

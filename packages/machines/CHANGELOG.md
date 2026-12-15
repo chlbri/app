@@ -3,6 +3,31 @@
 <details>
 <summary>
 
+## **[4.4.1] - 15/12/2026** => _12:51_
+
+</summary>
+
+### Features
+
+- **Quiz bank switching**: add the `CHANGE_BANK` event to the quiz contract, the
+  `changeBank` and `resyncSession` actions, and the `isEmpty` guard.
+- **Session resync**: expose `resyncSession` to update the session texts from a
+  translated bank while preserving order, option positions and answers.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.4.1 to align with the workspace
+  release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.4.0] - 15/12/2026** => _04:30_
 
 </summary>

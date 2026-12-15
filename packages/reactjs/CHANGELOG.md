@@ -5,6 +5,36 @@
 <details>
 <summary>
 
+## **[4.4.1] - 15/12/2026** => _12:51_
+
+</summary>
+
+### Breaking Changes
+
+- **Selector-based `effect`**: `effect` now takes positional
+  `(selector, fn, options?)` arguments instead of `effect({ fn })`. Selected values
+  default to `deepEqual` comparison and a new `stateEquals` option compares raw
+  machine states before selection.
+
+### Refactor
+
+- **`useService`**: the `effect` helper now forwards the selector and callback to the
+  standalone `effect` hook.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.4.1 to align with the workspace
+  release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.4.0] - 15/12/2026** => _02:20_
 
 </summary>

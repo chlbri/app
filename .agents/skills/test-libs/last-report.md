@@ -1,9 +1,9 @@
 # Test libraries — last report
 
-Generated: 2026-12-15T04:33:02.176Z
+Generated: 2026-12-15T12:53:56.706Z
 
 Results directory:
-`/private/var/folders/pw/yvkswj892l9cmc1dt43f111m0000gn/T/zed-agent-terminal-1CAMyq/test-libs-ZVMRJG`
+`/private/var/folders/pw/yvkswj892l9cmc1dt43f111m0000gn/T/zed-agent-terminal-loVW2R/test-libs-gdANAH`
 
 **Summary:** 9 libraries · 8 PASS · 1 PASS_WITH_WARNINGS · 0 FAIL
 
