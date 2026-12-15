@@ -52,6 +52,7 @@
   --animate-rise-in: rise-in 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-glow-pulse: glow-pulse 2s ease-in-out infinite;
   --animate-flow-dash: flow-dash 900ms linear infinite;
+  --animate-hint-fade: hint-fade 7s ease-in-out infinite;
 }
 
 /*
@@ -102,6 +103,13 @@
 /* Entrance animation, disabled when the user asks for reduced motion. */
 @utility rise-in {
   @apply motion-safe:animate-rise-in;
+}
+
+/* Left-to-right slide for the pipeline hero's changing explanation text. */
+@utility text-slide-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: text-slide-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
 }
 
 /* Scroll-driven entrance reveals. The static styles stay fully visible for
@@ -287,6 +295,17 @@
   }
 }
 
+@keyframes text-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-36px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @keyframes reveal-rise {
   from {
     opacity: 0;
@@ -423,6 +442,17 @@
 @keyframes flow-dash {
   to {
     transform: translateX(12px);
+  }
+}
+
+@keyframes hint-fade {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  75%,
+  80% {
+    opacity: 0.65;
   }
 }
 

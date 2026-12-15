@@ -239,10 +239,16 @@ export const Pipeline: FC = () => {
 
               {/* Active stage detail — height is driven by the stage ring (xl only) */}
               <div
-                className='reveal min-w-0 xl:relative xl:flex-1'
+                className='reveal relative min-w-0 xl:flex-1'
                 onPointerEnter={pause}
                 onPointerLeave={resume}
               >
+                <span
+                  aria-hidden='true'
+                  className='border-mono-orange-light/40 bg-mono-panel/90 text-mono-fg motion-safe:animate-hint-fade pointer-events-none absolute -top-4 left-1/2 z-50 w-max max-w-[90%] -translate-x-1/2 rounded-full border px-4 py-2 text-center font-mono text-xs shadow-lg'
+                >
+                  {translate('roadmap.pipeline.hoverHint').to(locale)}
+                </span>
                 <Wrapper
                   selector={({ value: stage, status }) => ({
                     stage,

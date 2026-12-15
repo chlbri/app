@@ -270,13 +270,17 @@ declare module '@bemedev/i18n' {
         | 'roadmap'
         | 'roadmap.hero'
         | 'roadmap.hero.autoAdvancing'
-        | 'roadmap.hero.bodyAfterAuto'
-        | 'roadmap.hero.bodyAfterMachine'
-        | 'roadmap.hero.bodyLead'
-        | 'roadmap.hero.bodyTail'
+        | 'roadmap.hero.explanations'
+        | 'roadmap.hero.explanations.[0]'
+        | 'roadmap.hero.explanations.[1]'
+        | 'roadmap.hero.explanations.[2]'
+        | 'roadmap.hero.explanations.[3]'
+        | 'roadmap.hero.explanations.[4]'
+        | 'roadmap.hero.explanations.[5]'
+        | 'roadmap.hero.explanations.[6]'
+        | 'roadmap.hero.explanations.[7]'
         | 'roadmap.hero.liveMachine'
         | 'roadmap.hero.livePipeline'
-        | 'roadmap.hero.realMachine'
         | 'roadmap.hero.titleApp'
         | 'roadmap.hero.titleContract'
         | 'roadmap.hero.titleLead'
@@ -308,6 +312,7 @@ declare module '@bemedev/i18n' {
         | 'roadmap.pipeline'
         | 'roadmap.pipeline.afterAuto'
         | 'roadmap.pipeline.handledBy'
+        | 'roadmap.pipeline.hoverHint'
         | 'roadmap.pipeline.next'
         | 'roadmap.pipeline.noteLabel'
         | 'roadmap.pipeline.noteLead'
@@ -343,7 +348,6 @@ declare module '@bemedev/i18n' {
       params: {
         'playground.loadingHint': { seconds: number };
         'playground.logEntry': { time: string; state: string };
-        'roadmap.hero.bodyAfterAuto': { seconds: number };
         'roadmap.hero.liveMachine': { count: number };
         'roadmap.pipeline.afterAuto': { seconds: number };
         'roadmap.pipeline.stageCounter': { index: number; total: number };
@@ -590,11 +594,7 @@ declare module '@bemedev/i18n' {
             titleTo: string;
             titleApp: string;
             titleTail: string;
-            bodyLead: string;
-            realMachine: string;
-            bodyAfterMachine: string;
-            bodyAfterAuto: string;
-            bodyTail: string;
+            explanations: Array<string>;
             visualAria: string;
           };
           layers: {
@@ -626,6 +626,7 @@ declare module '@bemedev/i18n' {
             noteMiddle: string;
             tick: string;
             noteTail: string;
+            hoverHint: string;
           };
           stages: {
             contract: { title: string; lead: string };
@@ -645,21 +646,21 @@ declare module '@bemedev/i18n' {
           titleTo: string;
           titleApp: string;
           titleTail: string;
-          bodyLead: string;
-          realMachine: string;
-          bodyAfterMachine: string;
-          bodyAfterAuto: string;
-          bodyTail: string;
+          explanations: Array<string>;
           visualAria: string;
         };
         'roadmap.hero.autoAdvancing': string;
-        'roadmap.hero.bodyAfterAuto': string;
-        'roadmap.hero.bodyAfterMachine': string;
-        'roadmap.hero.bodyLead': string;
-        'roadmap.hero.bodyTail': string;
+        'roadmap.hero.explanations': Array<string>;
+        'roadmap.hero.explanations.[0]': string;
+        'roadmap.hero.explanations.[1]': string;
+        'roadmap.hero.explanations.[2]': string;
+        'roadmap.hero.explanations.[3]': string;
+        'roadmap.hero.explanations.[4]': string;
+        'roadmap.hero.explanations.[5]': string;
+        'roadmap.hero.explanations.[6]': string;
+        'roadmap.hero.explanations.[7]': string;
         'roadmap.hero.liveMachine': string;
         'roadmap.hero.livePipeline': string;
-        'roadmap.hero.realMachine': string;
         'roadmap.hero.titleApp': string;
         'roadmap.hero.titleContract': string;
         'roadmap.hero.titleLead': string;
@@ -720,9 +721,11 @@ declare module '@bemedev/i18n' {
           noteMiddle: string;
           tick: string;
           noteTail: string;
+          hoverHint: string;
         };
         'roadmap.pipeline.afterAuto': string;
         'roadmap.pipeline.handledBy': string;
+        'roadmap.pipeline.hoverHint': string;
         'roadmap.pipeline.next': string;
         'roadmap.pipeline.noteLabel': string;
         'roadmap.pipeline.noteLead': string;
@@ -878,11 +881,7 @@ declare module '@bemedev/i18n' {
             titleTo: _I18nMessage;
             titleApp: _I18nMessage;
             titleTail: _I18nMessage;
-            bodyLead: _I18nMessage;
-            realMachine: _I18nMessage;
-            bodyAfterMachine: _I18nMessage;
-            bodyAfterAuto: _I18nMessage;
-            bodyTail: _I18nMessage;
+            explanations: Array<_I18nMessage>;
             visualAria: _I18nMessage;
           };
           layers: {
@@ -914,6 +913,7 @@ declare module '@bemedev/i18n' {
             noteMiddle: _I18nMessage;
             tick: _I18nMessage;
             noteTail: _I18nMessage;
+            hoverHint: _I18nMessage;
           };
           stages: {
             contract: { title: _I18nMessage; lead: _I18nMessage };

@@ -171,13 +171,16 @@ export const machine = create(
         titleTo: ' to ',
         titleApp: 'app',
         titleTail: ', everything in its place',
-        bodyLead: 'Six stages, one structure. The stepper below is a ',
-        realMachine: 'real sync machine',
-        bodyAfterMachine: ' whose states are the stages, whose ',
-        bodyAfterAuto: dt(
-          ' transition advances every {seconds:number} seconds, and whose ',
-        ),
-        bodyTail: ' events drive the buttons.',
+        explanations: [
+          'Six stages, one structure. The stepper below is a real sync machine whose states are the stages, whose after AUTO transition advances every 10 seconds, and whose NEXT / PREV events drive the buttons.',
+          'Stage 1 — the contract. A pure declaration of states, events and context types. It freezes the machine config and its entire typing surface, with no runtime implementation.',
+          'Stage 2 — code generation. The CLI parses your contracts and writes ambient types, so the machine name resolves everywhere without import chains.',
+          'Stage 3 — the options. Actions, guards, delays and actors are attached by name, built from the contract alone and independent of any machine instance.',
+          'Stage 4 — the machine. The contract and options come together as a real sync machine: inert data, fully typed, ready to be interpreted.',
+          'Stage 5 — the interpreter. It owns the context, processes events, schedules timers and notifies listeners — the machine is now live.',
+          'Stage 6 — the app. Framework bindings project the service into React or Solid, and the same service feeds declarative Vitest sequences.',
+          'Pipeline complete — contract to app. Keep scrolling: the stepper below drives the same real machine with its own NEXT and PREV events.',
+        ],
         visualAria:
           'Pipeline stages: contract, generate, options, machine, service, app',
       },
@@ -225,6 +228,7 @@ export const machine = create(
           ' events; the buttons send one. Every move is a transition, counted by the ',
         tick: 'tick',
         noteTail: ' assign action.',
+        hoverHint: 'Hover here to pause the machine and read the text calmly.',
       },
       stages: {
         contract: {
@@ -420,13 +424,16 @@ export const machine = create(
         titleTo: ' à l’',
         titleApp: 'application',
         titleTail: ', chaque chose à sa place',
-        bodyLead: 'Six étapes, une structure. Le stepper ci-dessous est une ',
-        realMachine: 'vraie machine synchrone',
-        bodyAfterMachine: ' dont les états sont les étapes, dont la transition ',
-        bodyAfterAuto: dt(
-          ' avance toutes les {seconds:number} secondes, et dont les événements ',
-        ),
-        bodyTail: ' pilotent les boutons.',
+        explanations: [
+          'Six étapes, une structure. Le stepper ci-dessous est une vraie machine synchrone dont les états sont les étapes, dont la transition after AUTO avance toutes les 10 secondes, et dont les événements NEXT / PREV pilotent les boutons.',
+          'Étape 1 — le contrat. Une déclaration pure des états, des événements et des types du contexte. Il fige la configuration et toute sa surface de typage, sans implémentation runtime.',
+          'Étape 2 — la génération de code. La CLI analyse vos contrats et écrit les types ambiants : le nom de la machine se résout partout, sans chaîne d’import.',
+          'Étape 3 — les options. Actions, gardes, délais et acteurs sont attachés par leur nom, construits à partir du contrat seul et sans instance de machine.',
+          'Étape 4 — la machine. Le contrat et les options se réunissent en une vraie machine synchrone : des données inertes, entièrement typées, prêtes à être interprétées.',
+          'Étape 5 — l’interpréteur. Il possède le contexte, traite les événements, planifie les minuteurs et notifie les auditeurs — la machine prend vie.',
+          'Étape 6 — l’application. Les bindings projettent le service dans React ou Solid, et le même service alimente les séquences Vitest déclaratives.',
+          'Pipeline terminé — du contrat à l’application. Continuez à défiler : le stepper ci-dessous pilote la même vraie machine avec ses événements NEXT et PREV.',
+        ],
         visualAria:
           'Étapes du pipeline : contrat, génération, options, machine, service, application',
       },
@@ -475,6 +482,8 @@ export const machine = create(
           ' répétés ; les boutons n’en envoient qu’un. Chaque mouvement est une transition, comptée par l’action ',
         tick: 'tick',
         noteTail: ' assign.',
+        hoverHint:
+          'Mettez le curseur ici, pour mettre en pause la machine et lire calmement le texte.',
       },
       stages: {
         contract: {
@@ -667,13 +676,16 @@ export const machine = create(
         titleTo: ' a la ',
         titleApp: 'aplicación',
         titleTail: ', cada cosa en su sitio',
-        bodyLead: 'Seis etapas, una estructura. El stepper de abajo es una ',
-        realMachine: 'máquina síncrona real',
-        bodyAfterMachine: ' cuyos estados son las etapas, cuya transición ',
-        bodyAfterAuto: dt(
-          ' avanza cada {seconds:number} segundos, y cuyos eventos ',
-        ),
-        bodyTail: ' impulsan los botones.',
+        explanations: [
+          'Seis etapas, una estructura. El stepper de abajo es una máquina síncrona real cuyos estados son las etapas, cuya transición after AUTO avanza cada 10 segundos y cuyos eventos NEXT / PREV impulsan los botones.',
+          'Etapa 1 — el contrato. Una declaración pura de estados, eventos y tipos de contexto. Congela la configuración y toda su superficie de tipado, sin implementación en runtime.',
+          'Etapa 2 — generación de código. La CLI analiza tus contratos y escribe tipos ambientales: el nombre de la máquina se resuelve en todas partes sin cadenas de imports.',
+          'Etapa 3 — las opciones. Acciones, guardas, retrasos y actores se adjuntan por nombre, construidos solo desde el contrato y sin instancia de máquina.',
+          'Etapa 4 — la máquina. El contrato y las opciones se unen en una máquina síncrona real: datos inertes, totalmente tipados, listos para ser interpretados.',
+          'Etapa 5 — el intérprete. Posee el contexto, procesa eventos, programa temporizadores y notifica a los oyentes — la máquina cobra vida.',
+          'Etapa 6 — la aplicación. Los bindings proyectan el servicio en React o Solid, y el mismo servicio alimenta secuencias Vitest declarativas.',
+          'Pipeline completo — del contrato a la aplicación. Sigue desplazándote: el stepper de abajo impulsa la misma máquina real con sus eventos NEXT y PREV.',
+        ],
         visualAria:
           'Etapas del pipeline: contrato, generación, opciones, máquina, servicio, aplicación',
       },
@@ -722,6 +734,8 @@ export const machine = create(
           ' repetidos; los botones envían uno solo. Cada movimiento es una transición, contada por la acción ',
         tick: 'tick',
         noteTail: ' assign.',
+        hoverHint:
+          'Pasa el cursor aquí para pausar la máquina y leer el texto con calma.',
       },
       stages: {
         contract: {

@@ -156,8 +156,8 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
             y={connector.labelY}
             textAnchor='middle'
             fill={connector.color}
-            fillOpacity='0.9'
-            className='pipeline-reveal font-mono text-[11px] font-semibold'
+            fillOpacity='0.95'
+            className='pipeline-reveal font-mono text-[16px] font-semibold'
             style={tipStyle(index)}
           >
             {connector.id}
@@ -267,6 +267,138 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
       <circle cx='34' cy='398' r='2.5' fill={C.purple} fillOpacity='0.5' />
       <circle cx='120' cy='786' r='2.5' fill={C.green} fillOpacity='0.45' />
       <circle cx='414' cy='786' r='2' fill={C.yellow} fillOpacity='0.45' />
+    </svg>
+  );
+};
+
+const GRID_COLUMNS = 3;
+const GRID_CARD_WIDTH = 190;
+const GRID_CARD_HEIGHT = 64;
+const GRID_COLUMN_GAP = 44;
+const GRID_ROW_GAP = 30;
+const GRID_PADDING = 8;
+const GRID_ROWS = Math.ceil(STAGES.length / GRID_COLUMNS);
+const GRID_VIEW_WIDTH =
+  GRID_COLUMNS * GRID_CARD_WIDTH +
+  (GRID_COLUMNS - 1) * GRID_COLUMN_GAP +
+  GRID_PADDING * 2;
+const GRID_VIEW_HEIGHT =
+  GRID_ROWS * GRID_CARD_HEIGHT + (GRID_ROWS - 1) * GRID_ROW_GAP + GRID_PADDING * 2;
+
+/**
+ * Compact, static rendering of the pipeline for screens below `xl`: the
+ * stages are laid out in a 3-column grid (2 rows) and displayed behind the
+ * hero copy as a transparent, non-interactive backdrop.
+ */
+export const RoadmapHeroGridVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
+  const uid = useSvgId('roadmap-hero-grid');
+  const glowId = `${uid}-glow`;
+
+  return (
+    <svg
+      viewBox={`0 0 ${GRID_VIEW_WIDTH} ${GRID_VIEW_HEIGHT}`}
+      width={GRID_VIEW_WIDTH}
+      height={GRID_VIEW_HEIGHT}
+      role='img'
+      aria-label={ariaLabel}
+      className='h-auto w-full'
+    >
+      <defs>
+        <radialGradient id={glowId} cx='78%' cy='88%' r='70%'>
+          <stop offset='0%' stopColor={C.orangeLight} stopOpacity='0.16' />
+          <stop offset='100%' stopColor={C.bg} stopOpacity='0' />
+        </radialGradient>
+      </defs>
+
+      <rect
+        width={GRID_VIEW_WIDTH}
+        height={GRID_VIEW_HEIGHT}
+        rx='22'
+        fill={`url(#${glowId})`}
+      />
+
+      {STAGES.map((stage, index) => {
+        const column = index % GRID_COLUMNS;
+        const row = Math.floor(index / GRID_COLUMNS);
+        const x = GRID_PADDING + column * (GRID_CARD_WIDTH + GRID_COLUMN_GAP);
+        const y = GRID_PADDING + row * (GRID_CARD_HEIGHT + GRID_ROW_GAP);
+        const next = STAGES[index + 1];
+        const hasConnector = column < GRID_COLUMNS - 1 && next !== undefined;
+        const connectorColor = next?.color ?? stage.color;
+        const midY = y + GRID_CARD_HEIGHT / 2;
+        const tipX = x + GRID_CARD_WIDTH + GRID_COLUMN_GAP - 6;
+
+        return (
+          <g key={stage.name}>
+            {hasConnector && (
+              <g stroke={connectorColor} fill={connectorColor}>
+                <line
+                  x1={x + GRID_CARD_WIDTH + 8}
+                  y1={midY}
+                  x2={tipX - 8}
+                  y2={midY}
+                  strokeWidth='1.8'
+                  strokeLinecap='round'
+                />
+                <path
+                  d={`M ${tipX} ${midY} L ${tipX - 10} ${midY - 6} L ${tipX - 10} ${midY + 6} Z`}
+                />
+              </g>
+            )}
+
+            {stage.highlight && (
+              <rect
+                x={x - 5}
+                y={y - 5}
+                width={GRID_CARD_WIDTH + 10}
+                height={GRID_CARD_HEIGHT + 10}
+                rx='21'
+                fill='none'
+                stroke={stage.color}
+                strokeOpacity='0.25'
+                strokeWidth='6'
+              />
+            )}
+            <rect
+              x={x}
+              y={y}
+              width={GRID_CARD_WIDTH}
+              height={GRID_CARD_HEIGHT}
+              rx='16'
+              fill={stage.color}
+              fillOpacity='0.14'
+              stroke={stage.color}
+              strokeWidth='2'
+            />
+            <rect
+              x={x}
+              y={y + 14}
+              width='3'
+              height='36'
+              rx='1.5'
+              fill={stage.color}
+            />
+            <circle cx={x + 30} cy={y + 32} r='5' fill={stage.color} />
+            <text
+              x={x + 48}
+              y={y + 37}
+              fill={stage.color}
+              className='font-mono text-[16px] font-semibold'
+            >
+              {stage.name}
+            </text>
+            <text
+              x={x + 176}
+              y={y + 22}
+              textAnchor='end'
+              fill={stage.color}
+              className='font-mono text-[10px] font-semibold'
+            >
+              {stage.index}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 };
