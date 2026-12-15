@@ -1,7 +1,7 @@
 import { createContract, type } from '@bemedev/app';
 import type { Action2 } from '@bemedev/app/contract';
 
-import { context, pContext } from './types';
+import { context, pContext, question } from './types';
 
 /**
  * Quiz session contract: a synchronous state machine guiding through delay,
@@ -11,6 +11,12 @@ export const contract = createContract(
   'quiz',
   {
     initial: 'idle',
+    on: {
+      CHANGE_BANK: [
+        { guards: 'isEmpty', actions: ['changeBank', 'reset'] },
+        { actions: ['changeBank', 'resyncSession'] },
+      ],
+    },
     states: {
       idle: { on: { SET_DELAY: { target: '/relay', actions: 'setDelay' } } },
       relay: {
@@ -72,13 +78,14 @@ export const contract = createContract(
   {
     context,
     pContext,
-    eventsMap: type(({ union }) => ({
+    eventsMap: type(({ union, array, use }) => ({
       SELECT: 'number',
       REVEAL: 'never',
       NEXT: 'never',
       PREVIOUS: 'never',
       RESET: 'never',
       SET_DELAY: union('number', 'undefined'),
+      CHANGE_BANK: array(use(question)),
     })),
     sync: true,
   },

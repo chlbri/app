@@ -21,7 +21,7 @@ import type { FC } from '#types';
  * @returns A sticky disclosure button with an animated overlay panel.
  */
 export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
-  const { locale } = useLocale();
+  const { Locale: LocaleC } = useLocale();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -54,72 +54,76 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
   }, [open]);
 
   return (
-    <section
-      aria-label={translate('config.aria').to(locale)}
-      className='sticky top-25 z-40 border-white/10 bg-[#171812] px-4 py-2 sm:top-15 sm:px-8'
-    >
-      <div className='mx-auto max-w-6xl'>
-        <div ref={rootRef} className='relative'>
-          <button
-            ref={buttonRef}
-            id={buttonId}
-            type='button'
-            aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => setOpen(value => !value)}
-            className='flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/3 px-4 py-2 text-left transition hover:bg-white/6'
-          >
-            <span className='flex items-center gap-2'>
-              <FileJson2 className='text-mono-orange-light h-4 w-4 shrink-0' />
-              <span className='text-mono-fg font-mono text-xs font-semibold tracking-widest uppercase'>
-                {translate('config.label').to(locale)}
-              </span>
-            </span>
-            <ChevronDown
-              className={cn(
-                'text-mono-comment h-4 w-4 shrink-0 transition-transform duration-300 motion-reduce:transition-none',
-                open && 'rotate-180',
-              )}
-            />
-          </button>
-
-          <div
-            id={panelId}
-            role='region'
-            aria-labelledby={buttonId}
-            aria-hidden={!open}
-            inert={!open}
-            className={cn(
-              'absolute inset-x-0 top-full z-50 grid pt-2 transition-[grid-template-rows] duration-500 ease-in-out motion-reduce:transition-none',
-              open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
-            )}
-          >
-            <div
-              className={cn(
-                'min-h-0 overflow-hidden rounded-xl border border-white/10 bg-[#171812]/75 shadow-2xl shadow-black/60 backdrop-blur-md transition-opacity duration-700 ease-in-out motion-reduce:transition-none',
-                open ? 'opacity-100' : 'opacity-0',
-              )}
-            >
-              <pre
-                tabIndex={0}
-                role='region'
-                aria-label={translate('config.jsonAria').to(locale)}
-                className='text-mono-dim markdown-content max-h-[70dvh] overflow-auto p-4 font-mono text-xs leading-relaxed sm:p-6'
+    <LocaleC>
+      {locale => (
+        <section
+          aria-label={translate('config.aria').to(locale)}
+          className='sticky top-25 z-40 border-white/10 bg-[#171812] px-4 py-2 sm:top-15 sm:px-8'
+        >
+          <div className='mx-auto max-w-6xl'>
+            <div ref={rootRef} className='relative'>
+              <button
+                ref={buttonRef}
+                id={buttonId}
+                type='button'
+                aria-expanded={open}
+                aria-controls={panelId}
+                onClick={() => setOpen(value => !value)}
+                className='flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/3 px-4 py-2 text-left transition hover:bg-white/6'
               >
-                <code>
-                  {highlightCode(JSON.stringify(config, null, 2), 'json').map(
-                    (token, index) => (
-                      <span key={index} className={token.className}>
-                        {token.text}
-                      </span>
-                    ),
+                <span className='flex items-center gap-2'>
+                  <FileJson2 className='text-mono-orange-light h-4 w-4 shrink-0' />
+                  <span className='text-mono-fg font-mono text-xs font-semibold tracking-widest uppercase'>
+                    {translate('config.label').to(locale)}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={cn(
+                    'text-mono-comment h-4 w-4 shrink-0 transition-transform duration-300 motion-reduce:transition-none',
+                    open && 'rotate-180',
                   )}
-                </code>
-              </pre>
+                />
+              </button>
+
+              <div
+                id={panelId}
+                role='region'
+                aria-labelledby={buttonId}
+                aria-hidden={!open}
+                inert={!open}
+                className={cn(
+                  'absolute inset-x-0 top-full z-50 grid pt-2 transition-[grid-template-rows] duration-500 ease-in-out motion-reduce:transition-none',
+                  open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+                )}
+              >
+                <div
+                  className={cn(
+                    'min-h-0 overflow-hidden rounded-xl border border-white/10 bg-[#171812]/75 shadow-2xl shadow-black/60 backdrop-blur-md transition-opacity duration-700 ease-in-out motion-reduce:transition-none',
+                    open ? 'opacity-100' : 'opacity-0',
+                  )}
+                >
+                  <pre
+                    tabIndex={0}
+                    role='region'
+                    aria-label={translate('config.jsonAria').to(locale)}
+                    className='text-mono-dim markdown-content max-h-[70dvh] overflow-auto p-4 font-mono text-xs leading-relaxed sm:p-6'
+                  >
+                    <code>
+                      {highlightCode(JSON.stringify(config, null, 2), 'json').map(
+                        (token, index) => (
+                          <span key={index} className={token.className}>
+                            {token.text}
+                          </span>
+                        ),
+                      )}
+                    </code>
+                  </pre>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
+        </section>
+      )}
+    </LocaleC>
   );
 };

@@ -33,9 +33,15 @@ export const Route = createFileRoute('/docs/machines/$machineId')({
 
   component: () => {
     const canonical = Route.useLoaderData();
-    const { locale } = useLocale();
-    const entry = findGuide(canonical.basePath, locale) ?? canonical;
+    const { Locale: LocaleC } = useLocale();
 
-    return <GuideArticle {...{ entry }} />;
+    return (
+      <LocaleC>
+        {locale => {
+          const entry = findGuide(canonical.basePath, locale) ?? canonical;
+          return <GuideArticle {...{ entry }} />;
+        }}
+      </LocaleC>
+    );
   },
 });

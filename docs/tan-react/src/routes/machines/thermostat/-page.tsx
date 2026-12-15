@@ -29,298 +29,303 @@ type Props = { service: ThermostatService };
 export const ThermostatPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
-  const { locale } = useLocale();
+  const { Locale: LocaleC } = useLocale();
 
   return (
-    <>
-      <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#0c0f12] text-[#f3f6f8]'>
-        <Wrapper
-          selector={({ value }) => {
-            const state = String(value);
-            return state === 'heating'
-              ? '#ff7b9c'
-              : state === 'cooling'
-                ? '#66d9ef'
-                : state === 'fan'
-                  ? '#ae81ff'
-                  : '#a6e22e';
-          }}
-        >
-          {accent => (
-            <div
-              aria-hidden='true'
-              className='pointer-events-none absolute top-24 left-1/2 h-120 w-120 -translate-x-1/2 rounded-full blur-3xl transition-colors duration-700'
-              style={{ backgroundColor: `${accent}14` }}
-            />
-          )}
-        </Wrapper>
-        <div className='relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
-          <div className='flex flex-wrap items-center justify-between gap-3'>
-            <Link
-              to='/machines'
-              className='inline-flex items-center gap-2 font-mono text-xs text-[#7f8b93] transition-colors hover:text-[#f3f6f8]'
-            >
-              <ArrowLeft className='h-3.5 w-3.5' />{' '}
-              {translate('header.allMachines').to(locale)}
-            </Link>
+    <LocaleC>
+      {locale => (
+        <>
+          <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#0c0f12] text-[#f3f6f8]'>
             <Wrapper
               selector={({ value }) => {
                 const state = String(value);
-                const heating = state === 'heating';
-                const cooling = state === 'cooling';
-                const fan = state === 'fan';
-                const off = state === 'off';
-                const accent = heating
+                return state === 'heating'
                   ? '#ff7b9c'
-                  : cooling
+                  : state === 'cooling'
                     ? '#66d9ef'
-                    : fan
+                    : state === 'fan'
                       ? '#ae81ff'
                       : '#a6e22e';
-                const mode = off
-                  ? 'off'
-                  : heating
-                    ? 'heating'
-                    : cooling
-                      ? 'cooling'
-                      : fan
-                        ? 'fan'
-                        : 'idle';
-                return { accent, mode };
               }}
             >
-              {({ accent, mode }) => (
-                <span
-                  className='text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'
-                  style={{ borderColor: `${accent}44`, color: accent }}
-                >
-                  {translate('header.mode').to(locale)} · {mode}
-                </span>
+              {accent => (
+                <div
+                  aria-hidden='true'
+                  className='pointer-events-none absolute top-24 left-1/2 h-120 w-120 -translate-x-1/2 rounded-full blur-3xl transition-colors duration-700'
+                  style={{ backgroundColor: `${accent}14` }}
+                />
               )}
             </Wrapper>
-          </div>
-
-          <header className='mt-10 text-center'>
-            <p className='font-mono text-xs tracking-[0.3em] text-[#7f8b93] uppercase'>
-              {translate('hero.kicker').to(locale)}
-            </p>
-            <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
-              {translate('hero.titleLead').to(locale)}
-              <Wrapper
-                selector={({ value }) => {
-                  const state = String(value);
-                  return state === 'heating'
-                    ? '#ff7b9c'
-                    : state === 'cooling'
-                      ? '#66d9ef'
-                      : state === 'fan'
-                        ? '#ae81ff'
-                        : '#a6e22e';
-                }}
-              >
-                {accent => (
-                  <span style={{ color: accent }}>
-                    {translate('hero.titleState').to(locale)}
-                  </span>
-                )}
-              </Wrapper>
-              {translate('hero.titleTail').to(locale)}
-            </h1>
-            <p className='mx-auto mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#9aa6ad]'>
-              {translate('hero.description').to(locale)}
-            </p>
-          </header>
-
-          <div className='mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_0.9fr]'>
-            <div className='flex justify-center'>
-              <div className='relative flex h-80 w-80 items-center justify-center sm:h-96 sm:w-96'>
+            <div className='relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+              <div className='flex flex-wrap items-center justify-between gap-3'>
+                <Link
+                  to='/machines'
+                  className='inline-flex items-center gap-2 font-mono text-xs text-[#7f8b93] transition-colors hover:text-[#f3f6f8]'
+                >
+                  <ArrowLeft className='h-3.5 w-3.5' />{' '}
+                  {translate('header.allMachines').to(locale)}
+                </Link>
                 <Wrapper
-                  selector={({ value, context }) => {
+                  selector={({ value }) => {
                     const state = String(value);
-                    const accent =
-                      state === 'heating'
+                    const heating = state === 'heating';
+                    const cooling = state === 'cooling';
+                    const fan = state === 'fan';
+                    const off = state === 'off';
+                    const accent = heating
+                      ? '#ff7b9c'
+                      : cooling
+                        ? '#66d9ef'
+                        : fan
+                          ? '#ae81ff'
+                          : '#a6e22e';
+                    const mode = off
+                      ? 'off'
+                      : heating
+                        ? 'heating'
+                        : cooling
+                          ? 'cooling'
+                          : fan
+                            ? 'fan'
+                            : 'idle';
+                    return { accent, mode };
+                  }}
+                >
+                  {({ accent, mode }) => (
+                    <span
+                      className='text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'
+                      style={{ borderColor: `${accent}44`, color: accent }}
+                    >
+                      {translate('header.mode').to(locale)} · {mode}
+                    </span>
+                  )}
+                </Wrapper>
+              </div>
+
+              <header className='mt-10 text-center'>
+                <p className='font-mono text-xs tracking-[0.3em] text-[#7f8b93] uppercase'>
+                  {translate('hero.kicker').to(locale)}
+                </p>
+                <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
+                  {translate('hero.titleLead').to(locale)}
+                  <Wrapper
+                    selector={({ value }) => {
+                      const state = String(value);
+                      return state === 'heating'
                         ? '#ff7b9c'
                         : state === 'cooling'
                           ? '#66d9ef'
                           : state === 'fan'
                             ? '#ae81ff'
                             : '#a6e22e';
-                    const percentage = Math.min(
-                      100,
-                      Math.max(0, ((context.target - 16) / 12) * 100),
-                    );
-                    return { accent, percentage };
-                  }}
-                >
-                  {({ accent, percentage }) => (
-                    <div
-                      className='absolute inset-0 rounded-full'
-                      style={{
-                        background: `conic-gradient(from 220deg, ${accent} 0deg, ${accent} ${
-                          percentage * 2.8
-                        }deg, rgba(255,255,255,0.08) ${percentage * 2.8}deg 280deg, transparent 280deg)`,
-                        maskImage:
-                          'radial-gradient(farthest-side, transparent calc(100% - 22px), black calc(100% - 21px))',
+                    }}
+                  >
+                    {accent => (
+                      <span style={{ color: accent }}>
+                        {translate('hero.titleState').to(locale)}
+                      </span>
+                    )}
+                  </Wrapper>
+                  {translate('hero.titleTail').to(locale)}
+                </h1>
+                <p className='mx-auto mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#9aa6ad]'>
+                  {translate('hero.description').to(locale)}
+                </p>
+              </header>
+
+              <div className='mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_0.9fr]'>
+                <div className='flex justify-center'>
+                  <div className='relative flex h-80 w-80 items-center justify-center sm:h-96 sm:w-96'>
+                    <Wrapper
+                      selector={({ value, context }) => {
+                        const state = String(value);
+                        const accent =
+                          state === 'heating'
+                            ? '#ff7b9c'
+                            : state === 'cooling'
+                              ? '#66d9ef'
+                              : state === 'fan'
+                                ? '#ae81ff'
+                                : '#a6e22e';
+                        const percentage = Math.min(
+                          100,
+                          Math.max(0, ((context.target - 16) / 12) * 100),
+                        );
+                        return { accent, percentage };
                       }}
-                    />
-                  )}
-                </Wrapper>
-                <div className='absolute inset-8 rounded-full border border-white/10 bg-[#11161a] shadow-2xl shadow-black/60' />
-                <div className='relative text-center'>
-                  <p className='text-2xs font-mono tracking-[0.3em] text-[#7f8b93] uppercase'>
-                    {translate('dial.target').to(locale)}
-                  </p>
-                  <Wrapper selector={s => s.context.target}>
-                    {target => (
-                      <p className='mt-1 font-sans text-7xl font-extrabold tracking-tighter'>
-                        {target.toFixed(1)}
-                        <span className='text-3xl text-[#9aa6ad]'>°</span>
+                    >
+                      {({ accent, percentage }) => (
+                        <div
+                          className='absolute inset-0 rounded-full'
+                          style={{
+                            background: `conic-gradient(from 220deg, ${accent} 0deg, ${accent} ${
+                              percentage * 2.8
+                            }deg, rgba(255,255,255,0.08) ${percentage * 2.8}deg 280deg, transparent 280deg)`,
+                            maskImage:
+                              'radial-gradient(farthest-side, transparent calc(100% - 22px), black calc(100% - 21px))',
+                          }}
+                        />
+                      )}
+                    </Wrapper>
+                    <div className='absolute inset-8 rounded-full border border-white/10 bg-[#11161a] shadow-2xl shadow-black/60' />
+                    <div className='relative text-center'>
+                      <p className='text-2xs font-mono tracking-[0.3em] text-[#7f8b93] uppercase'>
+                        {translate('dial.target').to(locale)}
                       </p>
-                    )}
-                  </Wrapper>
-                  <Wrapper selector={s => s.context.current}>
-                    {current => (
-                      <p className='mt-1 font-mono text-xs text-[#7f8b93]'>
-                        {translate('dial.room').to(locale)} {current.toFixed(1)} °C
-                      </p>
-                    )}
-                  </Wrapper>
-                  <div className='mt-5 flex items-center justify-center gap-3'>
+                      <Wrapper selector={s => s.context.target}>
+                        {target => (
+                          <p className='mt-1 font-sans text-7xl font-extrabold tracking-tighter'>
+                            {target.toFixed(1)}
+                            <span className='text-3xl text-[#9aa6ad]'>°</span>
+                          </p>
+                        )}
+                      </Wrapper>
+                      <Wrapper selector={s => s.context.current}>
+                        {current => (
+                          <p className='mt-1 font-mono text-xs text-[#7f8b93]'>
+                            {translate('dial.room').to(locale)} {current.toFixed(1)}{' '}
+                            °C
+                          </p>
+                        )}
+                      </Wrapper>
+                      <div className='mt-5 flex items-center justify-center gap-3'>
+                        <button
+                          type='button'
+                          aria-label={translate('dial.lowerTarget').to(locale)}
+                          onClick={() => service.send('COOLER')}
+                          className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
+                        >
+                          <Minus className='h-5 w-5' />
+                        </button>
+                        <button
+                          type='button'
+                          aria-label={translate('dial.raiseTarget').to(locale)}
+                          onClick={() => service.send('WARMER')}
+                          className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
+                        >
+                          <Plus className='h-5 w-5' />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className='space-y-4'>
+                  <div className='grid grid-cols-2 gap-3'>
+                    <Wrapper selector={s => String(s.value) === 'heating'}>
+                      {heating => (
+                        <button
+                          type='button'
+                          onClick={() => service.send('HEAT')}
+                          className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
+                            heating
+                              ? 'border-mono-red/60 bg-mono-red/10'
+                              : 'border-white/10 bg-white/3 hover:bg-white/6'
+                          }`}
+                        >
+                          <Flame className='text-mono-red h-5 w-5' />
+                          <p className='mt-8 font-sans text-lg font-semibold'>
+                            {translate('modes.heat').to(locale)}
+                          </p>
+                          <p className='text-2xs font-mono text-[#7f8b93]'>
+                            {translate('modes.toTarget').to(locale)}
+                          </p>
+                        </button>
+                      )}
+                    </Wrapper>
+                    <Wrapper selector={s => String(s.value) === 'cooling'}>
+                      {cooling => (
+                        <button
+                          type='button'
+                          onClick={() => service.send('COOL')}
+                          className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
+                            cooling
+                              ? 'border-mono-cyan/60 bg-mono-cyan/10'
+                              : 'border-white/10 bg-white/3 hover:bg-white/6'
+                          }`}
+                        >
+                          <Snowflake className='text-mono-cyan h-5 w-5' />
+                          <p className='mt-8 font-sans text-lg font-semibold'>
+                            {translate('modes.cool').to(locale)}
+                          </p>
+                          <p className='text-2xs font-mono text-[#7f8b93]'>
+                            {translate('modes.toTarget').to(locale)}
+                          </p>
+                        </button>
+                      )}
+                    </Wrapper>
+                  </div>
+
+                  <div className='flex gap-3'>
                     <button
                       type='button'
-                      aria-label={translate('dial.lowerTarget').to(locale)}
-                      onClick={() => service.send('COOLER')}
-                      className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
+                      onClick={() => service.send('FAN')}
+                      className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-3 font-mono text-xs transition hover:bg-white/6'
                     >
-                      <Minus className='h-5 w-5' />
+                      <Fan className='text-mono-purple h-4 w-4' /> FAN
                     </button>
                     <button
                       type='button'
-                      aria-label={translate('dial.raiseTarget').to(locale)}
-                      onClick={() => service.send('WARMER')}
-                      className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
+                      onClick={() => service.send('POWER')}
+                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-3 font-mono text-xs transition hover:bg-white/6'
                     >
-                      <Plus className='h-5 w-5' />
+                      <Power className='text-mono-yellow h-4 w-4' /> POWER
                     </button>
+                  </div>
+
+                  <div className='rounded-2xl border border-white/10 bg-[#11161a] p-5'>
+                    <div className='flex items-center justify-between'>
+                      <span className='text-2xs font-mono tracking-widest text-[#7f8b93] uppercase'>
+                        {translate('stats.cyclesSettled').to(locale)}
+                      </span>
+                      <Wrapper
+                        selector={({ value, context }) => {
+                          const state = String(value);
+                          const accent =
+                            state === 'heating'
+                              ? '#ff7b9c'
+                              : state === 'cooling'
+                                ? '#66d9ef'
+                                : state === 'fan'
+                                  ? '#ae81ff'
+                                  : '#a6e22e';
+                          return { cycles: context.cycles, accent };
+                        }}
+                      >
+                        {({ cycles, accent }) => (
+                          <span
+                            className='font-mono text-sm font-bold'
+                            style={{ color: accent }}
+                          >
+                            {cycles}
+                          </span>
+                        )}
+                      </Wrapper>
+                    </div>
+                    <Wrapper selector={s => s.context.message}>
+                      {message => (
+                        <p className='mt-3 min-h-10 font-sans text-sm leading-relaxed text-[#9aa6ad]'>
+                          {message}
+                        </p>
+                      )}
+                    </Wrapper>
+                    <div className='text-3xs mt-3 flex flex-wrap gap-1.5 font-mono'>
+                      {['needsHeat', 'needsCool', 'after REACHED'].map(item => (
+                        <span
+                          key={item}
+                          className='rounded border border-white/10 px-2 py-1 text-[#7f8b93]'
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-
-            <div className='space-y-4'>
-              <div className='grid grid-cols-2 gap-3'>
-                <Wrapper selector={s => String(s.value) === 'heating'}>
-                  {heating => (
-                    <button
-                      type='button'
-                      onClick={() => service.send('HEAT')}
-                      className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
-                        heating
-                          ? 'border-mono-red/60 bg-mono-red/10'
-                          : 'border-white/10 bg-white/3 hover:bg-white/6'
-                      }`}
-                    >
-                      <Flame className='text-mono-red h-5 w-5' />
-                      <p className='mt-8 font-sans text-lg font-semibold'>
-                        {translate('modes.heat').to(locale)}
-                      </p>
-                      <p className='text-2xs font-mono text-[#7f8b93]'>
-                        {translate('modes.toTarget').to(locale)}
-                      </p>
-                    </button>
-                  )}
-                </Wrapper>
-                <Wrapper selector={s => String(s.value) === 'cooling'}>
-                  {cooling => (
-                    <button
-                      type='button'
-                      onClick={() => service.send('COOL')}
-                      className={`cursor-pointer rounded-2xl border p-4 text-left transition ${
-                        cooling
-                          ? 'border-mono-cyan/60 bg-mono-cyan/10'
-                          : 'border-white/10 bg-white/3 hover:bg-white/6'
-                      }`}
-                    >
-                      <Snowflake className='text-mono-cyan h-5 w-5' />
-                      <p className='mt-8 font-sans text-lg font-semibold'>
-                        {translate('modes.cool').to(locale)}
-                      </p>
-                      <p className='text-2xs font-mono text-[#7f8b93]'>
-                        {translate('modes.toTarget').to(locale)}
-                      </p>
-                    </button>
-                  )}
-                </Wrapper>
-              </div>
-
-              <div className='flex gap-3'>
-                <button
-                  type='button'
-                  onClick={() => service.send('FAN')}
-                  className='inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-3 font-mono text-xs transition hover:bg-white/6'
-                >
-                  <Fan className='text-mono-purple h-4 w-4' /> FAN
-                </button>
-                <button
-                  type='button'
-                  onClick={() => service.send('POWER')}
-                  className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/3 px-4 py-3 font-mono text-xs transition hover:bg-white/6'
-                >
-                  <Power className='text-mono-yellow h-4 w-4' /> POWER
-                </button>
-              </div>
-
-              <div className='rounded-2xl border border-white/10 bg-[#11161a] p-5'>
-                <div className='flex items-center justify-between'>
-                  <span className='text-2xs font-mono tracking-widest text-[#7f8b93] uppercase'>
-                    {translate('stats.cyclesSettled').to(locale)}
-                  </span>
-                  <Wrapper
-                    selector={({ value, context }) => {
-                      const state = String(value);
-                      const accent =
-                        state === 'heating'
-                          ? '#ff7b9c'
-                          : state === 'cooling'
-                            ? '#66d9ef'
-                            : state === 'fan'
-                              ? '#ae81ff'
-                              : '#a6e22e';
-                      return { cycles: context.cycles, accent };
-                    }}
-                  >
-                    {({ cycles, accent }) => (
-                      <span
-                        className='font-mono text-sm font-bold'
-                        style={{ color: accent }}
-                      >
-                        {cycles}
-                      </span>
-                    )}
-                  </Wrapper>
-                </div>
-                <Wrapper selector={s => s.context.message}>
-                  {message => (
-                    <p className='mt-3 min-h-10 font-sans text-sm leading-relaxed text-[#9aa6ad]'>
-                      {message}
-                    </p>
-                  )}
-                </Wrapper>
-                <div className='text-3xs mt-3 flex flex-wrap gap-1.5 font-mono'>
-                  {['needsHeat', 'needsCool', 'after REACHED'].map(item => (
-                    <span
-                      key={item}
-                      className='rounded border border-white/10 px-2 py-1 text-[#7f8b93]'
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
           </div>
-        </div>
-      </div>
-    </>
+        </>
+      )}
+    </LocaleC>
   );
 };

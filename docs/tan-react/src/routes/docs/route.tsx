@@ -36,54 +36,61 @@ export const Route = createFileRoute('/docs')({
   }),
 
   component: () => {
-    const { locale } = useLocale();
+    const { Locale: LocaleC } = useLocale();
     const pathname = useRouterState({ select: s => s.location.pathname });
-    const entry = findGuideByPathname(pathname, locale);
-    const hasOutline = Boolean(entry?.headings.length);
 
     return (
-      <div className='relative'>
-        <div
-          aria-hidden='true'
-          className='pointer-events-none absolute inset-0 opacity-[0.14]'
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(248,248,242,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(248,248,242,0.12) 1px, transparent 1px)',
-            backgroundSize: '44px 44px',
-            maskImage:
-              'radial-gradient(ellipse at 20% 0%, black 0%, transparent 68%)',
-          }}
-        />
+      <LocaleC>
+        {locale => {
+          const entry = findGuideByPathname(pathname, locale);
+          const hasOutline = Boolean(entry?.headings.length);
 
-        <div
-          className={cn(
-            'relative mx-auto max-w-376 lg:grid',
-            hasOutline
-              ? 'lg:grid-cols-[17rem_minmax(0,1fr)_12rem] xl:grid-cols-[18rem_minmax(0,1fr)_13rem]'
-              : 'lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)]',
-          )}
-        >
-          <DocsSidebar activePath={entry?.basePath} />
+          return (
+            <div className='relative'>
+              <div
+                aria-hidden='true'
+                className='pointer-events-none absolute inset-0 opacity-[0.14]'
+                style={{
+                  backgroundImage:
+                    'linear-gradient(rgba(248,248,242,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(248,248,242,0.12) 1px, transparent 1px)',
+                  backgroundSize: '44px 44px',
+                  maskImage:
+                    'radial-gradient(ellipse at 20% 0%, black 0%, transparent 68%)',
+                }}
+              />
 
-          <div className='min-w-0'>
-            <DocsMobileMenu
-              activePath={entry?.basePath}
-              headings={entry?.headings}
-              title={entry?.title}
-            />
+              <div
+                className={cn(
+                  'relative mx-auto max-w-376 lg:grid',
+                  hasOutline
+                    ? 'lg:grid-cols-[17rem_minmax(0,1fr)_12rem] xl:grid-cols-[18rem_minmax(0,1fr)_13rem]'
+                    : 'lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[18rem_minmax(0,1fr)]',
+                )}
+              >
+                <DocsSidebar activePath={entry?.basePath} />
 
-            <div className='mx-auto max-w-4xl px-4 py-10 sm:px-8 lg:px-10 lg:py-14'>
-              <Outlet />
+                <div className='min-w-0'>
+                  <DocsMobileMenu
+                    activePath={entry?.basePath}
+                    headings={entry?.headings}
+                    title={entry?.title}
+                  />
+
+                  <div className='mx-auto max-w-4xl px-4 py-10 sm:px-8 lg:px-10 lg:py-14'>
+                    <Outlet />
+                  </div>
+                </div>
+
+                <DocsOutlineRail
+                  page={entry?.basePath}
+                  headings={entry?.headings}
+                  title={entry?.title}
+                />
+              </div>
             </div>
-          </div>
-
-          <DocsOutlineRail
-            page={entry?.basePath}
-            headings={entry?.headings}
-            title={entry?.title}
-          />
-        </div>
-      </div>
+          );
+        }}
+      </LocaleC>
     );
   },
 });

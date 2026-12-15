@@ -114,12 +114,17 @@ the safe pattern.
 
 ## Effects
 
-`hooks.effect` subscribes a callback to the service through React effects:
+`hooks.effect` subscribes a callback to the service through React effects. A selector
+projects the state into the value passed to the callback, and the `equals` option
+receives those selected values:
 
 ```tsx
 const hooks = useService(service);
 
-hooks.effect({ fn: snapshot => console.log('next', snapshot.value) });
+hooks.effect(
+  snapshot => snapshot.value,
+  value => console.log('next', value),
+);
 ```
 
 The subscription is cleaned up when the component unmounts. If the callback closes

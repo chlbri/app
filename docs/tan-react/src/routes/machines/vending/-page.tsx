@@ -60,234 +60,242 @@ const PRODUCTS = [
 export const VendingPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
-  const { locale } = useLocale();
+  const { Locale: LocaleC } = useLocale();
 
   return (
-    <>
-      <div className='text-mono-fg relative flex flex-1 flex-col justify-center overflow-hidden bg-[#120f1a]'>
-        <div
-          aria-hidden='true'
-          className='bg-mono-purple/20 pointer-events-none absolute -top-32 left-1/2 h-96 w-2xl -translate-x-1/2 rounded-full blur-3xl'
-        />
+    <LocaleC>
+      {locale => (
+        <>
+          <div className='text-mono-fg relative flex flex-1 flex-col justify-center overflow-hidden bg-[#120f1a]'>
+            <div
+              aria-hidden='true'
+              className='bg-mono-purple/20 pointer-events-none absolute -top-32 left-1/2 h-96 w-2xl -translate-x-1/2 rounded-full blur-3xl'
+            />
 
-        <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
-          <div className='flex flex-wrap items-center justify-between gap-3'>
-            <Link
-              to='/machines'
-              className='text-mono-comment hover:text-mono-purple inline-flex items-center gap-2 font-mono text-xs transition-colors'
-            >
-              <ArrowLeft className='h-3.5 w-3.5' />{' '}
-              {translate('common.allMachines').to(locale)}
-            </Link>
-            <span className='border-mono-purple/30 bg-mono-purple/10 text-mono-purple text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'>
-              {translate('hero.badge').to(locale)}
-            </span>
-          </div>
-
-          <header className='mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
-            <div>
-              <p className='text-mono-purple font-mono text-xs tracking-[0.3em] uppercase'>
-                {translate('hero.kicker').to(locale)}
-              </p>
-              <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
-                {translate('hero.titleLead').to(locale)}
-                <span className='text-mono-purple'>
-                  {translate('hero.titleTail').to(locale)}
-                </span>
-              </h1>
-              <p className='text-mono-dim mt-3 max-w-xl font-sans text-sm leading-relaxed'>
-                {translate('hero.description').to(locale)}
-              </p>
-            </div>
-            <div className='border-mono-purple/30 rounded-2xl border bg-[#1a1424] px-5 py-3 text-right'>
-              <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                {translate('credit.label').to(locale)}
-              </p>
-              <Wrapper selector={s => s.context.credit}>
-                {credit => (
-                  <p className='text-mono-yellow font-mono text-3xl font-bold'>
-                    € {credit.toFixed(2)}
-                  </p>
-                )}
-              </Wrapper>
-            </div>
-          </header>
-
-          <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]'>
-            <div className='shadow-mono-purple/10 rounded-4xl border-2 border-[#3a2d52] bg-linear-to-b from-[#241a34] to-[#171020] p-4 shadow-2xl sm:p-6'>
-              <div className='flex items-center justify-between border-b border-[#3a2d52] pb-3'>
-                <span className='text-mono-purple font-mono text-sm font-bold tracking-[0.2em] uppercase'>
-                  Monokai Snacks
-                </span>
-                <Wrapper
-                  selector={({ value }) => {
-                    const state = String(value);
-                    return { dispensing: state === 'dispensing', state };
-                  }}
+            <div className='relative mx-auto max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+              <div className='flex flex-wrap items-center justify-between gap-3'>
+                <Link
+                  to='/machines'
+                  className='text-mono-comment hover:text-mono-purple inline-flex items-center gap-2 font-mono text-xs transition-colors'
                 >
-                  {({ dispensing, state }) => (
-                    <span className='text-2xs text-mono-comment flex items-center gap-1.5 font-mono'>
-                      <span
-                        className={`h-2 w-2 rounded-full ${
-                          dispensing
-                            ? 'bg-mono-yellow motion-safe:animate-pulse'
-                            : 'bg-mono-green'
-                        }`}
-                      />
-                      {state}
-                    </span>
-                  )}
-                </Wrapper>
+                  <ArrowLeft className='h-3.5 w-3.5' />{' '}
+                  {translate('common.allMachines').to(locale)}
+                </Link>
+                <span className='border-mono-purple/30 bg-mono-purple/10 text-mono-purple text-2xs rounded-full border px-3 py-1 font-mono tracking-widest uppercase'>
+                  {translate('hero.badge').to(locale)}
+                </span>
               </div>
 
-              <div className='mt-4 rounded-2xl border border-[#4a3a68] bg-[#0f0b16] p-3 shadow-inner'>
-                <Wrapper
-                  selector={({ value, context }) => ({
-                    credit: context.credit,
-                    product: context.product,
-                    credited: String(value) === 'credited',
-                  })}
-                >
-                  {({ credit, product, credited }) => (
-                    <div className='grid grid-cols-2 gap-3'>
-                      {PRODUCTS.map(item => {
-                        const affordable = credit >= item.price;
-                        const active = product === item.name;
-
-                        return (
-                          <button
-                            key={item.name}
-                            type='button'
-                            onClick={() =>
-                              service.send({
-                                type: 'SELECT',
-                                payload: { name: item.name, price: item.price },
-                              })
-                            }
-                            className={`group relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-[#171020] p-4 transition-[border-color,background-color,opacity] ${
-                              active
-                                ? 'border-mono-yellow bg-mono-yellow/10'
-                                : `${item.tone} hover:bg-white/4`
-                            } ${credited && affordable ? 'opacity-100' : 'opacity-80'}`}
-                          >
-                            <span className={`text-4xl ${item.tone.split(' ')[0]}`}>
-                              {item.art}
-                            </span>
-                            <span className='text-mono-fg font-mono text-xs font-semibold'>
-                              {item.name}
-                            </span>
-                            <span className='text-2xs text-mono-comment font-mono'>
-                              € {item.price.toFixed(2)}
-                            </span>
-                            <span
-                              className={`absolute top-2 right-2 h-1.5 w-1.5 rounded-full ${
-                                affordable ? 'bg-mono-green' : 'bg-mono-red'
-                              }`}
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                </Wrapper>
-              </div>
-
-              <div className='mt-4 flex items-center justify-between rounded-xl border border-[#3a2d52] bg-[#0f0b16] px-4 py-3'>
+              <header className='mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
                 <div>
-                  <p className='text-mono-comment text-2xs font-mono uppercase'>
-                    {translate('selection.label').to(locale)}
+                  <p className='text-mono-purple font-mono text-xs tracking-[0.3em] uppercase'>
+                    {translate('hero.kicker').to(locale)}
                   </p>
-                  <Wrapper selector={s => s.context.product}>
-                    {product => (
-                      <p className='text-mono-fg font-mono text-sm'>
-                        {product || '—'}
+                  <h1 className='mt-2 font-sans text-4xl font-extrabold tracking-tight sm:text-6xl'>
+                    {translate('hero.titleLead').to(locale)}
+                    <span className='text-mono-purple'>
+                      {translate('hero.titleTail').to(locale)}
+                    </span>
+                  </h1>
+                  <p className='text-mono-dim mt-3 max-w-xl font-sans text-sm leading-relaxed'>
+                    {translate('hero.description').to(locale)}
+                  </p>
+                </div>
+                <div className='border-mono-purple/30 rounded-2xl border bg-[#1a1424] px-5 py-3 text-right'>
+                  <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
+                    {translate('credit.label').to(locale)}
+                  </p>
+                  <Wrapper selector={s => s.context.credit}>
+                    {credit => (
+                      <p className='text-mono-yellow font-mono text-3xl font-bold'>
+                        € {credit.toFixed(2)}
                       </p>
                     )}
                   </Wrapper>
                 </div>
-                <div className='flex items-center gap-2'>
-                  {[2, 1, 0.5].map(coin => (
-                    <button
-                      key={coin}
-                      type='button'
-                      onClick={() => service.send({ type: 'INSERT', payload: coin })}
-                      className='border-mono-yellow/40 bg-mono-yellow/10 text-mono-yellow hover:bg-mono-yellow/20 cursor-pointer rounded-full border px-3 py-2 font-mono text-xs transition-colors'
+              </header>
+
+              <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]'>
+                <div className='shadow-mono-purple/10 rounded-4xl border-2 border-[#3a2d52] bg-linear-to-b from-[#241a34] to-[#171020] p-4 shadow-2xl sm:p-6'>
+                  <div className='flex items-center justify-between border-b border-[#3a2d52] pb-3'>
+                    <span className='text-mono-purple font-mono text-sm font-bold tracking-[0.2em] uppercase'>
+                      Monokai Snacks
+                    </span>
+                    <Wrapper
+                      selector={({ value }) => {
+                        const state = String(value);
+                        return { dispensing: state === 'dispensing', state };
+                      }}
                     >
-                      +{coin.toFixed(2)}
-                    </button>
-                  ))}
+                      {({ dispensing, state }) => (
+                        <span className='text-2xs text-mono-comment flex items-center gap-1.5 font-mono'>
+                          <span
+                            className={`h-2 w-2 rounded-full ${
+                              dispensing
+                                ? 'bg-mono-yellow motion-safe:animate-pulse'
+                                : 'bg-mono-green'
+                            }`}
+                          />
+                          {state}
+                        </span>
+                      )}
+                    </Wrapper>
+                  </div>
+
+                  <div className='mt-4 rounded-2xl border border-[#4a3a68] bg-[#0f0b16] p-3 shadow-inner'>
+                    <Wrapper
+                      selector={({ value, context }) => ({
+                        credit: context.credit,
+                        product: context.product,
+                        credited: String(value) === 'credited',
+                      })}
+                    >
+                      {({ credit, product, credited }) => (
+                        <div className='grid grid-cols-2 gap-3'>
+                          {PRODUCTS.map(item => {
+                            const affordable = credit >= item.price;
+                            const active = product === item.name;
+
+                            return (
+                              <button
+                                key={item.name}
+                                type='button'
+                                onClick={() =>
+                                  service.send({
+                                    type: 'SELECT',
+                                    payload: { name: item.name, price: item.price },
+                                  })
+                                }
+                                className={`group relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-[#171020] p-4 transition-[border-color,background-color,opacity] ${
+                                  active
+                                    ? 'border-mono-yellow bg-mono-yellow/10'
+                                    : `${item.tone} hover:bg-white/4`
+                                } ${credited && affordable ? 'opacity-100' : 'opacity-80'}`}
+                              >
+                                <span
+                                  className={`text-4xl ${item.tone.split(' ')[0]}`}
+                                >
+                                  {item.art}
+                                </span>
+                                <span className='text-mono-fg font-mono text-xs font-semibold'>
+                                  {item.name}
+                                </span>
+                                <span className='text-2xs text-mono-comment font-mono'>
+                                  € {item.price.toFixed(2)}
+                                </span>
+                                <span
+                                  className={`absolute top-2 right-2 h-1.5 w-1.5 rounded-full ${
+                                    affordable ? 'bg-mono-green' : 'bg-mono-red'
+                                  }`}
+                                />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </Wrapper>
+                  </div>
+
+                  <div className='mt-4 flex items-center justify-between rounded-xl border border-[#3a2d52] bg-[#0f0b16] px-4 py-3'>
+                    <div>
+                      <p className='text-mono-comment text-2xs font-mono uppercase'>
+                        {translate('selection.label').to(locale)}
+                      </p>
+                      <Wrapper selector={s => s.context.product}>
+                        {product => (
+                          <p className='text-mono-fg font-mono text-sm'>
+                            {product || '—'}
+                          </p>
+                        )}
+                      </Wrapper>
+                    </div>
+                    <div className='flex items-center gap-2'>
+                      {[2, 1, 0.5].map(coin => (
+                        <button
+                          key={coin}
+                          type='button'
+                          onClick={() =>
+                            service.send({ type: 'INSERT', payload: coin })
+                          }
+                          className='border-mono-yellow/40 bg-mono-yellow/10 text-mono-yellow hover:bg-mono-yellow/20 cursor-pointer rounded-full border px-3 py-2 font-mono text-xs transition-colors'
+                        >
+                          +{coin.toFixed(2)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
+
+                <aside className='space-y-4'>
+                  <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424] p-5'>
+                    <div className='text-mono-yellow flex items-center gap-2'>
+                      <Coins className='h-4 w-4' />
+                      <span className='text-2xs font-mono tracking-widest uppercase'>
+                        {translate('transaction.label').to(locale)}
+                      </span>
+                    </div>
+                    <Wrapper selector={s => s.context.message}>
+                      {message => (
+                        <p className='text-mono-dim mt-3 min-h-16 font-sans text-sm leading-relaxed'>
+                          {message}
+                        </p>
+                      )}
+                    </Wrapper>
+                    <div className='mt-4 flex items-center justify-between border-t border-[#3a2d52] pt-3 font-mono text-xs'>
+                      <span className='text-mono-comment'>
+                        {translate('transaction.purchases').to(locale)}
+                      </span>
+                      <Wrapper selector={s => s.context.purchases}>
+                        {purchases => (
+                          <span className='text-mono-green inline-flex items-center gap-1.5'>
+                            <PackageCheck className='h-4 w-4' /> {purchases}
+                          </span>
+                        )}
+                      </Wrapper>
+                    </div>
+                  </div>
+
+                  <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424] p-5'>
+                    <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
+                      {translate('controls.label').to(locale)}
+                    </p>
+                    <div className='mt-3 space-y-2'>
+                      <button
+                        type='button'
+                        onClick={() => service.send('ACK')}
+                        className='border-mono-green/40 bg-mono-green/10 text-mono-green hover:bg-mono-green/20 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm transition-colors'
+                      >
+                        <Banknote className='h-4 w-4' />{' '}
+                        {translate('controls.ack').to(locale)}
+                      </button>
+                      <button
+                        type='button'
+                        onClick={() => service.send('CANCEL')}
+                        className='border-mono-line text-mono-dim hover:bg-mono-raise flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm transition-colors'
+                      >
+                        <RotateCcw className='h-4 w-4' />{' '}
+                        {translate('controls.cancel').to(locale)}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424]/60 p-5'>
+                    <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
+                      {translate('guard.title').to(locale)}
+                    </p>
+                    <p className='text-mono-dim mt-2 font-sans text-xs leading-relaxed'>
+                      <code className='text-mono-yellow'>canAfford</code>
+                      {translate('guard.bodyMiddle').to(locale)}
+                      <code className='text-mono-red'>error</code>
+                      {translate('guard.bodyTail').to(locale)}
+                    </p>
+                  </div>
+                </aside>
               </div>
             </div>
-
-            <aside className='space-y-4'>
-              <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424] p-5'>
-                <div className='text-mono-yellow flex items-center gap-2'>
-                  <Coins className='h-4 w-4' />
-                  <span className='text-2xs font-mono tracking-widest uppercase'>
-                    {translate('transaction.label').to(locale)}
-                  </span>
-                </div>
-                <Wrapper selector={s => s.context.message}>
-                  {message => (
-                    <p className='text-mono-dim mt-3 min-h-16 font-sans text-sm leading-relaxed'>
-                      {message}
-                    </p>
-                  )}
-                </Wrapper>
-                <div className='mt-4 flex items-center justify-between border-t border-[#3a2d52] pt-3 font-mono text-xs'>
-                  <span className='text-mono-comment'>
-                    {translate('transaction.purchases').to(locale)}
-                  </span>
-                  <Wrapper selector={s => s.context.purchases}>
-                    {purchases => (
-                      <span className='text-mono-green inline-flex items-center gap-1.5'>
-                        <PackageCheck className='h-4 w-4' /> {purchases}
-                      </span>
-                    )}
-                  </Wrapper>
-                </div>
-              </div>
-
-              <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424] p-5'>
-                <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                  {translate('controls.label').to(locale)}
-                </p>
-                <div className='mt-3 space-y-2'>
-                  <button
-                    type='button'
-                    onClick={() => service.send('ACK')}
-                    className='border-mono-green/40 bg-mono-green/10 text-mono-green hover:bg-mono-green/20 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm transition-colors'
-                  >
-                    <Banknote className='h-4 w-4' />{' '}
-                    {translate('controls.ack').to(locale)}
-                  </button>
-                  <button
-                    type='button'
-                    onClick={() => service.send('CANCEL')}
-                    className='border-mono-line text-mono-dim hover:bg-mono-raise flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 py-2.5 font-mono text-sm transition-colors'
-                  >
-                    <RotateCcw className='h-4 w-4' />{' '}
-                    {translate('controls.cancel').to(locale)}
-                  </button>
-                </div>
-              </div>
-
-              <div className='rounded-2xl border border-[#3a2d52] bg-[#1a1424]/60 p-5'>
-                <p className='text-mono-comment text-2xs font-mono tracking-widest uppercase'>
-                  {translate('guard.title').to(locale)}
-                </p>
-                <p className='text-mono-dim mt-2 font-sans text-xs leading-relaxed'>
-                  <code className='text-mono-yellow'>canAfford</code>
-                  {translate('guard.bodyMiddle').to(locale)}
-                  <code className='text-mono-red'>error</code>
-                  {translate('guard.bodyTail').to(locale)}
-                </p>
-              </div>
-            </aside>
           </div>
-        </div>
-      </div>
-    </>
+        </>
+      )}
+    </LocaleC>
   );
 };

@@ -3,7 +3,7 @@ import { expandFn, type NOmit } from '@bemedev/app-contract/bemedev';
 import type { AddSubscriber_F } from '@bemedev/app/types';
 import { type ReactNode } from 'react';
 
-import { effect as _effect, EffectOptions } from './effect';
+import { effect as _effect, type EffectOptions } from './effect';
 import type { UseStateOptions } from './types';
 import { useCan } from './useCan';
 import { useIsInside } from './useIsInside';
@@ -80,7 +80,11 @@ export function useService<const Ct extends Contract = Contract>(service: {
     isInside: useIsInside(service),
     Wrapper,
     state,
-    effect: (options?: EffectOptions<Ct>) => _effect(service, options),
+    effect: <T = State<Ct>>(
+      selector: (state: State<Ct>) => T,
+      fn: (value: T) => void,
+      options?: EffectOptions<Ct, T>,
+    ) => _effect(service, selector, fn, options),
     wrap: expandFn(wrap, { noParams }),
   };
 }

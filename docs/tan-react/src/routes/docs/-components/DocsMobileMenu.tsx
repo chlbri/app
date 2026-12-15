@@ -23,27 +23,34 @@ type Props = {
  */
 export const DocsMobileMenu: FC<Props> = ({ activePath, headings, title }) => {
   const active = useOutlineActive(activePath, headings ?? []);
-  const { locale } = useLocale();
-  const menuLabel = translate('nav.menu').to(locale);
+  const { Locale: LocaleC } = useLocale();
 
   return (
-    <details className='group border-mono-line bg-mono-panel/40 mx-4 mt-4 rounded-xl border lg:hidden'>
-      <summary className='flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden'>
-        <span className='flex items-center gap-2'>
-          <Menu className='text-mono-orange-light h-4 w-4' />
-          <span className='text-mono-fg font-mono text-xs font-semibold tracking-widest uppercase'>
-            {menuLabel}
-          </span>
-        </span>
-        <ChevronDown className='text-mono-comment h-4 w-4 transition-transform group-open:rotate-180' />
-      </summary>
+    <LocaleC>
+      {locale => {
+        const menuLabel = translate('nav.menu').to(locale);
 
-      <div className='border-mono-line border-t px-4 pt-5 pb-6'>
-        <DocsNavigation activePath={activePath} label={menuLabel} />
-        {headings?.length ? (
-          <DocsOutline headings={headings} active={active} title={title} />
-        ) : null}
-      </div>
-    </details>
+        return (
+          <details className='group border-mono-line bg-mono-panel/40 mx-4 mt-4 rounded-xl border lg:hidden'>
+            <summary className='flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden'>
+              <span className='flex items-center gap-2'>
+                <Menu className='text-mono-orange-light h-4 w-4' />
+                <span className='text-mono-fg font-mono text-xs font-semibold tracking-widest uppercase'>
+                  {menuLabel}
+                </span>
+              </span>
+              <ChevronDown className='text-mono-comment h-4 w-4 transition-transform group-open:rotate-180' />
+            </summary>
+
+            <div className='border-mono-line border-t px-4 pt-5 pb-6'>
+              <DocsNavigation activePath={activePath} label={menuLabel} />
+              {headings?.length ? (
+                <DocsOutline headings={headings} active={active} title={title} />
+              ) : null}
+            </div>
+          </details>
+        );
+      }}
+    </LocaleC>
   );
 };

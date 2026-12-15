@@ -25,71 +25,78 @@ import { TransitionLog } from './TransitionLog';
 export const Playground: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
   useStartMachine(service);
-  const { locale } = useLocale();
-  const learn = translate('playground.learn').to(locale);
+  const { Locale: LocaleC } = useLocale();
 
   return (
-    <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]'>
-      {/* Live machine panel */}
-      <Card className='space-y-4 p-4'>
-        <CardHeader className='pb-2'>
-          <CardTitle className='justify-between text-base'>
-            <span className='flex items-center gap-2'>
-              <Boxes className='text-mono-orange-light h-5 w-5' /> docsMachine
-            </span>
+    <LocaleC>
+      {locale => {
+        const learn = translate('playground.learn').to(locale);
 
-            <ServiceStatus />
-          </CardTitle>
-        </CardHeader>
+        return (
+          <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]'>
+            {/* Live machine panel */}
+            <Card className='space-y-4 p-4'>
+              <CardHeader className='pb-2'>
+                <CardTitle className='justify-between text-base'>
+                  <span className='flex items-center gap-2'>
+                    <Boxes className='text-mono-orange-light h-5 w-5' /> docsMachine
+                  </span>
 
-        <CardContent className='relative space-y-4'>
-          <StateRing />
-          <LoadingHint />
-          <Controls />
+                  <ServiceStatus />
+                </CardTitle>
+              </CardHeader>
 
-          {/* Context + log */}
-          <div className='grid grid-cols-1 gap-3 md:grid-cols-2'>
-            <ContextPanel />
-            <TransitionLog />
+              <CardContent className='relative space-y-4'>
+                <StateRing />
+                <LoadingHint />
+                <Controls />
+
+                {/* Context + log */}
+                <div className='grid grid-cols-1 gap-3 md:grid-cols-2'>
+                  <ContextPanel />
+                  <TransitionLog />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Declared config panel */}
+            <div className='space-y-3'>
+              <div className='text-mono-dim flex items-center gap-2 font-sans text-xs leading-snug'>
+                <Play className='text-mono-orange-light h-4 w-4' />
+                {translate('playground.panelNote').to(locale)}
+              </div>
+              <CodeBlock
+                code={PLAYGROUND_CONFIG}
+                title='docs.machine.ts'
+                bodyClassName='max-h-96 overflow-y-auto leading-snug'
+              />
+
+              <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
+                <LearnCard
+                  icon={<CheckCircle2 className='text-mono-green h-4 w-4' />}
+                  title={learn.impossible.title}
+                  body={learn.impossible.body}
+                />
+                <LearnCard
+                  icon={<XCircle className='text-mono-red h-4 w-4' />}
+                  title={learn.guards.title}
+                  body={learn.guards.body}
+                />
+                <LearnCard
+                  icon={<Timer className='text-mono-yellow h-4 w-4' />}
+                  title={learn.delays.title}
+                  body={learn.delays.body}
+                />
+                <LearnCard
+                  icon={<RotateCcw className='text-mono-cyan h-4 w-4' />}
+                  title={learn.context.title}
+                  body={learn.context.body}
+                />
+              </div>
+            </div>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Declared config panel */}
-      <div className='space-y-3'>
-        <div className='text-mono-dim flex items-center gap-2 font-sans text-xs leading-snug'>
-          <Play className='text-mono-orange-light h-4 w-4' />
-          {translate('playground.panelNote').to(locale)}
-        </div>
-        <CodeBlock
-          code={PLAYGROUND_CONFIG}
-          title='docs.machine.ts'
-          bodyClassName='max-h-96 overflow-y-auto leading-snug'
-        />
-
-        <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
-          <LearnCard
-            icon={<CheckCircle2 className='text-mono-green h-4 w-4' />}
-            title={learn.impossible.title}
-            body={learn.impossible.body}
-          />
-          <LearnCard
-            icon={<XCircle className='text-mono-red h-4 w-4' />}
-            title={learn.guards.title}
-            body={learn.guards.body}
-          />
-          <LearnCard
-            icon={<Timer className='text-mono-yellow h-4 w-4' />}
-            title={learn.delays.title}
-            body={learn.delays.body}
-          />
-          <LearnCard
-            icon={<RotateCcw className='text-mono-cyan h-4 w-4' />}
-            title={learn.context.title}
-            body={learn.context.body}
-          />
-        </div>
-      </div>
-    </div>
+        );
+      }}
+    </LocaleC>
   );
 };

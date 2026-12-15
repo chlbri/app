@@ -208,55 +208,138 @@ export const DocsNavigation: FC<NavigationProps> = ({
   onNavigate,
   label,
 }) => {
-  const { locale } = useLocale();
-  const navLabel = label ?? translate('nav.label').to(locale);
-  const families = translateMachines('families').to(locale);
-  const overview = findGuide('machines', locale);
-  const helperEntries = HELPER_GROUPS.flatMap(group =>
-    entriesOfGroup(group, locale),
-  );
-  const helpersActive = helperEntries.some(entry => entry.basePath === activePath);
-
-  const isMachineActive = (slug: string) =>
-    machineGuide(slug, locale)?.basePath === activePath;
-
-  const machinesActive =
-    overview?.basePath === activePath ||
-    MACHINE_DOC_GROUPS.some(group =>
-      group.machines.some(machine => isMachineActive(machine.slug)),
-    );
+  const { Locale: LocaleC } = useLocale();
 
   return (
-    <nav aria-label={navLabel} className='space-y-7'>
-      {GUIDE_GROUPS.filter(group => group !== 'machines').map(group => {
-        if (isHelperGroup(group)) {
-          // The helper groups are rendered once, nested inside the single
-          // `Helpers` parent, at the position of the first helper group.
-          if (group !== HELPER_GROUPS[0]) return null;
+    <LocaleC>
+      {locale => {
+        const navLabel = label ?? translate('nav.label').to(locale);
+        const families = translateMachines('families').to(locale);
+        const overview = findGuide('machines', locale);
+        const helperEntries = HELPER_GROUPS.flatMap(group =>
+          entriesOfGroup(group, locale),
+        );
+        const helpersActive = helperEntries.some(
+          entry => entry.basePath === activePath,
+        );
 
-          return (
-            <NavigationGroup
-              key='helpers'
-              label={translate('groups.helpers').to(locale)}
-              count={helperEntries.length}
-              active={helpersActive}
-            >
-              {HELPER_GROUPS.map(helperGroup => {
-                const helperGroupEntries = entriesOfGroup(helperGroup, locale);
+        const isMachineActive = (slug: string) =>
+          machineGuide(slug, locale)?.basePath === activePath;
+
+        const machinesActive =
+          overview?.basePath === activePath ||
+          MACHINE_DOC_GROUPS.some(group =>
+            group.machines.some(machine => isMachineActive(machine.slug)),
+          );
+
+        return (
+          <nav aria-label={navLabel} className='space-y-7'>
+            {GUIDE_GROUPS.filter(group => group !== 'machines').map(group => {
+              if (isHelperGroup(group)) {
+                // The helper groups are rendered once, nested inside the single
+                // `Helpers` parent, at the position of the first helper group.
+                if (group !== HELPER_GROUPS[0]) return null;
 
                 return (
                   <NavigationGroup
-                    key={helperGroup}
-                    label={translate(GROUP_LABEL_KEYS[helperGroup]).to(locale)}
-                    count={helperGroupEntries.length}
-                    level={3}
-                    active={helperGroupEntries.some(
-                      entry => entry.basePath === activePath,
-                    )}
+                    key='helpers'
+                    label={translate('groups.helpers').to(locale)}
+                    count={helperEntries.length}
+                    active={helpersActive}
                   >
-                    <ul className='space-y-0.5'>
-                      {helperGroupEntries.map(entry => (
-                        <li key={entry.basePath}>
+                    {HELPER_GROUPS.map(helperGroup => {
+                      const helperGroupEntries = entriesOfGroup(helperGroup, locale);
+
+                      return (
+                        <NavigationGroup
+                          key={helperGroup}
+                          label={translate(GROUP_LABEL_KEYS[helperGroup]).to(locale)}
+                          count={helperGroupEntries.length}
+                          level={3}
+                          active={helperGroupEntries.some(
+                            entry => entry.basePath === activePath,
+                          )}
+                        >
+                          <ul className='space-y-0.5'>
+                            {helperGroupEntries.map(entry => (
+                              <li key={entry.basePath}>
+                                <GuideLink
+                                  entry={entry}
+                                  active={entry.basePath === activePath}
+                                  onNavigate={onNavigate}
+                                  compact
+                                />
+                              </li>
+                            ))}
+                          </ul>
+                        </NavigationGroup>
+                      );
+                    })}
+                  </NavigationGroup>
+                );
+              }
+
+              const entries = entriesOfGroup(group, locale);
+
+              return (
+                <NavigationGroup
+                  key={group}
+                  label={translate(GROUP_LABEL_KEYS[group]).to(locale)}
+                  count={entries.length}
+                  active={entries.some(entry => entry.basePath === activePath)}
+                >
+                  <ul className='space-y-0.5'>
+                    {entries.map(entry => (
+                      <li key={entry.basePath}>
+                        <GuideLink
+                          entry={entry}
+                          active={entry.basePath === activePath}
+                          onNavigate={onNavigate}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </NavigationGroup>
+              );
+            })}
+
+            <NavigationGroup
+              label={translate('groups.machines.label').to(locale)}
+              count={MACHINE_DOC_GROUPS.reduce(
+                (total, group) => total + group.machines.length,
+                0,
+              )}
+              active={machinesActive}
+            >
+              {overview ? (
+                <ul className='mb-1 space-y-0.5'>
+                  <li>
+                    <GuideLink
+                      entry={overview}
+                      active={overview.basePath === activePath}
+                      onNavigate={onNavigate}
+                    />
+                  </li>
+                </ul>
+              ) : null}
+
+              {MACHINE_DOC_GROUPS.map(group => (
+                <NavigationGroup
+                  key={group.family}
+                  label={families[group.family].label}
+                  count={group.machines.length}
+                  level={3}
+                  active={group.machines.some(machine =>
+                    isMachineActive(machine.slug),
+                  )}
+                >
+                  <ul className='space-y-0.5'>
+                    {group.machines.map(machine => {
+                      const entry = machineGuide(machine.slug, locale);
+                      if (!entry) return null;
+
+                      return (
+                        <li key={machine.slug}>
                           <GuideLink
                             entry={entry}
                             active={entry.basePath === activePath}
@@ -264,96 +347,24 @@ export const DocsNavigation: FC<NavigationProps> = ({
                             compact
                           />
                         </li>
-                      ))}
-                    </ul>
-                  </NavigationGroup>
-                );
-              })}
-            </NavigationGroup>
-          );
-        }
-
-        const entries = entriesOfGroup(group, locale);
-
-        return (
-          <NavigationGroup
-            key={group}
-            label={translate(GROUP_LABEL_KEYS[group]).to(locale)}
-            count={entries.length}
-            active={entries.some(entry => entry.basePath === activePath)}
-          >
-            <ul className='space-y-0.5'>
-              {entries.map(entry => (
-                <li key={entry.basePath}>
-                  <GuideLink
-                    entry={entry}
-                    active={entry.basePath === activePath}
-                    onNavigate={onNavigate}
-                  />
-                </li>
+                      );
+                    })}
+                  </ul>
+                </NavigationGroup>
               ))}
-            </ul>
-          </NavigationGroup>
+
+              <Link
+                to='/machines'
+                className='text-mono-comment hover:text-mono-orange-light text-2xs mt-4 inline-flex items-center gap-1.5 px-3 font-mono transition-colors'
+              >
+                <BookOpenText className='h-3.5 w-3.5' />
+                {translate('gallery').to(locale)}
+                <ArrowUpRight className='h-3 w-3' />
+              </Link>
+            </NavigationGroup>
+          </nav>
         );
-      })}
-
-      <NavigationGroup
-        label={translate('groups.machines.label').to(locale)}
-        count={MACHINE_DOC_GROUPS.reduce(
-          (total, group) => total + group.machines.length,
-          0,
-        )}
-        active={machinesActive}
-      >
-        {overview ? (
-          <ul className='mb-1 space-y-0.5'>
-            <li>
-              <GuideLink
-                entry={overview}
-                active={overview.basePath === activePath}
-                onNavigate={onNavigate}
-              />
-            </li>
-          </ul>
-        ) : null}
-
-        {MACHINE_DOC_GROUPS.map(group => (
-          <NavigationGroup
-            key={group.family}
-            label={families[group.family].label}
-            count={group.machines.length}
-            level={3}
-            active={group.machines.some(machine => isMachineActive(machine.slug))}
-          >
-            <ul className='space-y-0.5'>
-              {group.machines.map(machine => {
-                const entry = machineGuide(machine.slug, locale);
-                if (!entry) return null;
-
-                return (
-                  <li key={machine.slug}>
-                    <GuideLink
-                      entry={entry}
-                      active={entry.basePath === activePath}
-                      onNavigate={onNavigate}
-                      compact
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          </NavigationGroup>
-        ))}
-
-        <Link
-          to='/machines'
-          className='text-mono-comment hover:text-mono-orange-light text-2xs mt-4 inline-flex items-center gap-1.5 px-3 font-mono transition-colors'
-        >
-          <BookOpenText className='h-3.5 w-3.5' />
-          {translate('gallery').to(locale)}
-          <ArrowUpRight className='h-3 w-3' />
-        </Link>
-      </NavigationGroup>
-    </nav>
+      }}
+    </LocaleC>
   );
 };

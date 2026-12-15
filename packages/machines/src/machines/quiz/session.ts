@@ -76,6 +76,53 @@ export function drawQuestions(bank: Question[], limit: number): Question[] {
   return picked;
 }
 
+/** Canonical option list of a question: answer first, then distractors. */
+function canonicalOptions(question: Question): string[] {
+  return [
+    question.answer,
+    ...question.distractors.map(distractor =>
+      typeof distractor === 'string' ? distractor : distractor.token,
+    ),
+  ];
+}
+
+/**
+ * Replaces the texts of an existing session with the matching questions from a
+ * new bank, without changing the session order nor the option order.
+ *
+ * Each session question is matched to the bank entry with the same `id`. The
+ * existing `options` keep their positions: each option is remapped through the
+ * old and new canonical option lists (answer + distractors), so the correct
+ * answer stays at the same `correct` index.
+ *
+ * Answers, score and cursor are untouched.
+ *
+ * @param session - The current session to update.
+ * @param bank - The new question bank, usually a translation of the old one.
+ *
+ * @returns A new session array with updated texts.
+ */
+export function resyncSession(
+  session: SessionQuestion[],
+  bank: Question[],
+): SessionQuestion[] {
+  const byId = new Map(bank.map(question => [question.id, question]));
+
+  return session.map(current => {
+    const next = byId.get(current.id);
+    if (!next) return current;
+
+    const previousOptions = canonicalOptions(current);
+    const nextOptions = canonicalOptions(next);
+    const options = current.options.map(option => {
+      const index = previousOptions.indexOf(option);
+      return index >= 0 ? (nextOptions[index] ?? option) : option;
+    });
+
+    return { ...current, ...next, options, correct: current.correct };
+  });
+}
+
 /**
  * Builds one quiz session: a random sample of questions, each with its options
  * shuffled. The answer rank therefore changes on every session, independently
@@ -93,12 +140,7 @@ export function createSession(bank: Question[], size?: number): SessionQuestion[
   const limit = normalizeSize(size, bank.length);
 
   return drawQuestions(bank, limit).map(question => {
-    const options = shuffle([
-      question.answer,
-      ...question.distractors.map(distractor =>
-        typeof distractor === 'string' ? distractor : distractor.token,
-      ),
-    ]);
+    const options = shuffle(canonicalOptions(question));
 
     return { ...question, options, correct: options.indexOf(question.answer) };
   });

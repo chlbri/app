@@ -49,7 +49,7 @@ export const localeMachine = createMachine(
   { on: { CHANGE: { actions: ['setLocale', 'persist'] } } },
 
   {
-    context: type('string'),
+    context: type(({ litterals }) => litterals(...LOCALES)),
     eventsMap: type(({ litterals }) => ({ CHANGE: litterals(...LOCALES) })),
     sync: true,
   },

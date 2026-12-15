@@ -1,7 +1,7 @@
 import { createMachine } from '@bemedev/app';
 
 import { type Action, contract } from './contract.fsm';
-import { buildView, resetStore, revealStore } from './session';
+import { buildView, resetStore, resyncSession, revealStore } from './session';
 
 /**
  * Quiz state machine built on the quiz {@linkcode contract}, wiring the
@@ -55,6 +55,21 @@ export const QuizMachine = createMachine(contract)
 
           reveal: rebatch(reveal(true)),
           timeout: rebatch(reveal(false)),
+
+          changeBank: action({
+            CHANGE_BANK: ({ payload, pContext }) => {
+              pContext.bank = payload;
+            },
+          }),
+
+          resyncSession: rebatch(
+            action({
+              CHANGE_BANK: ({ pContext }) => {
+                if (pContext.session.length === 0) return;
+                pContext.session = resyncSession(pContext.session, pContext.bank);
+              },
+            }),
+          ),
 
           setDelay: action({
             SET_DELAY: ({ payload, pContext }) => {
@@ -111,6 +126,7 @@ export const QuizMachine = createMachine(contract)
 
           canPrevious: ({ context }) => context.index > 0,
           hasDelay: ({ pContext }) => !!pContext.delay,
+          isEmpty: ({ pContext }) => pContext.bank.length === 0,
         },
 
         delays: { TIMEOUT: ({ pContext }) => pContext.delay ?? -1 },

@@ -9,26 +9,30 @@ import type { FC } from '#types';
 export const ContextPanel: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
   const hooks = useService(service);
-  const { locale } = useLocale();
+  const { Locale: LocaleC } = useLocale();
 
   return (
-    <hooks.Wrapper selector={({ context }) => context}>
-      {({ attempts, result, startedAt }) => (
-        <div className='border-mono-line bg-mono-bg rounded-lg border p-3'>
-          <div className='text-mono-comment text-2xs mb-1.5 flex items-center gap-1.5 font-mono'>
-            <FileJson className='h-3 w-3' />
-            {translate('playground.contextLabel').to(locale)}
-          </div>
-          <pre
-            tabIndex={0}
-            role='region'
-            aria-label={translate('playground.contextAria').to(locale)}
-            className='text-mono-fg text-2xs overflow-x-auto font-mono leading-snug lg:text-xs'
-          >
-            {JSON.stringify({ attempts, result, startedAt }, null, 2)}
-          </pre>
-        </div>
+    <LocaleC>
+      {locale => (
+        <hooks.Wrapper selector={({ context }) => context}>
+          {({ attempts, result, startedAt }) => (
+            <div className='border-mono-line bg-mono-bg rounded-lg border p-3'>
+              <div className='text-mono-comment text-2xs mb-1.5 flex items-center gap-1.5 font-mono'>
+                <FileJson className='h-3 w-3' />
+                {translate('playground.contextLabel').to(locale)}
+              </div>
+              <pre
+                tabIndex={0}
+                role='region'
+                aria-label={translate('playground.contextAria').to(locale)}
+                className='text-mono-fg text-2xs overflow-x-auto font-mono leading-snug lg:text-xs'
+              >
+                {JSON.stringify({ attempts, result, startedAt }, null, 2)}
+              </pre>
+            </div>
+          )}
+        </hooks.Wrapper>
       )}
-    </hooks.Wrapper>
+    </LocaleC>
   );
 };

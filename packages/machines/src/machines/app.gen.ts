@@ -101,12 +101,20 @@ declare module '@bemedev/app-contract' {
           | '/sorry'
           | '/done';
       };
-      events: 'SET_DELAY' | 'SELECT' | 'REVEAL' | 'NEXT' | 'PREVIOUS' | 'RESET';
+      events:
+        | 'CHANGE_BANK'
+        | 'SET_DELAY'
+        | 'SELECT'
+        | 'REVEAL'
+        | 'NEXT'
+        | 'PREVIOUS'
+        | 'RESET';
       options: {
         children: never;
         emitters: never;
         tags: 'sorry' | 'done';
         actions:
+          | 'changeBank'
           | 'setDelay'
           | 'select'
           | 'reveal'
@@ -121,7 +129,8 @@ declare module '@bemedev/app-contract' {
           | 'canReveal'
           | 'lastRevealed'
           | 'canNext'
-          | 'canPrevious';
+          | 'canPrevious'
+          | 'isEmpty';
       };
       pContext: any;
     };

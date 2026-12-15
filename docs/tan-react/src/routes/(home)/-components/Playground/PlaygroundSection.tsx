@@ -9,23 +9,28 @@ import { Kicker } from '../Kicker';
 import { Playground } from './Playground';
 
 export const PlaygroundSection: FC = () => {
-  const { locale } = useLocale();
+  const { Locale: LocaleC } = useLocale();
 
   return (
-    <section className='space-y-6'>
-      <div className='flex flex-wrap items-end justify-between gap-4'>
-        <div className='space-y-2'>
-          <Kicker>{translate('playground.kicker').to(locale)}</Kicker>
-          <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>
-            {translate('playground.title').to(locale)}
-          </h2>
-        </div>
-        <Badge variant='active'>
-          <Zap className='h-3.5 w-3.5' /> {translate('playground.badge').to(locale)}
-        </Badge>
-      </div>
+    <LocaleC>
+      {locale => (
+        <section className='space-y-6'>
+          <div className='flex flex-wrap items-end justify-between gap-4'>
+            <div className='space-y-2'>
+              <Kicker>{translate('playground.kicker').to(locale)}</Kicker>
+              <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>
+                {translate('playground.title').to(locale)}
+              </h2>
+            </div>
+            <Badge variant='active'>
+              <Zap className='h-3.5 w-3.5' />{' '}
+              {translate('playground.badge').to(locale)}
+            </Badge>
+          </div>
 
-      <Playground />
-    </section>
+          <Playground />
+        </section>
+      )}
+    </LocaleC>
   );
 };

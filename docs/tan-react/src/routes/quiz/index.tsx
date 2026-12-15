@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { Quiz, SESSION_SIZE } from './-main';
+import { createQuizService, Quiz, SESSION_SIZE } from './-main';
 
 /** Search params for the `/quiz` route. */
 type QuizSearch = {
@@ -18,6 +18,12 @@ export const Route = createFileRoute('/quiz/')({
 
     return {};
   },
+
+  context: () => {
+    const quizService = createQuizService();
+    return { quizService };
+  },
+
   head: () => ({
     meta: [
       { title: 'State Machine IQ — the @bemedev/app quiz' },

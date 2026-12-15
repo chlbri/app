@@ -116,12 +116,17 @@ mantenerlos en `hook` es el patrón seguro.
 
 ## Efectos
 
-`hooks.effect` suscribe un callback al servicio mediante efectos de React:
+`hooks.effect` suscribe un callback al servicio mediante efectos de React. Un
+selector proyecta el estado en el valor que recibe el callback, y la opción `equals`
+recibe esos valores seleccionados:
 
 ```tsx
 const hooks = useService(service);
 
-hooks.effect({ fn: snapshot => console.log('next', snapshot.value) });
+hooks.effect(
+  snapshot => snapshot.value,
+  value => console.log('next', value),
+);
 ```
 
 La suscripción se limpia cuando el componente se desmonta. Si el callback captura

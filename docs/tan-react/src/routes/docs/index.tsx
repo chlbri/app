@@ -20,9 +20,15 @@ export const Route = createFileRoute('/docs/')({
       : {},
 
   component: () => {
-    const { locale } = useLocale();
-    const entry = findGuide('index', locale);
+    const { Locale: LocaleC } = useLocale();
 
-    return entry ? <GuideArticle entry={entry} /> : <DocsNotFound />;
+    return (
+      <LocaleC>
+        {locale => {
+          const entry = findGuide('index', locale);
+          return entry ? <GuideArticle entry={entry} /> : <DocsNotFound />;
+        }}
+      </LocaleC>
+    );
   },
 });

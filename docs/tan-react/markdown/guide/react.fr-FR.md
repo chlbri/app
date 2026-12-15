@@ -116,12 +116,17 @@ dans `hook` est donc le schéma sûr.
 
 ## Effets
 
-`hooks.effect` abonne un callback au service via les effets React :
+`hooks.effect` abonne un callback au service via les effets React. Un sélecteur
+projette l'état en une valeur transmise au callback, et l'option `equals` reçoit ces
+valeurs sélectionnées :
 
 ```tsx
 const hooks = useService(service);
 
-hooks.effect({ fn: snapshot => console.log('next', snapshot.value) });
+hooks.effect(
+  snapshot => snapshot.value,
+  value => console.log('next', value),
+);
 ```
 
 L'abonnement est nettoyé lorsque le composant est démonté. Si le callback capture des

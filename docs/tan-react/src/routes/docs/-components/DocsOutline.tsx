@@ -38,64 +38,70 @@ export const DocsOutline: FC<Props> = ({
   title,
   variant = 'section',
 }) => {
-  const { locale } = useLocale();
+  const { Locale: LocaleC } = useLocale();
 
   if (!headings.length) return null;
 
   return (
-    <div className={variant === 'rail' ? '' : 'border-mono-line mt-8 border-t pt-5'}>
-      <div className='flex items-baseline justify-between gap-2 px-3'>
-        <p className='text-mono-comment text-3xs font-mono tracking-[0.24em] uppercase'>
-          {translate('outline.title').to(locale)}
-        </p>
-        <button
-          type='button'
-          onClick={scrollToTop}
-          aria-label={translate('outline.scrollTop').to(locale)}
-          className='hover:text-mono-orange-light focus-visible:outline-mono-orange-light cursor-pointer rounded-sm font-mono text-xs font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+    <LocaleC>
+      {locale => (
+        <div
+          className={variant === 'rail' ? '' : 'border-mono-line mt-8 border-t pt-5'}
         >
-          {translate('outline.top').to(locale)} <span aria-hidden='true'>⤴</span>
-        </button>
-      </div>
-      {title ? (
-        <p className='text-mono-fg mt-1 px-3 font-sans text-xs font-semibold'>
-          {title}
-        </p>
-      ) : null}
+          <div className='flex items-baseline justify-between gap-2 px-3'>
+            <p className='text-mono-comment text-3xs font-mono tracking-[0.24em] uppercase'>
+              {translate('outline.title').to(locale)}
+            </p>
+            <button
+              type='button'
+              onClick={scrollToTop}
+              aria-label={translate('outline.scrollTop').to(locale)}
+              className='hover:text-mono-orange-light focus-visible:outline-mono-orange-light cursor-pointer rounded-sm font-mono text-xs font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+            >
+              {translate('outline.top').to(locale)} <span aria-hidden='true'>⤴</span>
+            </button>
+          </div>
+          {title ? (
+            <p className='text-mono-fg mt-1 px-3 font-sans text-xs font-semibold'>
+              {title}
+            </p>
+          ) : null}
 
-      <ul className='mt-3 space-y-0.5'>
-        {headings.map(heading => {
-          const isActive = heading.id === active;
+          <ul className='mt-3 space-y-0.5'>
+            {headings.map(heading => {
+              const isActive = heading.id === active;
 
-          return (
-            <li key={heading.id}>
-              <a
-                href={`#${heading.id}`}
-                aria-current={isActive ? 'location' : undefined}
-                className={cn(
-                  'relative block rounded-md py-1 pr-2 text-xs transition-colors truncate',
-                  heading.level === 3 ? 'pl-6 text-xs' : 'pl-3 font-thin',
-                  isActive
-                    ? 'text-mono-orange-light font-medium'
-                    : 'text-mono-comment hover:text-mono-fg',
-                )}
-              >
-                <span
-                  aria-hidden='true'
-                  className={cn(
-                    'absolute left-0 w-px rounded-full transition-colors',
-                    heading.level === 3
-                      ? 'top-1.5 bottom-1.5 ml-3'
-                      : 'top-1 bottom-1',
-                    isActive ? 'bg-mono-orange-light' : 'bg-transparent',
-                  )}
-                />
-                {heading.text}
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+              return (
+                <li key={heading.id}>
+                  <a
+                    href={`#${heading.id}`}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={cn(
+                      'relative block rounded-md py-1 pr-2 text-xs transition-colors truncate',
+                      heading.level === 3 ? 'pl-6 text-xs' : 'pl-3 font-thin',
+                      isActive
+                        ? 'text-mono-orange-light font-medium'
+                        : 'text-mono-comment hover:text-mono-fg',
+                    )}
+                  >
+                    <span
+                      aria-hidden='true'
+                      className={cn(
+                        'absolute left-0 w-px rounded-full transition-colors',
+                        heading.level === 3
+                          ? 'top-1.5 bottom-1.5 ml-3'
+                          : 'top-1 bottom-1',
+                        isActive ? 'bg-mono-orange-light' : 'bg-transparent',
+                      )}
+                    />
+                    {heading.text}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </LocaleC>
   );
 };

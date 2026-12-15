@@ -122,7 +122,7 @@ using deep comparison to prevent unnecessary renders.
 | `state`    | `(options?: UseStateOptions) => T`  | Selects machine state or a context slice.                                |
 | `can`      | `(...events: string[]) => boolean`  | Checks whether the given event(s) can be accepted (`can.or`, `can.and`). |
 | `isInside` | `(...states: string[]) => boolean`  | Checks whether the machine is inside the given state hierarchies.        |
-| `effect`   | `(options?: EffectOptions) => void` | Subscribes callbacks to the service through React effects.               |
+| `effect`   | `(selector, fn, options?) => void`  | Subscribes callbacks to the service through React effects.               |
 | `wrap`     | `(selector, options?) => Component` | Builds a render-prop component receiving the selected state.             |
 | `Wrapper`  | `(props) => ReactNode`              | Renders `children` with the selected state.                              |
 
@@ -179,11 +179,20 @@ function Counter() {
 When `hook` is omitted, `hooks.Wrapper` keeps a single `(data)` render argument.
 `hooks.wrap` and `hooks.wrap.noParams` do not accept a `hook` option.
 
-### `hooks.effect(options?)`
+### `hooks.effect(selector, fn, options?)`
 
-Subscribes callbacks to the service through React effects. The `fn` option is
-subscribed with the provided `equals` option and cleaned up when the component
-unmounts; the optional `hook` option runs whenever its reference changes.
+Subscribes a callback to the service through React effects. The `selector` projects
+the machine state into a value of type `T`, and both `fn` and the `equals` option
+depend on that return type. Selected values are compared with `equals` (defaults to
+`deepEqual`), so `fn` only runs when the selected value changes. The subscription is
+cleaned up when the component unmounts; the optional `hook` option runs whenever its
+reference changes.
+
+| Option        | Type              | Description                                                                  |
+| ------------- | ----------------- | ---------------------------------------------------------------------------- |
+| `equals`      | `Dequal_F<T>`     | Equality comparator applied to values returned by `selector`.                |
+| `stateEquals` | `Dequal_F<State>` | Optional equality comparator applied to raw machine states before selection. |
+| `hook`        | `() => any`       | Parameterless hook executed when its reference changes.                      |
 
 A subscriber registered before the first `service.start()` receives the initial state
 once at that start. Afterward it observes only changes that happen **after** the
@@ -194,7 +203,10 @@ waiting for a transition.
 function Tracker() {
   const hooks = useService(service);
 
-  hooks.effect({ fn: next => console.log('next state', next.value) });
+  hooks.effect(
+    snapshot => snapshot.value,
+    value => console.log('next state', value),
+  );
 
   return null;
 }

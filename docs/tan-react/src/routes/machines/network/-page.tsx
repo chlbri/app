@@ -42,353 +42,357 @@ const SIGNAL = [26, 40, 54, 68, 82, 96];
 export const NetworkPage: FC<Props> = ({ service }) => {
   useStartMachine(service);
   const { Wrapper } = useService(service);
-  const { locale } = useLocale();
+  const { Locale: LocaleC } = useLocale();
 
   return (
-    <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#071110] text-[#dbfff5]'>
-      <div
-        aria-hidden='true'
-        className='pointer-events-none absolute inset-0 opacity-20'
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(102,217,239,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(102,217,239,0.15) 1px, transparent 1px)',
-          backgroundSize: '36px 36px',
-        }}
-      />
-      <div className='relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
-        <div className='flex flex-wrap items-center justify-between gap-3'>
-          <Link
-            to='/machines'
-            className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#6f958f] transition-colors'
-          >
-            <ArrowLeft className='h-3.5 w-3.5' />{' '}
-            {translate('common.allMachines').to(locale)}
-          </Link>
-          <Wrapper selector={s => String(s.value)}>
-            {state => (
-              <span className='text-2xs rounded-full border border-[#243d3b] bg-[#0c1a19] px-3 py-1 font-mono tracking-widest text-[#8fbdb5] uppercase'>
-                {translate('header.handshake', { state }).to(locale)}
-              </span>
-            )}
-          </Wrapper>
-        </div>
-
-        <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
-          <div>
-            <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
-              {translate('hero.kicker').to(locale)}
-            </p>
-            <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
-              {translate('hero.titleLead').to(locale)}
-              <br />
-              {translate('hero.titleArticle').to(locale)}
-              <span className='text-mono-cyan'>
-                {translate('hero.titleAccent').to(locale)}
-              </span>
-            </h1>
-            <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#8fbdb5]'>
-              {translate('hero.description').to(locale)}
-            </p>
-          </div>
-          <Wrapper
-            selector={({ value }) => {
-              const state = String(value);
-              return {
-                online: state === 'online',
-                connecting: state === 'connecting',
-                offline: state === 'offline',
-                error: state === 'error',
-              };
+    <LocaleC>
+      {locale => (
+        <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#071110] text-[#dbfff5]'>
+          <div
+            aria-hidden='true'
+            className='pointer-events-none absolute inset-0 opacity-20'
+            style={{
+              backgroundImage:
+                'linear-gradient(rgba(102,217,239,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(102,217,239,0.15) 1px, transparent 1px)',
+              backgroundSize: '36px 36px',
             }}
-          >
-            {({ online, connecting, offline, error }) => (
-              <div className='flex items-end gap-1.5 rounded-xl border border-[#243d3b] bg-[#0c1a19] px-4 py-3'>
-                {SIGNAL.map((height, index) => {
-                  const active =
-                    online ||
-                    (connecting && index < 3) ||
-                    (!offline && !error && index < 2);
-                  return (
-                    <span
-                      key={index}
-                      className={`w-2 rounded-sm transition-colors ${
-                        active ? 'bg-mono-green' : 'bg-[#243d3b]'
-                      }`}
-                      style={{ height: `${height * 0.4}px` }}
-                    />
-                  );
-                })}
-                <span className='ml-2 font-mono text-xs text-[#8fbdb5]'>
-                  {translate(
-                    online
-                      ? 'signal.excellent'
-                      : connecting
-                        ? 'signal.searching'
-                        : 'signal.none',
-                  ).to(locale)}
-                </span>
-              </div>
-            )}
-          </Wrapper>
-        </header>
-
-        <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
-          <div className='relative flex min-h-108 items-center justify-center overflow-hidden rounded-3xl border border-[#243d3b] bg-[#0a1716] p-6'>
-            <svg
-              aria-hidden='true'
-              viewBox='0 0 400 240'
-              className='absolute inset-0 h-full w-full'
-            >
-              <Wrapper selector={s => String(s.value) === 'online'}>
-                {online => (
-                  <path
-                    d='M70 120 H150 M250 120 H330 M200 60 V100 M200 140 V180'
-                    stroke={online ? '#66d9ef' : '#243d3b'}
-                    strokeWidth='1.5'
-                    strokeDasharray='6 6'
-                  />
+          />
+          <div className='relative mx-auto w-full max-w-6xl px-4 py-10 sm:px-8 sm:py-14'>
+            <div className='flex flex-wrap items-center justify-between gap-3'>
+              <Link
+                to='/machines'
+                className='hover:text-mono-cyan inline-flex items-center gap-2 font-mono text-xs text-[#6f958f] transition-colors'
+              >
+                <ArrowLeft className='h-3.5 w-3.5' />{' '}
+                {translate('common.allMachines').to(locale)}
+              </Link>
+              <Wrapper selector={s => String(s.value)}>
+                {state => (
+                  <span className='text-2xs rounded-full border border-[#243d3b] bg-[#0c1a19] px-3 py-1 font-mono tracking-widest text-[#8fbdb5] uppercase'>
+                    {translate('header.handshake', { state }).to(locale)}
+                  </span>
                 )}
               </Wrapper>
-              <Wrapper selector={s => String(s.value) === 'connecting'}>
-                {connecting =>
-                  connecting ? (
-                    <path
-                      d='M70 120 H150'
-                      stroke='#e6db74'
-                      strokeWidth='2'
-                      strokeDasharray='2 6'
-                      className='motion-safe:animate-pulse'
-                    />
-                  ) : null
-                }
-              </Wrapper>
-            </svg>
-
-            <Wrapper
-              selector={({ value }) => {
-                const state = String(value);
-                return {
-                  online: state === 'online',
-                  connecting: state === 'connecting',
-                  offline: state === 'offline',
-                };
-              }}
-            >
-              {({ online, connecting, offline }) =>
-                (
-                  [
-                    { x: '11%', y: '50%', label: 'nodes.laptop', on: !offline },
-                    {
-                      x: '50%',
-                      y: '50%',
-                      label: 'nodes.router',
-                      on: online || connecting,
-                    },
-                    { x: '82%', y: '50%', label: 'nodes.edge', on: online },
-                    { x: '50%', y: '24%', label: 'nodes.dns', on: online },
-                    { x: '50%', y: '75%', label: 'nodes.cdn', on: online },
-                  ] as const
-                ).map(node => (
-                  <div
-                    key={node.label}
-                    className='absolute -translate-x-1/2 -translate-y-1/2 text-center'
-                    style={{ left: node.x, top: node.y }}
-                  >
-                    <div
-                      className={`flex h-16 w-16 items-center justify-center rounded-2xl border transition-[background-color,border-color,color,box-shadow] duration-500 ${
-                        node.on
-                          ? 'border-mono-cyan/50 text-mono-cyan shadow-mono-cyan/10 bg-[#0f2726] shadow-lg'
-                          : 'border-[#243d3b] bg-[#0a1716] text-[#46635f]'
-                      }`}
-                    >
-                      <Cable className='h-6 w-6' />
-                    </div>
-                    <p className='text-3xs mt-2 font-mono text-[#6f958f] uppercase'>
-                      {translate(node.label).to(locale)}
-                    </p>
-                  </div>
-                ))
-              }
-            </Wrapper>
-
-            <Wrapper selector={s => String(s.value) === 'error'}>
-              {error =>
-                error ? (
-                  <div className='absolute inset-x-5 bottom-5 flex items-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] p-3'>
-                    <TimerOff className='text-mono-red h-4 w-4' />
-                    <p className='text-2xs font-mono text-[#ff9db5]'>
-                      {translate('diagram.error').to(locale)}
-                    </p>
-                  </div>
-                ) : null
-              }
-            </Wrapper>
-          </div>
-
-          <aside className='space-y-4'>
-            <div className='rounded-2xl border border-[#243d3b] bg-[#0c1a19] p-5'>
-              <p className='text-2xs font-mono tracking-widest text-[#6f958f] uppercase'>
-                {translate('controls.title').to(locale)}
-              </p>
-              <div className='mt-3 grid grid-cols-2 gap-2'>
-                <Wrapper
-                  selector={s => {
-                    const state = String(s.value);
-                    return !(state === 'offline' || state === 'error');
-                  }}
-                >
-                  {disabled => (
-                    <button
-                      type='button'
-                      onClick={() => service.send('CONNECT')}
-                      disabled={disabled}
-                      className='bg-mono-cyan inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#071110] transition hover:bg-[#8be4f4] disabled:cursor-not-allowed disabled:opacity-30'
-                    >
-                      <Wifi className='h-4 w-4' /> CONNECT
-                    </button>
-                  )}
-                </Wrapper>
-                <Wrapper selector={s => String(s.value) !== 'connecting'}>
-                  {disabled => (
-                    <button
-                      type='button'
-                      onClick={() => service.send('SUCCESS')}
-                      disabled={disabled}
-                      className='border-mono-green/40 bg-mono-green/10 text-mono-green hover:bg-mono-green/20 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
-                    >
-                      <Radio className='h-4 w-4' /> SUCCESS
-                    </button>
-                  )}
-                </Wrapper>
-                <Wrapper selector={s => String(s.value) !== 'connecting'}>
-                  {disabled => (
-                    <button
-                      type='button'
-                      onClick={() => service.send('TIMEOUT')}
-                      disabled={disabled}
-                      className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] py-2.5 font-mono text-xs transition hover:bg-[#2a161b] disabled:cursor-not-allowed disabled:opacity-30'
-                    >
-                      <TimerOff className='h-4 w-4' /> TIMEOUT
-                    </button>
-                  )}
-                </Wrapper>
-                <Wrapper selector={s => String(s.value) !== 'error'}>
-                  {disabled => (
-                    <button
-                      type='button'
-                      onClick={() => service.send('RETRY')}
-                      disabled={disabled}
-                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#243d3b] py-2.5 font-mono text-xs text-[#8fbdb5] transition hover:bg-[#102423] disabled:cursor-not-allowed disabled:opacity-30'
-                    >
-                      <RotateCcw className='h-4 w-4' /> RETRY
-                    </button>
-                  )}
-                </Wrapper>
-                <Wrapper selector={s => String(s.value) !== 'online'}>
-                  {disabled => (
-                    <button
-                      type='button'
-                      onClick={() => service.send('PING')}
-                      disabled={disabled}
-                      className='text-mono-yellow inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#243d3b] py-2.5 font-mono text-xs transition hover:bg-[#102423] disabled:cursor-not-allowed disabled:opacity-30'
-                    >
-                      <Activity className='h-4 w-4' /> PING
-                    </button>
-                  )}
-                </Wrapper>
-                <Wrapper selector={s => String(s.value) !== 'online'}>
-                  {disabled => (
-                    <button
-                      type='button'
-                      onClick={() => service.send('DISCONNECT')}
-                      disabled={disabled}
-                      className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#243d3b] py-2.5 font-mono text-xs text-[#8fbdb5] transition hover:bg-[#102423] disabled:cursor-not-allowed disabled:opacity-30'
-                    >
-                      <CircleOff className='h-4 w-4' /> CLOSE
-                    </button>
-                  )}
-                </Wrapper>
-              </div>
             </div>
 
-            <div className='grid grid-cols-3 gap-2 text-center font-mono'>
-              <div className='rounded-xl border border-[#243d3b] bg-[#0c1a19] p-3'>
-                <p className='text-2xs text-[#6f958f] uppercase'>
-                  {translate('stats.attempts').to(locale)}
+            <header className='mt-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between'>
+              <div>
+                <p className='text-mono-cyan font-mono text-xs tracking-[0.3em] uppercase'>
+                  {translate('hero.kicker').to(locale)}
                 </p>
-                <Wrapper selector={s => s.context.attempts}>
-                  {attempts => (
-                    <p className='text-mono-yellow mt-1 text-xl font-bold'>
-                      {attempts}
-                    </p>
-                  )}
-                </Wrapper>
-              </div>
-              <div className='rounded-xl border border-[#243d3b] bg-[#0c1a19] p-3'>
-                <p className='text-2xs text-[#6f958f] uppercase'>
-                  {translate('stats.packets').to(locale)}
+                <h1 className='mt-2 font-sans text-5xl font-extrabold tracking-tight sm:text-7xl'>
+                  {translate('hero.titleLead').to(locale)}
+                  <br />
+                  {translate('hero.titleArticle').to(locale)}
+                  <span className='text-mono-cyan'>
+                    {translate('hero.titleAccent').to(locale)}
+                  </span>
+                </h1>
+                <p className='mt-3 max-w-xl font-sans text-sm leading-relaxed text-[#8fbdb5]'>
+                  {translate('hero.description').to(locale)}
                 </p>
-                <Wrapper selector={s => s.context.packets}>
-                  {packets => (
-                    <p className='text-mono-green mt-1 text-xl font-bold'>
-                      {packets}
-                    </p>
-                  )}
-                </Wrapper>
               </div>
-              <div className='rounded-xl border border-[#243d3b] bg-[#0c1a19] p-3'>
-                <p className='text-2xs text-[#6f958f] uppercase'>
-                  {translate('stats.latency').to(locale)}
-                </p>
-                <Wrapper selector={s => s.context.latency}>
-                  {latency => (
-                    <p className='text-mono-cyan mt-1 text-xl font-bold'>
-                      {latency ? `${latency}ms` : '—'}
-                    </p>
-                  )}
-                </Wrapper>
-              </div>
-            </div>
-
-            <div className='rounded-2xl border border-[#243d3b] bg-[#0c1a19] p-5'>
-              <p className='text-2xs font-mono tracking-widest text-[#6f958f] uppercase'>
-                {translate('log.title').to(locale)}
-              </p>
-              <Wrapper selector={s => s.context.message}>
-                {message => (
-                  <p className='mt-2 min-h-12 font-sans text-sm leading-relaxed text-[#b6d9d2]'>
-                    {message}
-                  </p>
-                )}
-              </Wrapper>
               <Wrapper
                 selector={({ value }) => {
                   const state = String(value);
                   return {
                     online: state === 'online',
                     connecting: state === 'connecting',
+                    offline: state === 'offline',
                     error: state === 'error',
                   };
                 }}
               >
-                {({ online, connecting, error }) => (
-                  <p className='text-3xs mt-3 font-mono text-[#6f958f]'>
-                    {translate(
-                      online
-                        ? 'log.online'
-                        : connecting
-                          ? 'log.connecting'
-                          : error
-                            ? 'log.error'
-                            : 'log.offline',
-                    ).to(locale)}
-                  </p>
+                {({ online, connecting, offline, error }) => (
+                  <div className='flex items-end gap-1.5 rounded-xl border border-[#243d3b] bg-[#0c1a19] px-4 py-3'>
+                    {SIGNAL.map((height, index) => {
+                      const active =
+                        online ||
+                        (connecting && index < 3) ||
+                        (!offline && !error && index < 2);
+                      return (
+                        <span
+                          key={index}
+                          className={`w-2 rounded-sm transition-colors ${
+                            active ? 'bg-mono-green' : 'bg-[#243d3b]'
+                          }`}
+                          style={{ height: `${height * 0.4}px` }}
+                        />
+                      );
+                    })}
+                    <span className='ml-2 font-mono text-xs text-[#8fbdb5]'>
+                      {translate(
+                        online
+                          ? 'signal.excellent'
+                          : connecting
+                            ? 'signal.searching'
+                            : 'signal.none',
+                      ).to(locale)}
+                    </span>
+                  </div>
                 )}
               </Wrapper>
+            </header>
+
+            <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
+              <div className='relative flex min-h-108 items-center justify-center overflow-hidden rounded-3xl border border-[#243d3b] bg-[#0a1716] p-6'>
+                <svg
+                  aria-hidden='true'
+                  viewBox='0 0 400 240'
+                  className='absolute inset-0 h-full w-full'
+                >
+                  <Wrapper selector={s => String(s.value) === 'online'}>
+                    {online => (
+                      <path
+                        d='M70 120 H150 M250 120 H330 M200 60 V100 M200 140 V180'
+                        stroke={online ? '#66d9ef' : '#243d3b'}
+                        strokeWidth='1.5'
+                        strokeDasharray='6 6'
+                      />
+                    )}
+                  </Wrapper>
+                  <Wrapper selector={s => String(s.value) === 'connecting'}>
+                    {connecting =>
+                      connecting ? (
+                        <path
+                          d='M70 120 H150'
+                          stroke='#e6db74'
+                          strokeWidth='2'
+                          strokeDasharray='2 6'
+                          className='motion-safe:animate-pulse'
+                        />
+                      ) : null
+                    }
+                  </Wrapper>
+                </svg>
+
+                <Wrapper
+                  selector={({ value }) => {
+                    const state = String(value);
+                    return {
+                      online: state === 'online',
+                      connecting: state === 'connecting',
+                      offline: state === 'offline',
+                    };
+                  }}
+                >
+                  {({ online, connecting, offline }) =>
+                    (
+                      [
+                        { x: '11%', y: '50%', label: 'nodes.laptop', on: !offline },
+                        {
+                          x: '50%',
+                          y: '50%',
+                          label: 'nodes.router',
+                          on: online || connecting,
+                        },
+                        { x: '82%', y: '50%', label: 'nodes.edge', on: online },
+                        { x: '50%', y: '24%', label: 'nodes.dns', on: online },
+                        { x: '50%', y: '75%', label: 'nodes.cdn', on: online },
+                      ] as const
+                    ).map(node => (
+                      <div
+                        key={node.label}
+                        className='absolute -translate-x-1/2 -translate-y-1/2 text-center'
+                        style={{ left: node.x, top: node.y }}
+                      >
+                        <div
+                          className={`flex h-16 w-16 items-center justify-center rounded-2xl border transition-[background-color,border-color,color,box-shadow] duration-500 ${
+                            node.on
+                              ? 'border-mono-cyan/50 text-mono-cyan shadow-mono-cyan/10 bg-[#0f2726] shadow-lg'
+                              : 'border-[#243d3b] bg-[#0a1716] text-[#46635f]'
+                          }`}
+                        >
+                          <Cable className='h-6 w-6' />
+                        </div>
+                        <p className='text-3xs mt-2 font-mono text-[#6f958f] uppercase'>
+                          {translate(node.label).to(locale)}
+                        </p>
+                      </div>
+                    ))
+                  }
+                </Wrapper>
+
+                <Wrapper selector={s => String(s.value) === 'error'}>
+                  {error =>
+                    error ? (
+                      <div className='absolute inset-x-5 bottom-5 flex items-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] p-3'>
+                        <TimerOff className='text-mono-red h-4 w-4' />
+                        <p className='text-2xs font-mono text-[#ff9db5]'>
+                          {translate('diagram.error').to(locale)}
+                        </p>
+                      </div>
+                    ) : null
+                  }
+                </Wrapper>
+              </div>
+
+              <aside className='space-y-4'>
+                <div className='rounded-2xl border border-[#243d3b] bg-[#0c1a19] p-5'>
+                  <p className='text-2xs font-mono tracking-widest text-[#6f958f] uppercase'>
+                    {translate('controls.title').to(locale)}
+                  </p>
+                  <div className='mt-3 grid grid-cols-2 gap-2'>
+                    <Wrapper
+                      selector={s => {
+                        const state = String(s.value);
+                        return !(state === 'offline' || state === 'error');
+                      }}
+                    >
+                      {disabled => (
+                        <button
+                          type='button'
+                          onClick={() => service.send('CONNECT')}
+                          disabled={disabled}
+                          className='bg-mono-cyan inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl py-2.5 font-mono text-xs font-bold text-[#071110] transition hover:bg-[#8be4f4] disabled:cursor-not-allowed disabled:opacity-30'
+                        >
+                          <Wifi className='h-4 w-4' /> CONNECT
+                        </button>
+                      )}
+                    </Wrapper>
+                    <Wrapper selector={s => String(s.value) !== 'connecting'}>
+                      {disabled => (
+                        <button
+                          type='button'
+                          onClick={() => service.send('SUCCESS')}
+                          disabled={disabled}
+                          className='border-mono-green/40 bg-mono-green/10 text-mono-green hover:bg-mono-green/20 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border py-2.5 font-mono text-xs transition disabled:cursor-not-allowed disabled:opacity-30'
+                        >
+                          <Radio className='h-4 w-4' /> SUCCESS
+                        </button>
+                      )}
+                    </Wrapper>
+                    <Wrapper selector={s => String(s.value) !== 'connecting'}>
+                      {disabled => (
+                        <button
+                          type='button'
+                          onClick={() => service.send('TIMEOUT')}
+                          disabled={disabled}
+                          className='text-mono-red inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#5a3038] bg-[#1c0f13] py-2.5 font-mono text-xs transition hover:bg-[#2a161b] disabled:cursor-not-allowed disabled:opacity-30'
+                        >
+                          <TimerOff className='h-4 w-4' /> TIMEOUT
+                        </button>
+                      )}
+                    </Wrapper>
+                    <Wrapper selector={s => String(s.value) !== 'error'}>
+                      {disabled => (
+                        <button
+                          type='button'
+                          onClick={() => service.send('RETRY')}
+                          disabled={disabled}
+                          className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#243d3b] py-2.5 font-mono text-xs text-[#8fbdb5] transition hover:bg-[#102423] disabled:cursor-not-allowed disabled:opacity-30'
+                        >
+                          <RotateCcw className='h-4 w-4' /> RETRY
+                        </button>
+                      )}
+                    </Wrapper>
+                    <Wrapper selector={s => String(s.value) !== 'online'}>
+                      {disabled => (
+                        <button
+                          type='button'
+                          onClick={() => service.send('PING')}
+                          disabled={disabled}
+                          className='text-mono-yellow inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#243d3b] py-2.5 font-mono text-xs transition hover:bg-[#102423] disabled:cursor-not-allowed disabled:opacity-30'
+                        >
+                          <Activity className='h-4 w-4' /> PING
+                        </button>
+                      )}
+                    </Wrapper>
+                    <Wrapper selector={s => String(s.value) !== 'online'}>
+                      {disabled => (
+                        <button
+                          type='button'
+                          onClick={() => service.send('DISCONNECT')}
+                          disabled={disabled}
+                          className='inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#243d3b] py-2.5 font-mono text-xs text-[#8fbdb5] transition hover:bg-[#102423] disabled:cursor-not-allowed disabled:opacity-30'
+                        >
+                          <CircleOff className='h-4 w-4' /> CLOSE
+                        </button>
+                      )}
+                    </Wrapper>
+                  </div>
+                </div>
+
+                <div className='grid grid-cols-3 gap-2 text-center font-mono'>
+                  <div className='rounded-xl border border-[#243d3b] bg-[#0c1a19] p-3'>
+                    <p className='text-2xs text-[#6f958f] uppercase'>
+                      {translate('stats.attempts').to(locale)}
+                    </p>
+                    <Wrapper selector={s => s.context.attempts}>
+                      {attempts => (
+                        <p className='text-mono-yellow mt-1 text-xl font-bold'>
+                          {attempts}
+                        </p>
+                      )}
+                    </Wrapper>
+                  </div>
+                  <div className='rounded-xl border border-[#243d3b] bg-[#0c1a19] p-3'>
+                    <p className='text-2xs text-[#6f958f] uppercase'>
+                      {translate('stats.packets').to(locale)}
+                    </p>
+                    <Wrapper selector={s => s.context.packets}>
+                      {packets => (
+                        <p className='text-mono-green mt-1 text-xl font-bold'>
+                          {packets}
+                        </p>
+                      )}
+                    </Wrapper>
+                  </div>
+                  <div className='rounded-xl border border-[#243d3b] bg-[#0c1a19] p-3'>
+                    <p className='text-2xs text-[#6f958f] uppercase'>
+                      {translate('stats.latency').to(locale)}
+                    </p>
+                    <Wrapper selector={s => s.context.latency}>
+                      {latency => (
+                        <p className='text-mono-cyan mt-1 text-xl font-bold'>
+                          {latency ? `${latency}ms` : '—'}
+                        </p>
+                      )}
+                    </Wrapper>
+                  </div>
+                </div>
+
+                <div className='rounded-2xl border border-[#243d3b] bg-[#0c1a19] p-5'>
+                  <p className='text-2xs font-mono tracking-widest text-[#6f958f] uppercase'>
+                    {translate('log.title').to(locale)}
+                  </p>
+                  <Wrapper selector={s => s.context.message}>
+                    {message => (
+                      <p className='mt-2 min-h-12 font-sans text-sm leading-relaxed text-[#b6d9d2]'>
+                        {message}
+                      </p>
+                    )}
+                  </Wrapper>
+                  <Wrapper
+                    selector={({ value }) => {
+                      const state = String(value);
+                      return {
+                        online: state === 'online',
+                        connecting: state === 'connecting',
+                        error: state === 'error',
+                      };
+                    }}
+                  >
+                    {({ online, connecting, error }) => (
+                      <p className='text-3xs mt-3 font-mono text-[#6f958f]'>
+                        {translate(
+                          online
+                            ? 'log.online'
+                            : connecting
+                              ? 'log.connecting'
+                              : error
+                                ? 'log.error'
+                                : 'log.offline',
+                        ).to(locale)}
+                      </p>
+                    )}
+                  </Wrapper>
+                </div>
+              </aside>
             </div>
-          </aside>
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </LocaleC>
   );
 };

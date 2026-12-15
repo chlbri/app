@@ -148,7 +148,7 @@ export const InstallTabs = ({
   className,
 }: InstallTabsProps) => {
   const [active, setActive] = useState<PackageManager>('pnpm');
-  const { locale } = useLocale();
+  const { Locale: LocaleC } = useLocale();
   const id = useId();
   const panelId = `${id}-panel`;
   const tabId = (manager: PackageManager) => `${id}-${manager}-tab`;
@@ -176,60 +176,66 @@ export const InstallTabs = ({
   };
 
   return (
-    <div
-      className={cn(
-        'border-mono-line bg-mono-panel/40 overflow-hidden rounded-xl border',
-        className,
+    <LocaleC>
+      {locale => (
+        <div
+          className={cn(
+            'border-mono-line bg-mono-panel/40 overflow-hidden rounded-xl border',
+            className,
+          )}
+        >
+          <div
+            role='tablist'
+            aria-label={translate('install.packageManager').to(locale)}
+            className='border-mono-line flex items-center gap-1 overflow-x-auto border-b px-2'
+          >
+            {MANAGERS.map((manager, index) => {
+              const selected = manager.id === active;
+              const Mark = MANAGER_MARKS[manager.id];
+
+              return (
+                <button
+                  key={manager.id}
+                  id={tabId(manager.id)}
+                  type='button'
+                  role='tab'
+                  aria-selected={selected}
+                  aria-controls={panelId}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setActive(manager.id)}
+                  onKeyDown={event => onKeyDown(event, index)}
+                  className={cn(
+                    'relative inline-flex items-center gap-2 px-3 py-2.5 font-mono text-xs transition-colors cursor-pointer',
+                    selected
+                      ? 'text-mono-fg'
+                      : 'text-mono-comment hover:text-mono-dim',
+                  )}
+                >
+                  <Mark />
+                  {manager.label}
+                  <span
+                    aria-hidden='true'
+                    className={cn(
+                      'absolute inset-x-2 -bottom-px h-0.5 rounded-full',
+                      selected ? 'bg-mono-orange-light' : 'bg-transparent',
+                    )}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <div role='tabpanel' id={panelId} aria-labelledby={tabId(active)}>
+            <CodeBlock
+              code={commandFor(current, packages, createProject, dev)}
+              lang='bash'
+              title={`install-${active}.sh`}
+              lineNumbers={false}
+              className='rounded-none border-0 text-xs shadow-none lg:text-sm'
+            />
+          </div>
+        </div>
       )}
-    >
-      <div
-        role='tablist'
-        aria-label={translate('install.packageManager').to(locale)}
-        className='border-mono-line flex items-center gap-1 overflow-x-auto border-b px-2'
-      >
-        {MANAGERS.map((manager, index) => {
-          const selected = manager.id === active;
-          const Mark = MANAGER_MARKS[manager.id];
-
-          return (
-            <button
-              key={manager.id}
-              id={tabId(manager.id)}
-              type='button'
-              role='tab'
-              aria-selected={selected}
-              aria-controls={panelId}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(manager.id)}
-              onKeyDown={event => onKeyDown(event, index)}
-              className={cn(
-                'relative inline-flex items-center gap-2 px-3 py-2.5 font-mono text-xs transition-colors cursor-pointer',
-                selected ? 'text-mono-fg' : 'text-mono-comment hover:text-mono-dim',
-              )}
-            >
-              <Mark />
-              {manager.label}
-              <span
-                aria-hidden='true'
-                className={cn(
-                  'absolute inset-x-2 -bottom-px h-0.5 rounded-full',
-                  selected ? 'bg-mono-orange-light' : 'bg-transparent',
-                )}
-              />
-            </button>
-          );
-        })}
-      </div>
-
-      <div role='tabpanel' id={panelId} aria-labelledby={tabId(active)}>
-        <CodeBlock
-          code={commandFor(current, packages, createProject, dev)}
-          lang='bash'
-          title={`install-${active}.sh`}
-          lineNumbers={false}
-          className='rounded-none border-0 text-xs shadow-none lg:text-sm'
-        />
-      </div>
-    </div>
+    </LocaleC>
   );
 };

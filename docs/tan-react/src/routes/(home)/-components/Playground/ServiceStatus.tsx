@@ -10,30 +10,34 @@ import type { FC } from '#types';
 export const ServiceStatus: FC = () => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
   const hooks = useService(service);
-  const { locale } = useLocale();
+  const { Locale: LocaleC } = useLocale();
 
   return (
-    <hooks.Wrapper selector={({ status }) => status}>
-      {status => {
-        const isReady = status !== 'idle' && status !== 'stopped';
+    <LocaleC>
+      {locale => (
+        <hooks.Wrapper selector={({ status }) => status}>
+          {status => {
+            const isReady = status !== 'idle' && status !== 'stopped';
 
-        return (
-          <span className='flex items-center gap-2 font-mono text-xs font-medium'>
-            <span
-              className={cn(
-                'h-2.5 w-2.5 rounded-full',
-                isReady
-                  ? 'motion-safe:animate-pulse bg-mono-green shadow-lg shadow-mono-green/40'
-                  : 'bg-mono-comment',
-              )}
-            />
-            <span className='text-mono-comment'>
-              {translate('playground.serviceStatus').to(locale)}
-            </span>
-            <span className='text-mono-fg'>{String(status)}</span>
-          </span>
-        );
-      }}
-    </hooks.Wrapper>
+            return (
+              <span className='flex items-center gap-2 font-mono text-xs font-medium'>
+                <span
+                  className={cn(
+                    'h-2.5 w-2.5 rounded-full',
+                    isReady
+                      ? 'motion-safe:animate-pulse bg-mono-green shadow-lg shadow-mono-green/40'
+                      : 'bg-mono-comment',
+                  )}
+                />
+                <span className='text-mono-comment'>
+                  {translate('playground.serviceStatus').to(locale)}
+                </span>
+                <span className='text-mono-fg'>{String(status)}</span>
+              </span>
+            );
+          }}
+        </hooks.Wrapper>
+      )}
+    </LocaleC>
   );
 };

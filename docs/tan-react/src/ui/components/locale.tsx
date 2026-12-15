@@ -1,3 +1,4 @@
+import type { Fn } from '@bemedev/app';
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { createIsomorphicFn } from '@tanstack/react-start';
@@ -116,29 +117,37 @@ export const useLocale = () => {
   });
 
   const hooks = useService(service);
-  const locale = hooks.state({ selector: ({ context }) => context as Locale });
   const setLocale = useCallback(service.sender('CHANGE'), [service]);
-  return { locale, setLocale };
+  const Locale = hooks.wrap(s => s.context);
+
+  const effect = (fn: Fn<[Locale], void>) => {
+    return hooks.effect(s => s.context, fn);
+  };
+  return { setLocale, effect, Locale };
 };
 
 /** Compact language picker for the site header. */
 export const LocaleSwitcher: FC = () => {
-  const { locale, setLocale } = useLocale();
+  const { setLocale, Locale } = useLocale();
 
   return (
-    <label className='inline-flex items-center'>
-      <span className='sr-only'>{translate('language.label').to(locale)}</span>
-      <select
-        value={locale}
-        onChange={e => setLocale(e.target.value as Locale)}
-        className='border-mono-line bg-mono-panel text-mono-dim hover:text-mono-fg focus-visible:outline-mono-orange-light w-fit cursor-pointer rounded-xl border font-mono text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
-      >
-        {LOCALE_LABELS.map(item => (
-          <option key={item.value} value={item.value} className='p-2'>
-            {item.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Locale>
+      {locale => (
+        <label className='inline-flex items-center'>
+          <span className='sr-only'>{translate('language.label').to(locale)}</span>
+          <select
+            value={locale}
+            onChange={e => setLocale(e.target.value as Locale)}
+            className='border-mono-line bg-mono-panel text-mono-dim hover:text-mono-fg focus-visible:outline-mono-orange-light w-fit cursor-pointer rounded-xl border font-mono text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2'
+          >
+            {LOCALE_LABELS.map(item => (
+              <option key={item.value} value={item.value} className='p-2'>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </Locale>
   );
 };

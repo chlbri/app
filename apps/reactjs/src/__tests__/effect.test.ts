@@ -15,7 +15,7 @@ describe('#01 => effect fn subscription', () => {
   const service = createService();
   const fn = vi.fn();
 
-  renderHook(() => useService(service).effect({ fn }));
+  renderHook(() => useService(service).effect(s => s, fn));
 
   test('#00 => does not call fn before the service emits', () => {
     expect(fn).not.toHaveBeenCalled();
@@ -54,7 +54,7 @@ describe('#02 => effect receives the initial state once', () => {
   const fn = vi.fn();
   const equals = (a: any, b: any) => deepEqual(a.value, b.value);
 
-  renderHook(() => useService(service).effect({ fn, equals }));
+  renderHook(() => useService(service).effect(s => s, fn, { equals }));
 
   test('#00 => does not call fn on mount', () => {
     expect(fn).not.toHaveBeenCalled();
@@ -88,8 +88,7 @@ describe('#03 => effect equals option', () => {
 
   const fn = vi.fn();
   renderHook(() =>
-    useService(service).effect({
-      fn,
+    useService(service).effect(s => s, fn, {
       equals: (a, b) => a.context.count === b.context.count,
     }),
   );
@@ -140,7 +139,11 @@ describe('#04 => effect hook option', () => {
   let currentHook = firstHook;
 
   const { rerender } = renderHook(() =>
-    useService(service).effect({ hook: currentHook }),
+    useService(service).effect(
+      s => s,
+      () => {},
+      { hook: currentHook },
+    ),
   );
 
   test('#00 => calls the hook on mount', () => {
@@ -167,7 +170,7 @@ describe('#04 => effect hook option', () => {
 describe('#05 => effect cleanup', () => {
   const service = createService();
   const fn = vi.fn();
-  const { unmount } = renderHook(() => useService(service).effect({ fn }));
+  const { unmount } = renderHook(() => useService(service).effect(s => s, fn));
 
   test('#00 => starts the service', () => act(() => service.start()));
 
@@ -193,7 +196,7 @@ describe('#06 => effect fn change', () => {
   let currentFn = firstFn;
 
   const { rerender } = renderHook(() =>
-    useService(service).effect({ fn: currentFn }),
+    useService(service).effect(s => s, currentFn),
   );
 
   test('#00 => starts the service', () => act(() => service.start()));
@@ -221,28 +224,123 @@ describe('#07 => effect option forwarding', () => {
   const service = createService();
   const subscribe = vi.spyOn(service, 'subscribe');
   const fn = vi.fn();
-  const equals = (a: any, b: any) => a.context.count === b.context.count;
+  const selector = (state: any) => state.context.count;
+  const equals = (a: number, b: number) => a === b;
 
-  renderHook(() => useService(service).effect({ fn, equals }));
+  renderHook(() => useService(service).effect(selector, fn, { equals }));
 
-  test('#00 => subscribes with fn and forwards the options', () => {
-    const call = subscribe.mock.calls.find(
-      ([subscriber]) => (subscriber as any) === fn,
-    );
+  test('#00 => subscribes with a selector-aware subscriber and equals', () => {
+    const call = subscribe.mock.calls.at(-1);
 
     expect(call).toBeDefined();
-    expect(call?.[1]).toEqual({ equals });
+    expect(typeof call?.[0]).toBe('function');
+    expect(typeof call?.[1]?.equals).toBe('function');
   });
+
+  test('#01 => starts the service', () => act(() => service.start()));
+
+  test('#02 => calls fn with the selected value', () => {
+    expect(fn).toHaveBeenCalledWith(0);
+  });
+
+  test('#03 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#08 => effect without options', () => {
   const service = createService();
+  const fn = vi.fn();
 
-  const { result } = renderHook(() => useService(service).effect());
+  const { result } = renderHook(() => useService(service).effect(s => s, fn));
 
-  test('#00 => does not subscribe or run a hook', () => {
+  test('#00 => subscribes with default options', () => {
     expect(result.current).toBeUndefined();
   });
 
-  test('#01 => stops the service', () => act(() => service.stop()));
+  test('#01 => starts the service', () => act(() => service.start()));
+
+  test('#02 => calls fn with the initial state', () => {
+    expect(fn).toHaveBeenCalled();
+  });
+
+  test('#03 => stops the service', () => act(() => service.stop()));
+});
+
+describe('#09 => effect selector projection', () => {
+  const service = createService();
+  const fn = vi.fn();
+
+  renderHook(() => useService(service).effect(s => s.context.count, fn));
+
+  test('#00 => starts the service', () => act(() => service.start()));
+
+  test('#01 => calls fn with the selected value', () => {
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn).toHaveBeenLastCalledWith(0);
+  });
+
+  test('#02 => sends START (selected value is unchanged)', () =>
+    act(() => service.send('START')));
+
+  test('#03 => skips fn when the selected value is equal', () => {
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  test('#04 => sends INC (selected value changes)', () =>
+    act(() => service.send('INC')));
+
+  test('#05 => calls fn with the new selected value', () => {
+    expect(fn).toHaveBeenCalledTimes(2);
+    expect(fn).toHaveBeenLastCalledWith(1);
+  });
+
+  test('#06 => stops the service', () => act(() => service.stop()));
+});
+
+describe('#10 => effect stateEquals option', () => {
+  const service = createService();
+  const fn = vi.fn();
+  const stateEquals = vi.fn(
+    (previous: any, next: any) =>
+      JSON.stringify(previous.value) === JSON.stringify(next.value),
+  );
+
+  renderHook(() =>
+    useService(service).effect(s => s.context.count, fn, {
+      equals: () => false,
+      stateEquals,
+    }),
+  );
+
+  test('#00 => starts the service', () => act(() => service.start()));
+
+  test('#01 => calls fn with the initial selected value', () => {
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn).toHaveBeenLastCalledWith(0);
+  });
+
+  test('#02 => sends START (raw state changes)', () =>
+    act(() => service.send('START')));
+
+  test('#03 => calls fn because stateEquals and equals both return false', () => {
+    expect(fn).toHaveBeenCalledTimes(2);
+    expect(fn).toHaveBeenLastCalledWith(0);
+  });
+
+  test('#04 => sends INC (raw value is unchanged)', () =>
+    act(() => service.send('INC')));
+
+  test('#05 => skips fn because stateEquals returns true', () => {
+    expect(fn).toHaveBeenCalledTimes(2);
+    expect(stateEquals).toHaveBeenCalled();
+  });
+
+  test('#06 => sends ACCELERATE (raw state changes)', () =>
+    act(() => service.send('ACCELERATE')));
+
+  test('#07 => calls fn with the new selected value', () => {
+    expect(fn).toHaveBeenCalledTimes(3);
+    expect(fn).toHaveBeenLastCalledWith(1);
+  });
+
+  test('#08 => stops the service', () => act(() => service.stop()));
 });
