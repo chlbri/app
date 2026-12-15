@@ -10,9 +10,32 @@ import type { FC } from '#types';
 import { NODES, RING_RADIUS } from '../../-data';
 import { nodePosition } from '../../-helpers';
 
-const RING_INSET = 50 - RING_RADIUS;
-const RING_SIZE = RING_RADIUS * 2;
-const RING_CORNER_RADIUS = 16;
+const RING_VERTICES = [
+  { x: 50, y: 50 - RING_RADIUS },
+  { x: 50 + RING_RADIUS, y: 50 },
+  { x: 50, y: 50 + RING_RADIUS },
+  { x: 50 - RING_RADIUS, y: 50 },
+] as const;
+
+/**
+ * Distance along each side where the ring stops, leaving a small gap before
+ * the state circle. The circles visually close the removed square corners.
+ */
+const RING_TRIM = 12;
+
+const RING_PATH = RING_VERTICES.map((start, index) => {
+  const end = RING_VERTICES[(index + 1) % RING_VERTICES.length];
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const length = Math.hypot(dx, dy);
+  const ux = dx / length;
+  const uy = dy / length;
+  const x1 = start.x + ux * RING_TRIM;
+  const y1 = start.y + uy * RING_TRIM;
+  const x2 = end.x - ux * RING_TRIM;
+  const y2 = end.y - uy * RING_TRIM;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} L ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}).join(' ');
 
 const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
@@ -59,38 +82,32 @@ export const StateRing: FC = () => {
             viewBox='0 0 100 100'
             aria-hidden='true'
           >
-            <rect
-              x={RING_INSET}
-              y={RING_INSET}
-              width={RING_SIZE}
-              height={RING_SIZE}
-              rx={RING_CORNER_RADIUS}
+            <path
+              d={RING_PATH}
               fill='none'
               stroke='var(--color-mono-line)'
               strokeWidth='1'
+              strokeLinecap='round'
             />
           </svg>
 
-          {/* Dashed ring spins only while the delayed RESOLVE timer is pending. */}
+          {/* Dashed ring flows only while the delayed RESOLVE timer is pending. */}
           <hooks.Wrapper selector={({ value }) => value === 'loading'}>
             {loading =>
               loading && (
                 <svg
-                  className='absolute inset-0 h-full w-full motion-safe:animate-[spin_3s_linear_infinite]'
+                  className='absolute inset-0 h-full w-full'
                   viewBox='0 0 100 100'
                   aria-hidden='true'
                 >
-                  <rect
-                    x={RING_INSET}
-                    y={RING_INSET}
-                    width={RING_SIZE}
-                    height={RING_SIZE}
-                    rx={RING_CORNER_RADIUS}
+                  <path
+                    d={RING_PATH}
                     fill='none'
                     stroke='var(--color-mono-yellow)'
                     strokeWidth='1.5'
                     strokeDasharray='3 9'
                     strokeLinecap='round'
+                    className='motion-safe:animate-ring-dash'
                   />
                 </svg>
               )
