@@ -1,8 +1,8 @@
 import type {
+  Action2,
   ActionResult,
   AlwaysConfig,
   AnyMachineOptions,
-  AsyncPredicateS3,
   Contract,
   ContractEventsOf,
   ContractOptionsOf,
@@ -10,12 +10,12 @@ import type {
   EmptyObject,
   MaybePromise2,
   NodeConfig2,
+  PredicateS3,
   TransitionConfig,
 } from '@bemedev/app-contract';
 import type { AnyMachine, MergeOptions } from '@bemedev/app-options/plugins';
 import type { OptionsHelper_F } from '@bemedev/app-options/types';
 
-import type { AsyncAction2 } from '#actions';
 import type { InterpretArgs } from '#common/interpreter';
 
 import type { AsyncInterpreter, AsyncInterpreterFrom } from './interpreter';
@@ -36,12 +36,12 @@ export type AsyncInterpreter_F = <M extends AnyMachine>(
  * Function type signature for performing an action later asynchronously.
  *
 
- * @param action - Async action type {@linkcode AsyncAction2}.
+ * @param action - Action type {@linkcode Action2}.
  *
  * @returns Promise resolving to the action result type {@linkcode ActionResult}.
  */
 export type AsyncPerformActionLater_F<Ct extends Contract = Contract> = (
-  action: AsyncAction2<Ct>,
+  action: Action2<Ct>,
 ) => Promise<ActionResult<Ct>>;
 
 /**
@@ -49,25 +49,25 @@ export type AsyncPerformActionLater_F<Ct extends Contract = Contract> = (
  *
 
  * @param from - Origin state identifier string or `false`.
- * @param action - Async action type {@linkcode AsyncAction2}.
+ * @param action - Action type {@linkcode Action2}.
  *
  * @returns Promise resolving to `void`.
  */
 export type AsyncPerformAction_F<Ct extends Contract = Contract> = (
   from: string | false,
-  action: AsyncAction2<Ct>,
+  action: Action2<Ct>,
 ) => Promise<void>;
 
 /**
  * Function type signature for evaluating an async predicate guard.
  *
 
- * @param predicate - Async predicate guard type {@linkcode AsyncPredicateS3}.
+ * @param predicate - Predicate guard type {@linkcode PredicateS3}.
  *
  * @returns Promise or boolean result.
  */
 export type AsyncPerformPredicate_F<Ct extends Contract = Contract> = (
-  predicate: AsyncPredicateS3<Ct>,
+  predicate: PredicateS3<Ct>,
 ) => MaybePromise2<Ct, boolean>;
 
 /**

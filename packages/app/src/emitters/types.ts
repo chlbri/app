@@ -1,21 +1,19 @@
 import type {
   ActorsConfigMap,
-  AsyncEmitterFunction,
   Contract,
+  EmitterFunction,
 } from '@bemedev/app-contract';
 import type { NotUndefined } from '@bemedev/app-options/bemedev';
 
 import { AsyncTransition } from '#transitions';
 
 export type {
-  AsyncEmitterFunction,
-  AsyncEmittersMap,
   EmitterConfigMap,
   EmitterDef,
+  EmitterFunction,
   EmitterObserver,
+  EmittersMap,
   Pausable,
-  SyncEmitterFunction,
-  SyncEmittersMap,
 } from '@bemedev/app-contract';
 
 /**
@@ -51,7 +49,7 @@ export type AsyncEmitter<Ct extends Contract = Contract, R = any> = {
   /**
    * Source function returning a pausable stream.
    */
-  src: AsyncEmitterFunction<Ct, R>;
+  src: EmitterFunction<Ct, R>;
   /**
    * Transitions triggered on next emission.
    */
@@ -76,7 +74,7 @@ export type SyncEmitter<Ct extends Contract = Contract, R = any> = {
   /**
    * Source function returning a pausable stream.
    */
-  src: AsyncEmitterFunction<Ct, R>;
+  src: EmitterFunction<Ct, R>;
   /**
    * Transitions triggered on next emission.
    */

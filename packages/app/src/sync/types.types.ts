@@ -1,12 +1,12 @@
 import type {
   AlwaysConfig,
   BaseConfig,
+  ChildFunction2,
   Contract,
   DelayedTransitions,
   FnMap,
   RecordS,
   StateType,
-  SyncChildFunction2,
   TargetDef,
 } from '@bemedev/app-contract';
 import { Identify } from '~types';
@@ -14,7 +14,7 @@ import { Identify } from '~types';
 import type { SyncAction } from '#actions';
 import type { ActorConfig } from '#actor';
 import type { NoExtraKeysTargetDef } from '#common/machine';
-import type { AsyncEmitterFunction } from '#emitters';
+import type { EmitterFunction } from '#emitters';
 import type { Predicate } from '#guards';
 
 /**
@@ -99,7 +99,7 @@ export type SyncTransition<Ct extends Contract = Contract> = {
  * @template `R` - Return value type.
  */
 export type SyncEmitter<Ct extends Contract = Contract, R = any> = {
-  src: AsyncEmitterFunction<Ct, R>;
+  src: EmitterFunction<Ct, R>;
   next: SyncTransition<Ct>[];
   error: SyncTransition<Ct>[];
   complete: SyncTransition<Ct>[];
@@ -118,7 +118,7 @@ export type SyncChild<
   Ct extends Contract = Contract,
   R extends { eventsMap: any } = { eventsMap: any },
 > = {
-  src: SyncChildFunction2<Ct, R>;
+  src: ChildFunction2<Ct, R>;
   id: string;
   on: Identify<RecordS<SyncTransition<Ct>>>[];
   contexts: string[];

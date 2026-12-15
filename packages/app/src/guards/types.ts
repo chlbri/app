@@ -91,7 +91,7 @@ export type FromGuard<T extends GuardConfig> = T extends string
  * @returns A union type that can be a single predicate function, a combination
  * of guards with AND logic, or a combination of guards with OR logic.
  *
- * @see {@linkcode AsyncPredicateS2}, {@linkcode PredicateAnd}, {@linkcode PredicateOr}
+ * @see {@linkcode PredicateS2}, {@linkcode PredicateAnd}, {@linkcode PredicateOr}
  */
 export type Predicate<Ct extends Contract = Contract> =
   | PredicateS2<Ct>

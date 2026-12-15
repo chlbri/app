@@ -9,9 +9,9 @@ import type { OptionsHelper_F } from '@bemedev/app-options/types';
 import type { SyncMachine } from './machine';
 
 export type {
-  SyncChildFunction2,
-  SyncMachineOptions2,
-  SyncSimpleMachineOptions,
+  ChildFunction2,
+  MachineOptions2,
+  SimpleMachineOptions,
 } from '@bemedev/app-contract';
 
 /**

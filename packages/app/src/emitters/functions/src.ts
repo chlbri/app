@@ -1,8 +1,4 @@
-import type {
-  Contract,
-  AsyncEmitterFunction,
-  AsyncEmittersMap,
-} from '@bemedev/app-options';
+import type { Contract, EmitterFunction, EmittersMap } from '@bemedev/app-options';
 
 /**
  * Function signature for resolving emitter source function from emitters map.
@@ -16,12 +12,12 @@ import type {
  * @param emitter - Emitter name string.
  * @param emitters - Optional map of async emitters.
  *
- * @returns Resolved emitter function of type {@linkcode AsyncEmitterFunction} or `undefined`.
+ * @returns Resolved emitter function of type {@linkcode EmitterFunction} or `undefined`.
  */
 export type ToEmitterSrc_F = <Ct extends Contract = Contract, R = any>(
   emitter: string,
-  emitters?: AsyncEmittersMap<Ct>,
-) => AsyncEmitterFunction<Ct, R> | undefined;
+  emitters?: EmittersMap<Ct>,
+) => EmitterFunction<Ct, R> | undefined;
 
 /**
  * Resolves an emitter source function from the machine emitters options map.

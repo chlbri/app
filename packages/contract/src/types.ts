@@ -83,9 +83,8 @@ export type ContractSchemas = {
  *
  * @template `Config` - Machine configuration type.
  * @template `Types` - Inferred typing surface.
- * @template `Options` - Strict machine options surface, selected by the `sync`
- * flag: `SyncMachineOptions2` / `SyncSimpleMachineOptions` when `sync` is `true`,
- * `AsyncMachineOptions2` / `AsyncSimpleMachineOptions` otherwise.
+ * @template `Options` - Strict machine options surface: `MachineOptions2` /
+ * `SimpleMachineOptions`.
  */
 export type Contract<
   Config extends CommonConfig3 = CommonConfig3,

@@ -10,8 +10,7 @@ import {
   type ContractSyncOf,
   type EventStrings,
   type MachineOptions2,
-  type SyncMachineOptions2,
-  type SyncSimpleMachineOptions,
+  type SimpleMachineOptions,
   type WorkingStatus,
 } from '@bemedev/app-contract';
 import type { StateValue } from '@bemedev/app-contract/bemedev';
@@ -193,7 +192,7 @@ describe('#02 => contract types', () => {
 
   test('#10 => sync options surface', () => {
     expectTypeOf<ContractOptionsOf<typeof syncContract>>().toExtend<
-      SyncSimpleMachineOptions<typeof syncContract>
+      SimpleMachineOptions<typeof syncContract>
     >();
   });
 });
@@ -280,7 +279,7 @@ describe('#03 => named contract', () => {
     );
 
     expectTypeOf<ContractOptionsOf<typeof syncNamed>>().toExtend<
-      SyncMachineOptions2<
+      MachineOptions2<
         typeof syncNamed,
         {
           children: never;

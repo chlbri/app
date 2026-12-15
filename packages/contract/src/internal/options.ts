@@ -267,18 +267,6 @@ export type Action2<Ct extends ContractLike = ContractLike> = FnR<
 >;
 
 /**
- * @deprecated Use {@linkcode Action2}: the sync/async distinction is resolved
- * from the contract.
- */
-export type SyncAction2<Ct extends ContractLike = ContractLike> = Action2<Ct>;
-
-/**
- * @deprecated Use {@linkcode Action2}: the sync/async distinction is resolved
- * from the contract.
- */
-export type AsyncAction2<Ct extends ContractLike = ContractLike> = Action2<Ct>;
-
-/**
  * Predicate value or function.
  *
  * The synchronous or asynchronous shape is resolved from the contract `sync`
@@ -308,28 +296,6 @@ export type PredicateS3<Ct extends ContractLike = ContractLike> = FnR<
 export type PredicateS2<Ct extends ContractLike = ContractLike> =
   | boolean
   | PredicateS3<Ct>;
-
-/** @deprecated Use {@linkcode PredicateS}. */
-export type SyncPredicateS<Ct extends ContractLike = ContractLike> = PredicateS<Ct>;
-
-/** @deprecated Use {@linkcode PredicateS}. */
-export type AsyncPredicateS<Ct extends ContractLike = ContractLike> = PredicateS<Ct>;
-
-/** @deprecated Use {@linkcode PredicateS3}. */
-export type SyncPredicateS3<Ct extends ContractLike = ContractLike> =
-  PredicateS3<Ct>;
-
-/** @deprecated Use {@linkcode PredicateS3}. */
-export type AsyncPredicateS3<Ct extends ContractLike = ContractLike> =
-  PredicateS3<Ct>;
-
-/** @deprecated Use {@linkcode PredicateS2}. */
-export type SyncPredicateS2<Ct extends ContractLike = ContractLike> =
-  PredicateS2<Ct>;
-
-/** @deprecated Use {@linkcode PredicateS2}. */
-export type AsyncPredicateS2<Ct extends ContractLike = ContractLike> =
-  PredicateS2<Ct>;
 
 /**
  * Delay runner.
@@ -385,18 +351,6 @@ export type EmitterFunction<Ct extends ContractLike = ContractLike, R = any> = (
   state: StateExtended<Ct>,
 ) => Pausable<R>;
 
-/** @deprecated Use {@linkcode EmitterFunction}. */
-export type SyncEmitterFunction<
-  Ct extends ContractLike = ContractLike,
-  R = any,
-> = EmitterFunction<Ct, R>;
-
-/** @deprecated Use {@linkcode EmitterFunction}. */
-export type AsyncEmitterFunction<
-  Ct extends ContractLike = ContractLike,
-  R = any,
-> = EmitterFunction<Ct, R>;
-
 /**
  * Map of emitter names to emitter factories.
  *
@@ -405,14 +359,6 @@ export type AsyncEmitterFunction<
 export type EmittersMap<Ct extends ContractLike = ContractLike> = RecordS<
   EmitterFunction<Ct>
 >;
-
-/** @deprecated Use {@linkcode EmittersMap}. */
-export type SyncEmittersMap<Ct extends ContractLike = ContractLike> =
-  EmittersMap<Ct>;
-
-/** @deprecated Use {@linkcode EmittersMap}. */
-export type AsyncEmittersMap<Ct extends ContractLike = ContractLike> =
-  EmittersMap<Ct>;
 
 /**
  * Child machine factory.
@@ -427,18 +373,6 @@ export type ChildFunction2<
   Ct extends ContractLike = ContractLike,
   R extends { eventsMap: any } = { eventsMap: any },
 > = FnR<Ct, MaybePromise2<Ct, R>>;
-
-/** @deprecated Use {@linkcode ChildFunction2}. */
-export type SyncChildFunction2<
-  Ct extends ContractLike = ContractLike,
-  R extends { eventsMap: any } = { eventsMap: any },
-> = ChildFunction2<Ct, R>;
-
-/** @deprecated Use {@linkcode ChildFunction2}. */
-export type AsyncChildFunction2<
-  Ct extends ContractLike = ContractLike,
-  R extends { eventsMap: any } = { eventsMap: any },
-> = ChildFunction2<Ct, R>;
 
 /**
  * Record accepting both the registered keys `S` and any arbitrary string key.
@@ -475,18 +409,6 @@ export type MachineOptions2<
   plugins: Record<string, any>;
 }>;
 
-/** @deprecated Use {@linkcode MachineOptions2}. */
-export type SyncMachineOptions2<
-  Ct extends ContractLike = ContractLike,
-  O extends RegisterOptions = RegisterOptions,
-> = MachineOptions2<Ct, O>;
-
-/** @deprecated Use {@linkcode MachineOptions2}. */
-export type AsyncMachineOptions2<
-  Ct extends ContractLike = ContractLike,
-  O extends RegisterOptions = RegisterOptions,
-> = MachineOptions2<Ct, O>;
-
 /**
  * Simple machine options.
  *
@@ -502,14 +424,6 @@ export type SimpleMachineOptions<Ct extends ContractLike = ContractLike> = Parti
   }>;
   plugins: Record<string, any>;
 }>;
-
-/** @deprecated Use {@linkcode SimpleMachineOptions}. */
-export type SyncSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
-  SimpleMachineOptions<Ct>;
-
-/** @deprecated Use {@linkcode SimpleMachineOptions}. */
-export type AsyncSimpleMachineOptions<Ct extends ContractLike = ContractLike> =
-  SimpleMachineOptions<Ct>;
 
 /**
  * Machine options surface supported by a contract.

@@ -2,17 +2,17 @@ import type {
   _ActionResult,
   AlwaysConfig,
   AnyMachineOptions,
-  AsyncEmitterFunction,
   ChildConfig,
+  ChildFunction2,
   Contract,
   ContractEventsOf,
   DelayedTransitions,
   EmitterConfig,
+  EmitterFunction,
   EmptyO,
   EventArgObject,
   EventObject,
   FinallyConfig,
-  SyncChildFunction2,
   TransitionConfig,
 } from '@bemedev/app-contract';
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
@@ -522,10 +522,7 @@ export class SyncInterpreter<
    * @returns An array of activated pausable emitter objects.
    */
   protected __collectPausables = () => {
-    type _Emitter = EmitterConfig & {
-      emitterFn: AsyncEmitterFunction<Ct>;
-      id: string;
-    };
+    type _Emitter = EmitterConfig & { emitterFn: EmitterFunction<Ct>; id: string };
     return this.__collectedEmitterConfigs
       .filter(([from]) => this.__isInsideValue(from))
       .filter(([from]) => {
@@ -716,7 +713,7 @@ export class SyncInterpreter<
    * @returns An array of spawned child service objects.
    */
   protected __collectChildren = () => {
-    type _Child = ChildConfig & { childFn: SyncChildFunction2<Ct>; id: string };
+    type _Child = ChildConfig & { childFn: ChildFunction2<Ct>; id: string };
 
     return this.__collectedChildrenConfig
       .filter(([from]) => this.__isInsideValue(from))
@@ -822,11 +819,11 @@ export class SyncInterpreter<
   /**
    * Executes a child machine factory function with the current cloned state.
    *
-   * @param child - The child factory function of type {@linkcode SyncChildFunction2}.
+   * @param child - The child factory function of type {@linkcode ChildFunction2}.
    *
    * @returns The spawned child machine interpreter instance.
    */
-  private __executeChild = (child: SyncChildFunction2<Ct>) => {
+  private __executeChild = (child: ChildFunction2<Ct>) => {
     const instance = child(this.__cloneState);
     return instance;
   };

@@ -1,7 +1,7 @@
 import type { Contract } from '@bemedev/app-options';
 import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 
-import type { AsyncAction2, AsyncActionMap } from '#actions';
+import type { Action2, AsyncActionMap } from '#actions';
 
 /**
  * Function signature for converting an action describer to an executable action function.
@@ -12,14 +12,14 @@ import type { AsyncAction2, AsyncActionMap } from '#actions';
  * @param actions - Optional map of async actions.
  * @param events - List of machine event strings.
  *
- * @returns Executable action function of type {@linkcode AsyncAction2} or `undefined`.
+ * @returns Executable action function of type {@linkcode Action2} or `undefined`.
  */
 export type ToAction_F = {
   <Ct extends Contract = Contract>(
     action: string,
     actions: AsyncActionMap<Ct> | undefined,
     ...events: string[]
-  ): AsyncAction2<Ct> | undefined;
+  ): Action2<Ct> | undefined;
 };
 
 /**
@@ -44,7 +44,7 @@ const _toAction = (action: any, actions: any, ...events: string[]) => {
  * @param actions - Map of actions of type {@linkcode AsyncActionMap}.
  * @param events - List of event names.
  *
- * @returns Executable action function of type {@linkcode AsyncAction2} or `undefined`.
+ * @returns Executable action function of type {@linkcode Action2} or `undefined`.
  *
  * @see -- type {@linkcode PrimitiveObject}, {@linkcode reduceFnMap}
  */

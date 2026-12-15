@@ -106,10 +106,11 @@ runtime).
 
 The options surface follows the `sync` flag:
 
-- `sync: true` → `SyncMachineOptions2` (named) or `SyncSimpleMachineOptions`
-  (unnamed).
-- otherwise → `AsyncMachineOptions2` (named) or `AsyncSimpleMachineOptions`
-  (unnamed).
+- `sync: true` → `MachineOptions2` (named) or `SimpleMachineOptions` (unnamed).
+- otherwise → `MachineOptions2` (named) or `SimpleMachineOptions` (unnamed).
+
+The single options surface infers synchronous or asynchronous signatures from the
+contract `sync` flag.
 
 Named contracts narrow the option keys with the `Register` entry (`actions`,
 `guards`, `delays`, `children`, `emitters`).
@@ -178,47 +179,44 @@ regenerate types on change.
 
 ## Exports
 
-| Export                      | Kind | Description                                                       |
-| --------------------------- | ---- | ----------------------------------------------------------------- |
-| `createContract`            | Fn   | Registers a JSON config plus types and returns a frozen contract. |
-| `StatePaths`                | Type | Resolves every state path declared by a config.                   |
-| `Contract`                  | Type | Contract shape.                                                   |
-| `CreateContract_F`          | Type | Function signature of `createContract`.                           |
-| `CreateContractNamed_F`     | Type | Named signature, resolved through `Register`.                     |
-| `CreateContractNoName_F`    | Type | Unnamed signature, resolved from the config.                      |
-| `Register`                  | Type | Registry augmented with pre-resolved contract types.              |
-| `RegisterOptions`           | Type | Option identifiers available for a registry entry.                |
-| `TargetDef`                 | Type | Registry path tree node.                                          |
-| `ContractSchemas`           | Type | Schema map accepted by `createContract`.                          |
-| `DescriptionProps`          | Type | Typed description hierarchy attached to a contract.               |
-| `Helper`                    | Type | Description hierarchy for one token category.                     |
-| `mergeDescriptions`         | Fn   | Merges a description hierarchy into another.                      |
-| `ContractDescriptionsOf`    | Type | Description hierarchy of a contract.                              |
-| `ContractEventKeysOf`       | Type | Union of event names declared by a contract.                      |
-| `ContractTypes`             | Type | Inferred typing surface shape.                                    |
-| `MachineOptions`            | Type | Union of async and sync machine options.                          |
-| `AnyMachineOptions`         | Type | Base shape satisfied by every machine options surface.            |
-| `SimpleMachineOptions`      | Type | Union of async and sync simple machine options.                   |
-| `AsyncMachineOptions2`      | Type | Registered async machine options.                                 |
-| `SyncMachineOptions2`       | Type | Registered sync machine options.                                  |
-| `AsyncSimpleMachineOptions` | Type | Loose async machine options.                                      |
-| `SyncSimpleMachineOptions`  | Type | Loose sync machine options.                                       |
-| `ContractConfigOf`          | Type | Machine JSON config.                                              |
-| `ContractTypesOf`           | Type | Inferred types.                                                   |
-| `ContractOptionsOf`         | Type | Machine options surface.                                          |
-| `ContractEventsOf`          | Type | Union of typed event objects.                                     |
-| `ContractEventTypeOf`       | Type | Union of event names.                                             |
-| `ContractEventArgOf`        | Type | Accepted arguments when sending an event.                         |
-| `ContractEventsMapOf`       | Type | Raw events map.                                                   |
-| `ContractActorsMapOf`       | Type | Raw actors map.                                                   |
-| `ContractContextOf`         | Type | Public context.                                                   |
-| `ContractPContextOf`        | Type | Private context.                                                  |
-| `ContractTagsOf`            | Type | Union of tags declared by the contract.                           |
-| `ContractPathsOf`           | Type | Union of state paths.                                             |
-| `ContractSyncOf`            | Type | Sync execution flag.                                              |
-| `SimpleCommonState`         | Type | Contract-agnostic common state fields.                            |
-| `SimpleState`               | Type | Contract-agnostic state carrying the current event.               |
-| `ExtendedRecord`            | Type | Record accepting registered keys plus arbitrary string keys.      |
+| Export                   | Kind | Description                                                       |
+| ------------------------ | ---- | ----------------------------------------------------------------- |
+| `createContract`         | Fn   | Registers a JSON config plus types and returns a frozen contract. |
+| `StatePaths`             | Type | Resolves every state path declared by a config.                   |
+| `Contract`               | Type | Contract shape.                                                   |
+| `CreateContract_F`       | Type | Function signature of `createContract`.                           |
+| `CreateContractNamed_F`  | Type | Named signature, resolved through `Register`.                     |
+| `CreateContractNoName_F` | Type | Unnamed signature, resolved from the config.                      |
+| `Register`               | Type | Registry augmented with pre-resolved contract types.              |
+| `RegisterOptions`        | Type | Option identifiers available for a registry entry.                |
+| `TargetDef`              | Type | Registry path tree node.                                          |
+| `ContractSchemas`        | Type | Schema map accepted by `createContract`.                          |
+| `DescriptionProps`       | Type | Typed description hierarchy attached to a contract.               |
+| `Helper`                 | Type | Description hierarchy for one token category.                     |
+| `mergeDescriptions`      | Fn   | Merges a description hierarchy into another.                      |
+| `ContractDescriptionsOf` | Type | Description hierarchy of a contract.                              |
+| `ContractEventKeysOf`    | Type | Union of event names declared by a contract.                      |
+| `ContractTypes`          | Type | Inferred typing surface shape.                                    |
+| `MachineOptions`         | Type | Contract-aware machine options surface.                           |
+| `AnyMachineOptions`      | Type | Base shape satisfied by every machine options surface.            |
+| `MachineOptions2`        | Type | Registered machine options.                                       |
+| `SimpleMachineOptions`   | Type | Loose machine options surface.                                    |
+| `ContractConfigOf`       | Type | Machine JSON config.                                              |
+| `ContractTypesOf`        | Type | Inferred types.                                                   |
+| `ContractOptionsOf`      | Type | Machine options surface.                                          |
+| `ContractEventsOf`       | Type | Union of typed event objects.                                     |
+| `ContractEventTypeOf`    | Type | Union of event names.                                             |
+| `ContractEventArgOf`     | Type | Accepted arguments when sending an event.                         |
+| `ContractEventsMapOf`    | Type | Raw events map.                                                   |
+| `ContractActorsMapOf`    | Type | Raw actors map.                                                   |
+| `ContractContextOf`      | Type | Public context.                                                   |
+| `ContractPContextOf`     | Type | Private context.                                                  |
+| `ContractTagsOf`         | Type | Union of tags declared by the contract.                           |
+| `ContractPathsOf`        | Type | Union of state paths.                                             |
+| `ContractSyncOf`         | Type | Sync execution flag.                                              |
+| `SimpleCommonState`      | Type | Contract-agnostic common state fields.                            |
+| `SimpleState`            | Type | Contract-agnostic state carrying the current event.               |
+| `ExtendedRecord`         | Type | Record accepting registered keys plus arbitrary string keys.      |
 
 The vendored machine types are exported from the same entry point: `CommonConfig2`,
 `NodeConfig2`, `TransitionsConfig`, `EventObject`, `EventsMap`, `ActorsConfigMap`,

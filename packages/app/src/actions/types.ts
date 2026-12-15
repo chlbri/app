@@ -1,6 +1,6 @@
 import type { ActionResult, Contract, FnMap } from '@bemedev/app-contract';
 
-export type { ActionResult, AsyncAction2, SyncAction2 } from '@bemedev/app-contract';
+export type { Action2, ActionResult } from '@bemedev/app-contract';
 
 /**
  * Action names are plain strings, so there is nothing to strip.

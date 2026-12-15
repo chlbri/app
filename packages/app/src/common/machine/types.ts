@@ -10,9 +10,9 @@ import type {
 } from '@bemedev/app-contract';
 import type { Fn, Identify, NotUndefined } from '@bemedev/app-contract/bemedev';
 import type {
+  Action2,
   ActorsConfigMap,
   AnyMachineOptions,
-  AsyncAction2,
   EmptyObject,
   FnMap,
   NodeConfig2,
@@ -169,7 +169,7 @@ export type GetIO_F = (key: 'exit' | 'entry', node?: any) => string[];
  */
 export type CommonTimeAction_F<Ct extends Contract = Contract> = (
   name: string,
-) => (id: string) => AsyncAction2<Ct>;
+) => (id: string) => Action2<Ct>;
 
 /**
  * Generic machine creator function signature.

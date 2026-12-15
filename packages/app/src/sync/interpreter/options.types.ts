@@ -1,11 +1,11 @@
 import type {
+  Action2,
   Contract,
   ContractEventsOf,
   ContractOptionsOf,
   GuardConfig,
-  SyncAction2,
-  SyncPredicateS2,
-  SyncPredicateS3,
+  PredicateS2,
+  PredicateS3,
 } from '@bemedev/app-contract';
 import type {
   AlwaysConfig,
@@ -42,10 +42,10 @@ export type SyncCollectedService = {
  * Function type signature for performing a synchronous action.
  *
 
- * @param action - Action configuration type {@linkcode SyncAction2}.
+ * @param action - Action configuration type {@linkcode Action2}.
  */
 export type SyncPerformAction_F<Ct extends Contract = Contract> = (
-  action: SyncAction2<Ct>,
+  action: Action2<Ct>,
 ) => void;
 
 /**
@@ -54,22 +54,22 @@ export type SyncPerformAction_F<Ct extends Contract = Contract> = (
 
  * @param predicate - Guard configuration type {@linkcode GuardConfig}.
  *
- * @returns Synchronous predicate guard type {@linkcode SyncPredicateS2}.
+ * @returns Predicate guard type {@linkcode PredicateS2}.
  */
 export type SyncToPredicate_F<Ct extends Contract = Contract> = (
   predicate?: GuardConfig,
-) => SyncPredicateS2<Ct>;
+) => PredicateS2<Ct>;
 
 /**
  * Function type signature for evaluating a synchronous predicate guard.
  *
 
- * @param predicate - Synchronous predicate guard type {@linkcode SyncPredicateS3}.
+ * @param predicate - Predicate guard type {@linkcode PredicateS3}.
  *
  * @returns Boolean result.
  */
 export type SyncPerformPredicate_F<Ct extends Contract = Contract> = (
-  predicate: SyncPredicateS3<Ct>,
+  predicate: PredicateS3<Ct>,
 ) => boolean;
 
 /**

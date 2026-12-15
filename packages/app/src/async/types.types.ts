@@ -1,14 +1,14 @@
 import { Contract, ContractActorsMapOf } from '@bemedev/app-contract';
 import type { Equals, Identify, Keys } from '@bemedev/app-contract/bemedev';
 import type {
+  Action2,
   ActivityConfig,
-  AsyncAction2,
-  AsyncChildFunction2,
-  AsyncEmitterFunction,
-  AsyncPredicateS,
+  ChildFunction2,
   CommonConfig,
   DelayFunction2,
   EmitterDef,
+  EmitterFunction,
+  PredicateS,
   RecordS,
   TargetDef,
   TransitionsConfig,
@@ -37,11 +37,8 @@ import type {
   ExtractGuardKeysFromTransitions,
 } from '#transitions';
 
-export type {
-  AsyncMachineOptions2,
-  AsyncSimpleMachineOptions,
-} from '@bemedev/app-contract';
-export type { AsyncChildFunction2, Contract, ContractActorsMapOf };
+export type { MachineOptions2, SimpleMachineOptions } from '@bemedev/app-contract';
+export type { ChildFunction2, Contract, ContractActorsMapOf };
 
 /**
  * Type representing the main JSON node config of a state machine.
@@ -154,7 +151,7 @@ type _GetDelayKeysFromFlat<Flat extends FlatMapN> = {
 }[keyof Flat];
 
 /**
- * Provide a record of all actions by key and {@linkcode AsyncAction2} function.
+ * Provide a record of all actions by key and {@linkcode Action2} function.
  *
  * @template | {@linkcode FlatMapN} `Flat` - Flat map of nodes.
  * @template | {@linkcode EventsMap} `E` - Events map type.
@@ -167,10 +164,10 @@ type _GetDelayKeysFromFlat<Flat extends FlatMapN> = {
 export type GetActionsFromFlat<
   Flat extends FlatMapN,
   Ct extends Contract = Contract,
-> = Record<_GetKeyActionsFromFlat<Flat>, AsyncAction2<Ct>>;
+> = Record<_GetKeyActionsFromFlat<Flat>, Action2<Ct>>;
 
 /**
- * Provide a record of all guards by key and {@linkcode AsyncPredicateS} function.
+ * Provide a record of all guards by key and {@linkcode PredicateS} function.
  *
  * @template | {@linkcode FlatMapN} `Flat` - Flat map of nodes.
  * @template | {@linkcode EventsMap} `E` - Events map type.
@@ -183,7 +180,7 @@ export type GetActionsFromFlat<
 export type GetGuardsFromFlat<
   Flat extends FlatMapN,
   Ct extends Contract = Contract,
-> = Record<_GetKeyGuardsFromFlat<Flat>, AsyncPredicateS<Ct>>;
+> = Record<_GetKeyGuardsFromFlat<Flat>, PredicateS<Ct>>;
 
 /**
  * Provide a record of all delays by key and {@linkcode DelayFunction2} function.
@@ -259,7 +256,7 @@ export type GetEmittersSrcFromFlat<
   Flat extends FlatMapN,
   Ct extends Contract = Contract,
 > = {
-  [key in _GetEmitterSrcKeyFromFlat<Flat>]: AsyncEmitterFunction<
+  [key in _GetEmitterSrcKeyFromFlat<Flat>]: EmitterFunction<
     Ct,
     EmitterReturn<key, ContractActorsMapOf<Ct>>
   >;
@@ -336,7 +333,7 @@ export type GetChildrenSrcFromFlat<
   Ct extends Contract = Contract,
   G extends _GetChildKeysFromFlat<Flat> = _GetChildKeysFromFlat<Flat>,
 > = {
-  [key in G['src']]: AsyncChildFunction2<
+  [key in G['src']]: ChildFunction2<
     Ct,
     {
       eventsMap: ChildEvents<key & string, ContractActorsMapOf<Ct>>;
@@ -491,7 +488,7 @@ export type AsyncChild<
   Ct extends Contract = Contract,
   R extends { eventsMap: any } = { eventsMap: any },
 > = {
-  src: AsyncChildFunction2<Ct, R>;
+  src: ChildFunction2<Ct, R>;
   id: string;
   on: Identify<RecordS<AsyncTransition<Ct>>>[];
   contexts: string[];

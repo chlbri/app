@@ -1,9 +1,9 @@
 import type {
   AnyMachineOptions,
-  AsyncPredicateS,
   Contract,
   ContractConfigOf,
   EmptyObject,
+  PredicateS,
 } from '@bemedev/app-contract';
 import { _unknown } from '@bemedev/app-options/bemedev';
 
@@ -64,7 +64,7 @@ export class AsyncMachine<
    * @returns The async predicate function type of the machine.
    */
   get __predicate() {
-    return _unknown<AsyncPredicateS<Ct>>();
+    return _unknown<PredicateS<Ct>>();
   }
 
   /**

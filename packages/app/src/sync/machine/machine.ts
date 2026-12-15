@@ -1,10 +1,10 @@
 import type {
+  Action2,
   AnyMachineOptions,
-  AsyncPredicateS,
   Contract,
   ContractConfigOf,
   EmptyO,
-  SyncAction2,
+  PredicateS,
 } from '@bemedev/app-contract';
 import { _unknown } from '@bemedev/app-contract/bemedev';
 
@@ -49,7 +49,7 @@ export class SyncMachine<
    * @returns The action function type of the machine.
    */
   get __actionFn() {
-    return _unknown<SyncAction2<Ct>>();
+    return _unknown<Action2<Ct>>();
   }
 
   /**
@@ -67,7 +67,7 @@ export class SyncMachine<
    * @returns The async predicate function type of the machine.
    */
   get __predicate() {
-    return _unknown<AsyncPredicateS<Ct>>();
+    return _unknown<PredicateS<Ct>>();
   }
 
   /**

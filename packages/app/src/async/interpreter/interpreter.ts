@@ -2,10 +2,10 @@ import type { _ActionResult, ContractEventsOf } from '@bemedev/app-contract';
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
 import type {
   AnyMachineOptions,
-  AsyncChildFunction2,
-  AsyncEmitterFunction,
   ChildConfig,
+  ChildFunction2,
   EmitterConfig,
+  EmitterFunction,
   EventArgObject,
   EventObject,
   ExtendedActionsParams,
@@ -749,10 +749,7 @@ export class AsyncInterpreter<
    * @returns An array of collected active pausable subscription handles.
    */
   protected __collectPausables = () => {
-    type _Emitter = EmitterConfig & {
-      emitterFn: AsyncEmitterFunction<Ct>;
-      id: string;
-    };
+    type _Emitter = EmitterConfig & { emitterFn: EmitterFunction<Ct>; id: string };
     return this.__collectedEmitterConfigs
       .filter(([from]) => this.__isInsideValue(from))
       .filter(([from]) => {
@@ -907,7 +904,7 @@ export class AsyncInterpreter<
    * @returns An array of spawned child service records.
    */
   protected __collectChildren = () => {
-    type _Child = ChildConfig & { childFn: AsyncChildFunction2<Ct>; id: string };
+    type _Child = ChildConfig & { childFn: ChildFunction2<Ct>; id: string };
 
     return this.__collectedChildrenConfig
       .filter(([from]) => this.__isInsideValue(from))
@@ -1018,7 +1015,7 @@ export class AsyncInterpreter<
    *
    * @returns The created child interpreter instance of interface {@linkcode AnyInterpreter}.
    */
-  private __executeChild = (child: AsyncChildFunction2<Ct>) => {
+  private __executeChild = (child: ChildFunction2<Ct>) => {
     const instance = child(this.__cloneState);
     return instance;
   };

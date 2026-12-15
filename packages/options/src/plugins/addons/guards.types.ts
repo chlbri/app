@@ -97,7 +97,7 @@ export type ValueIs<Ct extends Contract = Contract> = {
  *
  * @template | {@linkcode Contract} `C` - Contract of the machine.
  *
- * @see -- type {@linkcode AsyncPredicateS}
+ * @see -- type {@linkcode PredicateS}
  */
 export type GuardUnion<C extends Contract> =
   | undefined

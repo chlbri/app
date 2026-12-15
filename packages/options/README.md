@@ -76,10 +76,10 @@ binder, exactly like `machine.createOptions(helper)`.
 
 The `sync` flag declared in the contract `types` decides which surface is injected:
 
-| Contract             | Injected helpers      | Options type                |
-| -------------------- | --------------------- | --------------------------- |
-| `sync: true`         | `SyncOptionsHelpers`  | `SyncSimpleMachineOptions`  |
-| absent / `undefined` | `AsyncOptionsHelpers` | `AsyncSimpleMachineOptions` |
+| Contract             | Injected helpers | Options type           |
+| -------------------- | ---------------- | ---------------------- |
+| `sync: true`         | `SyncAddons`     | `SimpleMachineOptions` |
+| absent / `undefined` | `AsyncAddons`    | `SimpleMachineOptions` |
 
 Both surfaces expose the same helper names as the machine:
 

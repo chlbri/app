@@ -56,19 +56,17 @@ export type {
 
 export type {
   AsyncEmitter,
-  AsyncEmitterFunction,
-  AsyncEmittersMap,
   EmitterConfigMap,
   EmitterDef,
+  EmitterFunction,
   EmitterObserver,
   EmitterReturn,
+  EmittersMap,
   EmitterSrcConfig,
   Pausable,
   Subscribable,
   Subscriber,
   SyncEmitter,
-  SyncEmitterFunction,
-  SyncEmittersMap,
   ToEmitter_F,
   ToEmitterSrc_F,
 } from '#emitters';
@@ -246,11 +244,11 @@ export type {
 } from '#sync/interpreter';
 
 export type {
-  SyncChildFunction2,
+  ChildFunction2,
+  MachineOptions2,
+  SimpleMachineOptions,
   SyncMachine,
-  SyncMachineOptions2,
   SyncProvideOptions_F,
-  SyncSimpleMachineOptions,
 } from '#sync/machine';
 
 export type {
@@ -300,13 +298,12 @@ export type {
 } from '#transitions';
 
 export type {
+  Action2,
   ActionResult,
   AsyncAction,
-  AsyncAction2,
   AsyncActionMap,
   FromActionConfig,
   SyncAction,
-  SyncAction2,
   SyncActionMap,
   ToAction_F,
 } from '#actions';
