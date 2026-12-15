@@ -72,7 +72,7 @@ export const counterOptions = createOptions(counterContract)(({ assign }) => ({
 `createOptions` is curried: `createOptions(contract)` returns the options callback
 binder, exactly like `machine.createOptions(helper)`.
 
-### Sync versus async
+### Sync versus Async
 
 The `sync` flag declared in the contract `types` decides which surface is injected:
 
