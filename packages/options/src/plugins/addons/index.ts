@@ -5,20 +5,20 @@
  */
 
 import type {
-  AsyncAction2,
+  Action2,
   Contract,
   ContractEventArgOf,
+  ContractLike,
   FnMap,
   FnR,
-  MaybePromise,
-  SyncAction2,
+  MaybePromise2,
 } from '@bemedev/app-contract';
 
 import type { AnyMachine } from '../anyMachine';
 import type { ResolveUtilities } from '../types';
 import type {
+  ActionHelper,
   Assign,
-  AsyncActionHelper,
   AsyncOptions,
   CommonEraseAction_F,
   CommonFilterAction_F,
@@ -50,6 +50,12 @@ export type {
   ValueIs,
 };
 
+type Same<T> = { sync: T; async: T };
+type FnR2<Ct extends ContractLike, R = any> = FnR<Ct, MaybePromise2<Ct, R>>;
+type FnMap2<Ct extends ContractLike, R = any> = FnMap<Ct, MaybePromise2<Ct, R>>;
+
+// type TimeHelper<> = Same<>
+
 /**
  * Contract followed by every addon: a synchronous and an asynchronous
  * variant of the same helper.
@@ -60,7 +66,15 @@ export type {
  *
  * @template | {@linkcode Contract} `Ct` - Contract type.
  */
-export type Addons<Ct extends Contract = Contract> = {
+export type Addons<
+  Ct extends Contract = Contract,
+  EventHelper extends Same<Fn<[ContractEventArgOf<Ct>], Action2<Ct>>> = Same<
+    Fn<[ContractEventArgOf<Ct>], Action2<Ct>>
+  >,
+  TimeHelper extends Same<Fn<[string], Action2<Ct>>> = Same<
+    Fn<[string], Action2<Ct>>
+  >,
+> = {
   /** Guard checking that a context path is defined. */
   isDefined: ValueDefined<Ct>;
 
@@ -74,147 +88,71 @@ export type Addons<Ct extends Contract = Contract> = {
   isNotValue: ValueIs<Ct>;
 
   /** Batches multiple guards into a single one. */
-  guardBatch: {
-    sync: (...guards: GuardUnion<Ct>[]) => FnR<Ct, boolean>;
-    async: (...guards: GuardUnion<Ct>[]) => FnR<Ct, Promise<boolean>>;
-  };
+  guardBatch: Same<Fn<GuardUnion<Ct>[], FnR2<Ct, boolean>>>;
 
   /** Assigns context keys. */
-  assign: { sync: Assign<Ct>; async: Assign<Ct> };
+  assign: Same<Assign<Ct>>;
 
   /** Batches multiple actions. */
-  batch: {
-    sync: (...fns: (SyncAction2<Ct> | undefined)[]) => SyncAction2<Ct>;
-    async: (...fns: (AsyncAction2<Ct> | undefined)[]) => AsyncAction2<Ct>;
-  };
+  batch: Same<Fn<(Action2<Ct> | undefined)[], Action2<Ct>>>;
 
   /** Repeats an action a fixed number of times. */
-  _for: {
-    sync: (
-      count: number | FnMap<Ct, number>,
-      fn: SyncAction2<Ct> | undefined,
-    ) => SyncAction2<Ct>;
-    async: (
-      count: number | FnMap<Ct, MaybePromise<number>>,
-      fn: AsyncAction2<Ct> | undefined,
-    ) => AsyncAction2<Ct>;
-  };
+  _for: Same<
+    (count: number | FnMap2<Ct, number>, fn: Action2<Ct> | undefined) => Action2<Ct>
+  >;
 
   /** Repeats an action while a predicate holds. */
-  _while: {
-    sync: (
-      predicate: FnMap<Ct, boolean>,
-      fn: SyncAction2<Ct> | undefined,
-    ) => SyncAction2<Ct>;
-    async: (
-      predicate: FnMap<Ct, MaybePromise<boolean>>,
-      fn: AsyncAction2<Ct> | undefined,
-    ) => AsyncAction2<Ct>;
-  };
+  _while: Same<
+    (predicate: FnMap2<Ct, boolean>, fn: Action2<Ct> | undefined) => Action2<Ct>
+  >;
 
   /** Repeats an action at least once while a predicate holds. */
-  _doWhile: {
-    sync: (
-      predicate: FnMap<Ct, boolean>,
-      fn: SyncAction2<Ct> | undefined,
-    ) => SyncAction2<Ct>;
-    async: (
-      predicate: FnMap<Ct, MaybePromise<boolean>>,
-      fn: AsyncAction2<Ct> | undefined,
-    ) => AsyncAction2<Ct>;
-  };
+  _doWhile: Same<
+    (predicate: FnMap2<Ct, boolean>, fn: Action2<Ct> | undefined) => Action2<Ct>
+  >;
 
   /** Filters an array or object context property. */
-  filter: {
-    sync: CommonFilterAction_F<Ct, SyncAction2<Ct>>;
-    async: CommonFilterAction_F<Ct, AsyncAction2<Ct>>;
-  };
+  filter: Same<CommonFilterAction_F<Ct, Action2<Ct>>>;
 
   /** Erases context properties. */
-  erase: {
-    sync: CommonEraseAction_F<Ct, SyncAction2<Ct>>;
-    async: CommonEraseAction_F<Ct, AsyncAction2<Ct>>;
-  };
+  erase: Same<CommonEraseAction_F<Ct, Action2<Ct>>>;
 
   /** Creates an action running a side effect. */
-  action: { sync: (fn: FnMap<Ct>) => SyncAction2<Ct>; async: AsyncActionHelper<Ct> };
+  action: Same<ActionHelper<Ct>>;
 
   /** Sends an event to a child actor. */
-  sendTo: {
-    sync: <M extends AnyMachine>(
+  sendTo: Same<
+    <M extends AnyMachine>(
       _?: M,
-    ) => <
-      F extends { to: string; event: EventArg<EventsMapFrom<M>> } = {
-        to: string;
-        event: EventArg<EventsMapFrom<M>>;
-      },
-    >(
-      fn: FnMap<Ct, F>,
-    ) => SyncAction2<Ct>;
-
-    async: <M extends AnyMachine>(
-      _?: M,
-    ) => <
-      F extends
-        | { to: string; event: EventArg<EventsMapFrom<M>> }
-        | Promise<{ to: string; event: EventArg<EventsMapFrom<M>> }> =
-        | { to: string; event: EventArg<EventsMapFrom<M>> }
-        | Promise<{ to: string; event: EventArg<EventsMapFrom<M>> }>,
-    >(
-      fn: FnMap<Ct, F>,
-      ...args: F extends Promise<{ to: string; event: EventArg<EventsMapFrom<M>> }>
-        ? [AsyncOptions<Ct>]
-        : []
-    ) => AsyncAction2<Ct>;
-  };
+    ) => ActionHelper<
+      Ct,
+      MaybePromise2<Ct, { to: string; event: EventArg<EventsMapFrom<M>> }>
+    >
+  >;
 
   /** Resends an event. */
-  resend: {
-    sync: (event: ContractEventArgOf<Ct>) => SyncAction2<Ct>;
-    async: (event: ContractEventArgOf<Ct>) => AsyncAction2<Ct>;
-  };
+  resend: EventHelper;
 
   /** Forcibly sends an event. */
-  forceSend: {
-    sync: (event: ContractEventArgOf<Ct>) => SyncAction2<Ct>;
-    async: (event: ContractEventArgOf<Ct>) => AsyncAction2<Ct>;
-  };
+  forceSend: EventHelper;
 
   /** Pauses an activity. */
-  pauseActivity: {
-    sync: (id: string) => SyncAction2<Ct>;
-    async: (id: string) => AsyncAction2<Ct>;
-  };
+  pauseActivity: TimeHelper;
 
   /** Resumes an activity. */
-  resumeActivity: {
-    sync: (id: string) => SyncAction2<Ct>;
-    async: (id: string) => AsyncAction2<Ct>;
-  };
+  resumeActivity: TimeHelper;
 
   /** Stops an activity. */
-  stopActivity: {
-    sync: (id: string) => SyncAction2<Ct>;
-    async: (id: string) => AsyncAction2<Ct>;
-  };
+  stopActivity: TimeHelper;
 
   /** Pauses a timer. */
-  pauseTimer: {
-    sync: (id: string) => SyncAction2<Ct>;
-    async: (id: string) => AsyncAction2<Ct>;
-  };
+  pauseTimer: TimeHelper;
 
   /** Resumes a timer. */
-  resumeTimer: {
-    sync: (id: string) => SyncAction2<Ct>;
-    async: (id: string) => AsyncAction2<Ct>;
-  };
+  resumeTimer: TimeHelper;
 
   /** Stops a timer. */
-  stopTimer: {
-    sync: (id: string) => SyncAction2<Ct>;
-    async: (id: string) => AsyncAction2<Ct>;
-  };
+  stopTimer: TimeHelper;
 };
 
 /** Synchronous helper surface resolved from {@linkcode Addons}. */

@@ -10,6 +10,7 @@ import type { StateValue } from '@bemedev/app-utils-bemedev';
 import type { RegisterOptions } from '../registry.types';
 import type {
   ContractContextOf,
+  ContractEventsMapOf,
   ContractEventsOf,
   ContractLike,
   ContractPContextOf,
@@ -221,9 +222,6 @@ export type EventToType<T extends string | { type: string }> = T extends {
 export type FnR<Ct extends ContractLike = ContractLike, R = any> = (
   state: StateExtended<Ct>,
 ) => R;
-
-/** Event map of a contract, used to build per-event handlers cheaply. */
-type ContractEventsMapOf<Ct extends ContractLike> = Ct['types']['eventMap'];
 
 /**
  * Internal function map keyed by event types.

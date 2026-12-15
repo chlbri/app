@@ -4,6 +4,7 @@ import {
   ContractContextOf,
   ContractLike,
   FnMap,
+  IsSync,
   MaybePromise2,
 } from '@bemedev/app-contract';
 import { NotReadonly } from '@bemedev/app-contract/bemedev';
@@ -126,11 +127,14 @@ export type Assign<
  * @template | {@linkcode PrimitiveObject} `Tc` - Public context type.
  * @template `T` - State tag string type.
  */
-type AsyncArgs<F, Ct extends Contract = Contract> = unknown extends F
-  ? [AsyncOptions<Ct>?]
-  : F extends Promise<any>
-    ? [AsyncOptions<Ct>]
-    : [];
+export type AsyncArgs<F, Ct extends Contract = Contract> =
+  IsSync<Ct> extends true
+    ? []
+    : unknown extends F
+      ? [AsyncOptions<Ct>?]
+      : F extends Promise<any>
+        ? [AsyncOptions<Ct>]
+        : [];
 
 /**
  * Async action helper accepting optional {@linkcode AsyncOptions}.
@@ -138,7 +142,7 @@ type AsyncArgs<F, Ct extends Contract = Contract> = unknown extends F
  * @template | {@linkcode Contract} `C` - Contract type.
  * @template `F` - Handler return type.
  */
-export type AsyncActionHelper<C extends Contract> = <const F>(
+export type ActionHelper<C extends Contract, R = any> = <const F extends R>(
   fn: FnMap<C, NoInfer<F>>,
   ...args: AsyncArgs<F, C>
 ) => Action2<C>;

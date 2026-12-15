@@ -1,4 +1,5 @@
-import { createContract, type SyncAction, type } from '@bemedev/app';
+import { createContract, type } from '@bemedev/app';
+import type { Action2 } from '@bemedev/app/contract';
 
 import { context, pContext } from './types';
 
@@ -79,4 +80,4 @@ export const contract = createContract(
   },
 );
 
-export type Action = SyncAction<typeof contract>;
+export type Action = Action2<typeof contract>;
