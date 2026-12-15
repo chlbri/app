@@ -33,9 +33,9 @@ export const Playground: FC = () => {
         const learn = translate('playground.learn').to(locale);
 
         return (
-          <div className='grid grid-cols-1 gap-4 lg:grid-cols-[1.15fr_1fr]'>
+          <div className='grid grid-cols-1 gap-6 lg:grid-cols-[1.15fr_1fr]'>
             {/* Live machine panel */}
-            <Card className='space-y-4 p-4'>
+            <Card className='reveal space-y-4 p-4'>
               <CardHeader className='pb-2'>
                 <CardTitle className='justify-between text-base'>
                   <span className='flex items-center gap-2'>
@@ -60,7 +60,7 @@ export const Playground: FC = () => {
             </Card>
 
             {/* Declared config panel */}
-            <div className='space-y-3'>
+            <div className='reveal space-y-3'>
               <div className='text-mono-dim flex items-center gap-2 font-sans text-xs leading-snug'>
                 <Play className='text-mono-orange-light h-4 w-4' />
                 {translate('playground.panelNote').to(locale)}

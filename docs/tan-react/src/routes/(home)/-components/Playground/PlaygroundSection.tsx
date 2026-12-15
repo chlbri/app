@@ -14,8 +14,8 @@ export const PlaygroundSection: FC = () => {
   return (
     <LocaleC>
       {locale => (
-        <section className='space-y-6'>
-          <div className='flex flex-wrap items-end justify-between gap-4'>
+        <section className='space-y-10'>
+          <div className='reveal flex flex-wrap items-end justify-between gap-4'>
             <div className='space-y-2'>
               <Kicker>{translate('playground.kicker').to(locale)}</Kicker>
               <h2 className='text-mono-fg font-sans text-2xl font-bold tracking-tight sm:text-3xl'>

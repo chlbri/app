@@ -168,10 +168,7 @@ declare module '@bemedev/i18n' {
         | 'family.layers.core'
         | 'family.layers.foundation'
         | 'family.layers.tooling'
-        | 'family.noteBefore'
-        | 'family.noteTail'
         | 'family.qa'
-        | 'family.readBottomUp'
         | 'family.roles'
         | 'family.roles.app'
         | 'family.roles.cli'
@@ -184,6 +181,7 @@ declare module '@bemedev/i18n' {
         | 'family.roles.valibot'
         | 'family.roles.vitest'
         | 'family.title'
+        | 'family.visualAria'
         | 'hero'
         | 'hero.descriptionBody'
         | 'hero.descriptionHow'
@@ -200,6 +198,7 @@ declare module '@bemedev/i18n' {
         | 'hero.titleJoin'
         | 'hero.titleLead'
         | 'hero.titleTail'
+        | 'hero.visualAria'
         | 'philosophy'
         | 'philosophy.items'
         | 'philosophy.items.contract'
@@ -259,6 +258,7 @@ declare module '@bemedev/i18n' {
         | 'quickStart.steps.[2]'
         | 'quickStart.steps.[3]'
         | 'quickStart.title'
+        | 'quickStart.visualAria'
         | 'roadmap'
         | 'roadmap.hero'
         | 'roadmap.hero.autoAdvancing'
@@ -274,6 +274,7 @@ declare module '@bemedev/i18n' {
         | 'roadmap.hero.titleLead'
         | 'roadmap.hero.titleTail'
         | 'roadmap.hero.titleTo'
+        | 'roadmap.hero.visualAria'
         | 'roadmap.kicker'
         | 'roadmap.layers'
         | 'roadmap.layers.footerLead'
@@ -346,9 +347,6 @@ declare module '@bemedev/i18n' {
           kicker: string;
           title: string;
           internal: string;
-          readBottomUp: string;
-          noteBefore: string;
-          noteTail: string;
           layers: { foundation: string; core: string; tooling: string };
           roles: {
             app: string;
@@ -367,6 +365,7 @@ declare module '@bemedev/i18n' {
           footerMiddle: string;
           gallery: string;
           footerTail: string;
+          visualAria: string;
         };
         'family.footerLead': string;
         'family.footerMiddle': string;
@@ -378,10 +377,7 @@ declare module '@bemedev/i18n' {
         'family.layers.core': string;
         'family.layers.foundation': string;
         'family.layers.tooling': string;
-        'family.noteBefore': string;
-        'family.noteTail': string;
         'family.qa': string;
-        'family.readBottomUp': string;
         'family.roles': {
           app: string;
           contract: string;
@@ -405,6 +401,7 @@ declare module '@bemedev/i18n' {
         'family.roles.valibot': string;
         'family.roles.vitest': string;
         'family.title': string;
+        'family.visualAria': string;
         hero: {
           titleLead: string;
           titleData: string;
@@ -421,6 +418,7 @@ declare module '@bemedev/i18n' {
           primaryCta: string;
           repository: string;
           moreLibraries: string;
+          visualAria: string;
         };
         'hero.descriptionBody': string;
         'hero.descriptionHow': string;
@@ -437,6 +435,7 @@ declare module '@bemedev/i18n' {
         'hero.titleJoin': string;
         'hero.titleLead': string;
         'hero.titleTail': string;
+        'hero.visualAria': string;
         philosophy: {
           kicker: string;
           title: string;
@@ -531,6 +530,7 @@ declare module '@bemedev/i18n' {
           footerLead: string;
           handbook: string;
           footerTail: string;
+          visualAria: string;
         };
         'quickStart.eventsOnly': string;
         'quickStart.footerLead': string;
@@ -545,6 +545,7 @@ declare module '@bemedev/i18n' {
         'quickStart.steps.[2]': string;
         'quickStart.steps.[3]': string;
         'quickStart.title': string;
+        'quickStart.visualAria': string;
         roadmap: {
           kicker: string;
           hero: {
@@ -561,6 +562,7 @@ declare module '@bemedev/i18n' {
             bodyAfterMachine: string;
             bodyAfterAuto: string;
             bodyTail: string;
+            visualAria: string;
           };
           layers: {
             kicker: string;
@@ -615,6 +617,7 @@ declare module '@bemedev/i18n' {
           bodyAfterMachine: string;
           bodyAfterAuto: string;
           bodyTail: string;
+          visualAria: string;
         };
         'roadmap.hero.autoAdvancing': string;
         'roadmap.hero.bodyAfterAuto': string;
@@ -629,6 +632,7 @@ declare module '@bemedev/i18n' {
         'roadmap.hero.titleLead': string;
         'roadmap.hero.titleTail': string;
         'roadmap.hero.titleTo': string;
+        'roadmap.hero.visualAria': string;
         'roadmap.kicker': string;
         'roadmap.layers': {
           kicker: string;
@@ -743,6 +747,7 @@ declare module '@bemedev/i18n' {
           primaryCta: _I18nMessage;
           repository: _I18nMessage;
           moreLibraries: _I18nMessage;
+          visualAria: _I18nMessage;
         };
         philosophy: {
           kicker: _I18nMessage;
@@ -767,14 +772,12 @@ declare module '@bemedev/i18n' {
           footerLead: _I18nMessage;
           handbook: _I18nMessage;
           footerTail: _I18nMessage;
+          visualAria: _I18nMessage;
         };
         family: {
           kicker: _I18nMessage;
           title: _I18nMessage;
           internal: _I18nMessage;
-          readBottomUp: _I18nMessage;
-          noteBefore: _I18nMessage;
-          noteTail: _I18nMessage;
           layers: {
             foundation: _I18nMessage;
             core: _I18nMessage;
@@ -797,6 +800,7 @@ declare module '@bemedev/i18n' {
           footerMiddle: _I18nMessage;
           gallery: _I18nMessage;
           footerTail: _I18nMessage;
+          visualAria: _I18nMessage;
         };
         playground: {
           kicker: _I18nMessage;
@@ -837,6 +841,7 @@ declare module '@bemedev/i18n' {
             bodyAfterMachine: _I18nMessage;
             bodyAfterAuto: _I18nMessage;
             bodyTail: _I18nMessage;
+            visualAria: _I18nMessage;
           };
           layers: {
             kicker: _I18nMessage;

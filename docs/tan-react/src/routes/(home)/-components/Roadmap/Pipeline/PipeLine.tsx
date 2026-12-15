@@ -25,11 +25,11 @@ export const Pipeline: FC = () => {
         const stages = translate('roadmap.stages').to(locale);
 
         return (
-          <section className='space-y-8'>
+          <section className='space-y-10'>
             {/* Stage ring and active stage detail, side by side from xl */}
             <div className='flex flex-col gap-8 xl:flex-row xl:items-stretch'>
               {/* Stage ring */}
-              <div className='border-mono-line bg-mono-panel/70 flex items-center justify-center rounded-2xl border p-6 sm:p-8 xl:w-[42%] xl:flex-none'>
+              <div className='border-mono-line bg-mono-panel/70 reveal flex items-center justify-center rounded-2xl border p-6 sm:p-8 xl:w-[42%] xl:flex-none'>
                 <div className='relative mx-auto aspect-square w-full max-w-md sm:max-w-lg'>
                   {/* Solid ring the stages sit on */}
                   <svg
@@ -239,7 +239,7 @@ export const Pipeline: FC = () => {
 
               {/* Active stage detail — height is driven by the stage ring (xl only) */}
               <div
-                className='min-w-0 xl:relative xl:flex-1'
+                className='reveal min-w-0 xl:relative xl:flex-1'
                 onPointerEnter={pause}
                 onPointerLeave={resume}
               >
@@ -390,13 +390,17 @@ export const Pipeline: FC = () => {
               {CELLS => (
                 <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
                   {CELLS.map(cell => (
-                    <InspectorCell key={JSON.stringify(cell)} {...cell} />
+                    <InspectorCell
+                      key={JSON.stringify(cell)}
+                      {...cell}
+                      className='reveal'
+                    />
                   ))}
                 </div>
               )}
             </Wrapper>
 
-            <p className='text-mono-comment font-mono text-xs leading-relaxed'>
+            <p className='text-mono-comment reveal-fade font-mono text-xs leading-relaxed'>
               <span className='text-mono-red'>
                 {translate('roadmap.pipeline.noteLabel').to(locale)}
               </span>

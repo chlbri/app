@@ -9,6 +9,7 @@ import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import { ROADMAP_AUTO_DELAY_MS } from '../../-helpers';
+import { RoadmapHeroVisual } from '../illustrations';
 
 export const RoadmapHero: FC = () => {
   const service = useRouteContext({
@@ -23,71 +24,81 @@ export const RoadmapHero: FC = () => {
   return (
     <LocaleC>
       {locale => (
-        <section className='border-mono-line from-mono-panel to-mono-bg relative overflow-hidden rounded-3xl border bg-linear-to-b p-8 shadow-2xl sm:p-12'>
+        <section className='border-mono-line from-mono-panel to-mono-bg relative overflow-hidden rounded-3xl border bg-linear-to-b p-8 shadow-2xl sm:p-10 lg:p-12'>
           <div className='bg-mono-orange-light/10 absolute top-0 right-0 -mt-24 -mr-24 size-72 rounded-full blur-3xl' />
           <div className='bg-mono-purple/10 absolute bottom-0 left-1/4 -mb-24 size-72 rounded-full blur-3xl' />
 
-          <div className='rise-in relative z-10 space-y-6'>
-            <div className='flex flex-wrap items-center gap-2'>
-              <Badge variant='blue'>
-                <Workflow className='size-3.5' />{' '}
-                {translate('roadmap.hero.livePipeline').to(locale)}
-              </Badge>
+          <div className='relative z-10 grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12'>
+            <div className='reveal space-y-6'>
+              <div className='flex flex-wrap items-center gap-2'>
+                <Badge variant='blue'>
+                  <Workflow className='size-3.5' />{' '}
+                  {translate('roadmap.hero.livePipeline').to(locale)}
+                </Badge>
 
-              <Badge variant='purple'>
-                <Repeat className='size-3.5' />{' '}
-                {translate('roadmap.hero.autoAdvancing').to(locale)}
-              </Badge>
+                <Badge variant='purple'>
+                  <Repeat className='size-3.5' />{' '}
+                  {translate('roadmap.hero.autoAdvancing').to(locale)}
+                </Badge>
 
-              <hooks.Wrapper
-                selector={({ status, context: { ticks } }) => {
-                  const isReady = status !== 'idle' && status !== 'stopped';
-                  return { isReady, ticks };
-                }}
-              >
-                {({ isReady, ticks }) => (
-                  <Badge variant={isReady ? 'active' : 'secondary'}>
-                    <Cpu className='size-3.5' />
-                    {translate('roadmap.hero.liveMachine', { count: ticks }).to(
-                      locale,
-                    )}
-                  </Badge>
-                )}
-              </hooks.Wrapper>
+                <hooks.Wrapper
+                  selector={({ status, context: { ticks } }) => {
+                    const isReady = status !== 'idle' && status !== 'stopped';
+                    return { isReady, ticks };
+                  }}
+                >
+                  {({ isReady, ticks }) => (
+                    <Badge variant={isReady ? 'active' : 'secondary'}>
+                      <Cpu className='size-3.5' />
+                      {translate('roadmap.hero.liveMachine', { count: ticks }).to(
+                        locale,
+                      )}
+                    </Badge>
+                  )}
+                </hooks.Wrapper>
+              </div>
+
+              <h2 className='max-w-xl font-sans text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl'>
+                <span className='text-mono-fg'>
+                  {translate('roadmap.hero.titleLead').to(locale)}
+                </span>
+                <span className='text-mono-green'>
+                  {translate('roadmap.hero.titleContract').to(locale)}
+                </span>
+                <span className='text-mono-fg'>
+                  {translate('roadmap.hero.titleTo').to(locale)}
+                </span>
+                <span className='text-mono-orange-light'>
+                  {translate('roadmap.hero.titleApp').to(locale)}
+                </span>
+                <span className='text-mono-fg'>
+                  {translate('roadmap.hero.titleTail').to(locale)}
+                </span>
+              </h2>
+
+              <p className='text-mono-dim max-w-xl font-sans text-base leading-relaxed'>
+                {translate('roadmap.hero.bodyLead').to(locale)}
+                <span className='text-mono-fg'>
+                  {translate('roadmap.hero.realMachine').to(locale)}
+                </span>
+                {translate('roadmap.hero.bodyAfterMachine').to(locale)}
+                <code className='text-mono-yellow font-mono'>after AUTO</code>
+                {translate('roadmap.hero.bodyAfterAuto', {
+                  seconds: ROADMAP_AUTO_DELAY_MS / 1000,
+                }).to(locale)}
+                <code className='text-mono-yellow font-mono'>NEXT</code> /{' '}
+                <code className='text-mono-yellow font-mono'>PREV</code>
+                {translate('roadmap.hero.bodyTail').to(locale)}
+              </p>
             </div>
 
-            <h2 className='max-w-4xl font-sans text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl'>
-              <span className='text-mono-fg'>
-                {translate('roadmap.hero.titleLead').to(locale)}
-              </span>
-              <span className='text-mono-green'>
-                {translate('roadmap.hero.titleContract').to(locale)}
-              </span>
-              <span className='text-mono-fg'>
-                {translate('roadmap.hero.titleTo').to(locale)}
-              </span>
-              <span className='text-mono-orange-light'>
-                {translate('roadmap.hero.titleApp').to(locale)}
-              </span>
-              <span className='text-mono-fg'>
-                {translate('roadmap.hero.titleTail').to(locale)}
-              </span>
-            </h2>
-
-            <p className='text-mono-dim max-w-2xl font-sans text-base leading-relaxed'>
-              {translate('roadmap.hero.bodyLead').to(locale)}
-              <span className='text-mono-fg'>
-                {translate('roadmap.hero.realMachine').to(locale)}
-              </span>
-              {translate('roadmap.hero.bodyAfterMachine').to(locale)}
-              <code className='text-mono-yellow font-mono'>after AUTO</code>
-              {translate('roadmap.hero.bodyAfterAuto', {
-                seconds: ROADMAP_AUTO_DELAY_MS / 1000,
-              }).to(locale)}
-              <code className='text-mono-yellow font-mono'>NEXT</code> /{' '}
-              <code className='text-mono-yellow font-mono'>PREV</code>
-              {translate('roadmap.hero.bodyTail').to(locale)}
-            </p>
+            <div className='reveal relative'>
+              <div className='border-mono-line/70 bg-mono-bg/40 rounded-2xl border p-3 shadow-xl shadow-black/30 sm:p-4'>
+                <RoadmapHeroVisual
+                  ariaLabel={translate('roadmap.hero.visualAria').to(locale)}
+                />
+              </div>
+            </div>
           </div>
         </section>
       )}
