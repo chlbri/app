@@ -40,6 +40,42 @@ import { toggleMachine } from '@bemedev/machines/toggle';
 
 <br/>
 
+## CLI
+
+The package ships a `machines` binary, exposed like `core` from `@bemedev/core`,
+which copies a machine source into a project so that the project does not need
+`@bemedev/machines` as a dependency.
+
+```bash
+# Copy one machine into ./src/machines
+pnpm dlx @bemedev/machines add quiz
+
+# Copy every machine into another project root
+pnpm dlx @bemedev/machines add --cwd ./apps/web
+
+# List the available machines
+pnpm dlx @bemedev/machines list
+```
+
+`add` (aliased as `copy`) accepts one or more machine folder basenames; when omitted
+it copies every machine. The target folder is `<cwd>/src/machines`; test files and
+generated machine files are skipped, and existing machines are preserved unless
+`--force` (`-f`) is passed. The package `app.gen.ts` declaration is copied on the
+first `add` only; if it already exists in the target, it is left untouched. The
+copied files import `@bemedev/app` and `@bemedev/app-options` only, never
+`@bemedev/machines`.
+
+The same commands are available programmatically from the package root:
+
+```ts
+import { add, list } from '@bemedev/machines';
+
+list();
+add({ machines: ['quiz'], cwd: './apps/web' });
+```
+
+<br/>
+
 ## Adding a machine
 
 1. Create the machine file under `src/machines/`:

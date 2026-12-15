@@ -8,7 +8,10 @@ import { defineConfig } from 'vite-plus';
  * `pack`. So it is only built outside the test mode.
  */
 const buildPack = () =>
-  pack.bemedev({ clean: true, externals: ['@bemedev/app', '@bemedev/app-options'] });
+  pack.bemedev({
+    clean: true,
+    externals: ['@bemedev/app', '@bemedev/app-options', 'cmd-ts'],
+  });
 
 export default defineConfig(({ mode }) => ({
   ...(mode !== 'test' && { pack: buildPack() }),
@@ -51,7 +54,8 @@ export default defineConfig(({ mode }) => ({
       },
 
       codegen: {
-        command: 'vp exec codebase -x "src/**/*.test.ts" -x "src/**/*.test-d.ts"',
+        command:
+          'vp exec codebase -x "src/**/*.test.ts" -x "src/**/*.test-d.ts" -x "src/scripts/**/*"',
         cache: {
           input: ['src/**', '!**/*.test.ts', '!**/*.test-d.ts', '!**/.DS_Store'],
           output: ['.codebase.json'],

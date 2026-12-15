@@ -1,22 +1,16 @@
 {
-  "STATS": { "files": 8, "imports": 9, "exports": 78 },
+  "STATS": { "files": 7, "imports": 9, "exports": 58 },
   "CODEBASE_ANALYSIS": {
-    "fixtures": {
-      "imports": [],
-      "relativePath": "fixtures.ts",
-      "text": "export {};\n",
-      "exports": []
-    },
     "index": {
       "imports": [],
       "relativePath": "index.ts",
-      "text": "export * from './machines/quiz';\n",
+      "text": "export * from './scripts/functions';\n",
       "exports": [
         {
           "name": "*",
           "kind": "namespace",
-          "text": "export * from './machines/quiz';",
-          "moduleSpecifier": "./machines/quiz"
+          "text": "export * from './scripts/functions';",
+          "moduleSpecifier": "./scripts/functions"
         }
       ]
     },

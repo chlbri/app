@@ -33,8 +33,12 @@
     "type": "git",
     "url": "https://github.com/chlbri/app"
   },
+  "bin": {
+    "machines": "lib/scripts/cli/index.js"
+  },
   "files": [
-    "lib"
+    "lib",
+    "src/machines"
   ],
   "type": "module",
   "sideEffects": false,
@@ -60,7 +64,8 @@
   "scripts": {
     "p-q": "pretty-quick",
     "posttest": "vp fmt",
-    "pretest": "vp run pack",
+    "pretest": "vp run build",
+    "build": "vp run pack && chmod +x lib/scripts/cli/index.js",
     "generate": "vp dlx @bemedev/app-cli generate --cwd src/machines",
     "publish:first": "vp run pretest && pnpm publish --access public --no-git-checks",
     "rm:lib": "vp dlx rimraf ./lib",
@@ -68,6 +73,9 @@
     "test": "vp run test:coverage --no-coverage",
     "test:only": "vp run test",
     "test:watch": "vp test"
+  },
+  "dependencies": {
+    "cmd-ts": "catalog:"
   },
   "peerDependencies": {
     "@bemedev/app": "workspace:^",
