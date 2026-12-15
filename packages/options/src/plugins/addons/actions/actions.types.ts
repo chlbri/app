@@ -1,17 +1,14 @@
 import {
-  AsyncAction2,
+  Action2,
   Contract,
   ContractContextOf,
+  ContractLike,
   FnMap,
-  SyncAction2,
+  MaybePromise2,
 } from '@bemedev/app-contract';
+import { NotReadonly } from '@bemedev/app-contract/bemedev';
 
-import type {
-  DecomposeC,
-  SingleOrArrayL2,
-  TraversableTupleAsync,
-  TraversableTupleSync,
-} from '../types';
+import type { DecomposeC, SingleOrArrayL2 } from '../types';
 
 /**
  * Error handler called when an asynchronous action rejects.
@@ -21,11 +18,9 @@ import type {
  *
  * @returns Action receiving the error and building the next result.
  *
- * @see -- type {@linkcode AsyncAction2}
+ * @see -- type {@linkcode Action2}
  */
-export type ErrorFn<Ct extends Contract = Contract> = <Err>(
-  err: Err,
-) => AsyncAction2<Ct>;
+export type ErrorFn<Ct extends Contract = Contract> = <Err>(err: Err) => Action2<Ct>;
 
 /**
  * Extra options accepted by async action helpers.
@@ -46,11 +41,44 @@ export type AsyncOptions<C extends Contract = Contract> = {
   catch: ErrorFn<C>;
 
   /** Optional action executed upon success. */
-  then?: AsyncAction2<C>;
+  then?: Action2<C>;
 
   /** Maximum duration in milliseconds before the action is aborted. */
   max?: number;
 };
+
+/**
+ * Internal recursive helper for constructing a tuple type by traversing object property keys.
+ *
+ * @template `T` - Source object type.
+ * @template `K` - Tuple array of keys.
+ */
+type __TraversableTuple<T, K extends ReadonlyArray<keyof T>> = K extends [
+  infer Key extends keyof T,
+  ...infer Rest extends ReadonlyArray<keyof T>,
+]
+  ? readonly [T[Key], ...__TraversableTuple<T, Rest>]
+  : readonly [];
+
+/**
+ * Maps object keys `K` of type `T` into a traversable tuple or property value.
+ *
+ * @template `T` - Source object type.
+ * @template `K` - Keys extending type {@linkcode SingleOrArrayL2} of `keyof T`.
+ */
+export type _TraversableTuple<T, K extends SingleOrArrayL2<keyof T>> =
+  K extends ReadonlyArray<keyof T>
+    ? __TraversableTuple<T, K>
+    : K extends keyof T
+      ? NotReadonly<T[K]>
+      : never;
+
+export type TraversableTuple<
+  Ct extends ContractLike,
+  T,
+  K extends SingleOrArrayL2<keyof T>,
+  R extends _TraversableTuple<T, K> = _TraversableTuple<T, K>,
+> = MaybePromise2<Ct, R>;
 
 /**
  * Synchronous `assign` overloads: either target context keys with a value
@@ -61,19 +89,27 @@ export type AsyncOptions<C extends Contract = Contract> = {
  *
  * @see -- type {@linkcode FnMap}, -- type {@linkcode SingleOrArrayL2}
  */
-export type SyncAssign<
+export type Assign<
   Ct extends Contract = Contract,
+  F2 extends MaybePromise2<Ct, ContractContextOf<Ct>> = MaybePromise2<
+    Ct,
+    ContractContextOf<Ct>
+  >,
   D = DecomposeC<ContractContextOf<Ct>>,
 > = {
   <
     const K extends SingleOrArrayL2<keyof D>,
-    const F extends TraversableTupleSync<D, K> = TraversableTupleSync<D, K>,
+    const F extends TraversableTuple<Ct, D, K> = TraversableTuple<Ct, D, K>,
   >(
     keys: K,
     fn: FnMap<Ct, NoInfer<F>>,
-  ): SyncAction2<Ct>;
+    ...args: AsyncArgs<F, Ct>
+  ): Action2<Ct>;
 
-  (fn: FnMap<Ct, ContractContextOf<Ct>>): SyncAction2<Ct>;
+  <const F extends F2>(
+    fn: FnMap<Ct, NoInfer<F>>,
+    ...args: AsyncArgs<F, Ct>
+  ): Action2<Ct>;
 };
 
 /**
@@ -96,26 +132,6 @@ type AsyncArgs<F, Ct extends Contract = Contract> = unknown extends F
     ? [AsyncOptions<Ct>]
     : [];
 
-/** Asynchronous `assign` overloads. */
-export type AsyncAssign<
-  Ct extends Contract = Contract,
-  D = DecomposeC<ContractContextOf<Ct>>,
-> = {
-  <
-    const K extends SingleOrArrayL2<keyof D>,
-    const F extends TraversableTupleAsync<D, K> = TraversableTupleAsync<D, K>,
-  >(
-    keys: K,
-    fn: FnMap<Ct, NoInfer<F>>,
-    ...args: AsyncArgs<F, Ct>
-  ): AsyncAction2<Ct>;
-
-  <F extends ContractContextOf<Ct> | Promise<ContractContextOf<Ct>>>(
-    fn: FnMap<Ct, F>,
-    ...args: AsyncArgs<F, Ct>
-  ): AsyncAction2<Ct>;
-};
-
 /**
  * Async action helper accepting optional {@linkcode AsyncOptions}.
  *
@@ -123,6 +139,6 @@ export type AsyncAssign<
  * @template `F` - Handler return type.
  */
 export type AsyncActionHelper<C extends Contract> = <const F>(
-  fn: FnMap<C, F>,
+  fn: FnMap<C, NoInfer<F>>,
   ...args: AsyncArgs<F, C>
-) => AsyncAction2<C>;
+) => Action2<C>;

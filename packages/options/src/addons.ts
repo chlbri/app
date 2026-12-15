@@ -10,14 +10,11 @@
 
 export type {
   Addons,
-  AsyncActionHelper,
   AsyncAddons,
-  AsyncAssign,
   AsyncGuardUnion,
   AsyncOptions,
   Fn,
   SyncAddons,
-  SyncAssign,
   SyncGuardUnion,
   UtilityPair,
   ValueDefined,

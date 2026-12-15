@@ -64,11 +64,13 @@ export type _ActionResult<Ct extends ContractLike = ContractLike> = {
  */
 export type MaybePromise<T> = T | Promise<T>;
 
-export type MaybePromise2<
+export type IsSync<
   Ct extends ContractLike,
-  T,
   S extends ContractSyncOf<Ct> = ContractSyncOf<Ct>,
-> = true extends S ? T : MaybePromise<T>;
+> = undefined extends S ? false : true extends S ? true : false;
+
+export type MaybePromise2<Ct extends ContractLike, T> =
+  IsSync<Ct> extends true ? T : MaybePromise<T>;
 
 /**
  * Result of executing an action.

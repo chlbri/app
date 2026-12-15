@@ -1,11 +1,10 @@
 import type {
-  AsyncPredicateS,
   Contract,
   ContractContextOf,
   ContractPContextOf,
   FnR,
   MaybePromise,
-  SyncPredicateS,
+  PredicateS,
 } from '@bemedev/app-contract';
 import type { Equals, NotUndefined } from '@bemedev/app-contract/bemedev';
 import type { PrimitiveObject, TrueObject } from '@bemedev/typings';
@@ -92,21 +91,6 @@ export type ValueIs<Ct extends Contract = Contract> = {
 };
 
 /**
- * A synchronous guard accepted by {@linkcode Addons.guardBatch}.
- *
- * Guards combine through `and` and `or` objects and may be omitted.
- *
- * @template | {@linkcode Contract} `C` - Contract of the machine.
- *
- * @see -- type {@linkcode SyncPredicateS}
- */
-export type SyncGuardUnion<C extends Contract> =
-  | undefined
-  | SyncPredicateS<C>
-  | { and: SyncGuardUnion<C>[] }
-  | { or: SyncGuardUnion<C>[] };
-
-/**
  * An asynchronous guard accepted by {@linkcode Addons.guardBatch}.
  *
  * Guards combine through `and` and `or` objects and may be omitted.
@@ -115,8 +99,8 @@ export type SyncGuardUnion<C extends Contract> =
  *
  * @see -- type {@linkcode AsyncPredicateS}
  */
-export type AsyncGuardUnion<C extends Contract> =
+export type GuardUnion<C extends Contract> =
   | undefined
-  | AsyncPredicateS<C>
-  | { and: AsyncGuardUnion<C>[] }
-  | { or: AsyncGuardUnion<C>[] };
+  | PredicateS<C>
+  | { and: GuardUnion<C>[] }
+  | { or: GuardUnion<C>[] };

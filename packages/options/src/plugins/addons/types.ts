@@ -1,4 +1,4 @@
-import type { Fn, NotReadonly } from '@bemedev/app-contract/bemedev';
+import type { Fn } from '@bemedev/app-contract/bemedev';
 import type { Decompose } from '@bemedev/decompose';
 import type { PrimitiveObject } from '@bemedev/typings';
 
@@ -55,53 +55,3 @@ export type SingleOrArrayR<T> = T | readonly T[];
  * @template `T` - The element type.
  */
 export type SingleOrArrayL2<T> = T | [T, T, ...T[]];
-
-/**
- * Internal recursive helper for constructing a tuple type by traversing object property keys.
- *
- * @template `T` - Source object type.
- * @template `K` - Tuple array of keys.
- */
-type __TraversableTuple<T, K extends ReadonlyArray<keyof T>> = K extends [
-  infer Key extends keyof T,
-  ...infer Rest extends ReadonlyArray<keyof T>,
-]
-  ? readonly [T[Key], ...__TraversableTuple<T, Rest>]
-  : readonly [];
-
-/**
- * Maps object keys `K` of type `T` into a traversable tuple or property value.
- *
- * @template `T` - Source object type.
- * @template `K` - Keys extending type {@linkcode SingleOrArrayL2} of `keyof T`.
- */
-export type TraversableTuple<T, K extends SingleOrArrayL2<keyof T>> =
-  K extends ReadonlyArray<keyof T>
-    ? __TraversableTuple<T, K>
-    : K extends keyof T
-      ? NotReadonly<T[K]>
-      : never;
-
-/**
- * Synchronous traversable tuple type alias for type {@linkcode TraversableTuple}.
- *
- * @template `T` - Source object type.
- * @template `K` - Keys extending type {@linkcode SingleOrArrayL2} of `keyof T`.
- */
-export type TraversableTupleSync<
-  T,
-  K extends SingleOrArrayL2<keyof T>,
-> = TraversableTuple<T, K>;
-
-/**
- * Union type of traversable tuple `R` or Promise resolving to `R`.
- *
- * @template `T` - Source object type.
- * @template | {@linkcode SingleOrArrayL2} `K` - Keys extending `keyof T`.
- * @template | {@linkcode TraversableTuple} `R` - Resolved traversable tuple type.
- */
-export type TraversableTupleAsync<
-  T,
-  K extends SingleOrArrayL2<keyof T>,
-  R extends TraversableTuple<T, K> = TraversableTuple<T, K>,
-> = R | Promise<R>;

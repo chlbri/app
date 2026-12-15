@@ -1,10 +1,4 @@
-import type {
-  FnMap,
-  FnR,
-  MaybePromise,
-  RecordS,
-  SyncPredicateS3,
-} from '@bemedev/app-contract';
+import type { FnR, PredicateS3 } from '@bemedev/app-contract';
 import type { Contract } from '@bemedev/app-options';
 import { expandFn, isDefined } from '@bemedev/app-options/bemedev';
 import { isString } from '@bemedev/app-options/internal';
@@ -52,7 +46,7 @@ export type _ToPredicateF = <Ct extends Contract = Contract>(
  */
 export type _ToPredicateAsyncF = <Ct extends Contract = Contract>(
   guard: GuardConfig,
-  guards: RecordS<boolean | FnMap<Ct, MaybePromise<boolean>>> | undefined,
+  guards: PredicateMap<Ct> | undefined,
   ...events: string[]
 ) => {
   func?: AsyncGuardDefUnion<[StateExtended<Ct>]> | undefined;
@@ -80,7 +74,7 @@ export type ToPredicate_F = <Ct extends Contract = Contract>(
   guard: GuardConfig,
   guards: PredicateMap<Ct> | undefined,
   ...events: string[]
-) => { predicate?: SyncPredicateS3<Ct> | undefined; errors: string[] };
+) => { predicate?: PredicateS3<Ct> | undefined; errors: string[] };
 
 /**
  * Signature for converting guard config into executable async predicate.
@@ -96,7 +90,7 @@ export type ToPredicate_F = <Ct extends Contract = Contract>(
  */
 export type ToPredicateAsync_F = <Ct extends Contract = Contract>(
   guard: GuardConfig,
-  guards: RecordS<boolean | FnMap<Ct, MaybePromise<boolean>>> | undefined,
+  guards: PredicateMap<Ct> | undefined,
   ...events: string[]
 ) => { predicate?: FnR<Ct, Promise<boolean>> | undefined; errors: string[] };
 

@@ -17,19 +17,17 @@ import type {
 import type { AnyMachine } from '../anyMachine';
 import type { ResolveUtilities } from '../types';
 import type {
+  Assign,
   AsyncActionHelper,
-  AsyncAssign,
   AsyncOptions,
   CommonEraseAction_F,
   CommonFilterAction_F,
   FnMapFilterArray,
   FnMapFilterObject,
-  SyncAssign,
 } from './actions';
 import type {
-  AsyncGuardUnion,
   DefinedValue,
-  SyncGuardUnion,
+  GuardUnion,
   ValueDefined,
   ValueIs,
 } from './guards.types';
@@ -40,16 +38,13 @@ export type * from './inferers';
 export type * from './types';
 
 export type {
-  AsyncActionHelper,
-  AsyncAssign,
-  AsyncGuardUnion,
+  GuardUnion as AsyncGuardUnion,
   AsyncOptions,
   DefinedValue,
   Fn,
   FnMapFilterArray,
   FnMapFilterObject,
-  SyncAssign,
-  SyncGuardUnion,
+  GuardUnion as SyncGuardUnion,
   UtilityPair,
   ValueDefined,
   ValueIs,
@@ -80,12 +75,12 @@ export type Addons<Ct extends Contract = Contract> = {
 
   /** Batches multiple guards into a single one. */
   guardBatch: {
-    sync: (...guards: SyncGuardUnion<Ct>[]) => FnR<Ct, boolean>;
-    async: (...guards: AsyncGuardUnion<Ct>[]) => FnR<Ct, Promise<boolean>>;
+    sync: (...guards: GuardUnion<Ct>[]) => FnR<Ct, boolean>;
+    async: (...guards: GuardUnion<Ct>[]) => FnR<Ct, Promise<boolean>>;
   };
 
   /** Assigns context keys. */
-  assign: { sync: SyncAssign<Ct>; async: AsyncAssign<Ct> };
+  assign: { sync: Assign<Ct>; async: Assign<Ct> };
 
   /** Batches multiple actions. */
   batch: {
