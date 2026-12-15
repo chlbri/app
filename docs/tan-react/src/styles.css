@@ -199,33 +199,60 @@
   );
 }
 
-/* Scroll-driven reveals for the tall roadmap pipeline SVG. Every stage and
- * connector sets --reveal-start / --reveal-end on the shared scene timeline,
- * so arrows draw in and library colors light up in sequence while scrolling. */
-@utility roadmap-pipeline-scene {
-  view-timeline: --roadmap-pipeline block;
+/* Sticky pipeline hero: --pipeline-progress runs 0 → 1 over the pinned scroll
+ * range. Each stage/connector receives its own segment start and scale so the
+ * current card lights up and its outgoing arrow draws with the scroll. */
+@utility pipeline-stage-base {
+  opacity: calc(
+    0.35 + 0.65 *
+      clamp(
+        0,
+        calc(
+          (var(--pipeline-progress, 0) - var(--segment-start, 0)) *
+            var(--segment-scale, 1)
+        ),
+        1
+      )
+  );
 }
 
-@utility roadmap-reveal {
-  @media (prefers-reduced-motion: no-preference) {
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      animation: roadmap-reveal-fade auto linear both;
-      animation-timeline: --roadmap-pipeline;
-      animation-range: var(--reveal-start, cover 0%) var(--reveal-end, cover 100%);
-    }
-  }
+@utility pipeline-reveal {
+  opacity: clamp(
+    0,
+    calc(
+      (var(--pipeline-progress, 0) - var(--segment-start, 0)) *
+        var(--segment-scale, 1)
+    ),
+    1
+  );
 }
 
-@utility roadmap-draw {
+@utility pipeline-connector {
   stroke-dasharray: 100;
-  stroke-dashoffset: 0;
+  stroke-dashoffset: calc(
+    100px *
+      (
+        1 -
+          clamp(
+            0,
+            calc(
+              (var(--pipeline-progress, 0) - var(--segment-start, 0)) *
+                var(--segment-scale, 1)
+            ),
+            1
+          )
+      )
+  );
+}
 
-  @media (prefers-reduced-motion: no-preference) {
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      animation: roadmap-draw auto linear both;
-      animation-timeline: --roadmap-pipeline;
-      animation-range: var(--reveal-start, cover 0%) var(--reveal-end, cover 100%);
-    }
+@media (prefers-reduced-motion: reduce) {
+  .pipeline-stage-base,
+  .pipeline-reveal {
+    opacity: 1;
+  }
+
+  .pipeline-connector {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -297,17 +324,6 @@
   }
   to {
     transform: translateY(var(--parallax-to, 0px));
-  }
-}
-@keyframes roadmap-reveal-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes roadmap-draw {
-  from {
-    stroke-dashoffset: 100;
   }
 }
 

@@ -28,7 +28,6 @@ interface StageVisual {
   y: number;
   color: string;
   highlight?: boolean;
-  reveal: [number, number];
 }
 
 interface ConnectorVisual {
@@ -38,29 +37,14 @@ interface ConnectorVisual {
   color: string;
   labelX: number;
   labelY: number;
-  reveal: [number, number];
 }
 
 const STAGES: readonly StageVisual[] = [
-  { index: '01', name: 'contract', x: 22, y: 56, color: C.green, reveal: [1.5, 5] },
-  { index: '02', name: 'generate', x: 248, y: 186, color: C.cyan, reveal: [5, 8.5] },
-  {
-    index: '03',
-    name: 'options',
-    x: 22,
-    y: 316,
-    color: C.yellow,
-    reveal: [8.5, 12],
-  },
-  {
-    index: '04',
-    name: 'machine',
-    x: 248,
-    y: 446,
-    color: C.purple,
-    reveal: [12, 15.5],
-  },
-  { index: '05', name: 'service', x: 22, y: 576, color: C.red, reveal: [15.5, 19] },
+  { index: '01', name: 'contract', x: 22, y: 56, color: C.green },
+  { index: '02', name: 'generate', x: 248, y: 186, color: C.cyan },
+  { index: '03', name: 'options', x: 22, y: 316, color: C.yellow },
+  { index: '04', name: 'machine', x: 248, y: 446, color: C.purple },
+  { index: '05', name: 'service', x: 22, y: 576, color: C.red },
   {
     index: '06',
     name: 'app',
@@ -68,7 +52,6 @@ const STAGES: readonly StageVisual[] = [
     y: 706,
     color: C.orangeLight,
     highlight: true,
-    reveal: [19, 23],
   },
 ];
 
@@ -80,7 +63,6 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.cyan,
     labelX: 330,
     labelY: 150,
-    reveal: [3, 6.5],
   },
   {
     id: 'types',
@@ -89,7 +71,6 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.yellow,
     labelX: 130,
     labelY: 280,
-    reveal: [6.5, 10],
   },
   {
     id: 'attach',
@@ -98,7 +79,6 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.purple,
     labelX: 330,
     labelY: 410,
-    reveal: [10, 13.5],
   },
   {
     id: 'interpret',
@@ -107,7 +87,6 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.red,
     labelX: 130,
     labelY: 540,
-    reveal: [13.5, 17],
   },
   {
     id: 'bind',
@@ -116,14 +95,21 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.orangeLight,
     labelX: 330,
     labelY: 670,
-    reveal: [17, 20.5],
   },
 ];
 
-const revealStyle = ([start, end]: [number, number]) =>
+const STAGE_COUNT = STAGES.length;
+
+const segmentStyle = (index: number) =>
   ({
-    '--reveal-start': `cover ${start}%`,
-    '--reveal-end': `cover ${end}%`,
+    '--segment-start': `${index / STAGE_COUNT}`,
+    '--segment-scale': `${STAGE_COUNT}`,
+  }) as CSSProperties;
+
+const tipStyle = (index: number) =>
+  ({
+    '--segment-start': `${(index + 0.7) / STAGE_COUNT}`,
+    '--segment-scale': `${STAGE_COUNT / 0.3}`,
   }) as CSSProperties;
 
 export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
@@ -148,88 +134,81 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
 
       <rect width='460' height='820' rx='22' fill={`url(#${glowId})`} />
 
-      {CONNECTORS.map(connector => {
-        const [start, end] = connector.reveal;
-        const tipReveal = [Math.max(start, end - 2.5), end] as [number, number];
+      {CONNECTORS.map((connector, index) => (
+        <g key={connector.id} style={segmentStyle(index)}>
+          <path
+            d={connector.d}
+            pathLength={100}
+            fill='none'
+            stroke={connector.color}
+            strokeWidth='1.8'
+            strokeLinecap='round'
+            className='pipeline-connector'
+          />
+          <path
+            d={connector.arrow}
+            fill={connector.color}
+            className='pipeline-reveal'
+            style={tipStyle(index)}
+          />
+          <text
+            x={connector.labelX}
+            y={connector.labelY}
+            textAnchor='middle'
+            fill={connector.color}
+            fillOpacity='0.9'
+            className='pipeline-reveal font-mono text-[11px] font-semibold'
+            style={tipStyle(index)}
+          >
+            {connector.id}
+          </text>
+        </g>
+      ))}
 
-        return (
-          <g key={connector.id} style={revealStyle(connector.reveal)}>
-            <path
-              d={connector.d}
-              pathLength={100}
-              fill='none'
-              stroke={connector.color}
-              strokeWidth='1.8'
-              strokeLinecap='round'
-              className='roadmap-draw'
+      {STAGES.map((stage, index) => (
+        <g key={stage.name} style={segmentStyle(index)}>
+          {/* Neutral base is dimmed until this stage becomes current. */}
+          <g className='pipeline-stage-base'>
+            <rect
+              x={stage.x}
+              y={stage.y}
+              width='190'
+              height='64'
+              rx='16'
+              fill={C.panel}
+              stroke={C.line}
+              strokeWidth='1.5'
             />
-            <path
-              d={connector.arrow}
-              fill={connector.color}
-              className='roadmap-reveal'
-              style={revealStyle(tipReveal)}
+            <rect
+              x={stage.x}
+              y={stage.y + 14}
+              width='3'
+              height='36'
+              rx='1.5'
+              fill={C.line}
             />
+            <circle cx={stage.x + 30} cy={stage.y + 32} r='5' fill={C.line} />
             <text
-              x={connector.labelX}
-              y={connector.labelY}
-              textAnchor='middle'
-              fill={connector.color}
-              fillOpacity='0.9'
-              className='roadmap-reveal font-mono text-[11px] font-semibold'
-              style={revealStyle(tipReveal)}
+              x={stage.x + 48}
+              y={stage.y + 37}
+              fill={C.dim}
+              className='font-mono text-[16px] font-semibold'
             >
-              {connector.id}
+              {stage.name}
+            </text>
+            <text
+              x={stage.x + 176}
+              y={stage.y + 22}
+              textAnchor='end'
+              fill={C.comment}
+              className='font-mono text-[10px] font-semibold'
+            >
+              {stage.index}
             </text>
           </g>
-        );
-      })}
-
-      {STAGES.map(stage => (
-        <g key={stage.name}>
-          {/* Neutral base keeps the stage readable before its color reveals. */}
-          <rect
-            x={stage.x}
-            y={stage.y}
-            width='190'
-            height='64'
-            rx='16'
-            fill={C.panel}
-            stroke={C.line}
-            strokeWidth='1.5'
-          />
-          <rect
-            x={stage.x}
-            y={stage.y + 14}
-            width='3'
-            height='36'
-            rx='1.5'
-            fill={C.line}
-          />
-          <circle cx={stage.x + 30} cy={stage.y + 32} r='5' fill={C.line} />
-          <text
-            x={stage.x + 48}
-            y={stage.y + 37}
-            fill={C.dim}
-            className='font-mono text-[16px] font-semibold'
-          >
-            {stage.name}
-          </text>
-          <text
-            x={stage.x + 176}
-            y={stage.y + 22}
-            textAnchor='end'
-            fill={C.comment}
-            className='font-mono text-[10px] font-semibold'
-          >
-            {stage.index}
-          </text>
 
           {/* Colored layer revealed as the pipeline scrolls. */}
-          <g
-            className='roadmap-reveal'
-            style={revealStyle(stage.reveal)}
-            pointerEvents='none'
-          >
+          <g className='pipeline-reveal' pointerEvents='none'>
             {stage.highlight && (
               <rect
                 x={stage.x - 5}
