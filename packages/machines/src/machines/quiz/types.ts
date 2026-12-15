@@ -45,7 +45,9 @@ export const currentSession = type(({ intersection, optional, use }) =>
 );
 
 /**
- * Public context: only the current question is exposed, one at a time.
+ * Public context: only the current question is exposed, one at a time. The
+ * `index` is the current question position (cursor) and lives here so the UI
+ * can follow progress.
  */
 export const context = type(({ optional, use }) => ({
   currentSession: optional(use(currentSession)),
@@ -55,14 +57,13 @@ export const context = type(({ optional, use }) => ({
 }));
 
 /**
- * Private context: the full session, every recorded answer and the cursor.
+ * Private context: the full session and every recorded answer.
  */
 export const pContext = type(({ array, use, optional }) => ({
   bank: array(use(question)),
   size: 'number',
   session: array(use(quizSession)),
   answers: array(use(answer)),
-  index: 'number',
   score: 'number',
   delay: optional('number'),
 }));
@@ -77,12 +78,13 @@ export type SessionQuestion = inferT<typeof quizSession>;
 /**
  * Public machine context.
  *
- * Only the current question is exposed, one at a time; the full session and
- * every recorded answer live in the private context ({@linkcode QuizPContext}).
+ * Only the current question is exposed, one at a time, together with the
+ * cursor (`index`), `total` and `score`; the full session and every recorded
+ * answer live in the private context ({@linkcode QuizPContext}).
  */
 export type QuizContext = inferT<typeof context>;
 
-/** Private machine context: full session, answers and cursor. */
+/** Private machine context: full session and answers. */
 export type QuizPContext = inferT<typeof pContext>;
 
 /**

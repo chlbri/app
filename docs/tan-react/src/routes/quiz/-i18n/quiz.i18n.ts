@@ -1,4 +1,4 @@
-import { create } from '@bemedev/i18n';
+import { create, } from '@bemedev/i18n';
 
 /**
  * Copy of the quiz page — English, French and Spanish.

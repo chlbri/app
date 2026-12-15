@@ -842,6 +842,9 @@ importers:
       '@bemedev/i18n':
         specifier: 'catalog:'
         version: 1.1.0
+      '@bemedev/machines':
+        specifier: workspace:^
+        version: link:../../packages/machines
       '@bemedev/typings':
         specifier: 'catalog:'
         version: 1.5.0

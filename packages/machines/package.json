@@ -49,9 +49,9 @@
     "./types": {
       "types": "./lib/types.d.ts"
     },
-    "./*": {
-      "import": "./lib/machines/*.js",
-      "types": "./lib/machines/*.d.ts"
+    "./quiz": {
+      "import": "./lib/machines/quiz/index.js",
+      "types": "./lib/machines/quiz/index.d.ts"
     }
   },
   "publishConfig": {

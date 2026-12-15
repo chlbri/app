@@ -164,22 +164,33 @@ export function mergeCurrent(
  *
  * Only the current question is exposed, merged with its recorded answer.
  */
-export function buildView({ pContext }: { pContext: QuizPContext }): QuizContext {
-  const question = pContext.session[pContext.index];
-  const answer = pContext.answers[pContext.index];
+export function buildView({
+  pContext,
+  context,
+}: {
+  pContext: QuizPContext;
+  context: QuizContext;
+}): QuizContext {
+  const { index } = context;
+  const question = pContext.session[index];
+  const answer = pContext.answers[index];
 
   return {
     currentSession: question && answer ? mergeCurrent(question, answer) : undefined,
-    index: pContext.index,
+    index,
     total: pContext.session.length,
     score: pContext.score,
   };
 }
 
-/** Reveals the current answer. A timeout never scores. */
-export function revealStore(pContext: QuizPContext, scorable: boolean) {
-  const question = pContext.session[pContext.index];
-  const answer = pContext.answers[pContext.index];
+/** Reveals the answer at `index`. A timeout never scores. */
+export function revealStore(
+  pContext: QuizPContext,
+  index: number,
+  scorable: boolean,
+) {
+  const question = pContext.session[index];
+  const answer = pContext.answers[index];
 
   if (!question || !answer) return;
 
@@ -187,11 +198,7 @@ export function revealStore(pContext: QuizPContext, scorable: boolean) {
     pContext.score += 1;
   }
 
-  pContext.answers[pContext.index] = {
-    ...answer,
-    revealed: true,
-    correct: question.correct,
-  };
+  pContext.answers[index] = { ...answer, revealed: true, correct: question.correct };
 }
 
 /** Rebuilds the private store from the original bank and size. */
@@ -200,6 +207,5 @@ export function resetStore({ pContext }: { pContext: QuizPContext }) {
 
   pContext.session = session;
   pContext.answers = session.map(emptyAnswer);
-  pContext.index = 0;
   pContext.score = 0;
 }

@@ -10,7 +10,7 @@ const config = defineConfig({
   server: { port: 3012 },
   resolve: { tsconfigPaths: true, dedupe: ['react', 'react-dom'] },
   fmt: { ignorePatterns: ['**/*.gen.ts'] },
-  ssr: { noExternal: ['@bemedev/app', '@bemedev/app-reactjs'] },
+  ssr: { noExternal: ['@bemedev/app', '@bemedev/app-reactjs', '@bemedev/machines'] },
 
   plugins: lazyPlugins(() => {
     const isTest = process.env.NODE_ENV === 'test';

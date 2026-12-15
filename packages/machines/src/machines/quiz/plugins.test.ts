@@ -1,10 +1,10 @@
 import { Fn } from '@bemedev/app/bemedev';
 
-import { machine } from './quiz.fsm';
+import { QuizMachine } from './quiz.fsm';
 
 describe('TESTS => coverage', () => {
   describe('#1 => Plugins', () => {
-    const { rebatch, reveal } = machine.plugins;
+    const { rebatch, reveal } = QuizMachine.plugins;
     const TESTS = [rebatch, reveal] as const;
     const ORIGINALS_toString = TESTS.map(fn => fn.toString);
     TESTS.forEach(fn => (fn.toString = vi.fn(() => fn.name)));

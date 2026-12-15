@@ -7,12 +7,14 @@ import { buildView, resetStore, revealStore } from './session';
  * Quiz state machine built on the quiz {@linkcode contract}, wiring the
  * actions, guards and delays used to move through the session.
  */
-export const machine = createMachine(contract)
+export const QuizMachine = createMachine(contract)
   .provide(({ assign, action }) => ({
     actions: { view: assign(buildView) },
     plugins: {
       reveal: (reveal: boolean) => {
-        return action(({ pContext }) => revealStore(pContext, reveal));
+        return action(({ pContext, context }) =>
+          revealStore(pContext, context.index, reveal),
+        );
       },
     },
   }))
@@ -32,7 +34,7 @@ export const machine = createMachine(contract)
   )
   .provideOptions(
     (
-      { action },
+      { action, assign },
       {
         _legacy: {
           plugins: { rebatch, reveal },
@@ -43,10 +45,10 @@ export const machine = createMachine(contract)
         actions: {
           select: rebatch(
             action({
-              SELECT: ({ pContext, payload }) => {
-                const answer = pContext.answers[pContext.index];
+              SELECT: ({ pContext, context, payload }) => {
+                const answer = pContext.answers[context.index];
                 if (!answer || answer.revealed) return;
-                pContext.answers[pContext.index] = { ...answer, choice: payload };
+                pContext.answers[context.index] = { ...answer, choice: payload };
               },
             }),
           ),
@@ -61,55 +63,53 @@ export const machine = createMachine(contract)
           }),
 
           next: rebatch(
-            action(({ pContext }) => {
-              pContext.index = Math.min(
-                pContext.index + 1,
-                Math.max(pContext.session.length - 1, 0),
-              );
-            }),
+            assign('index', ({ context, pContext }) =>
+              Math.min(context.index + 1, Math.max(pContext.session.length - 1, 0)),
+            ),
           ),
 
           previous: rebatch(
-            action(({ pContext }) => {
-              pContext.index = Math.max(pContext.index - 1, 0);
-            }),
+            assign('index', ({ context }) => Math.max(context.index - 1, 0)),
           ),
 
-          reset: rebatch(action(resetStore)),
+          reset: rebatch(
+            action(resetStore),
+            assign('index', () => 0),
+          ),
         },
 
         guards: {
-          canSelect: ({ pContext }) => {
-            const current = pContext.answers[pContext.index];
+          canSelect: ({ pContext, context }) => {
+            const current = pContext.answers[context.index];
             return !!current && !current.revealed;
           },
 
-          canReveal: ({ pContext }) => {
-            const current = pContext.answers[pContext.index];
+          canReveal: ({ pContext, context }) => {
+            const current = pContext.answers[context.index];
             return !!current && !current.revealed && current.choice >= 0;
           },
 
-          canNext: ({ pContext }) => {
-            const current = pContext.answers[pContext.index];
+          canNext: ({ pContext, context }) => {
+            const current = pContext.answers[context.index];
 
             return (
               !!current &&
               current.revealed &&
-              pContext.index < pContext.session.length - 1
+              context.index < pContext.session.length - 1
             );
           },
 
-          lastRevealed: ({ pContext }) => {
-            const current = pContext.answers[pContext.index];
+          lastRevealed: ({ pContext, context }) => {
+            const current = pContext.answers[context.index];
 
             return (
               !!current &&
               current.revealed &&
-              pContext.index >= pContext.session.length - 1
+              context.index >= pContext.session.length - 1
             );
           },
 
-          canPrevious: ({ pContext }) => pContext.index > 0,
+          canPrevious: ({ context }) => context.index > 0,
           hasDelay: ({ pContext }) => !!pContext.delay,
         },
 

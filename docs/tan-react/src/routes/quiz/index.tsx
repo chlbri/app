@@ -1,7 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { SESSION_SIZE } from './-questions';
-import { Quiz } from './-Quiz';
+import { Quiz, SESSION_SIZE } from './-main';
 
 /** Search params for the `/quiz` route. */
 type QuizSearch = {
