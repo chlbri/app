@@ -8,7 +8,7 @@
     "store",
     "typescript"
   ],
-  "homepage": "https://github.com/chlbri/app/blob/main/packages/machines/README.md",
+  "homepage": "https://bemedev-app-docs.vercel.app",
   "license": "MIT",
   "author": {
     "name": "chlbri",
@@ -38,7 +38,7 @@
   },
   "files": [
     "lib",
-    "src/machines"
+    "package.json"
   ],
   "type": "module",
   "sideEffects": false,
@@ -49,9 +49,6 @@
     ".": {
       "import": "./lib/index.js",
       "types": "./lib/index.d.ts"
-    },
-    "./types": {
-      "types": "./lib/types.d.ts"
     },
     "./quiz": {
       "import": "./lib/machines/quiz/index.js",
@@ -75,7 +72,9 @@
     "test:watch": "vp test"
   },
   "dependencies": {
-    "cmd-ts": "catalog:"
+    "@bemedev/codebase": "catalog:",
+    "cmd-ts": "catalog:",
+    "valibot": "catalog:"
   },
   "peerDependencies": {
     "@bemedev/app": "workspace:^",
@@ -84,7 +83,6 @@
   "devDependencies": {
     "@bemedev/app": "workspace:^",
     "@bemedev/app-options": "workspace:^",
-    "@bemedev/codebase": "catalog:",
     "@bemedev/dev-utils": "catalog:",
     "@size-limit/file": "catalog:",
     "@types/node": "catalog:",

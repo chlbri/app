@@ -1,0 +1,79 @@
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { JSON_PATH } from '../constants';
+import { add } from './add';
+import { remove } from './remove';
+
+describe('machines remove', () => {
+  let cwd: string;
+
+  const configPath = () => join(cwd, JSON_PATH);
+
+  const readConfig = () =>
+    JSON.parse(readFileSync(configPath(), 'utf8')) as { files: string[] };
+
+  const writeConfig = (files: string[] = []) => {
+    writeFileSync(
+      configPath(),
+      JSON.stringify({ version: '1.0.0', path: 'machines', files }),
+    );
+  };
+
+  beforeEach(() => {
+    cwd = mkdtempSync(join(tmpdir(), 'machines-remove-'));
+    mkdirSync(join(cwd, 'src'), { recursive: true });
+    vi.spyOn(process, 'cwd').mockReturnValue(cwd);
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    rmSync(cwd, { recursive: true, force: true });
+  });
+
+  it('returns undefined and warns without files', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(remove()).toBeUndefined();
+    expect(warn).toHaveBeenCalledWith('No files specified for removal.');
+  });
+
+  it('returns false when the configuration file is missing', () => {
+    expect(remove({ machines: 'quiz' })).toBe(false);
+  });
+
+  it('removes an added machine folder and its tracked files', () => {
+    writeConfig();
+    add({ machines: 'quiz' });
+
+    expect(remove({ machines: 'quiz' })).toBe(true);
+    expect(existsSync(join(cwd, 'src/machines/quiz/index.ts'))).toBe(false);
+    expect(existsSync(join(cwd, 'src/machines/quiz/quiz.fsm.ts'))).toBe(false);
+    expect(readConfig().files).toEqual([]);
+  });
+
+  it('removes a single unimported file tracked by the configuration', () => {
+    writeConfig();
+    add({ machines: 'quiz' });
+
+    expect(remove({ machines: 'quiz/index' })).toBe(true);
+    expect(existsSync(join(cwd, 'src/machines/quiz/index.ts'))).toBe(false);
+    expect(readConfig().files).not.toContain('quiz/index');
+  });
+
+  it('returns undefined when nothing can be removed', () => {
+    writeConfig();
+
+    expect(remove({ machines: 'quiz' })).toBeUndefined();
+  });
+});

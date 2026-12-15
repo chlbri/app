@@ -1,53 +1,52 @@
 {
-  "STATS": { "files": 7, "imports": 9, "exports": 58 },
+  "STATS": {
+    "files": 6,
+    "imports": 9,
+    "exports": 53
+  },
   "CODEBASE_ANALYSIS": {
-    "index": {
+    "app.gen": {
       "imports": [],
-      "relativePath": "index.ts",
-      "text": "export * from './scripts/functions';\n",
-      "exports": [
-        {
-          "name": "*",
-          "kind": "namespace",
-          "text": "export * from './scripts/functions';",
-          "moduleSpecifier": "./scripts/functions"
-        }
-      ]
-    },
-    "machines/app.gen": {
-      "imports": [],
-      "relativePath": "machines/app.gen.ts",
+      "relativePath": "app.gen.ts",
       "text": "declare module '@bemedev/app-contract' {\n  interface Register {\n    quiz: {\n      paths: {\n        map: {\n          targets:\n            | '/idle'\n            | '/relay'\n            | '/quiz'\n            | '/waiting'\n            | '/revealed'\n            | '/sorry'\n            | '/done';\n          initial: 'idle';\n          states: {\n            done: {\n              targets:\n                | '/'\n                | '/idle'\n                | '/relay'\n                | '/quiz'\n                | '/waiting'\n                | '/revealed'\n                | '/sorry';\n            };\n            idle: {\n              targets:\n                | '/'\n                | '/relay'\n                | '/quiz'\n                | '/waiting'\n                | '/revealed'\n                | '/sorry'\n                | '/done';\n            };\n            quiz: {\n              targets:\n                | '/'\n                | '/idle'\n                | '/relay'\n                | '/waiting'\n                | '/revealed'\n                | '/sorry'\n                | '/done';\n            };\n            relay: {\n              targets:\n                | '/'\n                | '/idle'\n                | '/quiz'\n                | '/waiting'\n                | '/revealed'\n                | '/sorry'\n                | '/done';\n            };\n            revealed: {\n              targets:\n                | '/'\n                | '/idle'\n                | '/relay'\n                | '/quiz'\n                | '/waiting'\n                | '/sorry'\n                | '/done';\n            };\n            sorry: {\n              targets:\n                | '/'\n                | '/idle'\n                | '/relay'\n                | '/quiz'\n                | '/waiting'\n                | '/revealed'\n                | '/done';\n            };\n            waiting: {\n              targets:\n                | '/'\n                | '/idle'\n                | '/relay'\n                | '/quiz'\n                | '/revealed'\n                | '/sorry'\n                | '/done';\n            };\n          };\n        };\n        all:\n          | '/'\n          | '/idle'\n          | '/relay'\n          | '/quiz'\n          | '/waiting'\n          | '/revealed'\n          | '/sorry'\n          | '/done';\n      };\n      events: 'SET_DELAY' | 'SELECT' | 'REVEAL' | 'NEXT' | 'PREVIOUS' | 'RESET';\n      options: {\n        children: never;\n        emitters: never;\n        tags: 'sorry' | 'done';\n        actions:\n          | 'setDelay'\n          | 'select'\n          | 'reveal'\n          | 'next'\n          | 'previous'\n          | 'reset'\n          | 'timeout';\n        delays: 'TIMEOUT';\n        guards:\n          | 'hasDelay'\n          | 'canSelect'\n          | 'canReveal'\n          | 'lastRevealed'\n          | 'canNext'\n          | 'canPrevious';\n      };\n      pContext: any;\n    };\n  }\n}\n\nexport {};\n",
       "exports": []
     },
-    "machines/quiz/contract.fsm": {
+    "quiz/contract.fsm": {
       "imports": [
         {
           "moduleSpecifier": "@bemedev/app",
           "kind": "named",
-          "namedImports": ["createContract", "type"],
+          "namedImports": [
+            "createContract",
+            "type"
+          ],
           "isTypeOnly": false
         },
         {
           "moduleSpecifier": "@bemedev/app/contract",
           "kind": "named",
-          "namedImports": ["Action2"],
+          "namedImports": [
+            "Action2"
+          ],
           "isTypeOnly": true
         },
         {
           "moduleSpecifier": "./types",
           "kind": "named",
-          "namedImports": ["context", "pContext"],
+          "namedImports": [
+            "context",
+            "pContext"
+          ],
           "isTypeOnly": false
         }
       ],
-      "relativePath": "machines/quiz/contract.fsm.ts",
+      "relativePath": "quiz/contract.fsm.ts",
       "text": "import { createContract, type } from '@bemedev/app';\nimport type { Action2 } from '@bemedev/app/contract';\nimport { context, pContext } from './types';\n\nimport { createContract, type } from '@bemedev/app';\nimport type { Action2 } from '@bemedev/app/contract';\n\nimport { context, pContext } from './types';\n\n/**\n * Quiz session contract: a synchronous state machine guiding through delay,\n * waiting, answering, reveal and completion states.\n */\n/**\n * contract variable - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport const contract = createContract(\n  'quiz',\n  {\n    initial: 'idle',\n    states: {\n      idle: { on: { SET_DELAY: { target: '/relay', actions: 'setDelay' } } },\n      relay: {\n        always: [{ guards: 'hasDelay', target: '/waiting' }, { target: '/quiz' }],\n      },\n      quiz: {\n        on: {\n          SELECT: { guards: 'canSelect', actions: 'select' },\n          REVEAL: { guards: 'canReveal', actions: 'reveal', target: '/revealed' },\n          NEXT: [\n            { guards: 'lastRevealed', target: '/done' },\n            { guards: 'canNext', actions: 'next', target: '/relay' },\n          ],\n          PREVIOUS: { guards: 'canPrevious', actions: 'previous', target: '/relay' },\n          RESET: { actions: 'reset', target: '/relay' },\n        },\n      },\n      waiting: {\n        after: { TIMEOUT: { target: '/sorry' } },\n        on: {\n          SELECT: { guards: 'canSelect', actions: 'select' },\n          REVEAL: { guards: 'canReveal', actions: 'reveal', target: '/revealed' },\n          NEXT: [\n            { guards: 'lastRevealed', target: '/done' },\n            { guards: 'canNext', actions: 'next', target: '/relay' },\n          ],\n          PREVIOUS: { guards: 'canPrevious', actions: 'previous', target: '/relay' },\n          RESET: { actions: 'reset', target: '/relay' },\n        },\n      },\n      revealed: {\n        on: {\n          NEXT: [\n            { guards: 'lastRevealed', target: '/done' },\n            { guards: 'canNext', actions: 'next', target: '/relay' },\n          ],\n          PREVIOUS: { guards: 'canPrevious', actions: 'previous', target: '/relay' },\n          RESET: { actions: 'reset', target: '/relay' },\n        },\n      },\n      sorry: {\n        tags: ['sorry'],\n        entry: 'timeout',\n        on: {\n          NEXT: [\n            { guards: 'lastRevealed', target: '/done' },\n            { guards: 'canNext', actions: 'next', target: '/relay' },\n          ],\n          PREVIOUS: { guards: 'canPrevious', actions: 'previous', target: '/relay' },\n          RESET: { actions: 'reset', target: '/relay' },\n        },\n      },\n      done: {\n        tags: ['done'],\n        on: { RESET: { actions: 'reset', target: '/relay' } },\n      },\n    },\n  },\n  {\n    context,\n    pContext,\n    eventsMap: type(({ union }) => ({\n      SELECT: 'number',\n      REVEAL: 'never',\n      NEXT: 'never',\n      PREVIOUS: 'never',\n      RESET: 'never',\n      SET_DELAY: union('number', 'undefined'),\n    })),\n    sync: true,\n  },\n);\n\n/**\n * Action type derived from -- type {@linkcode Action2} for the quiz\n * {@linkcode contract}.\n */\n/**\n * Action type - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport type Action = Action2<typeof contract>;\n\n    ",
       "exports": []
     },
-    "machines/quiz/index": {
+    "quiz/index": {
       "imports": [],
-      "relativePath": "machines/quiz/index.ts",
+      "relativePath": "quiz/index.ts",
       "text": "export { QuizMachine } from './quiz.fsm';\nexport * from './session';\nexport * from './types';\n",
       "exports": [
         {
@@ -70,32 +69,41 @@
         }
       ]
     },
-    "machines/quiz/quiz.fsm": {
+    "quiz/quiz.fsm": {
       "imports": [
         {
           "moduleSpecifier": "@bemedev/app",
           "kind": "named",
-          "namedImports": ["createMachine"],
+          "namedImports": [
+            "createMachine"
+          ],
           "isTypeOnly": false
         },
         {
           "moduleSpecifier": "./contract.fsm",
           "kind": "named",
-          "namedImports": ["Action", "contract"],
+          "namedImports": [
+            "Action",
+            "contract"
+          ],
           "isTypeOnly": false
         },
         {
           "moduleSpecifier": "./session",
           "kind": "named",
-          "namedImports": ["buildView", "resetStore", "revealStore"],
+          "namedImports": [
+            "buildView",
+            "resetStore",
+            "revealStore"
+          ],
           "isTypeOnly": false
         }
       ],
-      "relativePath": "machines/quiz/quiz.fsm.ts",
+      "relativePath": "quiz/quiz.fsm.ts",
       "text": "import { createMachine } from '@bemedev/app';\nimport { Action, contract } from './contract.fsm';\nimport { buildView, resetStore, revealStore } from './session';\n\nimport { createMachine } from '@bemedev/app';\n\nimport { type Action, contract } from './contract.fsm';\nimport { buildView, resetStore, revealStore } from './session';\n\n/**\n * Quiz state machine built on the quiz {@linkcode contract}, wiring the\n * actions, guards and delays used to move through the session.\n */\n/**\n * QuizMachine variable - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport const QuizMachine = createMachine(contract)\n  .provide(({ assign, action }) => ({\n    actions: { view: assign(buildView) },\n    plugins: {\n      reveal: (reveal: boolean) => {\n        return action(({ pContext, context }) =>\n          revealStore(pContext, context.index, reveal),\n        );\n      },\n    },\n  }))\n  .provide(\n    (\n      { batch },\n      {\n        _legacy: {\n          actions: { view },\n        },\n      },\n    ) => {\n      return {\n        plugins: { rebatch: (...actions: Action[]) => batch(...actions, view) },\n      };\n    },\n  )\n  .provideOptions(\n    (\n      { action, assign },\n      {\n        _legacy: {\n          plugins: { rebatch, reveal },\n        },\n      },\n    ) => {\n      return {\n        actions: {\n          select: rebatch(\n            action({\n              SELECT: ({ pContext, context, payload }) => {\n                const answer = pContext.answers[context.index];\n                if (!answer || answer.revealed) return;\n                pContext.answers[context.index] = { ...answer, choice: payload };\n              },\n            }),\n          ),\n\n          reveal: rebatch(reveal(true)),\n          timeout: rebatch(reveal(false)),\n\n          setDelay: action({\n            SET_DELAY: ({ payload, pContext }) => {\n              pContext.delay = payload;\n            },\n          }),\n\n          next: rebatch(\n            assign('index', ({ context, pContext }) =>\n              Math.min(context.index + 1, Math.max(pContext.session.length - 1, 0)),\n            ),\n          ),\n\n          previous: rebatch(\n            assign('index', ({ context }) => Math.max(context.index - 1, 0)),\n          ),\n\n          reset: rebatch(\n            action(resetStore),\n            assign('index', () => 0),\n          ),\n        },\n\n        guards: {\n          canSelect: ({ pContext, context }) => {\n            const current = pContext.answers[context.index];\n            return !!current && !current.revealed;\n          },\n\n          canReveal: ({ pContext, context }) => {\n            const current = pContext.answers[context.index];\n            return !!current && !current.revealed && current.choice >= 0;\n          },\n\n          canNext: ({ pContext, context }) => {\n            const current = pContext.answers[context.index];\n\n            return (\n              !!current &&\n              current.revealed &&\n              context.index < pContext.session.length - 1\n            );\n          },\n\n          lastRevealed: ({ pContext, context }) => {\n            const current = pContext.answers[context.index];\n\n            return (\n              !!current &&\n              current.revealed &&\n              context.index >= pContext.session.length - 1\n            );\n          },\n\n          canPrevious: ({ context }) => context.index > 0,\n          hasDelay: ({ pContext }) => !!pContext.delay,\n        },\n\n        delays: { TIMEOUT: ({ pContext }) => pContext.delay ?? -1 },\n      };\n    },\n  );\n\n    ",
       "exports": []
     },
-    "machines/quiz/session": {
+    "quiz/session": {
       "imports": [
         {
           "moduleSpecifier": "./types",
@@ -112,26 +120,30 @@
           "isTypeOnly": true
         }
       ],
-      "relativePath": "machines/quiz/session.ts",
+      "relativePath": "quiz/session.ts",
       "text": "import type { Answer, CurrentSession, Question, QuizContext, QuizPContext, ScoreMessage, SessionQuestion } from './types';\n\n/** Fisher-Yates shuffle on a copy of the input. */\n/**\n * shuffle function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function shuffle<T>(items: T[]): T[] {\n  const copy = [...items];\n\n  for (let index = copy.length - 1; index > 0; index -= 1) {\n    const swap = Math.floor(Math.random() * (index + 1));\n    const current = copy[index];\n    copy[index] = copy[swap];\n    copy[swap] = current;\n  }\n\n  return copy;\n}\n\n/**\n * Clamps a requested session size to the number of available questions.\n *\n * @param size - Requested number of questions, possibly `undefined`.\n * @param available - Number of questions in the bank.\n *\n * @returns An integer between `0` and `available`.\n */\n/**\n * normalizeSize function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function normalizeSize(size: number | undefined, available: number): number {\n  const max = Math.max(0, available);\n\n  if (size === undefined || !Number.isFinite(size)) return max;\n\n  return Math.min(Math.max(Math.floor(size), 0), max);\n}\n\n/**\n * A fresh, unanswered slot for one question.\n *\n * `choice` uses `-1` as the \"nothing selected\" sentinel because the machine\n * schema types it as a number.\n */\n/**\n * emptyAnswer function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function emptyAnswer(): Answer {\n  return { choice: -1, revealed: false };\n}\n\n/**\n * Draws a unique sample of questions from the bank.\n *\n * The draw is without replacement and deduplicates by both `id` and `prompt`,\n * so a session can never contain the same question twice even if the bank is\n * edited carelessly and gains a duplicate entry.\n */\n/**\n * drawQuestions function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function drawQuestions(bank: Question[], limit: number): Question[] {\n  if (limit <= 0) return [];\n\n  const seenIds = new Set<string>();\n  const seenPrompts = new Set<string>();\n  const picked: Question[] = [];\n\n  for (const question of shuffle(bank)) {\n    if (question.id !== undefined && seenIds.has(question.id)) continue;\n    if (seenPrompts.has(question.prompt)) continue;\n\n    if (question.id !== undefined) seenIds.add(question.id);\n    seenPrompts.add(question.prompt);\n    picked.push(question);\n\n    if (picked.length >= limit) break;\n  }\n\n  return picked;\n}\n\n/**\n * Builds one quiz session: a random sample of questions, each with its options\n * shuffled. The answer rank therefore changes on every session, independently\n * of the order in the bank.\n *\n * Distractors expressed as `{ token }` contribute their token to the options.\n *\n * @param bank - The question bank to draw from.\n * @param size - Number of questions to draw. Defaults to the bank size.\n *\n * @returns The session questions with shuffled options and a valid `correct`\n * index.\n */\n/**\n * createSession function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function createSession(bank: Question[], size?: number): SessionQuestion[] {\n  const limit = normalizeSize(size, bank.length);\n\n  return drawQuestions(bank, limit).map(question => {\n    const options = shuffle([\n      question.answer,\n      ...question.distractors.map(distractor =>\n        typeof distractor === 'string' ? distractor : distractor.token,\n      ),\n    ]);\n\n    return { ...question, options, correct: options.indexOf(question.answer) };\n  });\n}\n\n/**\n * Resolves the message matching a score.\n *\n * @param messages - Score thresholds. The highest matching `min` wins.\n * @param score - Number of correct answers.\n *\n * @returns The matching message, or `undefined` when no threshold matches.\n */\n/**\n * resolveScoreMessage function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function resolveScoreMessage(\n  messages: readonly ScoreMessage[],\n  score: number,\n): string | undefined {\n  let best = -1;\n  let message: string | undefined;\n\n  for (const candidate of messages) {\n    if (score >= candidate.min && candidate.min >= best) {\n      best = candidate.min;\n      message = candidate.message;\n    }\n  }\n\n  return message;\n}\n\n/** Explanation attached to the selected wrong distractor, when available. */\nfunction whyWrong(question: SessionQuestion, choice: number) {\n  if (choice < 0) return undefined;\n\n  const picked = question.options[choice];\n  if (picked === undefined || picked === question.answer) return undefined;\n\n  for (const distractor of question.distractors) {\n    if (typeof distractor !== 'string' && distractor.token === picked) {\n      return distractor.why;\n    }\n  }\n\n  return undefined;\n}\n\n/** Merges the current question, its answer and the explanations. */\n/**\n * mergeCurrent function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function mergeCurrent(\n  question: SessionQuestion,\n  answer: Answer,\n): CurrentSession {\n  return {\n    ...question,\n    ...answer,\n    correct: question.correct,\n    whyAnswer: question.why ?? '',\n    whyWrong: whyWrong(question, answer.choice),\n  };\n}\n\n/**\n * Projects the private context onto the public one.\n *\n * Only the current question is exposed, merged with its recorded answer.\n */\n/**\n * buildView function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function buildView({\n  pContext,\n  context,\n}: {\n  pContext: QuizPContext;\n  context: QuizContext;\n}): QuizContext {\n  const { index } = context;\n  const question = pContext.session[index];\n  const answer = pContext.answers[index];\n\n  return {\n    currentSession: question && answer ? mergeCurrent(question, answer) : undefined,\n    index,\n    total: pContext.session.length,\n    score: pContext.score,\n  };\n}\n\n/** Reveals the answer at `index`. A timeout never scores. */\n/**\n * revealStore function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function revealStore(\n  pContext: QuizPContext,\n  index: number,\n  scorable: boolean,\n) {\n  const question = pContext.session[index];\n  const answer = pContext.answers[index];\n\n  if (!question || !answer) return;\n\n  if (scorable && !answer.revealed && answer.choice === question.correct) {\n    pContext.score += 1;\n  }\n\n  pContext.answers[index] = { ...answer, revealed: true, correct: question.correct };\n}\n\n/** Rebuilds the private store from the original bank and size. */\n/**\n * resetStore function - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport function resetStore({ pContext }: { pContext: QuizPContext }) {\n  const session = createSession(pContext.bank, pContext.size);\n\n  pContext.session = session;\n  pContext.answers = session.map(emptyAnswer);\n  pContext.score = 0;\n}\n\n    ",
       "exports": []
     },
-    "machines/quiz/types": {
+    "quiz/types": {
       "imports": [
         {
           "moduleSpecifier": "@bemedev/app/types",
           "kind": "named",
-          "namedImports": ["inferT"],
+          "namedImports": [
+            "inferT"
+          ],
           "isTypeOnly": true
         },
         {
           "moduleSpecifier": "@bemedev/app/typings",
           "kind": "named",
-          "namedImports": ["type"],
+          "namedImports": [
+            "type"
+          ],
           "isTypeOnly": false
         }
       ],
-      "relativePath": "machines/quiz/types.ts",
+      "relativePath": "quiz/types.ts",
       "text": "import type { inferT } from '@bemedev/app/types';\nimport { type } from '@bemedev/app/typings';\n\n/**\n * Recorded answer for a single question: the selected choice, the correct\n * choice once known, and whether it has been revealed.\n */\n/**\n * answer variable - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport const answer = type(({ optional }) => ({\n  choice: 'number',\n  correct: optional('number'),\n  revealed: 'boolean',\n}));\n\n/**\n * Quiz question with its prompt, correct answer, optional explanation and\n * distractors.\n */\n/**\n * question variable - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport const question = type(({ array, optional, union }) => ({\n  id: 'string',\n  prompt: 'string',\n  answer: 'string',\n  why: optional('string'),\n  distractors: array(union('string', { token: 'string', why: 'string' })),\n}));\n\n/**\n * Session question: a quiz question combined with its shuffled options and\n * the index of the correct option.\n */\n/**\n * quizSession variable - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport const quizSession = type(({ intersection, use, array }) =>\n  intersection(use(question), { options: array('string'), correct: 'number' }),\n);\n\n/**\n * One question merged with its recorded answer and the explanations to show.\n *\n * `whyAnswer` is the explanation of the correct answer; `whyWrong` is the\n * explanation of the selected distractor when one was provided.\n */\n/**\n * currentSession variable - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport const currentSession = type(({ intersection, optional, use }) =>\n  intersection(use(quizSession), use(answer), {\n    whyAnswer: 'string',\n    whyWrong: optional('string'),\n  }),\n);\n\n/**\n * Public context: only the current question is exposed, one at a time. The\n * `index` is the current question position (cursor) and lives here so the UI\n * can follow progress.\n */\n/**\n * context variable - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport const context = type(({ optional, use }) => ({\n  currentSession: optional(use(currentSession)),\n  index: 'number',\n  total: 'number',\n  score: 'number',\n}));\n\n/**\n * Private context: the full session and every recorded answer.\n */\n/**\n * pContext variable - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport const pContext = type(({ array, use, optional }) => ({\n  bank: array(use(question)),\n  size: 'number',\n  session: array(use(quizSession)),\n  answers: array(use(answer)),\n  score: 'number',\n  delay: optional('number'),\n}));\n\n/** Inferred type of {@linkcode answer}. */\n/**\n * Answer type - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport type Answer = inferT<typeof answer>;\n/** Inferred type of {@linkcode question}. */\n/**\n * Question type - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport type Question = inferT<typeof question>;\n/** Inferred type of {@linkcode quizSession}. */\n/**\n * SessionQuestion type - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport type SessionQuestion = inferT<typeof quizSession>;\n\n/**\n * Public machine context.\n *\n * Only the current question is exposed, one at a time, together with the\n * cursor (`index`), `total` and `score`; the full session and every recorded\n * answer live in the private context ({@linkcode QuizPContext}).\n */\n/**\n * QuizContext type - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport type QuizContext = inferT<typeof context>;\n\n/** Private machine context: full session and answers. */\n/**\n * QuizPContext type - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport type QuizPContext = inferT<typeof pContext>;\n\n/**\n * The one question currently shown, merged with its answer.\n *\n * Derived from the machine `currentSession` schema: a session question, the\n * recorded answer, `whyAnswer` (the explanation of the correct answer) and\n * `whyWrong` (the explanation of the selected distractor, when one exists).\n */\n/**\n * CurrentSession type - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport type CurrentSession = inferT<typeof currentSession>;\n\n/**\n * A score threshold and the message to show once it is reached.\n *\n * Thresholds are compared with the inclusive `>=` operator, so several entries\n * may match a given score; the highest matching {@linkcode min} wins.\n */\n/**\n * ScoreMessage type - Auto-generated expression\n * \n * ⚠️ WARNING: This expression is auto-generated and should not be modified.\n * Any manual changes will be overwritten during the next generation.\n * \n * @generated\n * @readonly\n * @author chlbri (bri_lvi@icloud.com)\n */\nexport type ScoreMessage = {\n  /** Minimum number of correct answers (inclusive) for this message. */\n  min: number;\n\n  /** Text associated with the threshold. */\n  message: string;\n};\n\n    ",
       "exports": []
     }

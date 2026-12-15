@@ -3,9 +3,6 @@
   "compilerOptions": {
     "outDir": "./lib",
     "rootDir": "./src",
-    "paths": {
-      "#machines/*": ["./src/machines/*"],
-      "#codebase": ["./.codebase.json"]
-    }
+    "paths": { "#machines/*": ["./src/machines/*"] }
   }
 }

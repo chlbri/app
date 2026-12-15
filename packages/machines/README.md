@@ -5,9 +5,9 @@
 A store for custom state machines built with
 [`@bemedev/app`](https://github.com/chlbri/app).
 
-The package ships no machine of its own. It provides the registry and the tooling
-used to collect machines as they are authored, so consumers import a single, typed
-entry point instead of reaching into individual files.
+The package ships the `QuizMachine` and its session helpers. It also provides a
+`machines` CLI backed by `@bemedev/codebase` to add or remove machines in a consumer
+project without depending on `@bemedev/machines` at runtime.
 
 <br/>
 
@@ -25,62 +25,71 @@ by the runtime and typed against its options surface.
 ## Usage
 
 ```ts
-import { getMachine, machines } from '@bemedev/machines';
+import { add, list, remove } from '@bemedev/machines';
+import { QuizMachine, buildView, createSession } from '@bemedev/machines/quiz';
 ```
 
-`machines` is a readonly record of every registered machine. `getMachine` retrieves
-one by name and keeps its exact type.
-
-Each machine file is also exposed as a subpath, so a consumer can import one
-directly:
-
-```ts
-import { toggleMachine } from '@bemedev/machines/toggle';
-```
+The package root exposes the `add`, `remove` and `list` helpers used by the CLI. The
+`./quiz` subpath exposes `QuizMachine`, its session helpers (`createSession`,
+`buildView`, `revealStore`, ...) and the quiz types.
 
 <br/>
 
 ## CLI
 
 The package ships a `machines` binary, exposed like `core` from `@bemedev/core`,
-which copies a machine source into a project so that the project does not need
+which adds or removes a machine in a project so that the project does not need
 `@bemedev/machines` as a dependency.
 
 ```bash
-# Copy one machine into ./src/machines
+# Add the quiz machine to the project analysis
 pnpm dlx @bemedev/machines add quiz
 
-# Copy every machine into another project root
-pnpm dlx @bemedev/machines add --cwd ./apps/web
+# Remove an added machine from the project analysis
+pnpm dlx @bemedev/machines remove quiz
 
 # List the available machines
 pnpm dlx @bemedev/machines list
 ```
 
-`add` (aliased as `copy`) accepts one or more machine folder basenames; when omitted
-it copies every machine. The target folder is `<cwd>/src/machines`; test files and
-generated machine files are skipped, and existing machines are preserved unless
-`--force` (`-f`) is passed. The package `app.gen.ts` declaration is copied on the
-first `add` only; if it already exists in the target, it is left untouched. The
-copied files import `@bemedev/app` and `@bemedev/app-options` only, never
-`@bemedev/machines`.
+`add` (aliased as `copy`) and `remove` accept one or more machine folder basenames.
+Both delegate to `@bemedev/codebase` and update the `.machines.json` configuration in
+the project root, writing or deleting the analysed machine files under the configured
+folder. Imported dependencies of a machine are added automatically, and test files
+are excluded from the analysis. The copied files import `@bemedev/app` and
+`@bemedev/app-options` only, never `@bemedev/machines`.
 
-The same commands are available programmatically from the package root:
+The same operations are available programmatically from the package root:
 
 ```ts
-import { add, list } from '@bemedev/machines';
+import { add, list, remove } from '@bemedev/machines';
 
 list();
-add({ machines: ['quiz'], cwd: './apps/web' });
+add({ machines: ['quiz'] });
+remove({ machines: ['quiz'] });
 ```
 
 <br/>
 
 ## Adding a machine
 
-1. Create the machine file under `src/machines/`:
+A machine is a folder under `src/machines/` whose name is the CLI name and which
+exposes an `index.ts` entry file. For example:
+
+```text
+src/machines/toggle/
+├── index.ts
+├── toggle.fsm.ts
+└── types.ts
+```
+
+The codegen task analyses every folder with an `index.ts` file under `src/machines/`,
+excluding tests and declarations.
+
+1. Create the contract and machine under `src/machines/toggle/`:
 
    ```ts
+   // src/machines/toggle/toggle.fsm.ts
    import { createMachine } from '@bemedev/app';
    import { type } from '@bemedev/app-contract/typings';
 
@@ -97,27 +106,23 @@ add({ machines: ['quiz'], cwd: './apps/web' });
    );
    ```
 
-2. Register it in `src/machines.ts`:
+2. Export the public surface from `src/machines/toggle/index.ts`:
 
    ```ts
-   import { toggleMachine } from './machines/toggle';
-   import type { MachineRegistry } from './types';
-
-   export const machines = {
-     toggle: toggleMachine,
-   } as const satisfies MachineRegistry;
+   export { toggleMachine } from './toggle.fsm';
    ```
 
-The `as const` literal is what makes `MachineName` and `MachineOf` resolve to the
-registered names and machine types.
+Run `vp run generate` to refresh `src/machines/app.gen.ts`, then `vp run codegen` (or
+`vp run build`) refreshes `.codebase.json` so `machines list` shows the new folder.
 
 <br/>
 
 ## Codebase analysis
 
-Like `@bemedev/core`, the package keeps a `.codebase.json` analysis of `src/`. It is
-generated with [`@bemedev/codebase`](https://github.com/chlbri/codebase) and is what
-allows other projects to import a subset of the store:
+Like `@bemedev/core`, the package keeps a `.codebase.json` analysis of
+`src/machines/`, keyed by machine folder (for example `quiz/index`). It is generated
+with [`@bemedev/codebase`](https://github.com/chlbri/codebase) and is what allows
+other projects to add or remove a subset of the store:
 
 ```bash
 vp run codegen

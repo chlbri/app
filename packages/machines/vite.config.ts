@@ -10,11 +10,19 @@ import { defineConfig } from 'vite-plus';
 const buildPack = () =>
   pack.bemedev({
     clean: true,
-    externals: ['@bemedev/app', '@bemedev/app-options', 'cmd-ts'],
+    externals: [
+      '@bemedev/app',
+      '@bemedev/app-options',
+      '@bemedev/codebase',
+      'cmd-ts',
+      'valibot',
+    ],
   });
 
 export default defineConfig(({ mode }) => ({
   ...(mode !== 'test' && { pack: buildPack() }),
+
+  resolve: { tsconfigPaths: true },
 
   test: {
     bail: 100,
@@ -54,8 +62,7 @@ export default defineConfig(({ mode }) => ({
       },
 
       codegen: {
-        command:
-          'vp exec codebase -x "src/**/*.test.ts" -x "src/**/*.test-d.ts" -x "src/scripts/**/*"',
+        command: 'vpx ./src/scripts/codegen.ts',
         cache: {
           input: ['src/**', '!**/*.test.ts', '!**/*.test-d.ts', '!**/.DS_Store'],
           output: ['.codebase.json'],

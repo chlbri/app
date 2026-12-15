@@ -1441,9 +1441,15 @@ importers:
 
   packages/machines:
     dependencies:
+      '@bemedev/codebase':
+        specifier: 'catalog:'
+        version: 3.0.0(supports-color@10.2.2)
       cmd-ts:
         specifier: 'catalog:'
         version: 0.15.0(supports-color@10.2.2)
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0(typescript@6.0.3)
     devDependencies:
       '@bemedev/app':
         specifier: workspace:^
@@ -1451,9 +1457,6 @@ importers:
       '@bemedev/app-options':
         specifier: workspace:^
         version: link:../options
-      '@bemedev/codebase':
-        specifier: 'catalog:'
-        version: 3.0.0(supports-color@10.2.2)
       '@bemedev/dev-utils':
         specifier: 'catalog:'
         version: 1.6.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.3.0)(rolldown@1.5.0)(rollup@4.71.0)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.23.16)(typescript@6.0.3)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)

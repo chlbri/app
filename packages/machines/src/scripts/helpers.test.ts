@@ -1,29 +1,31 @@
-import { join } from 'node:path';
-
-import { entries, isIgnored, machinesRoot } from './helpers';
+import { getCodebase, getFile, machineNames, toArray } from './helpers';
 
 describe('machines helpers', () => {
-  it('resolves the package src/machines folder', () => {
-    expect(
-      machinesRoot().endsWith(join('packages', 'machines', 'src', 'machines')),
-    ).toBe(true);
+  it('validates the code analysis file', () => {
+    const file = getFile();
+
+    expect(typeof file).toBe('object');
+    expect(file.CODEBASE_ANALYSIS).toBeDefined();
+    expect(file.STATS).toBeDefined();
   });
 
-  it('ignores tests, generated files and OS metadata', () => {
-    expect(isIgnored('quiz/plugins.test.ts')).toBe(true);
-    expect(isIgnored('types.test-d.ts')).toBe(true);
-    expect(isIgnored('app.gen.ts')).toBe(true);
-    expect(isIgnored('types.d.ts')).toBe(true);
-    expect(isIgnored('.DS_Store')).toBe(true);
-    expect(isIgnored('quiz.fsm.ts')).toBe(false);
+  it('exposes the codebase analysis record', () => {
+    const codebase = getCodebase();
+
+    expect(codebase).toEqual(getFile().CODEBASE_ANALYSIS);
+    expect(codebase['quiz/index'].relativePath).toBe('quiz/index.ts');
   });
 
-  it('lists only index.ts entry files of machine folders', () => {
-    const found = entries();
+  it('normalizes optional values to an array', () => {
+    expect(toArray()).toEqual([]);
+    expect(toArray('quiz')).toEqual(['quiz']);
+    expect(toArray(['quiz', 'other'])).toEqual(['quiz', 'other']);
+  });
 
-    expect(found.map(entry => entry.name)).toContain('quiz');
-    expect(found.map(entry => entry.name)).not.toContain('app.gen');
-    expect(found.every(entry => entry.path.endsWith(join('index.ts')))).toBe(true);
-    expect(found.every(entry => entry.folder.endsWith(entry.name))).toBe(true);
+  it('lists the machine folder basenames from the analysis', () => {
+    const names = machineNames();
+
+    expect(names).toContain('quiz');
+    expect(names).not.toContain('app.gen');
   });
 });

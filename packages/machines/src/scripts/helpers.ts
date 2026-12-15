@@ -1,84 +1,62 @@
-import { existsSync, readdirSync } from 'node:fs';
-import { basename, dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { CodeAnalysisFileSchema } from '@bemedev/codebase';
+import { parse } from 'valibot';
 
-import { GENERATED_FILE, SOURCE_DIR, TEST_FILE } from './constants';
-
-/**
- * One machine entry discovered under `src/machines` of the package.
- */
-export type MachineEntry = {
-  /** Basename of the folder-machine used on the command line. */
-  name: string;
-
-  /** Absolute path of the folder `index.ts` entry file. */
-  path: string;
-
-  /** Absolute path of the folder-machine. */
-  folder: string;
-};
+import code from '../../.codebase.json';
 
 /**
- * Resolves the package root from the location of this module.
+ * Normalizes an optional string-or-array value to an array.
  *
- * The helper lives in `src/scripts` or `lib/scripts` depending on whether the
- * package is run from source or from its build output, so two parent segments
- * always reach the package root.
+ * @param value - Requested value, either a single item or a list.
  *
- * @returns The absolute path of the `@bemedev/machines` package root.
+ * @returns The requested values as an array.
+ *
+ * @see -- type {@linkcode Options}
  */
-export function packageRoot(): string {
-  const directory = dirname(fileURLToPath(import.meta.url));
-  return resolve(directory, '../..');
+export function toArray<T>(value?: T | T[]): T[] {
+  if (value === undefined) return [];
+  return Array.isArray(value) ? value : [value];
 }
 
 /**
- * Resolves the folder holding the source machines shipped with the package.
+ * Validates the statically imported `.codebase.json` payload against
+ * {@linkcode CodeAnalysisFileSchema}.
  *
- * @returns The absolute path of the source `src/machines` folder.
+ * @returns The validated code analysis file, including `CODEBASE_ANALYSIS` and
+ * its optional `STATS`.
+ *
+ * @see {@linkcode getCodebase}
  */
-export function machinesRoot(): string {
-  return join(packageRoot(), SOURCE_DIR);
+export function getFile() {
+  return parse(CodeAnalysisFileSchema, code);
 }
 
 /**
- * Checks whether a file should be skipped when copying a machine.
+ * Extracts the codebase analysis record from the validated code analysis file.
  *
- * Generated files, TypeScript declarations, test files and OS metadata are
- * excluded so the copied machine stays a clean, runnable source module.
+ * @returns The analysis record keyed by relative file path.
  *
- * @param path - Absolute or relative path of the file being considered.
- *
- * @returns `true` when the file must be skipped, `false` otherwise.
+ * @see {@linkcode getFile}
  */
-export function isIgnored(path: string): boolean {
-  const name = basename(path);
-  if (name === '.DS_Store') return true;
-  if (TEST_FILE.test(name)) return true;
-  return GENERATED_FILE.test(name);
+export function getCodebase() {
+  return getFile().CODEBASE_ANALYSIS;
 }
 
 /**
- * Lists the machine entries available under `src/machines`.
+ * Lists the machine folder basenames present in the codebase analysis.
  *
- * A machine is a folder inside `src/machines` that exposes an `index.ts` entry
- * file, such as `quiz/index.ts`. The machine name is the plain basename of that
- * folder; top-level files and folders without an `index.ts` are ignored.
+ * A machine is the first path segment of an analysed file key that contains a
+ * slash, such as `quiz/index` or `quiz/quiz.fsm`. Top-level files such as
+ * `app.gen` are ignored.
  *
- * @returns The available machines sorted by name, or an empty array when the
- * source folder does not exist.
+ * @returns The available machine names, sorted alphabetically.
  */
-export function entries(): MachineEntry[] {
-  const root = machinesRoot();
-  if (!existsSync(root)) return [];
+export function machineNames(): string[] {
+  const names = new Set<string>();
 
-  return readdirSync(root, { withFileTypes: true })
-    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))
-    .map(entry => {
-      const folder = join(root, entry.name);
+  for (const key of Object.keys(getCodebase())) {
+    if (!key.includes('/')) continue;
+    names.add(key.split('/')[0]);
+  }
 
-      return { name: entry.name, path: join(folder, 'index.ts'), folder };
-    })
-    .filter(entry => existsSync(entry.path))
-    .sort((left, right) => left.name.localeCompare(right.name));
+  return [...names].sort((left, right) => left.localeCompare(right));
 }
