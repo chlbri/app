@@ -10,6 +10,10 @@ import type { FC } from '#types';
 import { NODES, RING_RADIUS } from '../../-data';
 import { nodePosition } from '../../-helpers';
 
+const RING_INSET = 50 - RING_RADIUS;
+const RING_SIZE = RING_RADIUS * 2;
+const RING_CORNER_RADIUS = 16;
+
 const Signal: FC<{ cannotRetry: boolean }> = ({ cannotRetry }) => {
   const service = useRouteContext({ from: '__root__', select: s => s.docsService });
   const [wiggle, setWiggle] = useState(false);
@@ -55,10 +59,12 @@ export const StateRing: FC = () => {
             viewBox='0 0 100 100'
             aria-hidden='true'
           >
-            <circle
-              cx='50'
-              cy='50'
-              r={RING_RADIUS}
+            <rect
+              x={RING_INSET}
+              y={RING_INSET}
+              width={RING_SIZE}
+              height={RING_SIZE}
+              rx={RING_CORNER_RADIUS}
               fill='none'
               stroke='var(--color-mono-line)'
               strokeWidth='1'
@@ -74,10 +80,12 @@ export const StateRing: FC = () => {
                   viewBox='0 0 100 100'
                   aria-hidden='true'
                 >
-                  <circle
-                    cx='50'
-                    cy='50'
-                    r={RING_RADIUS}
+                  <rect
+                    x={RING_INSET}
+                    y={RING_INSET}
+                    width={RING_SIZE}
+                    height={RING_SIZE}
+                    rx={RING_CORNER_RADIUS}
                     fill='none'
                     stroke='var(--color-mono-yellow)'
                     strokeWidth='1.5'
