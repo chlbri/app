@@ -15,7 +15,7 @@ const PHILOSOPHY_SCROLL_QUERY =
   '(min-width: 768px) and (prefers-reduced-motion: no-preference)';
 
 const CARD_REVEAL_DURATION_MS = 1800;
-const REVERSE_DELAY_RATIO = 0.9;
+const REVERSE_DELAY_RATIO = 0.25;
 
 const SCROLL_KEYS = new Set([
   ' ',
@@ -120,12 +120,14 @@ const usePhilosophyScrollProgress = (ref: { current: HTMLDivElement | null }) =>
 
       if (completed) {
         const centeredTop = (window.innerHeight - rect.height) / 2;
-        const reverseRange = rect.height / 2;
-        const reverseDelay = reverseRange * REVERSE_DELAY_RATIO;
+        const reverseRange = rect.height;
+        const reverseDelay = rect.height * REVERSE_DELAY_RATIO;
         const reverseDistance = Math.max(1, reverseRange - reverseDelay);
         const raw =
           reverseRange > 0
-            ? 1 - (rect.top - centeredTop - reverseDelay) / reverseDistance
+            ? 1 -
+              (rect.top - centeredTop - reverseDelay) /
+                (reverseDistance * (1 / (1 - REVERSE_DELAY_RATIO) ** 3))
             : 1;
         const progress = Math.min(1, Math.max(0, raw));
 
