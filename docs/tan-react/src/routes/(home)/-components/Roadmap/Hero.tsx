@@ -9,7 +9,7 @@ import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import { ROADMAP_AUTO_DELAY_MS } from '../../-helpers';
-import { RoadmapHeroVisual } from '../illustrations';
+import { DotGridBackdrop, RoadmapHeroVisual } from '../illustrations';
 
 export const RoadmapHero: FC = () => {
   const service = useRouteContext({
@@ -24,13 +24,15 @@ export const RoadmapHero: FC = () => {
   return (
     <LocaleC>
       {locale => (
-        <section className='parallax-scene border-mono-line from-mono-panel to-mono-bg relative overflow-hidden rounded-3xl border bg-linear-to-b p-8 shadow-2xl sm:p-10 lg:p-12'>
+        <section className='parallax-scene border-mono-line from-mono-panel to-mono-bg relative overflow-hidden rounded-3xl border bg-linear-to-b px-8 py-6 shadow-2xl sm:px-10 sm:py-8 lg:px-12 lg:py-10'>
           <div className='parallax-medium bg-mono-orange-light/10 absolute top-0 right-0 -mt-24 -mr-24 size-72 rounded-full blur-3xl' />
           <div className='parallax-deep bg-mono-purple/10 absolute bottom-0 left-1/4 -mb-24 size-72 rounded-full blur-3xl' />
 
+          <DotGridBackdrop className='dot-grid-fade pointer-events-none absolute inset-0 h-full w-full' />
+
           <div
             aria-hidden='true'
-            className='pointer-events-none absolute top-1/2 right-2 w-[min(88%,22rem)] -translate-y-1/2 opacity-20 sm:right-6 sm:w-[min(65%,24rem)] sm:opacity-40 lg:right-8 lg:w-[20rem] lg:opacity-100 xl:w-[22rem]'
+            className='pointer-events-none absolute top-1/2 right-2 w-[min(86%,19rem)] -translate-y-1/2 opacity-20 sm:right-6 sm:w-[min(62%,20rem)] sm:opacity-45 lg:right-8 lg:w-76 lg:opacity-100 xl:w-[20rem]'
           >
             <div className='parallax-soft roadmap-pipeline-scene'>
               <RoadmapHeroVisual
@@ -39,8 +41,8 @@ export const RoadmapHero: FC = () => {
             </div>
           </div>
 
-          <div className='relative z-10 flex min-h-[26rem] flex-col justify-center lg:min-h-[44rem]'>
-            <div className='reveal max-w-xl space-y-6 lg:max-w-[30rem] xl:max-w-[34rem]'>
+          <div className='relative z-10 flex min-h-80 flex-col justify-center sm:min-h-96 lg:min-h-136'>
+            <div className='reveal max-w-xl space-y-6 lg:max-w-120 xl:max-w-136'>
               <div className='flex flex-wrap items-center gap-2'>
                 <Badge variant='blue'>
                   <Workflow className='size-3.5' />{' '}

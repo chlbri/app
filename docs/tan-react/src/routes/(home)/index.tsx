@@ -10,7 +10,6 @@ import { Kicker } from './-components/Kicker';
 import { PhilosophySection } from './-components/Philosophy';
 import { QuickStartSection } from './-components/QuickStart';
 import { RoadmapHero } from './-components/Roadmap/Hero';
-import { LayersSection } from './-components/Roadmap/Layers';
 import { Pipeline } from './-components/Roadmap/Pipeline';
 
 export const Route = createFileRoute('/(home)/')({
@@ -45,7 +44,6 @@ export const Route = createFileRoute('/(home)/')({
             <div className='space-y-20'>
               <RoadmapHero />
               <Pipeline />
-              <LayersSection />
             </div>
           </section>
         </div>

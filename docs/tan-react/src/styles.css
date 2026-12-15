@@ -182,6 +182,23 @@
   }
 }
 
+/* Full-bleed dot pattern behind the roadmap hero; fades out toward the text
+ * column on the left. */
+@utility dot-grid-fade {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.2) 32%,
+    black 68%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(0 0 0 / 0.2) 32%,
+    black 68%
+  );
+}
+
 /* Scroll-driven reveals for the tall roadmap pipeline SVG. Every stage and
  * connector sets --reveal-start / --reveal-end on the shared scene timeline,
  * so arrows draw in and library colors light up in sequence while scrolling. */

@@ -42,18 +42,25 @@ interface ConnectorVisual {
 }
 
 const STAGES: readonly StageVisual[] = [
-  { index: '01', name: 'contract', x: 22, y: 56, color: C.green, reveal: [4, 17] },
-  { index: '02', name: 'generate', x: 248, y: 186, color: C.cyan, reveal: [12, 25] },
-  { index: '03', name: 'options', x: 22, y: 316, color: C.yellow, reveal: [20, 33] },
+  { index: '01', name: 'contract', x: 22, y: 56, color: C.green, reveal: [1.5, 5] },
+  { index: '02', name: 'generate', x: 248, y: 186, color: C.cyan, reveal: [5, 8.5] },
+  {
+    index: '03',
+    name: 'options',
+    x: 22,
+    y: 316,
+    color: C.yellow,
+    reveal: [8.5, 12],
+  },
   {
     index: '04',
     name: 'machine',
     x: 248,
     y: 446,
     color: C.purple,
-    reveal: [28, 41],
+    reveal: [12, 15.5],
   },
-  { index: '05', name: 'service', x: 22, y: 576, color: C.red, reveal: [36, 49] },
+  { index: '05', name: 'service', x: 22, y: 576, color: C.red, reveal: [15.5, 19] },
   {
     index: '06',
     name: 'app',
@@ -61,7 +68,7 @@ const STAGES: readonly StageVisual[] = [
     y: 706,
     color: C.orangeLight,
     highlight: true,
-    reveal: [44, 57],
+    reveal: [19, 23],
   },
 ];
 
@@ -73,7 +80,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.cyan,
     labelX: 330,
     labelY: 150,
-    reveal: [8, 17],
+    reveal: [3, 6.5],
   },
   {
     id: 'types',
@@ -82,7 +89,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.yellow,
     labelX: 130,
     labelY: 280,
-    reveal: [16, 25],
+    reveal: [6.5, 10],
   },
   {
     id: 'attach',
@@ -91,7 +98,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.purple,
     labelX: 330,
     labelY: 410,
-    reveal: [24, 33],
+    reveal: [10, 13.5],
   },
   {
     id: 'interpret',
@@ -100,7 +107,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.red,
     labelX: 130,
     labelY: 540,
-    reveal: [32, 41],
+    reveal: [13.5, 17],
   },
   {
     id: 'bind',
@@ -109,7 +116,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     color: C.orangeLight,
     labelX: 330,
     labelY: 670,
-    reveal: [40, 49],
+    reveal: [17, 20.5],
   },
 ];
 
@@ -121,7 +128,6 @@ const revealStyle = ([start, end]: [number, number]) =>
 
 export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
   const uid = useSvgId('roadmap-hero');
-  const gridId = `${uid}-grid`;
   const glowId = `${uid}-glow`;
 
   return (
@@ -134,44 +140,49 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
       className='h-auto w-full'
     >
       <defs>
-        <SvgDotPattern id={gridId} color={C.line} />
         <radialGradient id={glowId} cx='74%' cy='88%' r='66%'>
           <stop offset='0%' stopColor={C.orangeLight} stopOpacity='0.16' />
           <stop offset='100%' stopColor={C.bg} stopOpacity='0' />
         </radialGradient>
       </defs>
 
-      <rect width='460' height='820' rx='22' fill={`url(#${gridId})`} />
       <rect width='460' height='820' rx='22' fill={`url(#${glowId})`} />
 
-      {CONNECTORS.map(connector => (
-        <g key={connector.id} style={revealStyle(connector.reveal)}>
-          <path
-            d={connector.d}
-            pathLength={100}
-            fill='none'
-            stroke={connector.color}
-            strokeWidth='1.8'
-            strokeLinecap='round'
-            className='roadmap-draw'
-          />
-          <path
-            d={connector.arrow}
-            fill={connector.color}
-            className='roadmap-reveal'
-          />
-          <text
-            x={connector.labelX}
-            y={connector.labelY}
-            textAnchor='middle'
-            fill={connector.color}
-            fillOpacity='0.9'
-            className='roadmap-reveal font-mono text-[11px] font-semibold'
-          >
-            {connector.id}
-          </text>
-        </g>
-      ))}
+      {CONNECTORS.map(connector => {
+        const [start, end] = connector.reveal;
+        const tipReveal = [Math.max(start, end - 2.5), end] as [number, number];
+
+        return (
+          <g key={connector.id} style={revealStyle(connector.reveal)}>
+            <path
+              d={connector.d}
+              pathLength={100}
+              fill='none'
+              stroke={connector.color}
+              strokeWidth='1.8'
+              strokeLinecap='round'
+              className='roadmap-draw'
+            />
+            <path
+              d={connector.arrow}
+              fill={connector.color}
+              className='roadmap-reveal'
+              style={revealStyle(tipReveal)}
+            />
+            <text
+              x={connector.labelX}
+              y={connector.labelY}
+              textAnchor='middle'
+              fill={connector.color}
+              fillOpacity='0.9'
+              className='roadmap-reveal font-mono text-[11px] font-semibold'
+              style={revealStyle(tipReveal)}
+            >
+              {connector.id}
+            </text>
+          </g>
+        );
+      })}
 
       {STAGES.map(stage => (
         <g key={stage.name}>
@@ -281,19 +292,23 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
   );
 };
 
-export const LayerGlyph: FC<{ layer: 'foundation' | 'core' | 'tooling' }> = ({
+export const DotGridBackdrop: FC<{ className?: string }> = ({ className }) => {
+  const uid = useSvgId('dot-grid');
+
+  return (
+    <svg aria-hidden='true' className={className}>
+      <defs>
+        <SvgDotPattern id={uid} color={C.line} />
+      </defs>
+      <rect width='100%' height='100%' fill={`url(#${uid})`} />
+    </svg>
+  );
+};
+
+export const LayerGlyphMark: FC<{ layer: 'foundation' | 'core' | 'tooling' }> = ({
   layer,
 }) => (
-  <svg
-    viewBox='0 0 24 24'
-    aria-hidden='true'
-    className='size-5'
-    fill='none'
-    stroke='currentColor'
-    strokeWidth='1.7'
-    strokeLinecap='round'
-    strokeLinejoin='round'
-  >
+  <>
     {layer === 'foundation' && (
       <>
         <path d='M12 4 3.5 8.5 12 13l8.5-4.5L12 4Z' />
@@ -314,5 +329,22 @@ export const LayerGlyph: FC<{ layer: 'foundation' | 'core' | 'tooling' }> = ({
         <path d='M12 17.5V21' />
       </>
     )}
+  </>
+);
+
+export const LayerGlyph: FC<{ layer: 'foundation' | 'core' | 'tooling' }> = ({
+  layer,
+}) => (
+  <svg
+    viewBox='0 0 24 24'
+    aria-hidden='true'
+    className='size-5'
+    fill='none'
+    stroke='currentColor'
+    strokeWidth='1.7'
+    strokeLinecap='round'
+    strokeLinejoin='round'
+  >
+    <LayerGlyphMark layer={layer} />
   </svg>
 );

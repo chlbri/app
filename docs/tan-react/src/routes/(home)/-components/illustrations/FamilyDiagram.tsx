@@ -1,6 +1,7 @@
 import type { FC } from '#types';
 
 import { FAMILY } from '../../-data';
+import { LayerGlyphMark } from './RoadmapVisuals';
 import { SvgArrowMarker, SvgDotPattern, useSvgId } from './shared';
 
 const HREFS = new Map<string, string | undefined>(
@@ -199,8 +200,22 @@ export const FamilyDiagram: FC<{
             fill={band.color}
             fillOpacity='0.75'
           />
-          <text
+          <svg
             x='42'
+            y={band.labelY - 14}
+            width='18'
+            height='18'
+            viewBox='0 0 24 24'
+            fill='none'
+            stroke={band.color}
+            strokeWidth='1.7'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+          >
+            <LayerGlyphMark layer={band.id} />
+          </svg>
+          <text
+            x='68'
             y={band.labelY}
             fill={band.color}
             className='font-mono text-[13px] font-bold tracking-[0.14em] uppercase'
@@ -285,7 +300,7 @@ export const FamilyDiagram: FC<{
             aria-label={node.name}
             className='group cursor-pointer outline-none'
           >
-            <g className='origin-center transition-transform duration-200 ease-out [transform-box:fill-box] group-hover:scale-110 group-focus-visible:scale-110'>
+            <g className='origin-center transition-transform duration-200 ease-out transform-fill group-hover:scale-110 group-focus-visible:scale-110'>
               {isApp && (
                 <rect
                   x={node.x - 5}
@@ -319,7 +334,7 @@ export const FamilyDiagram: FC<{
                 fill={node.color}
                 fillOpacity='0.22'
                 pointerEvents='none'
-                className='origin-top scale-y-0 transition-transform duration-300 ease-out [transform-box:fill-box] group-hover:scale-y-100 group-focus-visible:scale-y-100'
+                className='origin-top scale-y-0 transition-transform duration-300 ease-out transform-fill group-hover:scale-y-100 group-focus-visible:scale-y-100'
               />
               <rect
                 x={node.x}

@@ -183,7 +183,7 @@ export const HeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
           x='488'
           y='196'
           textAnchor='middle'
-          className='fill-mono-comment font-mono text-[8px] font-semibold tracking-[0.1em]'
+          className='fill-mono-comment font-mono text-[8px] font-semibold tracking-widest'
         >
           RESOLVE
         </text>
