@@ -265,6 +265,21 @@
   }
 }
 
+/* Philosophy cards: --philosophy-progress runs 0 → 1 over the pinned scroll
+ * range. Each card sets its segment start so the rightmost card appears first,
+ * sliding from right to left. */
+@utility philosophy-card {
+  --philosophy-card-progress: clamp(
+    0,
+    calc(
+      (var(--philosophy-progress, 1) - var(--card-start, 0)) * var(--card-scale, 1)
+    ),
+    1
+  );
+  opacity: var(--philosophy-card-progress);
+  transform: translateX(calc((1 - var(--philosophy-card-progress)) * 1.5rem));
+}
+
 /* Animated dashed connector between pipeline stages. The dashes live on a
  * pseudo-element and translate instead of repainting a background-position. */
 @utility flow-dash {

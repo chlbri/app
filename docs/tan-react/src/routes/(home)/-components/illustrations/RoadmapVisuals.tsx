@@ -4,7 +4,7 @@ import type { FC } from '#types';
 
 import { SvgDotPattern, useSvgId } from './shared';
 
-const C = {
+const COLORS = {
   bg: '#272822',
   panel: '#2e2f28',
   raise: '#3e3d32',
@@ -40,17 +40,17 @@ interface ConnectorVisual {
 }
 
 const STAGES: readonly StageVisual[] = [
-  { index: '01', name: 'contract', x: 22, y: 56, color: C.green },
-  { index: '02', name: 'generate', x: 248, y: 186, color: C.cyan },
-  { index: '03', name: 'options', x: 22, y: 316, color: C.yellow },
-  { index: '04', name: 'machine', x: 248, y: 446, color: C.purple },
-  { index: '05', name: 'service', x: 22, y: 576, color: C.red },
+  { index: '01', name: 'contract', x: 22, y: 56, color: COLORS.green },
+  { index: '02', name: 'generate', x: 248, y: 186, color: COLORS.cyan },
+  { index: '03', name: 'options', x: 22, y: 316, color: COLORS.yellow },
+  { index: '04', name: 'machine', x: 248, y: 446, color: COLORS.purple },
+  { index: '05', name: 'service', x: 22, y: 576, color: COLORS.red },
   {
     index: '06',
     name: 'app',
     x: 248,
     y: 706,
-    color: C.orangeLight,
+    color: COLORS.orangeLight,
     highlight: true,
   },
 ];
@@ -60,7 +60,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     id: 'parse',
     d: 'M 117 120 C 117 158 343 136 343 172',
     arrow: 'M 337 172 L 349 172 L 343 184 Z',
-    color: C.cyan,
+    color: COLORS.cyan,
     labelX: 330,
     labelY: 150,
   },
@@ -68,7 +68,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     id: 'types',
     d: 'M 343 250 C 343 288 117 266 117 302',
     arrow: 'M 111 302 L 123 302 L 117 314 Z',
-    color: C.yellow,
+    color: COLORS.yellow,
     labelX: 130,
     labelY: 280,
   },
@@ -76,7 +76,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     id: 'attach',
     d: 'M 117 380 C 117 418 343 396 343 432',
     arrow: 'M 337 432 L 349 432 L 343 444 Z',
-    color: C.purple,
+    color: COLORS.purple,
     labelX: 330,
     labelY: 410,
   },
@@ -84,7 +84,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     id: 'interpret',
     d: 'M 343 510 C 343 548 117 526 117 562',
     arrow: 'M 111 562 L 123 562 L 117 574 Z',
-    color: C.red,
+    color: COLORS.red,
     labelX: 130,
     labelY: 540,
   },
@@ -92,7 +92,7 @@ const CONNECTORS: readonly ConnectorVisual[] = [
     id: 'bind',
     d: 'M 117 640 C 117 678 343 656 343 692',
     arrow: 'M 337 692 L 349 692 L 343 704 Z',
-    color: C.orangeLight,
+    color: COLORS.orangeLight,
     labelX: 330,
     labelY: 670,
   },
@@ -127,8 +127,8 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
     >
       <defs>
         <radialGradient id={glowId} cx='74%' cy='88%' r='66%'>
-          <stop offset='0%' stopColor={C.orangeLight} stopOpacity='0.16' />
-          <stop offset='100%' stopColor={C.bg} stopOpacity='0' />
+          <stop offset='0%' stopColor={COLORS.orangeLight} stopOpacity='0.16' />
+          <stop offset='100%' stopColor={COLORS.bg} stopOpacity='0' />
         </radialGradient>
       </defs>
 
@@ -175,8 +175,8 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
               width='190'
               height='64'
               rx='16'
-              fill={C.panel}
-              stroke={C.line}
+              fill={COLORS.panel}
+              stroke={COLORS.line}
               strokeWidth='1.5'
             />
             <rect
@@ -185,13 +185,13 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
               width='3'
               height='36'
               rx='1.5'
-              fill={C.line}
+              fill={COLORS.line}
             />
-            <circle cx={stage.x + 30} cy={stage.y + 32} r='5' fill={C.line} />
+            <circle cx={stage.x + 30} cy={stage.y + 32} r='5' fill={COLORS.line} />
             <text
               x={stage.x + 48}
               y={stage.y + 37}
-              fill={C.dim}
+              fill={COLORS.dim}
               className='font-mono text-[16px] font-semibold'
             >
               {stage.name}
@@ -200,7 +200,7 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
               x={stage.x + 176}
               y={stage.y + 22}
               textAnchor='end'
-              fill={C.comment}
+              fill={COLORS.comment}
               className='font-mono text-[10px] font-semibold'
             >
               {stage.index}
@@ -263,10 +263,10 @@ export const RoadmapHeroVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) => {
         </g>
       ))}
 
-      <circle cx='430' cy='34' r='3' fill={C.cyan} fillOpacity='0.45' />
-      <circle cx='34' cy='398' r='2.5' fill={C.purple} fillOpacity='0.5' />
-      <circle cx='120' cy='786' r='2.5' fill={C.green} fillOpacity='0.45' />
-      <circle cx='414' cy='786' r='2' fill={C.yellow} fillOpacity='0.45' />
+      <circle cx='430' cy='34' r='3' fill={COLORS.cyan} fillOpacity='0.45' />
+      <circle cx='34' cy='398' r='2.5' fill={COLORS.purple} fillOpacity='0.5' />
+      <circle cx='120' cy='786' r='2.5' fill={COLORS.green} fillOpacity='0.45' />
+      <circle cx='414' cy='786' r='2' fill={COLORS.yellow} fillOpacity='0.45' />
     </svg>
   );
 };
@@ -305,8 +305,8 @@ export const RoadmapHeroGridVisual: FC<{ ariaLabel: string }> = ({ ariaLabel }) 
     >
       <defs>
         <radialGradient id={glowId} cx='78%' cy='88%' r='70%'>
-          <stop offset='0%' stopColor={C.orangeLight} stopOpacity='0.16' />
-          <stop offset='100%' stopColor={C.bg} stopOpacity='0' />
+          <stop offset='0%' stopColor={COLORS.orangeLight} stopOpacity='0.16' />
+          <stop offset='100%' stopColor={COLORS.bg} stopOpacity='0' />
         </radialGradient>
       </defs>
 
@@ -409,7 +409,7 @@ export const DotGridBackdrop: FC<{ className?: string }> = ({ className }) => {
   return (
     <svg aria-hidden='true' className={className}>
       <defs>
-        <SvgDotPattern id={uid} color={C.line} />
+        <SvgDotPattern id={uid} color={COLORS.line} />
       </defs>
       <rect width='100%' height='100%' fill={`url(#${uid})`} />
     </svg>
