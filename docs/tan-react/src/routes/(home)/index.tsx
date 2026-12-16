@@ -31,8 +31,8 @@ export const Route = createFileRoute('/(home)/')({
 
         <div className='relative mx-auto max-w-7xl space-y-24 sm:space-y-32'>
           <HeroSection />
-          <PhilosophySection />
           <QuickStartSection />
+          <PhilosophySection />
           <FamilySection />
           {service ? <PlaygroundSection /> : null}
 

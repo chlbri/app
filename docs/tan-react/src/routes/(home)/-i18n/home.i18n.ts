@@ -33,7 +33,7 @@ export const machine = create(
     },
 
     philosophy: {
-      kicker: '// 01 — the philosophy',
+      kicker: '// 02 — the philosophy',
       title: 'Three rules the whole family follows',
       items: {
         defines: {
@@ -55,7 +55,7 @@ export const machine = create(
     },
 
     quickStart: {
-      kicker: '// 02 — quick start',
+      kicker: '// 01 — quick start',
       title: 'A working machine in twenty-five lines',
       installReact: 'Install the runtime and its React bindings:',
       installSolid: 'Install the runtime and its Solidjs bindings:',
@@ -284,7 +284,7 @@ export const machine = create(
     },
 
     philosophy: {
-      kicker: '// 01 — la philosophie',
+      kicker: '// 02 — la philosophie',
       title: 'Trois règles que toute la famille suit',
       items: {
         defines: {
@@ -306,7 +306,7 @@ export const machine = create(
     },
 
     quickStart: {
-      kicker: '// 02 — démarrage rapide',
+      kicker: '// 01 — démarrage rapide',
       title: 'Une machine fonctionnelle en vingt-cinq lignes',
       installReact: 'Installez le runtime et ses bindings React :',
       installSolid: 'Installez le runtime et ses bindings Solidjs :',
@@ -536,7 +536,7 @@ export const machine = create(
     },
 
     philosophy: {
-      kicker: '// 01 — la filosofía',
+      kicker: '// 02 — la filosofía',
       title: 'Tres reglas que sigue toda la familia',
       items: {
         defines: {
@@ -558,7 +558,7 @@ export const machine = create(
     },
 
     quickStart: {
-      kicker: '// 02 — inicio rápido',
+      kicker: '// 01 — inicio rápido',
       title: 'Una máquina funcional en veinticinco líneas',
       installReact: 'Instala el runtime y sus bindings de React:',
       installSolid: 'Instala el runtime y sus bindings de Solidjs:',
