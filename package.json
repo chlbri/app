@@ -45,7 +45,7 @@
     "pretest": "vp run -r pretest",
     "posttest": "vp run size",
     "rm": "pnpm clean --lockfile --yes",
-    "up": "pnpm update -r !solid-js !@vitest/coverage-v8 !@vitest/ui --latest",
+    "up": "pnpm update -r !solid-js !@vitest/coverage-v8 !@vitest/ui !typescript --latest",
     "rm:lib": "pnpm run -r rm:lib",
     "generate:lib": "vp run -r generate:lib",
     "prepare": "husky"
@@ -75,5 +75,5 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }
