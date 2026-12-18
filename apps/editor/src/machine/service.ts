@@ -3,11 +3,11 @@ import { interpret } from '@bemedev/app';
 import type { EditorService } from '../canvas/CanvasView/index';
 import { fromContract } from '../core/fromContract';
 import type { SimulationSnapshot } from '../core/types';
-import { sampleContract } from '../sample-machine';
+import { diffContract } from '../diff.fsm';
 import { createInitialContext, createInitialPrivateContext } from './editor.context';
 import editorMachine from './editor.machine';
 
-const document = fromContract(sampleContract);
+const document = fromContract(diffContract);
 
 /**
  * 1. Every option provided to the machine: the initial public and private

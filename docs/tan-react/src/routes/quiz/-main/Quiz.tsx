@@ -798,7 +798,7 @@ export function Quiz() {
                                     <h3 className='mb-3 text-[1.05rem] font-bold'>
                                       {translate('links.deeper').to(locale)}
                                     </h3>
-                                    
+
                                     <ul
                                       role='list'
                                       className='m-0 grid list-none gap-2 p-0'

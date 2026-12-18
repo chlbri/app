@@ -1,6 +1,6 @@
 import { CanvasView } from './canvas/CanvasView/index';
+import { diffContract } from './diff.fsm';
 import { editorService } from './machine/service';
-import { sampleContract } from './sample-machine';
 
 import './styles.css';
 import { createHostUI } from './ui/host-ui';
@@ -21,7 +21,7 @@ renderSimulation(editorService.state.context);
 editorService.subscribe(state => renderSimulation(state.context));
 
 createHostUI(editorService, canvasView, {
-  sourceContract: sampleContract,
+  sourceContract: diffContract,
   onChange: contract => {
     // The host receives a new Contract on every document commit.
     (window as any).__lastContract = contract;
