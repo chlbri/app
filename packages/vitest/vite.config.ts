@@ -4,6 +4,7 @@ import { defineConfig } from 'vite-plus';
 export default defineConfig({
   pack: pack.bemedev({
     clean: true,
+    dts: { generator: 'tsgo' },
     ignoresJS: '**/*.example.ts',
     externals: ['@bemedev/app', 'vitest'],
   }),

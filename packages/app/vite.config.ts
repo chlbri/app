@@ -7,6 +7,7 @@ export default defineConfig({
     sourcemap: true,
     ignoresJS: '**/*.example.ts',
     externals: ['@bemedev/interval3'],
+    dts: { generator: 'tsgo' },
   }),
   run: {
     tasks: {

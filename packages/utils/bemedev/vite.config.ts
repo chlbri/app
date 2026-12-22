@@ -2,7 +2,7 @@ import { defineConfig as pack } from '@bemedev/dev-utils/pack';
 import { defineConfig } from 'vite-plus';
 
 export default defineConfig({
-  pack: pack.bemedev({ clean: true, sourcemap: true }),
+  pack: pack.bemedev({ clean: true, dts: { generator: 'tsgo' }, sourcemap: true }),
   run: {
     tasks: {
       pack: {

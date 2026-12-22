@@ -1181,6 +1181,114 @@ declare module '@bemedev/app-contract' {
       pContext: any;
     };
 
+    'src/__tests__/interpreters/parallel-atomic/after.machine': {
+      paths: {
+        map: {
+          targets: '/atomic' | '/compound' | '/compound/idle' | '/compound/advanced';
+          states: {
+            atomic: {
+              targets: '/' | '/compound' | '/compound/idle' | '/compound/advanced';
+            };
+            compound: {
+              targets: '/' | '/atomic' | '/compound/idle' | '/compound/advanced';
+              initial: 'idle';
+              states: {
+                advanced: {
+                  targets: '/' | '/atomic' | '/compound' | '/compound/idle';
+                };
+                idle: {
+                  targets: '/' | '/atomic' | '/compound' | '/compound/advanced';
+                };
+              };
+            };
+          };
+        };
+        all: '/' | '/atomic' | '/compound' | '/compound/idle' | '/compound/advanced';
+      };
+      events: never;
+      options: {
+        children: never;
+        emitters: never;
+        tags: never;
+        actions: never;
+        delays: 'DELAY';
+        guards: never;
+      };
+      pContext: any;
+    };
+
+    'src/__tests__/interpreters/parallel-atomic/always.machine': {
+      paths: {
+        map: {
+          targets: '/atomic' | '/compound' | '/compound/idle' | '/compound/advanced';
+          states: {
+            atomic: {
+              targets: '/' | '/compound' | '/compound/idle' | '/compound/advanced';
+            };
+            compound: {
+              targets: '/' | '/atomic' | '/compound/idle' | '/compound/advanced';
+              initial: 'idle';
+              states: {
+                advanced: {
+                  targets: '/' | '/atomic' | '/compound' | '/compound/idle';
+                };
+                idle: {
+                  targets: '/' | '/atomic' | '/compound' | '/compound/advanced';
+                };
+              };
+            };
+          };
+        };
+        all: '/' | '/atomic' | '/compound' | '/compound/idle' | '/compound/advanced';
+      };
+      events: never;
+      options: {
+        children: never;
+        emitters: never;
+        tags: never;
+        actions: never;
+        delays: never;
+        guards: never;
+      };
+      pContext: any;
+    };
+
+    'src/__tests__/interpreters/parallel-atomic/event.machine': {
+      paths: {
+        map: {
+          targets: '/atomic' | '/compound' | '/compound/idle' | '/compound/advanced';
+          states: {
+            atomic: {
+              targets: '/' | '/compound' | '/compound/idle' | '/compound/advanced';
+            };
+            compound: {
+              targets: '/' | '/atomic' | '/compound/idle' | '/compound/advanced';
+              initial: 'idle';
+              states: {
+                advanced: {
+                  targets: '/' | '/atomic' | '/compound' | '/compound/idle';
+                };
+                idle: {
+                  targets: '/' | '/atomic' | '/compound' | '/compound/advanced';
+                };
+              };
+            };
+          };
+        };
+        all: '/' | '/atomic' | '/compound' | '/compound/idle' | '/compound/advanced';
+      };
+      events: 'DRIVE';
+      options: {
+        children: never;
+        emitters: never;
+        tags: never;
+        actions: never;
+        delays: never;
+        guards: never;
+      };
+      pContext: any;
+    };
+
     'src/__tests__/interpreters/selftransitions/after.1.machine': {
       paths: {
         map: {

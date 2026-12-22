@@ -10,6 +10,7 @@ import { defineConfig } from 'vite-plus';
 const buildPack = () =>
   pack.bemedev({
     clean: true,
+    dts: { generator: 'tsgo' },
     excludesTS: ['src/fixtures.ts'],
     ignoresJS: ['**/*.example.ts', '**/fixtures.ts'],
   });
