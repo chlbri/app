@@ -92,6 +92,14 @@ export type WrapperComponent_FC = {
   ): ReactNode;
 };
 
+/**
+ * Implementation of the {@linkcode Wrapper} render-prop component.
+ *
+ * @param props - Props containing the service, render function, optional hook and
+ * selection options.
+ *
+ * @returns The rendered `children` output.
+ */
 const WrapperImpl = ({
   service,
   children,

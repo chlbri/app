@@ -5,6 +5,30 @@
 <details>
 <summary>
 
+## **[4.5.0] - 22/12/2026** => _02:09_
+
+</summary>
+
+### Features
+
+- **Subscription throttle and debounce**: `useState`, `effect` and the hooks returned
+  by `useService` accept mutually exclusive `throttle` and `debounce` options,
+  forwarded to the service subscriber.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.5.0 to align with the workspace
+  release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.4.1] - 15/12/2026** => _12:51_
 
 </summary>

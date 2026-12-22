@@ -589,6 +589,26 @@ happen **after** registration. Subscribers registered before the first
 do not. Read `service.state` whenever you need the current value without waiting for
 a transition.
 
+### Rate limit subscriptions
+
+Pass mutually exclusive `throttle` or `debounce` delays (in milliseconds) to limit
+how often a subscriber is called. Non-positive values disable the strategy.
+
+```typescript
+// At most one call every 100ms, with a trailing delivery of the latest value.
+const throttled = service.subscribe(({ value }) => console.log(value), {
+  throttle: 100,
+});
+
+// Call after 200ms of inactivity.
+const debounced = service.subscribe(({ value }) => console.log(value), {
+  debounce: 200,
+});
+```
+
+Every subscription returned by `useState`, `effect`, `useService` and `createState`
+accepts the same `throttle` / `debounce` options.
+
 ### Subscribe to specific events
 
 React only to named events with an object subscriber:

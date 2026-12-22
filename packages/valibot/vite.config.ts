@@ -4,6 +4,7 @@ import { defineConfig } from 'vite-plus';
 export default defineConfig({
   pack: definePack.bemedev({
     clean: true,
+    dts: { generator: 'tsgo' },
     sourcemap: true,
     excludesTS: ['src/fixtures.ts'],
     ignoresJS: ['**/*.example.ts', '**/fixtures.ts'],

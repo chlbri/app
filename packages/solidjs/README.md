@@ -102,6 +102,11 @@ Creates a service helper object containing reactive primitives (`state`, `can`,
 | `selector`    | `(state: State) => T` | Optional selector function projecting machine state into a sub-state slice.                                   |
 | `equals`      | `Dequal_F<T>`         | Optional equality comparator function comparing previous and next selected state (defaults to `deepEqual`).   |
 | `stateEquals` | `Dequal_F<State>`     | Optional equality comparator function comparing raw machine state before selection (defaults to `deepEqual`). |
+| `throttle`    | `number`              | Optional maximum call interval in milliseconds (mutually exclusive with `debounce`).                          |
+| `debounce`    | `number`              | Optional inactivity delay in milliseconds (mutually exclusive with `throttle`).                               |
+
+`createState` forwards `throttle` and `debounce` to the underlying service
+subscriber. Only one of the two may be set; non-positive values disable the strategy.
 
 <br/>
 

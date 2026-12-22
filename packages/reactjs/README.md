@@ -188,11 +188,13 @@ depend on that return type. Selected values are compared with `equals` (defaults
 cleaned up when the component unmounts; the optional `hook` option runs whenever its
 reference changes.
 
-| Option        | Type              | Description                                                                  |
-| ------------- | ----------------- | ---------------------------------------------------------------------------- |
-| `equals`      | `Dequal_F<T>`     | Equality comparator applied to values returned by `selector`.                |
-| `stateEquals` | `Dequal_F<State>` | Optional equality comparator applied to raw machine states before selection. |
-| `hook`        | `() => any`       | Parameterless hook executed when its reference changes.                      |
+| Option        | Type              | Description                                                                          |
+| ------------- | ----------------- | ------------------------------------------------------------------------------------ |
+| `equals`      | `Dequal_F<T>`     | Equality comparator applied to values returned by `selector`.                        |
+| `stateEquals` | `Dequal_F<State>` | Optional equality comparator applied to raw machine states before selection.         |
+| `throttle`    | `number`          | Optional maximum call interval in milliseconds (mutually exclusive with `debounce`). |
+| `debounce`    | `number`          | Optional inactivity delay in milliseconds (mutually exclusive with `throttle`).      |
+| `hook`        | `() => any`       | Parameterless hook executed when its reference changes.                              |
 
 A subscriber registered before the first `service.start()` receives the initial state
 once at that start. Afterward it observes only changes that happen **after** the
@@ -219,6 +221,12 @@ function Tracker() {
 | `selector`    | `(state: State) => T` | Optional selector function projecting machine state into a sub-state slice.                                   |
 | `equals`      | `Dequal_F<T>`         | Optional equality comparator function comparing previous and next selected state (defaults to `deepEqual`).   |
 | `stateEquals` | `Dequal_F<State>`     | Optional equality comparator function comparing raw machine state before selection (defaults to `deepEqual`). |
+| `throttle`    | `number`              | Optional maximum call interval in milliseconds (mutually exclusive with `debounce`).                          |
+| `debounce`    | `number`              | Optional inactivity delay in milliseconds (mutually exclusive with `throttle`).                               |
+
+Subscriptions created by `useState`, `effect`, `wrap`, `Wrapper` and `useService`
+forward `throttle` and `debounce` to the underlying service subscriber. Only one of
+the two may be set; non-positive values disable the strategy.
 
 <br/>
 

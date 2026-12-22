@@ -8,6 +8,38 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.5.0] - 22/12/2026** => _02:09_
+
+</summary>
+
+### Features
+
+- **Subscriber throttle and debounce**: `SubscriberOptions` and
+  `SimpleSubscriberOptions` now accept mutually exclusive `throttle` and `debounce`
+  delays applied to every runtime subscription; non-positive values disable the
+  strategy.
+- **Renderer options export**: expose `SubscriberOptionsRenderers` from the package
+  types.
+
+### Fixes
+
+- **Parallel atomic regions**: preserve empty atomic parallel regions and seed
+  sibling regions with their initial descendants in `nextSV` and `valueToNodeConfig`.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.5.0 to align with the workspace
+  release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.4.1] - 15/12/2026** => _12:51_
 
 </summary>

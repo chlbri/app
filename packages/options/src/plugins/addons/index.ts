@@ -50,8 +50,27 @@ export type {
   ValueIs,
 };
 
+/**
+ * Pair holding the synchronous and asynchronous variants of a helper type.
+ *
+ * @template `T` - Helper type for both variants.
+ */
 type Same<T> = { sync: T; async: T };
+
+/**
+ * Function returning a maybe-promise result for a contract.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract type.
+ * @template `R` - Result type, defaults to `any`.
+ */
 type FnR2<Ct extends ContractLike, R = any> = FnR<Ct, MaybePromise2<Ct, R>>;
+
+/**
+ * Map of functions returning maybe-promise results for a contract.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract type.
+ * @template `R` - Result type, defaults to `any`.
+ */
 type FnMap2<Ct extends ContractLike, R = any> = FnMap<Ct, MaybePromise2<Ct, R>>;
 
 // type TimeHelper<> = Same<>

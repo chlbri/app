@@ -13,14 +13,6 @@ import type { WrapperPropsWithHook, WrapperPropsWithoutHook } from './Wrapper';
 import { Wrapper as _Wrapper } from './Wrapper';
 
 /**
- * Type of the `Wrapper` helper returned by {@linkcode useService}.
- *
- * When a `hook` is provided, the render function receives the hook return
- * value as second argument. Otherwise it only receives the selected state.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the service.
- */
-/**
  * Distributes `Omit` over union types so mutually exclusive option unions keep
  * their constraints.
  *
@@ -31,6 +23,14 @@ type DistributeOmit<T, K extends PropertyKey> = T extends unknown
   ? Omit<T, K>
   : never;
 
+/**
+ * Type of the `Wrapper` helper returned by {@linkcode useService}.
+ *
+ * When a `hook` is provided, the render function receives the hook return
+ * value as second argument. Otherwise it only receives the selected state.
+ *
+ * @template | {@linkcode Contract} `Ct` - Contract of the service.
+ */
 type ServiceWrapper<Ct extends Contract> = {
   /** With a custom hook: `children` receives `(data, hookData)`. */
   <T = State<Ct>, R = any>(

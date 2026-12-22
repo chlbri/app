@@ -83,6 +83,11 @@ type ChildrenOf<O> = RecordAt<ActorsOf<O>, 'children'>;
  */
 type EmittersOf<O> = RecordAt<ActorsOf<O>, 'emitters'>;
 
+/**
+ * Extracts the `plugins` record of an options type.
+ *
+ * @template `O` - Options object type.
+ */
 type PluginsOf<O> = RecordAt<O, 'plugins'>;
 
 /**

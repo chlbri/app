@@ -125,6 +125,14 @@ type _SubscriberOptionsBase<S> = {
   equals?: (a: S, b: S) => boolean;
 };
 
+/**
+ * Mutually exclusive throttle / debounce timing options for a subscriber.
+ *
+ * `throttle` limits the rate of calls, while `debounce` delays calls until
+ * activity stops. Only one of the two can be provided.
+ *
+ * @see -- type {@linkcode _SubscriberOptionsBase}
+ */
 export type SubscriberOptionsRenderers =
   | {
       /**

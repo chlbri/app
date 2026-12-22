@@ -29,16 +29,6 @@ export type ValueToNodeConfig_F = <T extends StateValue>(
 ) => NodeConfig2;
 
 /**
- * Converts a state value to a node configuration based on the provided body and from value.
- *
- * @param body - The node configuration body to convert from.
- * @param from - The state value to convert to a node configuration.
- * @param initial - Optional flag to indicate if the initial state should be included.
- * @returns A node configuration object that represents the state value.
- *
- * @see {@linkcode flatMap}, {@linkcode getChildren}, {@linkcode getParents}, {@linkcode recomposeConfig}, {@linkcode DEFAULT_DELIMITER}
- */
-/**
  * Retrieves a nested node configuration by its path.
  *
  * @param body - Root node configuration.
@@ -93,6 +83,17 @@ const collectInitialPaths = (
   }
 };
 
+/**
+ * Converts a state value to a node configuration based on the provided body and from value.
+ *
+ * @param body - The node configuration body to convert from.
+ * @param from - The state value to convert to a node configuration.
+ * @param initial - Optional flag to indicate if the initial state should be included.
+ *
+ * @returns A node configuration object that represents the state value.
+ *
+ * @see -- type {@linkcode ValueToNodeConfig_F}
+ */
 export const valueToNodeConfig: ValueToNodeConfig_F = (body, from) => {
   const flatBody = flatMap(body, false);
   const keysFlatBody = Object.keys(flatBody).sort();

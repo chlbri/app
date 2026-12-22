@@ -8,6 +8,24 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.5.0] - 22/12/2026** => _02:09_
+
+</summary>
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.5.0 to align with the workspace
+  release. No runtime change.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.4.1] - 15/12/2026** => _12:51_
 
 </summary>
