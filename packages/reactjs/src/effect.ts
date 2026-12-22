@@ -1,6 +1,6 @@
 import { State } from '@bemedev/app-contract/internal';
 import { Contract } from '@bemedev/app-contract/types';
-import { AddSubscriber_F, Dequal_F } from '@bemedev/app/types';
+import { AddSubscriber_F, Dequal_F, SubscriberOptions } from '@bemedev/app/types';
 import { deepEqual } from '@bemedev/app/utils';
 import { useEffect } from 'react';
 
@@ -17,6 +17,8 @@ import { useEffect } from 'react';
  * comparing selected values.
  * @property stateEquals - Optional equality comparator of type
  * {@linkcode Dequal_F} comparing raw machine states before selection.
+ * @property throttle - Optional maximum call interval in milliseconds.
+ * @property debounce - Optional inactivity delay in milliseconds.
  * @property hook - Optional parameterless custom hook executed when its
  * reference changes.
  */
@@ -24,7 +26,28 @@ export type EffectOptions<Ct extends Contract = Contract, T = State<Ct>> = {
   equals?: Dequal_F<T>;
   stateEquals?: Dequal_F<State<Ct>>;
   hook?: () => any;
-};
+} & (
+  | {
+      /**
+       * Maximum delay, in milliseconds, between two subscriber calls.
+       */
+      throttle?: number;
+      /**
+       * Forbidden when `throttle` is used.
+       */
+      debounce?: never;
+    }
+  | {
+      /**
+       * Delay, in milliseconds, of inactivity before calling the subscriber.
+       */
+      debounce?: number;
+      /**
+       * Forbidden when `debounce` is used.
+       */
+      throttle?: never;
+    }
+);
 
 /**
  * Subscribes a callback to a service through React effects.
@@ -55,6 +78,8 @@ export type EffectOptions<Ct extends Contract = Contract, T = State<Ct>> = {
  * values.
  * @param options.stateEquals - Optional equality comparator used on raw machine
  * states before selection.
+ * @param options.throttle - Optional maximum call interval in milliseconds.
+ * @param options.debounce - Optional inactivity delay in milliseconds.
  * @param options.hook - Optional parameterless custom hook executed when its
  * reference changes.
  *
@@ -66,7 +91,13 @@ export const effect = <const Ct extends Contract = Contract, T = State<Ct>>(
   fn: (value: T) => void,
   options?: EffectOptions<Ct, T>,
 ) => {
-  const { equals = deepEqual, stateEquals, hook } = options ?? {};
+  const {
+    equals = deepEqual,
+    stateEquals,
+    throttle,
+    debounce,
+    hook,
+  } = options ?? {};
 
   useEffect(() => {
     const subscriber = (state: State<Ct>) => fn(selector(state));
@@ -74,9 +105,15 @@ export const effect = <const Ct extends Contract = Contract, T = State<Ct>>(
       (stateEquals?.(previous, next) ?? false) ||
       equals(selector(previous), selector(next));
 
-    const { unsubscribe } = service.subscribe(subscriber, { equals: equalsState });
+    const subscribeOptions = {
+      equals: equalsState,
+      ...(throttle !== undefined ? { throttle } : {}),
+      ...(debounce !== undefined ? { debounce } : {}),
+    } as SubscriberOptions<Ct>;
+
+    const { unsubscribe } = service.subscribe(subscriber, subscribeOptions);
     return unsubscribe as any;
-  }, [service, selector, fn, equals, stateEquals]);
+  }, [service, selector, fn, equals, stateEquals, throttle, debounce]);
 
   useEffect(() => {
     hook?.();

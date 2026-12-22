@@ -59,15 +59,19 @@ class Subscriber<const Ct extends Contract = Contract> extends SubscriberBase<
    * @param equals - Function to compare two state instances for equality.
    * @param _id - Unique identifier for the subscriber.
    * @param events - The events list.
+   * @param throttle - Optional throttle delay in milliseconds.
+   * @param debounce - Optional debounce delay in milliseconds.
    */
   constructor(
     _subscriber: FnMapR<Ct, void>,
     equals: (a: State<Ct>, b: State<Ct>) => boolean = equal,
     private _id?: string,
     events: string[] = [],
+    throttle?: number,
+    debounce?: number,
   ) {
     const subscriber = Subscriber.transformSub<Ct>(_subscriber, events);
-    super(subscriber, undefined, equals);
+    super(subscriber, undefined, equals, throttle, debounce);
   }
 
   /**
@@ -106,11 +110,11 @@ class Subscriber<const Ct extends Contract = Contract> extends SubscriberBase<
 export type { Subscriber };
 
 /**
- * Options for configuring a contract-agnostic subscriber instance.
+ * Options shared by every subscriber configuration.
  *
- * @see -- type {@linkcode SimpleSubscriber}
+ * @template `S` - Type of state passed to the equality comparator.
  */
-export type SimpleSubscriberOptions = {
+type _SubscriberOptionsBase<S> = {
   /**
    * Optional subscriber identifier string.
    */
@@ -118,24 +122,52 @@ export type SimpleSubscriberOptions = {
   /**
    * Optional equality comparator function.
    */
-  equals?: (a: SimpleState, b: SimpleState) => boolean;
+  equals?: (a: S, b: S) => boolean;
 };
+
+export type SubscriberOptionsRenderers =
+  | {
+      /**
+       * Maximum delay, in milliseconds, between two subscriber calls.
+       */
+      throttle?: number;
+      /**
+       * Forbidden when `throttle` is used.
+       */
+      debounce?: never;
+    }
+  | {
+      /**
+       * Delay, in milliseconds, of inactivity before calling the subscriber.
+       */
+      debounce?: number;
+      /**
+       * Forbidden when `debounce` is used.
+       */
+      throttle?: never;
+    };
+
+/**
+ * Options for configuring a contract-agnostic subscriber instance.
+ *
+ * `throttle` and `debounce` are mutually exclusive: only one of them may be
+ * set at a time. A value less than or equal to `0` disables the strategy.
+ *
+ * @see -- type {@linkcode SimpleSubscriber}
+ */
+export type SimpleSubscriberOptions = _SubscriberOptionsBase<SimpleState> &
+  SubscriberOptionsRenderers;
 
 /**
  * Options for configuring a subscriber instance.
  *
+ * `throttle` and `debounce` are mutually exclusive: only one of them may be
+ * set at a time. A value less than or equal to `0` disables the strategy.
+ *
  * @template | {@linkcode Contract} `Ct` - Contract of the observed machine.
  */
-export type SubscriberOptions<Ct extends Contract = Contract> = {
-  /**
-   * Optional subscriber identifier string.
-   */
-  id?: string;
-  /**
-   * Optional equality comparator function.
-   */
-  equals?: (a: State<Ct>, b: State<Ct>) => boolean;
-};
+export type SubscriberOptions<Ct extends Contract = Contract> =
+  _SubscriberOptionsBase<State<Ct>> & SubscriberOptionsRenderers;
 
 /**
  * Function signature for subscriber creation factory.
@@ -168,5 +200,12 @@ export const createSubscriber: CreateSubscriber_F = (
   options,
   ...events
 ) => {
-  return new Subscriber(subscriber, options?.equals, options?.id, events);
+  return new Subscriber(
+    subscriber,
+    options?.equals,
+    options?.id,
+    events,
+    options?.throttle,
+    options?.debounce,
+  );
 };

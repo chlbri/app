@@ -8,6 +8,8 @@ export type * from '@bemedev/app-contract/internal';
 export * from './primitives';
 export type * from './standard';
 
+export type { SubscriberOptionsRenderers } from '#common/subscriber';
+
 export type { EventToType_F, ExtractSender } from '#events';
 
 export type {

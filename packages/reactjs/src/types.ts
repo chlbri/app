@@ -1,9 +1,12 @@
 import type { Contract, State } from '@bemedev/app-contract';
-import type { Dequal_F } from '@bemedev/app/types';
+import type { Dequal_F, SubscriberOptionsRenderers } from '@bemedev/app/types';
 
 /**
  * Options for configuring the {@linkcode useState} hook and the `state` helper
  * returned by {@linkcode useService}.
+ *
+ * `throttle` and `debounce` are mutually exclusive and a value less than or
+ * equal to `0` disables the strategy.
  *
  * Every type is derived from the contract of the service.
  *
@@ -13,12 +16,14 @@ import type { Dequal_F } from '@bemedev/app/types';
  * @property selector - Optional selector function to project the state into a sub-state.
  * @property equals - Optional equality comparator function to compare previous and next selected state.
  * @property stateEquals - Optional equality comparator function to compare previous and next machine state before selection.
+ * @property throttle - Optional maximum call interval in milliseconds.
+ * @property debounce - Optional inactivity delay in milliseconds.
  */
 export type UseStateOptions<Ct extends Contract = Contract, T = State<Ct>> = {
   selector?: (state: State<Ct>) => T;
   equals?: Dequal_F<T>;
   stateEquals?: Dequal_F<State<Ct>>;
-};
+} & SubscriberOptionsRenderers;
 
 /**
  * A parameterless custom hook accepted by {@linkcode WrapperOptions}.

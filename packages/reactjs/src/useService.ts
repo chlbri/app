@@ -20,6 +20,17 @@ import { Wrapper as _Wrapper } from './Wrapper';
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the service.
  */
+/**
+ * Distributes `Omit` over union types so mutually exclusive option unions keep
+ * their constraints.
+ *
+ * @template `T` - Type to omit from.
+ * @template `K` - Keys to omit.
+ */
+type DistributeOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
+
 type ServiceWrapper<Ct extends Contract> = {
   /** With a custom hook: `children` receives `(data, hookData)`. */
   <T = State<Ct>, R = any>(
@@ -58,9 +69,9 @@ export function useService<const Ct extends Contract = Contract>(service: {
 
   const wrap = <T = State<Ct>>(
     selector: (state: State<Ct>) => T,
-    options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
+    options?: DistributeOmit<UseStateOptions<Ct, T>, 'selector'>,
   ) => {
-    return _wrap(service, { ...options, selector });
+    return _wrap(service, { ...options, selector } as UseStateOptions<Ct, T>);
   };
 
   const state = <T = State<Ct>>(options?: UseStateOptions<Ct, T>) => {
@@ -70,9 +81,12 @@ export function useService<const Ct extends Contract = Contract>(service: {
   const noParams = <T = State<Ct>>(
     selector: (state: State<Ct>) => T,
     children: (data: T) => ReactNode,
-    options?: NOmit<UseStateOptions<Ct, T>, 'selector'>,
+    options?: DistributeOmit<UseStateOptions<Ct, T>, 'selector'>,
   ) => {
-    return () => _wrap(service, { ...options, selector })({ children });
+    return () =>
+      _wrap(service, { ...options, selector } as UseStateOptions<Ct, T>)({
+        children,
+      });
   };
 
   return {
