@@ -25,7 +25,7 @@ describe('#01 => fetcher', () => {
   const service = interpretContract(machine, { context: { status: 'idle' } });
 
   test('#01 => starts idle', async () => {
-    await service.start();
+    service.start();
     expect(service.state.value).toBe('idle');
   });
 

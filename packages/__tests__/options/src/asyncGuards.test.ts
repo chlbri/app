@@ -18,7 +18,7 @@ describe('#01 => asyncGuards', () => {
     const service = interpretContract(machine, { context: { count: 1 } });
 
     test('#01 => RUN reaches done', async () => {
-      await service.start();
+      service.start();
       await service.send('RUN');
       expect(service.state.value).toBe('done');
     });

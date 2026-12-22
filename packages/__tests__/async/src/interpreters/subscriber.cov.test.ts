@@ -22,7 +22,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe(mockFn, { equals: defaultCheck });
 
-      await service.start();
+      service.start();
       await service.send('NEXT');
 
       expect(mockFn).toHaveBeenCalled();
@@ -40,7 +40,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe(mockFn);
 
-      await service.start();
+      service.start();
       expect(mockFn).toHaveBeenCalledTimes(9); // Appelé à l'initialisation et à chaque changement de contexte
       await service.send('NEXT');
 
@@ -56,7 +56,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe(mockFn);
 
-      await service.start();
+      service.start();
       expect(mockFn).toHaveBeenCalledTimes(9); // Appelé à l'initialisation et à chaque changement de contexte
       subscriber.close();
       expect(mockFn).toHaveBeenCalledTimes(9);
@@ -74,7 +74,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe(mockFn);
 
-      await service.start();
+      service.start();
       subscriber.unsubscribe();
       await service.send('NEXT');
 
@@ -89,7 +89,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe(mockFn);
 
-      await service.start();
+      service.start();
 
       // Pause puis reopen
       subscriber.close();
@@ -114,7 +114,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
         const subscriber = service.subscribe({ NEXT: nextFn });
 
-        await service.start();
+        service.start();
         await service.send('NEXT');
         expect((service.event as any).type).toBe('NEXT');
 
@@ -136,7 +136,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
         const subscriber = service.subscribe({ NEXT: nextFn });
 
-        await service.start();
+        service.start();
         await service.send('NEXT');
 
         expect(nextFn).toHaveBeenCalled();
@@ -170,7 +170,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
         const subscriber = service.subscribe({ NEXT: undefined, else: elseFn });
 
-        await service.start();
+        service.start();
         await service.send('NEXT');
 
         expect(subscriber.state).toBe('active');
@@ -184,7 +184,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
         const subscriber = service.subscribe({ NEXT: undefined, else: elseFn });
 
-        await service.start();
+        service.start();
         await service.send('NEXT');
 
         expect(subscriber.state).toBe('active');
@@ -200,7 +200,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
         const subscriber = service.subscribe({ NEXT: nextFn });
 
-        await service.start();
+        service.start();
         await service.send('NEXT');
 
         expect(nextFn).toHaveBeenCalled();
@@ -215,7 +215,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
         const subscriber = service.subscribe({ NEXT: firstFn });
 
-        await service.start();
+        service.start();
         await service.send('NEXT');
 
         expect(firstFn).toHaveBeenCalled();
@@ -232,7 +232,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
         const subscriber = service.subscribe({ else: elseFn });
 
-        await service.start();
+        service.start();
         await service.send('NEXT');
 
         expect(subscriber.state).toBe('active');
@@ -247,7 +247,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
         const subscriber = service.subscribe({ NEXT: nextFn, else: elseFn });
 
-        await service.start();
+        service.start();
         await service.send('NEXT');
 
         expect(nextFn).toHaveBeenCalled();
@@ -271,7 +271,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe(mockFn, { equals: customEquals });
 
-      await service.start();
+      service.start();
       await service.send('NEXT');
 
       expect(subscriber.state).toBe('active');
@@ -286,7 +286,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe(mockFn, { equals: customEquals });
 
-      await service.start();
+      service.start();
       await service.send('NEXT');
 
       expect(subscriber.state).toBe('active');
@@ -299,7 +299,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe({});
 
-      await service.start();
+      service.start();
       await service.send('NEXT');
 
       expect(subscriber.state).toBe('active');
@@ -315,7 +315,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       expect(subscriber.id).toBe('custom-subscriber-id');
 
-      await service.start();
+      service.start();
       await service.send('NEXT');
 
       expect(subscriber.state).toBe('active');
@@ -414,7 +414,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe(mockFn);
 
-      await service.start();
+      service.start();
       expect(service.value).toBe('idle');
 
       await service.send('NEXT');
@@ -434,7 +434,7 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
 
       const subscriber = service.subscribe(mockFn);
 
-      await service.start();
+      service.start();
 
       // Le contexte peut changer via les activities
       expect(service.context.iterator).toBe(0);

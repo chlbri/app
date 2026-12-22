@@ -27,7 +27,7 @@ describe('#01 => throttle and debounce are disabled by default or when <= 0', ()
       const service = createService();
       const fn = vi.fn();
 
-      await service.start();
+       service.start();
       service.subscribe(fn, { ...options, equals });
       await service.send('NEXT');
       await service.send('NEXT');
@@ -50,7 +50,7 @@ describe('#02 => throttle', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+     service.start();
     service.subscribe(fn, { throttle: 100, equals });
 
     await service.send('NEXT');
@@ -67,7 +67,7 @@ describe('#02 => throttle', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     service.subscribe(fn, { throttle: 100, equals });
 
     await service.send('NEXT');
@@ -89,7 +89,7 @@ describe('#02 => throttle', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     service.subscribe(fn, { throttle: 100, equals });
 
     await service.send('NEXT');
@@ -109,7 +109,7 @@ describe('#02 => throttle', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     const subscriber = service.subscribe(fn, { throttle: 100, equals });
 
     await service.send('NEXT');
@@ -127,7 +127,7 @@ describe('#02 => throttle', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     const subscriber = service.subscribe(fn, { throttle: 100, equals });
 
     await service.send('NEXT');
@@ -143,7 +143,7 @@ describe('#02 => throttle', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     const subscriber = service.subscribe(fn, { throttle: 100, equals });
 
     await service.send('NEXT');
@@ -159,7 +159,7 @@ describe('#02 => throttle', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     service.subscribe(fn, { throttle: 100, debounce: 0, equals } as any);
 
     await service.send('NEXT');
@@ -184,7 +184,7 @@ describe('#03 => debounce', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     service.subscribe(fn, { debounce: 100, equals });
 
     await service.send('NEXT');
@@ -204,7 +204,7 @@ describe('#03 => debounce', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     service.subscribe(fn, { debounce: 100, equals });
 
     await service.send('NEXT');
@@ -226,7 +226,7 @@ describe('#03 => debounce', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     service.subscribe(fn, { debounce: 100, equals });
 
     await service.send('NEXT');
@@ -245,7 +245,7 @@ describe('#03 => debounce', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     const subscriber = service.subscribe(fn, { debounce: 100, equals });
 
     await service.send('NEXT');
@@ -260,7 +260,7 @@ describe('#03 => debounce', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     const subscriber = service.subscribe(fn, { debounce: 100, equals });
 
     await service.send('NEXT');
@@ -275,7 +275,7 @@ describe('#03 => debounce', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     const subscriber = service.subscribe(fn, { debounce: 100, equals });
 
     await service.send('NEXT');
@@ -290,7 +290,7 @@ describe('#03 => debounce', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
     service.subscribe(fn, { throttle: 0, debounce: 100, equals } as any);
 
     await service.send('NEXT');
@@ -308,7 +308,7 @@ describe('#04 => throttle and debounce are mutually exclusive', () => {
     const service = createService();
     const fn = vi.fn();
 
-    await service.start();
+    service.start();
 
     expect(() =>
       service.subscribe(fn, { throttle: 100, debounce: 100, equals } as any),

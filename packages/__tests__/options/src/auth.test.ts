@@ -17,7 +17,7 @@ describe('#01 => auth', () => {
   });
 
   test('#01 => starts anonymous', async () => {
-    await service.start();
+    service.start();
     expect(service.state.value).toBe('anonymous');
   });
 
@@ -46,7 +46,7 @@ describe('#02 => auth without a token', () => {
   });
 
   test('#01 => the guard blocks the transition', async () => {
-    await service.start();
+    service.start();
     await service.send({ type: 'LOGIN', payload: { name: 'bri' } });
     expect(service.state.value).toBe('anonymous');
     expect(service.select('user')).toBe('');
