@@ -147,7 +147,7 @@ describe('REAL LIFE TESTS', () => {
 
       test(...useIterator(18, 13));
       test(...useSend('NEXT', 14));
-      test(...useValue({ parallel: { atomic: 'idle' } }, 15));
+      test(...useValue({ parallel: { atomic: 'idle', compound: 'idle' } }, 15));
       test(...useIterator(27, 16));
 
       test('#26 => #Decomposed', () => {

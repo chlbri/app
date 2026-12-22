@@ -22,6 +22,34 @@ export type NextStateValue_F = <T extends StateValue>(
 ) => StateValue;
 
 /**
+ * Collects paths of empty objects in a state value.
+ *
+ * @param value - State value or nested value to inspect.
+ * @param prev - Current path prefix.
+ * @param out - Accumulator of empty object paths.
+ *
+ * @returns Map of empty object paths to empty objects.
+ */
+const collectEmptyObjects = (
+  value: unknown,
+  prev = '',
+  out: Record<string, unknown> = {},
+): Record<string, unknown> => {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+
+  Object.entries(value).forEach(([key, inner]) => {
+    const path = prev ? `${prev}.${key}` : key;
+    const isObject = !!inner && typeof inner === 'object' && !Array.isArray(inner);
+
+    if (!isObject) return;
+    if (Object.keys(inner).length === 0) out[path] = {};
+    else collectEmptyObjects(inner, path, out);
+  });
+
+  return out;
+};
+
+/**
  * Returns the next state value based on the current state value and a target string.
  *
  * @param from - The current state value, which can be a string or an object.
@@ -63,6 +91,8 @@ export const nextSV: NextStateValue_F = (from, target) => {
   const decomposed = _any(
     decompose(trueO.forceCast(from), { start: false, object: 'key' }),
   );
+
+  Object.assign(decomposed, collectEmptyObjects(from));
 
   const last = target.lastIndexOf(DEFAULT_DELIMITER);
 

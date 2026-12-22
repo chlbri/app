@@ -3,6 +3,7 @@ import { createOptions } from '@bemedev/app-options';
 import counter from './contracts/counter.fsm';
 import filters from './contracts/filters.fsm';
 import parallel from './contracts/parallel.fsm';
+import parallelAtomic from './contracts/parallelAtomic.fsm';
 import pipeline from './contracts/pipeline.fsm';
 import queue from './contracts/queue.fsm';
 import stairs from './contracts/stairs.fsm';
@@ -300,5 +301,39 @@ describe('#08 => parallel', () => {
   test('#03 => ADVANCE only affects the right region', () => {
     service.send('ADVANCE');
     expect(service.state.value).toEqual({ left: 'on', right: 'advanced' });
+  });
+});
+
+describe('#09 => parallel with an atomic region', () => {
+  const options = createOptions(parallelAtomic)(({ assign }) => ({
+    actions: { increment: assign('count', ({ context }) => context.count + 1) },
+  }));
+  const service = interpretContract(machineWithOptions(parallelAtomic, options), {
+    context: { count: 0 },
+  });
+
+  test('#01 => starts idle', () => {
+    service.start();
+    expect(service.state.value).toBe('idle');
+  });
+
+  test('#02 => entering parallel keeps the atomic region active', () => {
+    service.send('NEXT');
+    expect(service.state.value).toStrictEqual({
+      parallel: { atomic: {}, compound: 'idle' },
+    });
+  });
+
+  test('#03 => transitioning another region preserves the atomic region', () => {
+    service.send('ADVANCE');
+    expect(service.state.value).toStrictEqual({
+      parallel: { atomic: {}, compound: 'advanced' },
+    });
+    expect(service.possibleEvents).toContain('INC');
+  });
+
+  test('#04 => event handled only by the atomic region still fires', () => {
+    service.send('INC');
+    expect(service.select('count')).toBe(1);
   });
 });

@@ -217,6 +217,100 @@ declare module '@bemedev/app-contract' {
       pContext: any;
     };
 
+    parallelAtomic: {
+      paths: {
+        map: {
+          targets:
+            | '/idle'
+            | '/parallel'
+            | '/parallel/atomic'
+            | '/parallel/compound'
+            | '/parallel/compound/idle'
+            | '/parallel/compound/advanced';
+          initial: 'idle';
+          states: {
+            idle: {
+              targets:
+                | '/'
+                | '/parallel'
+                | '/parallel/atomic'
+                | '/parallel/compound'
+                | '/parallel/compound/idle'
+                | '/parallel/compound/advanced';
+            };
+            parallel: {
+              targets:
+                | '/'
+                | '/idle'
+                | '/parallel/atomic'
+                | '/parallel/compound'
+                | '/parallel/compound/idle'
+                | '/parallel/compound/advanced';
+              states: {
+                atomic: {
+                  targets:
+                    | '/'
+                    | '/idle'
+                    | '/parallel'
+                    | '/parallel/compound'
+                    | '/parallel/compound/idle'
+                    | '/parallel/compound/advanced';
+                };
+                compound: {
+                  targets:
+                    | '/'
+                    | '/idle'
+                    | '/parallel'
+                    | '/parallel/atomic'
+                    | '/parallel/compound/idle'
+                    | '/parallel/compound/advanced';
+                  initial: 'idle';
+                  states: {
+                    advanced: {
+                      targets:
+                        | '/'
+                        | '/idle'
+                        | '/parallel'
+                        | '/parallel/atomic'
+                        | '/parallel/compound'
+                        | '/parallel/compound/idle';
+                    };
+                    idle: {
+                      targets:
+                        | '/'
+                        | '/idle'
+                        | '/parallel'
+                        | '/parallel/atomic'
+                        | '/parallel/compound'
+                        | '/parallel/compound/advanced';
+                    };
+                  };
+                };
+              };
+            };
+          };
+        };
+        all:
+          | '/'
+          | '/idle'
+          | '/parallel'
+          | '/parallel/atomic'
+          | '/parallel/compound'
+          | '/parallel/compound/idle'
+          | '/parallel/compound/advanced';
+      };
+      events: 'NEXT' | 'INC' | 'ADVANCE';
+      options: {
+        children: never;
+        emitters: never;
+        tags: never;
+        actions: 'increment';
+        delays: never;
+        guards: never;
+      };
+      pContext: any;
+    };
+
     pipeline: {
       paths: {
         map: {

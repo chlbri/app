@@ -92,6 +92,14 @@ describe('nextSV', () => {
         parameters: [{ a: 'start' }, '/invalid/path/state'],
         expected: '/invalid/path/state',
       },
+      {
+        invite: 'preserves empty atomic parallel regions',
+        parameters: [
+          { main: { atomic: {}, compound: 'idle' } },
+          '/main/compound/advanced',
+        ],
+        expected: { main: { atomic: {}, compound: 'advanced' } },
+      },
     ),
   );
 });
