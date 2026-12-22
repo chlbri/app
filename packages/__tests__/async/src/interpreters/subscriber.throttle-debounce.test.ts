@@ -27,7 +27,7 @@ describe('#01 => throttle and debounce are disabled by default or when <= 0', ()
       const service = createService();
       const fn = vi.fn();
 
-       service.start();
+      service.start();
       service.subscribe(fn, { ...options, equals });
       await service.send('NEXT');
       await service.send('NEXT');
@@ -50,7 +50,7 @@ describe('#02 => throttle', () => {
     const service = createService();
     const fn = vi.fn();
 
-     service.start();
+    service.start();
     service.subscribe(fn, { throttle: 100, equals });
 
     await service.send('NEXT');
