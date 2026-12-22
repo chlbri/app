@@ -109,9 +109,6 @@ export class SubscriberBase<T, R = T> implements Disposable, AsyncDisposable {
   /** Value waiting to be delivered by a trailing throttle or debounce call. */
   private __pendingValue?: T;
 
-  /** Indicates whether a value is waiting for trailing delivery. */
-  private __hasPending = false;
-
   /**
    * Creates an active instance of class {@linkcode SubscriberBase}.
    *
@@ -181,7 +178,6 @@ export class SubscriberBase<T, R = T> implements Disposable, AsyncDisposable {
       this.__debounceTimer = undefined;
     }
     this.__pendingValue = undefined;
-    this.__hasPending = false;
   };
 
   /**
@@ -195,17 +191,13 @@ export class SubscriberBase<T, R = T> implements Disposable, AsyncDisposable {
 
     if (debounce !== undefined) {
       this.__pendingValue = value;
-      this.__hasPending = true;
       if (this.__debounceTimer !== undefined) {
         clearTimeout(this.__debounceTimer);
       }
       this.__debounceTimer = setTimeout(() => {
         this.__debounceTimer = undefined;
-        if (!this.__hasPending) return;
         const pending = this.__pendingValue as T;
         this.__pendingValue = undefined;
-        this.__hasPending = false;
-        if (this.__cannotPerform) return;
         return this._subscriber(pending);
       }, debounce);
       return;
@@ -226,22 +218,17 @@ export class SubscriberBase<T, R = T> implements Disposable, AsyncDisposable {
           this.__throttleTimer = undefined;
         }
         this.__pendingValue = undefined;
-        this.__hasPending = false;
         this.__throttleLastCall = now;
         return this._subscriber(value);
       }
 
       this.__pendingValue = value;
-      this.__hasPending = true;
       if (this.__throttleTimer === undefined) {
         this.__throttleTimer = setTimeout(() => {
           this.__throttleTimer = undefined;
-          if (!this.__hasPending) return;
           const pending = this.__pendingValue as T;
           this.__pendingValue = undefined;
-          this.__hasPending = false;
           this.__throttleLastCall = Date.now();
-          if (this.__cannotPerform) return;
           return this._subscriber(pending);
         }, throttle - elapsed);
       }

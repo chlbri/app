@@ -171,6 +171,30 @@ describe('#02 => throttle', () => {
 
     service.stop();
   });
+
+  test('#08 => cancels a pending trailing call when the interval has elapsed', async () => {
+    const service = createService();
+    const fn = vi.fn();
+
+    service.start();
+    service.subscribe(fn, { throttle: 100, equals });
+
+    await service.send('NEXT');
+    expect(fn).toHaveBeenCalledTimes(1);
+
+    await service.send('NEXT');
+    expect(fn).toHaveBeenCalledTimes(1);
+
+    vi.setSystemTime(Date.now() + 100);
+    await service.send('NEXT');
+    expect(fn).toHaveBeenCalledTimes(2);
+
+    vi.advanceTimersByTime(100);
+    expect(fn).toHaveBeenCalledTimes(2);
+    expect(fn.mock.lastCall?.[0].context.count).toBe(3);
+
+    service.stop();
+  });
 });
 
 describe('#03 => debounce', () => {
