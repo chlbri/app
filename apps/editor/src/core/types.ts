@@ -1,39 +1,38 @@
-import type { AnyInterpreter, inferT } from '@bemedev/app';
+import type { AnyInterpreter, EventsR, inferT } from '@bemedev/app';
 import { type } from '@bemedev/app';
 
-export const stateKind = type(({ litterals }) =>
+export const StateKind = type(({ litterals }) =>
   litterals('atomic', 'compound', 'parallel'),
 );
-export type StateKind = inferT<typeof stateKind>;
 
-export const position = type(() => ({ x: 'number', y: 'number' }));
-export type Position = inferT<typeof position>;
+export type StateKind = inferT<typeof StateKind>;
 
-export const rect = type(() => ({
-  x: 'number',
-  y: 'number',
-  width: 'number',
-  height: 'number',
-}));
-export type Rect = inferT<typeof rect>;
+export const Position = type(() => ({ x: 'number', y: 'number' }));
+export type Position = inferT<typeof Position>;
 
-export const port = type(({ litterals }) =>
+export const Rect = type(({ intersection, use }) =>
+  intersection(use(Position), { width: 'number', height: 'number' }),
+);
+
+export type Rect = inferT<typeof Rect>;
+
+export const Port = type(({ litterals }) =>
   litterals('top', 'right', 'bottom', 'left'),
 );
-export type Port = inferT<typeof port>;
 
-export const transitionKind = type(({ litterals }) =>
+export type Port = inferT<typeof Port>;
+
+export const TransitionKind = type(({ litterals }) =>
   litterals('on', 'after', 'always'),
 );
-export type TransitionKind = inferT<typeof transitionKind>;
 
-export type GuardRef = string | { and: GuardRef[] } | { or: GuardRef[] };
+export type TransitionKind = inferT<typeof TransitionKind>;
 
-export const graphState = type(({ array, optional, use }) => ({
+export const GraphState = type(({ array, optional, use }) => ({
   id: 'string',
   name: 'string',
   parentId: optional('string'),
-  kind: use(stateKind),
+  kind: use(StateKind),
   initialChildId: optional('string'),
   entry: array('string'),
   exit: array('string'),
@@ -41,42 +40,44 @@ export const graphState = type(({ array, optional, use }) => ({
   activities: optional('json'),
   actors: optional('json'),
 }));
-export type GraphState = inferT<typeof graphState>;
+export type GraphState = inferT<typeof GraphState>;
 
-export const graphTransition = type(({ array, optional, use }) => ({
+export const GraphTransition = type(({ array, optional, use }) => ({
   id: 'string',
   sourceId: 'string',
   targetId: optional('string'),
   /** Raw path when the target could not be resolved. */
   targetPath: optional('string'),
-  kind: use(transitionKind),
+  kind: use(TransitionKind),
   event: optional('string'),
   delay: optional('string'),
   guards: array('any'),
   actions: array('string'),
   order: 'number',
 }));
-export type GraphTransition = inferT<typeof graphTransition>;
+export type GraphTransition = inferT<typeof GraphTransition>;
 
-export const document = type(({ array, optional, use, litterals }) => ({
+export const MachineDocument = type(({ array, optional, use, litterals }) => ({
   version: litterals(1),
   meta: {
     name: 'string',
     strict: optional('boolean'),
     longRuns: optional('boolean'),
   },
-  states: array(use(graphState)),
-  transitions: array(use(graphTransition)),
+  states: array(use(GraphState)),
+  transitions: array(use(GraphTransition)),
 }));
-export type MachineDocument = inferT<typeof document>;
 
-export const selection = type(({ array }) => ({
+export type MachineDocument = inferT<typeof MachineDocument>;
+
+export const Selection = type(({ array }) => ({
   stateIds: array('string'),
   transitionIds: array('string'),
 }));
-export type Selection = inferT<typeof selection>;
 
-export const simulationSnapshot = type(({ array, optional }) => ({
+export type Selection = inferT<typeof Selection>;
+
+export const SimulationSnapshot = type(({ array, optional }) => ({
   running: 'boolean',
   activePaths: array('string'),
   activeStateIds: array('string'),
@@ -85,7 +86,8 @@ export const simulationSnapshot = type(({ array, optional }) => ({
   log: array('string'),
   error: optional('string'),
 }));
-export type SimulationSnapshot = inferT<typeof simulationSnapshot>;
+
+export type SimulationSnapshot = inferT<typeof SimulationSnapshot>;
 
 export type SimulationService = AnyInterpreter;
 
@@ -98,68 +100,73 @@ export type SimulationRuntime = {
   notify?: (snapshot: SimulationSnapshot) => void;
 };
 
-export const editorPrivateContext = type(
+export const EditorPrivateContext = type(
   ({ array, use, fn, optional, tuple, custom }) => ({
     simulation: {
       service: optional(custom<SimulationService>()),
-      document: optional(use(document)),
+      document: optional(use(MachineDocument)),
       previousPaths: array('string'),
       unsubscribe: optional(fn()),
-      snapshot: use(simulationSnapshot),
-      notify: optional(fn(tuple(use(simulationSnapshot)))),
+      snapshot: use(SimulationSnapshot),
+      notify: optional(fn(tuple(use(SimulationSnapshot)))),
     },
   }),
 );
-export type EditorPrivateContext = inferT<typeof editorPrivateContext>;
 
-export const viewport = type(() => ({ x: 'number', y: 'number', zoom: 'number' }));
-export type Viewport = inferT<typeof viewport>;
+export type EditorPrivateContext = inferT<typeof EditorPrivateContext>;
 
-export const interaction = type(({ optional, union, use, litterals }) =>
+export const Viewport = type(() => ({ x: 'number', y: 'number', zoom: 'number' }));
+export type Viewport = inferT<typeof Viewport>;
+
+export const Interaction = type(({ optional, union, use, litterals }) =>
   union.discriminated(
     'mode',
     { mode: litterals('idle') },
     {
       mode: litterals('connecting'),
       sourceId: 'string',
-      point: use(position),
+      point: use(Position),
       targetId: optional('string'),
-      sourcePort: optional(use(port)),
+      sourcePort: optional(use(Port)),
     },
-    { mode: litterals('panning'), start: use(position), origin: use(viewport) },
+    { mode: litterals('panning'), start: use(Position), origin: use(Viewport) },
   ),
 );
-export type Interaction = inferT<typeof interaction>;
 
-export const history = type(({ array, use }) => ({
-  past: array(use(document)),
-  future: array(use(document)),
+export type Interaction = inferT<typeof Interaction>;
+
+export const History = type(({ array, use }) => ({
+  past: array(use(MachineDocument)),
+  future: array(use(MachineDocument)),
 }));
-export type History = inferT<typeof history>;
 
-export const diagnostic = type(({ optional, litterals }) => ({
+export type History = inferT<typeof History>;
+
+export const Diagnostic = type(({ optional, litterals }) => ({
   severity: litterals('error', 'warning'),
   code: 'string',
   message: 'string',
   stateId: optional('string'),
   transitionId: optional('string'),
 }));
-export type Diagnostic = inferT<typeof diagnostic>;
 
-export const editorContext = type(({ array, use }) => ({
+export type Diagnostic = inferT<typeof Diagnostic>;
+
+export const EditorContext = type(({ array, use }) => ({
   /** Incremented on each document commit. */
   revision: 'number',
-  document: use(document),
-  selection: use(selection),
-  viewport: use(viewport),
+  document: use(MachineDocument),
+  selection: use(Selection),
+  viewport: use(Viewport),
   focusId: 'string',
   focusPath: array('string'),
-  interaction: use(interaction),
-  history: use(history),
-  diagnostics: array(use(diagnostic)),
-  simulation: use(simulationSnapshot),
+  interaction: use(Interaction),
+  history: use(History),
+  diagnostics: array(use(Diagnostic)),
+  simulation: use(SimulationSnapshot),
 }));
-export type EditorContext = inferT<typeof editorContext>;
+
+export type EditorContext = inferT<typeof EditorContext>;
 
 /**
  * Machine context schema.
@@ -168,38 +175,39 @@ export type EditorContext = inferT<typeof editorContext>;
  * `document` and `history` values loose so the option helpers can decompose
  * the context without hitting TypeScript's instantiation depth limit.
  */
-export const editorMachineContext = type(({ array, use, primitiveObject }) =>
+export const EditorMachineContext = type(({ array, use, primitiveObject }) =>
   primitiveObject({
     revision: 'number',
     document: 'any',
-    selection: use(selection),
-    viewport: use(viewport),
+    selection: use(Selection),
+    viewport: use(Viewport),
     focusId: 'string',
     focusPath: array('string'),
-    interaction: use(interaction),
+    interaction: use(Interaction),
     history: 'any',
-    diagnostics: array(use(diagnostic)),
-    simulation: use(simulationSnapshot),
+    diagnostics: array(use(Diagnostic)),
+    simulation: use(SimulationSnapshot),
   }),
 );
-export type EditorMachineContext = inferT<typeof editorMachineContext>;
 
-export const editorEvents = type(
+export type EditorMachineContext = inferT<typeof EditorMachineContext>;
+
+export const EditorEvents = type(
   ({ array, optional, partial, use, primitiveObject }) =>
     primitiveObject.map({
-      ADD_STATE: use(graphState),
-      UPDATE_STATE: { stateId: 'string', patch: partial(use(graphState)) },
+      ADD_STATE: use(GraphState),
+      UPDATE_STATE: { stateId: 'string', patch: partial(use(GraphState)) },
       DELETE_STATES: { stateIds: array('string') },
       SET_INITIAL: { parentId: 'string', childId: 'string' },
-      ADD_TRANSITION: use(graphTransition),
+      ADD_TRANSITION: use(GraphTransition),
       UPDATE_TRANSITION: {
         transitionId: 'string',
-        patch: partial(use(graphTransition)),
+        patch: partial(use(GraphTransition)),
       },
       DELETE_TRANSITIONS: { transitionIds: array('string') },
       SELECT: partial({ stateIds: array('string'), transitionIds: array('string') }),
       CLEAR_SELECTION: 'never',
-      SET_VIEWPORT: use(viewport),
+      SET_VIEWPORT: use(Viewport),
       FOCUS_CONTAINER: { stateId: 'string' },
       FOCUS_PARENT: 'never',
       SET_FOCUS: { stateId: 'string' },
@@ -207,24 +215,24 @@ export const editorEvents = type(
       REDO: 'never',
       START_CONNECT: {
         sourceId: 'string',
-        point: use(position),
-        sourcePort: optional(use(port)),
+        point: use(Position),
+        sourcePort: optional(use(Port)),
       },
-      CONNECT_MOVE: { point: use(position), targetId: optional('string') },
+      CONNECT_MOVE: { point: use(Position), targetId: optional('string') },
       END_CONNECT: 'never',
-      START_PAN: { point: use(position) },
-      PAN_MOVE: { point: use(position) },
+      START_PAN: { point: use(Position) },
+      PAN_MOVE: { point: use(Position) },
       END_PAN: 'never',
       CANCEL: 'never',
       START_SIMULATION: 'never',
       STOP_SIMULATION: 'never',
       SIMULATION_RESTART: 'never',
       SIMULATION_SEND: { event: 'string' },
-      SIMULATION_SYNC: use(simulationSnapshot),
+      SIMULATION_SYNC: use(SimulationSnapshot),
     }),
 );
 
-export type EditorEvents = inferT<typeof editorEvents>;
+export type EditorEvents = inferT<typeof EditorEvents>;
 
 export type InitialMarker = { stateId: string; from: Position; to: Position };
 
@@ -274,40 +282,4 @@ export type EditorTheme = {
   font: { family: string; size: number; weight: string };
 };
 
-export type EditorEvent =
-  | { type: 'ADD_STATE'; payload: GraphState }
-  | {
-      type: 'UPDATE_STATE';
-      payload: { stateId: string; patch: Partial<GraphState> };
-    }
-  | { type: 'DELETE_STATES'; payload: { stateIds: string[] } }
-  | { type: 'SET_INITIAL'; payload: { parentId: string; childId: string } }
-  | { type: 'ADD_TRANSITION'; payload: GraphTransition }
-  | {
-      type: 'UPDATE_TRANSITION';
-      payload: { transitionId: string; patch: Partial<GraphTransition> };
-    }
-  | { type: 'DELETE_TRANSITIONS'; payload: { transitionIds: string[] } }
-  | { type: 'SELECT'; payload: { stateIds?: string[]; transitionIds?: string[] } }
-  | { type: 'CLEAR_SELECTION'; payload?: undefined }
-  | { type: 'SET_VIEWPORT'; payload: Viewport }
-  | { type: 'FOCUS_CONTAINER'; payload: { stateId: string } }
-  | { type: 'FOCUS_PARENT'; payload?: undefined }
-  | { type: 'SET_FOCUS'; payload: { stateId: string } }
-  | { type: 'UNDO'; payload?: undefined }
-  | { type: 'REDO'; payload?: undefined }
-  | {
-      type: 'START_CONNECT';
-      payload: { sourceId: string; point: Position; sourcePort?: Port };
-    }
-  | { type: 'CONNECT_MOVE'; payload: { point: Position; targetId?: string } }
-  | { type: 'END_CONNECT'; payload?: undefined }
-  | { type: 'START_PAN'; payload: { point: Position } }
-  | { type: 'PAN_MOVE'; payload: { point: Position } }
-  | { type: 'END_PAN'; payload?: undefined }
-  | { type: 'CANCEL'; payload?: undefined }
-  | { type: 'START_SIMULATION'; payload?: undefined }
-  | { type: 'STOP_SIMULATION'; payload?: undefined }
-  | { type: 'SIMULATION_RESTART'; payload?: undefined }
-  | { type: 'SIMULATION_SEND'; payload: { event: string } }
-  | { type: 'SIMULATION_SYNC'; payload: SimulationSnapshot };
+export type EditorEvent = EventsR<EditorEvents>;

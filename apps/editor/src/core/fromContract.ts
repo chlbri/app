@@ -1,12 +1,11 @@
 import { toArray } from '@bemedev/app';
-import type { Contract } from '@bemedev/app-contract';
+import type { Contract, GuardConfig } from '@bemedev/app-contract';
 
 import { ROOT_ID, createId } from './ids';
 import { pathOfState } from './paths';
 import type {
   GraphState,
   GraphTransition,
-  GuardRef,
   MachineDocument,
   StateKind,
   TransitionKind,
@@ -15,7 +14,7 @@ import type {
 type RawTransition = {
   target?: string;
   actions?: string | string[];
-  guards?: GuardRef | GuardRef[];
+  guards?: GuardConfig | GuardConfig[];
 };
 
 const normalizeTransition = (value: unknown): RawTransition => {
@@ -33,8 +32,8 @@ const kindOf = (config: any): StateKind => {
 const actionsOf = (value: unknown): string[] =>
   toArray(value as string | string[] | undefined);
 
-const guardsOf = (value: unknown): GuardRef[] =>
-  toArray(value as GuardRef | GuardRef[] | undefined);
+const guardsOf = (value: unknown): GuardConfig[] =>
+  toArray(value as GuardConfig | GuardConfig[] | undefined);
 
 export const fromContract = (contract: Contract): MachineDocument => {
   const config = contract.config as any;

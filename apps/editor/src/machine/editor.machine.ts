@@ -3,11 +3,9 @@ import { createMachine } from '@bemedev/app';
 import { ROOT_ID } from '../core/ids';
 import { focusPathOf } from '../core/paths';
 import {
-  editorEvents,
-  editorMachineContext,
-  editorPrivateContext,
-  type EditorEvents,
-  type EditorMachineContext,
+  EditorEvents,
+  EditorMachineContext,
+  EditorPrivateContext,
   type GraphState,
   type GraphTransition,
   type MachineDocument,
@@ -159,9 +157,9 @@ export const machine = createMachine(
     },
   },
   {
-    context: editorMachineContext,
-    pContext: editorPrivateContext,
-    eventsMap: editorEvents,
+    context: EditorMachineContext,
+    pContext: EditorPrivateContext,
+    eventsMap: EditorEvents,
     sync: true,
   },
 )

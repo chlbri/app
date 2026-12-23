@@ -1,8 +1,9 @@
+import { GuardConfig } from '@bemedev/app-contract';
+
 import { childrenOf, pathOf } from './paths';
 import type {
   GraphState,
   GraphTransition,
-  GuardRef,
   MachineDocument,
   TransitionKind,
 } from './types';
@@ -24,7 +25,7 @@ const entryOf = (
     payload.actions = oneOrArray(transition.actions);
   }
   if (transition.guards.length > 0) {
-    payload.guards = oneOrArray(transition.guards as GuardRef[]);
+    payload.guards = oneOrArray(transition.guards as GuardConfig[]);
   }
 
   const keys = Object.keys(payload);
