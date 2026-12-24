@@ -28,4 +28,24 @@ describe('machines helpers', () => {
     expect(names).toContain('quiz');
     expect(names).not.toContain('app.gen');
   });
+
+  it('sorts multiple machine names alphabetically', async () => {
+    vi.resetModules();
+    vi.doMock('../../.codebase.json', () => ({
+      default: {
+        CODEBASE_ANALYSIS: {
+          'zeta/index': { relativePath: 'zeta/index.ts', imports: [], text: '' },
+          'alpha/index': { relativePath: 'alpha/index.ts', imports: [], text: '' },
+          'app.gen': { relativePath: 'app.gen.ts', imports: [], text: '' },
+        },
+        STATS: { files: 3, imports: 0, exports: 0 },
+      },
+    }));
+
+    const { machineNames: mockedMachineNames } = await import('./helpers');
+    expect(mockedMachineNames()).toEqual(['alpha', 'zeta']);
+
+    vi.doUnmock('../../.codebase.json');
+    vi.resetModules();
+  });
 });

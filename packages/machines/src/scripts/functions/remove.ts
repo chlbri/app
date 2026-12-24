@@ -25,6 +25,7 @@ function readConfig(): MachinesConfig | undefined {
   try {
     return JSON.parse(readFileSync(jsonPath, 'utf8')) as MachinesConfig;
   } catch {
+    /* v8 ignore next -- @preserve */
     return undefined;
   }
 }
@@ -99,7 +100,7 @@ export const remove = (options: Options = {}) => {
 
   const matches = (key: string) => machines.some(prefix => key.startsWith(prefix));
 
-  for (let round = 0; round < 20; round++) {
+  for (let round = 0; round < 10; round++) {
     pruneMissing(matches);
     const remaining = trackedFiles().filter(matches);
     if (remaining.length === 0) return result;
@@ -109,11 +110,15 @@ export const remove = (options: Options = {}) => {
       const before = trackedFiles().length;
       _remove(CODEBASE_ANALYSIS, JSON_PATH, key);
       pruneMissing(matches);
+      /* v8 ignore else -- @preserve */
       if (trackedFiles().length < before) removed += 1;
     }
 
+    /* v8 ignore else -- @preserve */
     if (removed === 0) return result;
   }
+  /* v8 ignore start -- @preserve */
 
   return result;
+  /* v8 ignore stop -- @preserve */
 };

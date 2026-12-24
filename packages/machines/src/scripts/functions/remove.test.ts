@@ -87,4 +87,36 @@ describe('machines remove', () => {
 
     expect(remove({ machines: 'quiz' })).toBeUndefined();
   });
+
+  it('returns true when tracked files is not an array', () => {
+    writeFileSync(
+      configPath(),
+      JSON.stringify({ version: '1.0.0', path: 'machines', files: 'quiz/index' }),
+    );
+    mkdirSync(join(cwd, 'src/machines/quiz'), { recursive: true });
+    writeFileSync(join(cwd, 'src/machines/quiz/index.ts'), 'export {};');
+
+    expect(remove({ machines: 'quiz' })).toBe(true);
+  });
+
+  it('drops a tracked key absent from the codebase analysis', () => {
+    writeConfig(['quiz/index', 'ghost/missing']);
+    mkdirSync(join(cwd, 'src/machines/quiz'), { recursive: true });
+    writeFileSync(join(cwd, 'src/machines/quiz/index.ts'), 'export {};');
+
+    expect(remove({ machines: ['quiz', 'ghost'] })).toBe(true);
+    expect(readConfig().files).toEqual([]);
+  });
+
+  it('returns true without removing files still imported by others', () => {
+    writeConfig(['quiz/index', 'quiz/types', 'quiz/session']);
+    mkdirSync(join(cwd, 'src/machines/quiz'), { recursive: true });
+    writeFileSync(join(cwd, 'src/machines/quiz/index.ts'), 'export {};');
+    writeFileSync(join(cwd, 'src/machines/quiz/types.ts'), 'export {};');
+
+    expect(remove({ machines: ['quiz/index', 'quiz/types'] })).toBe(true);
+    expect(existsSync(join(cwd, 'src/machines/quiz/index.ts'))).toBe(false);
+    expect(existsSync(join(cwd, 'src/machines/quiz/types.ts'))).toBe(true);
+    expect(readConfig().files).toContain('quiz/types');
+  });
 });
