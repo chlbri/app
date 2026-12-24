@@ -184,6 +184,14 @@ class Timeout3 extends Timer3<TimeoutListener> {
     return (this.state = 'paused');
   };
 
+  /**
+   * Stops the timeout timer.
+   *
+   * Nothing happens when the timer is already `'disposed'`, `'idle'` or
+   * `'stopped'`.
+   *
+   * @returns Current timer state of type {@linkcode Timer3.state}.
+   */
   stop = () => {
     if (
       this.state === 'disposed' ||

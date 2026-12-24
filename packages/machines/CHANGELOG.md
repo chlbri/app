@@ -3,6 +3,40 @@
 <details>
 <summary>
 
+## **[4.5.1] - 24/12/2026** => _21:30_
+
+</summary>
+
+### Features
+
+- **State machine library**: added twenty state machines, each exposed from its own
+  subpath (`atm`, `auth`, `character`, `checkout`, `coffee`, `desk-lamp`,
+  `door-lock`, `elevator`, `garage-door`, `kanban`, `media-player`, `network`,
+  `order`, `pomodoro`, `quiz`, `rocket`, `thermostat`, `traffic-light`, `vending`,
+  `washing` and `wizard`), with their contracts, actions, guards and inferred
+  contexts.
+- **Machine scripts**: `add` and `remove` now operate on machine folder names, and
+  removal prunes files that are no longer imported.
+
+### Fixes
+
+- **Remove pruning**: handle non-string configuration entries and files still
+  imported by another machine.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.5.1 and add `@bemedev/app-contract`
+  as a peer dependency.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.5.0] - 22/12/2026** => _02:09_
 
 </summary>

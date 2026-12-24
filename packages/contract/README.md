@@ -100,9 +100,9 @@ The merged hierarchy is available on `contract.descriptions`, typed by
 return the machine for chaining.
 
 A contract type carries three things: the `config`, the inferred `types` (`events`,
-`eventMap`, `actorsMap`, `context`, `pContext`, `tags`, `paths`, `sync`) and the
-type-only `options` surface returned by `createOptions` (nothing is emitted at
-runtime).
+`eventMap`, `actorsMap`, `context`, `pContext`, `tags`, `paths`, `sync`, and
+`optionNames` for named contracts) and the type-only `options` surface returned by
+`createOptions` (nothing is emitted at runtime).
 
 The options surface follows the `sync` flag:
 
@@ -113,7 +113,11 @@ The single options surface infers synchronous or asynchronous signatures from th
 contract `sync` flag.
 
 Named contracts narrow the option keys with the `Register` entry (`actions`,
-`guards`, `delays`, `children`, `emitters`).
+`guards`, `delays`, `children`, `emitters`). The registered identifiers are also
+exposed as `optionNames` on the contract types surface.
+
+`ContractOptionNamesOf` reads those identifiers, falling back to `RegisterOptions`
+for unnamed contracts.
 
 ### Using a contract from a machine
 
@@ -204,6 +208,7 @@ regenerate types on change.
 | `ContractConfigOf`       | Type | Machine JSON config.                                              |
 | `ContractTypesOf`        | Type | Inferred types.                                                   |
 | `ContractOptionsOf`      | Type | Machine options surface.                                          |
+| `ContractOptionNamesOf`  | Type | Registered option identifiers of a named contract.                |
 | `ContractEventsOf`       | Type | Union of typed event objects.                                     |
 | `ContractEventTypeOf`    | Type | Union of event names.                                             |
 | `ContractEventArgOf`     | Type | Accepted arguments when sending an event.                         |

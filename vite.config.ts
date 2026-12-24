@@ -258,6 +258,7 @@ export default defineConfig({
         '**/src/core/helpers/**',
         '**/vitest.setup.ts',
         '**/lib/_virtual/**',
+        './packages/machines/src/machines/**',
       ],
     },
 

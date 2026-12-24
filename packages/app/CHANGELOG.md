@@ -8,6 +8,44 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[4.5.1] - 24/12/2026** => _21:30_
+
+</summary>
+
+### Features
+
+- **Registered option names on contracts**: `OutContract` now exposes the
+  `optionNames` of named machines registered through `Register`, while unnamed
+  contracts keep their previous surface.
+
+### Fixes
+
+- **Interpreter match without target**: sync and async interpreters distinguish
+  `undefined` (a transition matched without a target) from `false` (no transition
+  matched); `__performTransition` and related handlers return
+  `string | false | undefined`, and always/after paths guard against `undefined`.
+- **State path helpers**: `nextSV` and `valueToNodeConfig` handle the root state path
+  and non-object values more defensively.
+
+### Refactor
+
+- **Subscriber pending tracking**: removed the redundant `__hasPending` flag in
+  favour of `__pendingValue`, simplifying throttle and debounce delivery.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.5.1 to align with the workspace
+  release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.5.0] - 22/12/2026** => _02:09_
 
 </summary>

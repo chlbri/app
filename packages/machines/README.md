@@ -19,8 +19,9 @@ at runtime.
 pnpm add @bemedev/machines @bemedev/app
 ```
 
-`@bemedev/app` and `@bemedev/app-options` are peer dependencies: machines are created
-by the runtime and typed against its options surface.
+`@bemedev/app`, `@bemedev/app-contract` and `@bemedev/app-options` are peer
+dependencies: machines are created by the runtime and typed against its options
+surface.
 
 <br/>
 

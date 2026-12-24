@@ -103,6 +103,12 @@ export abstract class Timer3<T> {
    * @returns Current state of type {@linkcode TimerState}.
    */
   abstract pause: () => TimerState;
+
+  /**
+   * Stops the timer lifecycle.
+   *
+   * @returns Current state of type {@linkcode TimerState}.
+   */
   abstract stop: () => TimerState;
 
   /**
@@ -130,6 +136,10 @@ export abstract class Timer3<T> {
     this.__subscribers.clear();
   };
 
+  /**
+   * Updates the remaining duration by subtracting the time elapsed since the
+   * pending timeout was armed.
+   */
   protected __remain = () => {
     const elapsed = Date.now() - this.__startedAt;
     const __remaining2 = Math.max(0, this.__remaining - elapsed);

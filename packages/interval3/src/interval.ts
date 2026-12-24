@@ -147,7 +147,12 @@ class Interval3 extends Timer3<IntervalListener> {
     return this.state;
   };
 
-  get #interval() {
+  /**
+   * Computes the current delay, clamped to zero.
+   *
+   * @returns The next delay in milliseconds of type `number`.
+   */
+  private get __delay() {
     return Math.max(0, this.__interval());
   }
 
@@ -166,7 +171,7 @@ class Interval3 extends Timer3<IntervalListener> {
    * @returns Current timer state of type {@linkcode Timer3.state}.
    */
   private __schedule = () => {
-    if (this.state !== 'paused') this.__remaining = this.#interval;
+    if (this.state !== 'paused') this.__remaining = this.__delay;
     const state = this.state;
     const ticks = this.__ticks;
     const pausered = this.__pauser?.({ state, ticks, interval: this.__remaining });
@@ -212,6 +217,11 @@ class Interval3 extends Timer3<IntervalListener> {
   };
 
   /**
+   * Stops the interval timer.
+   *
+   * Nothing happens when the timer is already `'disposed'`, `'idle'` or
+   * `'stopped'`.
+   *
    * @returns Current timer state of type {@linkcode Timer3.state}.
    */
   stop = () => {

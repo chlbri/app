@@ -5,6 +5,31 @@
 <details>
 <summary>
 
+## **[4.5.1] - 24/12/2026** => _21:30_
+
+</summary>
+
+### Features
+
+- **Registered option names on contracts**: contract types now expose `optionNames`
+  for named contracts and `describe` keys are constrained to the registered option
+  identifiers through `ContractOptionNamesOf`, falling back to the options surface
+  for unnamed contracts.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to 4.5.1 to align with the workspace
+  release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.5.0] - 22/12/2026** => _02:09_
 
 </summary>
