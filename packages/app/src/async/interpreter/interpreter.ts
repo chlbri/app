@@ -421,7 +421,7 @@ export class AsyncInterpreter<
       await this.__performActions(from, ...toArray.typed(diffExits));
       await this.__performActions(from, ...toArray<string>(actions));
       await this.__performActions(from, ...toArray.typed(diffEntries));
-      return target ?? false;
+      return target;
     }
     return false;
   };
@@ -440,7 +440,7 @@ export class AsyncInterpreter<
   ) => {
     for (const _transition of transitions) {
       const transition = await this.__performTransition(from, _transition);
-      const check1 = typeof transition === 'string';
+      const check1 = transition !== false;
       if (check1) return transition;
     }
 
@@ -502,7 +502,10 @@ export class AsyncInterpreter<
    */
   private __timeoutWaiters = new Map<
     Timeout3,
-    { resolve: (value: string | false) => void; reject: (reason?: any) => void }[]
+    {
+      resolve: (value: string | false | undefined) => void;
+      reject: (reason?: any) => void;
+    }[]
   >();
 
   /**
@@ -515,7 +518,7 @@ export class AsyncInterpreter<
    */
   private __addTimeoutWaiter = (
     timeout: Timeout3,
-    resolve: (value: string | false) => void,
+    resolve: (value: string | false | undefined) => void,
     reject: (reason?: any) => void,
   ) => {
     const waiters = this.__timeoutWaiters.get(timeout) ?? [];
@@ -529,7 +532,10 @@ export class AsyncInterpreter<
    * @param timeout - The timeout instance of type {@linkcode Timeout3}.
    * @param value - The resolved target state path string, or `false`.
    */
-  private __settleTimeout = (timeout: Timeout3, value: string | false) => {
+  private __settleTimeout = (
+    timeout: Timeout3,
+    value: string | false | undefined,
+  ) => {
     const waiters = this.__timeoutWaiters.get(timeout);
     if (!waiters) return;
 
@@ -560,7 +566,7 @@ export class AsyncInterpreter<
    */
   private __performAfter: AsyncPerformAfter_F = (from, after) => {
     const entries = Object.entries(after);
-    const promises: TimeoutPromise<string | false>[] = [];
+    const promises: TimeoutPromise<string | false | undefined>[] = [];
 
     entries.forEach(([_delay, transition]) => {
       const delayF = this.toDelayFn(_delay);
@@ -571,7 +577,7 @@ export class AsyncInterpreter<
       const transitions = toArray.typed(transition);
 
       const _promise = () =>
-        new Promise<string | false>((resolve, reject) => {
+        new Promise<string | false | undefined>((resolve, reject) => {
           const cached = this.__cachedTimeouts.find(f => f.id === id);
           const check2 = cached?.state === 'active';
 
@@ -718,7 +724,7 @@ export class AsyncInterpreter<
       const promise = async () => {
         if (always) {
           const target = await always();
-          if (target !== false) return this.__performConfig(target);
+          if (target) return this.__performConfig(target);
         }
 
         // const promises: TimeoutPromise<void>[] = [];
@@ -726,7 +732,7 @@ export class AsyncInterpreter<
           const _after = async () => {
             await after()
               .then(transition => {
-                if (transition !== false) return this.__performConfig(transition);
+                if (transition) return this.__performConfig(transition);
               })
               .catch(() =>
                 this._addWarning(`${from}::after - No transitions reached!`),

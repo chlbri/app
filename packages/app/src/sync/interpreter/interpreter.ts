@@ -269,7 +269,7 @@ export class SyncInterpreter<
       this.__performActions(...toArray.typed(diffExits));
       this.__performActions(...toArray<string>(actions));
       this.__performActions(...toArray.typed(diffEntries));
-      return target ?? false;
+      return target;
     }
     return false;
   };
@@ -286,7 +286,7 @@ export class SyncInterpreter<
   protected __performTransitions: SyncPerformTransitions_F = (...transitions) => {
     for (const _transition of transitions) {
       const transition = this.__performTransition(_transition);
-      const check1 = typeof transition === 'string';
+      const check1 = transition !== false;
       if (check1) return transition;
     }
 
@@ -471,7 +471,7 @@ export class SyncInterpreter<
   protected get __collectedSelfTransitions0() {
     const entries = new Map<
       string,
-      { always?: () => string | false; after?: () => void }
+      { always?: () => string | false | undefined; after?: () => void }
     >();
 
     this.__collectedAlways.forEach(([from, always]) => {

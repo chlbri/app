@@ -77,31 +77,33 @@ export type SyncPerformPredicate_F<Ct extends Contract = Contract> = (
  *
  * @param transition - Transition configuration type {@linkcode TransitionConfig}.
  *
- * @returns Target state string or `false`.
+ * @returns Target state string, `undefined` when matched without a target, or `false` when no transition matched.
  */
 export type SyncPerformTransition_F = (
   transition: TransitionConfig,
-) => string | false;
+) => string | false | undefined;
 
 /**
  * Function type signature for evaluating multiple candidate synchronous transitions.
  *
  * @param transitions - Variadic transition configurations type {@linkcode TransitionConfig}.
  *
- * @returns Target state string or `false`.
+ * @returns Target state string, `undefined` when matched without a target, or `false` when no transition matched.
  */
 export type SyncPerformTransitions_F = (
   ...transitions: TransitionConfig[]
-) => string | false;
+) => string | false | undefined;
 
 /**
  * Function type signature for performing an always transition synchronously.
  *
  * @param always - Always transition configuration type {@linkcode AlwaysConfig}.
  *
- * @returns Target state string or `false`.
+ * @returns Target state string, `undefined` when matched without a target, or `false` when no transition matched.
  */
-export type SyncPerformAlway_F = (always: AlwaysConfig) => string | false;
+export type SyncPerformAlway_F = (
+  always: AlwaysConfig,
+) => string | false | undefined;
 
 /**
  * Internal synchronous event dispatcher function type.

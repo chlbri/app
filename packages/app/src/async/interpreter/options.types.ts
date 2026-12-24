@@ -76,12 +76,12 @@ export type AsyncPerformPredicate_F<Ct extends Contract = Contract> = (
  * @param from - Origin state identifier string.
  * @param after - Delayed transitions configuration type {@linkcode DelayedTransitions}.
  *
- * @returns Promise returning target state string or `false`.
+ * @returns Promise returning target state string, `undefined` when matched without a target, or `false` when no transition matched.
  */
 export type AsyncPerformAfter_F = (
   from: string,
   after: DelayedTransitions,
-) => (() => Promise<string | false>) | undefined;
+) => (() => Promise<string | false | undefined>) | undefined;
 
 /**
  * Function type signature for performing an always transition asynchronously.
@@ -89,12 +89,12 @@ export type AsyncPerformAfter_F = (
  * @param from - Origin state identifier string.
  * @param always - Always transition configuration type {@linkcode AlwaysConfig}.
  *
- * @returns Promise resolving to target state string or `false`.
+ * @returns Promise resolving to target state string, `undefined` when matched without a target, or `false` when no transition matched.
  */
 export type AsyncPerformAlway_F = (
   from: string,
   always: AlwaysConfig,
-) => Promise<string | false>;
+) => Promise<string | false | undefined>;
 
 /**
  * Collected async transition handlers structure.
@@ -103,11 +103,11 @@ export type AsyncCollected0 = {
   /**
    * After transition handler callback.
    */
-  after?: (() => Promise<string | false>) | undefined;
+  after?: (() => Promise<string | false | undefined>) | undefined;
   /**
    * Always transition handler callback.
    */
-  always?: () => Promise<string | false>;
+  always?: () => Promise<string | false | undefined>;
 };
 
 /**
@@ -116,12 +116,12 @@ export type AsyncCollected0 = {
  * @param from - Origin state string or `false`.
  * @param transition - Transition configuration type {@linkcode TransitionConfig}.
  *
- * @returns Promise resolving to target state string or `false`.
+ * @returns Promise resolving to target state string, `undefined` when matched without a target, or `false` when no transition matched.
  */
 export type AsyncPerformTransition_F = (
   from: string | false,
   transition: TransitionConfig,
-) => Promise<string | false>;
+) => Promise<string | false | undefined>;
 
 /**
  * Function type signature for evaluating multiple candidate transitions asynchronously.
@@ -129,12 +129,12 @@ export type AsyncPerformTransition_F = (
  * @param from - Origin state string or `false`.
  * @param transitions - Variadic transition configurations type {@linkcode TransitionConfig}.
  *
- * @returns Promise resolving to target state string or `false`.
+ * @returns Promise resolving to target state string, `undefined` when matched without a target, or `false` when no transition matched.
  */
 export type AsyncPerformTransitions_F = (
   from: string | false,
   ...transitions: TransitionConfig[]
-) => Promise<string | false>;
+) => Promise<string | false | undefined>;
 
 /**
  * Internal async event dispatcher function type.
