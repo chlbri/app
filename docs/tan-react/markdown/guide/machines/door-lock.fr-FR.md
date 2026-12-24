@@ -141,6 +141,6 @@ tampon du clavier est clairement une donnée.
 ## Lisez le code
 
 - [Page interactive](/machines/door-lock)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/door-lock/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/door-lock/door-lock.fsm.ts)
 - Concepts associés : [Gardes](/docs/guards), [Contexte et assign](/docs/context),
   [États](/docs/states)

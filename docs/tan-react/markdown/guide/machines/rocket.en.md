@@ -147,6 +147,6 @@ every state. The page can color the console from the tags.
 ## Read the code
 
 - [Live page](/machines/rocket)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/rocket/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/rocket/rocket.fsm.ts)
 - Related concepts: [Time: `after` and `always`](/docs/time),
   [The timer loop](/docs/flow-time), [Guards](/docs/guards)

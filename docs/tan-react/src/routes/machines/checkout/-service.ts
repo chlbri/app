@@ -1,16 +1,15 @@
 import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
-
-import { checkoutMachine } from './-machine';
+import { CheckoutMachine } from '@bemedev/machines/checkout';
 
 /**
  * Interpreter handle for the checkout machine, carrying its full state and
  * context typing.
  *
  * Derived with type {@linkcode SyncInterpreterFrom} from
- * {@linkcode checkoutMachine}.
+ * {@linkcode CheckoutMachine}.
  */
-export type CheckoutService = SyncInterpreterFrom<typeof checkoutMachine>;
+export type CheckoutService = SyncInterpreterFrom<typeof CheckoutMachine>;
 
 /**
  * Creates a fresh checkout interpreter with an empty basket and no receipt.
@@ -19,7 +18,7 @@ export type CheckoutService = SyncInterpreterFrom<typeof checkoutMachine>;
  * page.
  */
 export const createCheckoutService = () =>
-  interpret(checkoutMachine, {
+  interpret(CheckoutMachine, {
     context: {
       items: 0,
       total: 0,

@@ -154,6 +154,6 @@ appuierez sur lecture.
 ## Lisez le code
 
 - [Page interactive](/machines/media-player)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/media-player/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/media-player/media-player.fsm.ts)
 - Concepts associés : [`after`](/docs/time), [Contexte et assign](/docs/context),
   [La boucle du minuteur](/docs/flow-time)

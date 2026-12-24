@@ -117,6 +117,6 @@ pago y de ticket de Kanban.
 ## Lee el código
 
 - [Página interactiva](/machines/wizard)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/wizard/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/wizard/wizard.fsm.ts)
 - Conceptos relacionados: [Guardas](/docs/guards),
   [Contexto y assign](/docs/context), [Eventos y transiciones](/docs/transitions)

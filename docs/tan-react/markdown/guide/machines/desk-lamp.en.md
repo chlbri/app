@@ -84,6 +84,6 @@ glow the lamp by tag, without matching every state name.
 ## Read the code
 
 - [Live page](/machines/desk-lamp)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/desk-lamp/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/desk-lamp/desk-lamp.fsm.ts)
 - Related concepts: [States](/docs/states), [Tags](/docs/tags),
   [Events & transitions](/docs/transitions)

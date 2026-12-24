@@ -122,6 +122,6 @@ completes.
 ## Read the code
 
 - [Live page](/machines/vending)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/vending/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/vending/vending.fsm.ts)
 - Related concepts: [Context & assign](/docs/context), [Guards](/docs/guards),
   [`after`](/docs/time)

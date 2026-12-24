@@ -186,6 +186,6 @@ muestre la interfaz.
 ## Lee el código
 
 - [Página interactiva](/machines/character)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/character/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/character/character.fsm.ts)
 - Conceptos relacionados: [Jerarquía y estados anidados](/docs/hierarchy),
   [Acciones](/docs/actions), [Guardas](/docs/guards)

@@ -136,6 +136,6 @@ d’état.
 ## Lisez le code
 
 - [Page interactive](/machines/network)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/network/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/network/network.fsm.ts)
 - Concepts associés : [`after`](/docs/time), [Gardes](/docs/guards),
   [La boucle du minuteur](/docs/flow-time)

@@ -171,6 +171,6 @@ y la visualización, pero no crean estados. La fase en sí es siempre un estado.
 ## Lee el código
 
 - [Página interactiva](/machines/pomodoro)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/pomodoro/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/pomodoro/pomodoro.fsm.ts)
 - Conceptos relacionados: [El bucle del temporizador](/docs/flow-time),
   [Tiempo: `after` y `always`](/docs/time), [Guardas](/docs/guards)

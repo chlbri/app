@@ -112,6 +112,6 @@ emergencia para un pedido cancelado o de prueba.
 ## Lee el código
 
 - [Página interactiva](/machines/order)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/order/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/order/order.fsm.ts)
 - Conceptos relacionados: [`after`](/docs/time), [Estados](/docs/states),
   [El flujo del temporizador](/docs/flow-time)

@@ -120,6 +120,6 @@ commande et du ticket Kanban.
 ## Lisez le code
 
 - [Page interactive](/machines/wizard)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/wizard/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/wizard/wizard.fsm.ts)
 - Concepts associés : [Gardes](/docs/guards), [Contexte et assign](/docs/context),
   [Événements et transitions](/docs/transitions)

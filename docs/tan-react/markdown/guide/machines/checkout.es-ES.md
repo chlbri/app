@@ -144,6 +144,6 @@ comparten el mismo estado `success`.
 ## Lee el código
 
 - [Página interactiva](/machines/checkout)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/checkout/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/checkout/checkout.fsm.ts)
 - Conceptos relacionados: [Guardas](/docs/guards), [`after`](/docs/time),
   [Eventos y transiciones](/docs/transitions)

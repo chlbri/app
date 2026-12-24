@@ -110,7 +110,7 @@ servicio.
 ## Lee el código
 
 - [Página interactiva](/machines/kanban)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/kanban/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/kanban/kanban.fsm.ts)
 - Conceptos relacionados: [Estados](/docs/states),
   [Eventos y transiciones](/docs/transitions),
   [Jerarquía y estados anidados](/docs/hierarchy)

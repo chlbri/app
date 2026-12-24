@@ -1,4 +1,5 @@
 import { useService } from '@bemedev/app-reactjs';
+import { KEYS, SECRET } from '@bemedev/machines/door-lock';
 import { Link } from '@tanstack/react-router';
 import {
   ArrowLeft,
@@ -16,7 +17,6 @@ import { useStartMachine } from '#/ui/helpers';
 import { useLocale } from '#locale';
 import type { FC } from '#types';
 
-import { KEYS, SECRET } from './-machine';
 import type { DoorLockService } from './-service';
 
 /**

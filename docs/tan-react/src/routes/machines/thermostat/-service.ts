@@ -1,12 +1,11 @@
 import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
-
-import { thermostatMachine } from './-machine';
+import { ThermostatMachine } from '@bemedev/machines/thermostat';
 
 /**
- * Interpreter service type for the {@linkcode thermostatMachine}.
+ * Interpreter service type for the {@linkcode ThermostatMachine}.
  */
-export type ThermostatService = SyncInterpreterFrom<typeof thermostatMachine>;
+export type ThermostatService = SyncInterpreterFrom<typeof ThermostatMachine>;
 
 /**
  * Creates a fresh thermostat interpreter seeded with a room at 20.5 °C and a
@@ -15,7 +14,7 @@ export type ThermostatService = SyncInterpreterFrom<typeof thermostatMachine>;
  * @returns A new type {@linkcode ThermostatService} in the idle mode.
  */
 export const createThermostatService = () =>
-  interpret(thermostatMachine, {
+  interpret(ThermostatMachine, {
     context: {
       current: 20.5,
       target: 22,

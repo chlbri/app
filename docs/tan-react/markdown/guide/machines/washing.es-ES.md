@@ -122,6 +122,6 @@ página estilice el tambor y la puerta sin enumerar cada estado en cada selector
 ## Lee el código
 
 - [Página interactiva](/machines/washing)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/washing/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/washing/washing.fsm.ts)
 - Conceptos relacionados: [Guardas](/docs/guards), [`after`](/docs/time),
   [Estados](/docs/states)

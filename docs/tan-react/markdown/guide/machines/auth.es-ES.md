@@ -136,6 +136,6 @@ que son estados.
 ## Lee el código
 
 - [Página interactiva](/machines/auth)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/auth/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/auth/auth.fsm.ts)
 - Conceptos relacionados: [Guardas](/docs/guards), [Servicios](/docs/services),
   [El flujo de eventos](/docs/flow-event)

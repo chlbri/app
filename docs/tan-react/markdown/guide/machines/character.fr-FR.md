@@ -189,6 +189,6 @@ que l'interface affiche.
 ## Lisez le code
 
 - [Page interactive](/machines/character)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/character/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/character/character.fsm.ts)
 - Concepts associés : [Hiérarchie et états imbriqués](/docs/hierarchy),
   [Actions](/docs/actions), [Gardes](/docs/guards)

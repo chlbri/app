@@ -1,16 +1,15 @@
 import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
-
-import { characterMachine } from './-machine';
+import { CharacterMachine } from '@bemedev/machines/character';
 
 /**
  * Interpreter handle for the character machine, carrying its full state and
  * context typing.
  *
  * Derived with type {@linkcode SyncInterpreterFrom} from
- * {@linkcode characterMachine}.
+ * {@linkcode CharacterMachine}.
  */
-export type CharacterService = SyncInterpreterFrom<typeof characterMachine>;
+export type CharacterService = SyncInterpreterFrom<typeof CharacterMachine>;
 
 /**
  * Creates a fresh character interpreter at full HP with some stamina.
@@ -19,7 +18,7 @@ export type CharacterService = SyncInterpreterFrom<typeof characterMachine>;
  * page.
  */
 export const createCharacterService = () =>
-  interpret(characterMachine, {
+  interpret(CharacterMachine, {
     context: {
       hp: 100,
       stamina: 60,

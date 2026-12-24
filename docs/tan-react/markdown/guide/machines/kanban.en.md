@@ -109,7 +109,7 @@ and a clean way to start a new ticket without recreating the service.
 ## Read the code
 
 - [Live page](/machines/kanban)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/kanban/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/kanban/kanban.fsm.ts)
 - Related concepts: [States](/docs/states),
   [Events & transitions](/docs/transitions),
   [Hierarchy & nested states](/docs/hierarchy)

@@ -126,6 +126,6 @@ sélecteur.
 ## Lisez le code
 
 - [Page interactive](/machines/washing)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/washing/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/washing/washing.fsm.ts)
 - Concepts associés : [Gardes](/docs/guards), [`after`](/docs/time),
   [États](/docs/states)

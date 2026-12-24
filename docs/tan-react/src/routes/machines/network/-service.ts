@@ -1,12 +1,11 @@
 import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
-
-import { networkMachine } from './-machine';
+import { NetworkMachine } from '@bemedev/machines/network';
 
 /**
- * Interpreter service type for the {@linkcode networkMachine} handshake.
+ * Interpreter service type for the {@linkcode NetworkMachine} handshake.
  */
-export type NetworkService = SyncInterpreterFrom<typeof networkMachine>;
+export type NetworkService = SyncInterpreterFrom<typeof NetworkMachine>;
 
 /**
  * Creates a fresh network interpreter seeded in the offline state.
@@ -14,7 +13,7 @@ export type NetworkService = SyncInterpreterFrom<typeof networkMachine>;
  * @returns A new type {@linkcode NetworkService} with no open socket.
  */
 export const createNetworkService = () =>
-  interpret(networkMachine, {
+  interpret(NetworkMachine, {
     context: {
       attempts: 0,
       packets: 0,

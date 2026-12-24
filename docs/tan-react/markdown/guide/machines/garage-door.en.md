@@ -112,5 +112,5 @@ enumerating all four states.
 ## Read the code
 
 - [Live page](/machines/garage-door)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/garage-door/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/garage-door/garage-door.fsm.ts)
 - Related concepts: [States](/docs/states), [`after`](/docs/time), [Tags](/docs/tags)

@@ -161,6 +161,6 @@ que está la máquina.
 ## Lee el código
 
 - [Página interactiva](/machines/coffee)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/coffee/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/coffee/coffee.fsm.ts)
 - Conceptos relacionados: [Jerarquía y estados anidados](/docs/hierarchy),
   [Guardas](/docs/guards), [`after`](/docs/time)

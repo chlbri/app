@@ -116,6 +116,6 @@ indicador de movimiento sin enumerar los cuatro estados.
 ## Lee el código
 
 - [Página interactiva](/machines/garage-door)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/garage-door/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/garage-door/garage-door.fsm.ts)
 - Conceptos relacionados: [Estados](/docs/states), [`after`](/docs/time),
   [Tags](/docs/tags)

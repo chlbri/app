@@ -23,7 +23,7 @@ with its own interpreter. These walkthroughs explain the **why** behind each one
 - what to try on the live page.
 
 They are not API reference pages. They are reading guides for the configs in
-`src/routes/machines/<slug>/-machine.ts`.
+`packages/machines/src/machines/<slug>/<slug>.fsm.ts`.
 
 ## How to read a walkthrough
 

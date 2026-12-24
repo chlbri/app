@@ -141,6 +141,6 @@ ajuste a mitad de ciclo.
 ## Lee el código
 
 - [Página interactiva](/machines/thermostat)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/thermostat/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/thermostat/thermostat.fsm.ts)
 - Conceptos relacionados: [Contexto y assign](/docs/context),
   [Acciones](/docs/actions), [`after`](/docs/time)

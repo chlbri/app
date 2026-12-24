@@ -129,6 +129,6 @@ indicator can select by tag instead of matching every state name.
 ## Read the code
 
 - [Live page](/machines/network)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/network/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/network/network.fsm.ts)
 - Related concepts: [`after`](/docs/time), [Guards](/docs/guards),
   [The timer loop](/docs/flow-time)

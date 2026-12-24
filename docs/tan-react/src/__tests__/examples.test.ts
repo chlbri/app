@@ -1,11 +1,12 @@
 import { interpret } from '@bemedev/app';
+import { CoffeeMachine } from '@bemedev/machines/coffee';
+import { PomodoroMachine } from '@bemedev/machines/pomodoro';
 import { describe, expect, test } from 'vite-plus/test';
 
 import { createAtmService } from '../routes/machines/atm/-service';
 import { createAuthService } from '../routes/machines/auth/-service';
 import { createCharacterService } from '../routes/machines/character/-service';
 import { createCheckoutService } from '../routes/machines/checkout/-service';
-import { coffeeMachine } from '../routes/machines/coffee/-machine';
 import { createCoffeeService } from '../routes/machines/coffee/-service';
 import { createDeskLampService } from '../routes/machines/desk-lamp/-service';
 import { createDoorLockService } from '../routes/machines/door-lock/-service';
@@ -15,7 +16,6 @@ import { createKanbanService } from '../routes/machines/kanban/-service';
 import { createMediaPlayerService } from '../routes/machines/media-player/-service';
 import { createNetworkService } from '../routes/machines/network/-service';
 import { createOrderService } from '../routes/machines/order/-service';
-import { pomodoroMachine } from '../routes/machines/pomodoro/-machine';
 import { createPomodoroService } from '../routes/machines/pomodoro/-service';
 import { createRocketService } from '../routes/machines/rocket/-service';
 import { createThermostatService } from '../routes/machines/thermostat/-service';
@@ -76,7 +76,7 @@ describe('#03 => coffee machine', () => {
   });
 
   test('drinks the cup, retires it, then returns it empty', async () => {
-    const machine = coffeeMachine.provideOptions(() => ({
+    const machine = CoffeeMachine.provideOptions(() => ({
       delays: { GRIND: 10, EXTRACT: 10, POUR: 10, RETURN: 40 },
     }));
     const service = start(
@@ -297,7 +297,7 @@ describe('#14 => pomodoro', () => {
   });
 
   test('re-arms each tick and switches phase through always', async () => {
-    const machine = pomodoroMachine.provideOptions(() => ({ delays: { TICK: 20 } }));
+    const machine = PomodoroMachine.provideOptions(() => ({ delays: { TICK: 20 } }));
     const service = start(
       interpret(machine, {
         context: {

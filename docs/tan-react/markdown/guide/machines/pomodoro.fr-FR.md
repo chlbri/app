@@ -173,6 +173,6 @@ toujours un état.
 ## Lisez le code
 
 - [Page interactive](/machines/pomodoro)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/pomodoro/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/pomodoro/pomodoro.fsm.ts)
 - Concepts associés : [La boucle du minuteur](/docs/flow-time),
   [Temps : `after` et `always`](/docs/time), [Gardes](/docs/guards)

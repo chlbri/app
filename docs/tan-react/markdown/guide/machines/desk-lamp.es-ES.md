@@ -88,6 +88,6 @@ de estado.
 ## Lee el código
 
 - [Página interactiva](/machines/desk-lamp)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/desk-lamp/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/desk-lamp/desk-lamp.fsm.ts)
 - Conceptos relacionados: [Estados](/docs/states), [Etiquetas](/docs/tags),
   [Eventos y transiciones](/docs/transitions)

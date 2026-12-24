@@ -147,6 +147,6 @@ différents partagent le même état `success`.
 ## Lisez le code
 
 - [Page interactive](/machines/checkout)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/checkout/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/checkout/checkout.fsm.ts)
 - Concepts associés : [Gardes](/docs/guards), [`after`](/docs/time),
   [Événements et transitions](/docs/transitions)

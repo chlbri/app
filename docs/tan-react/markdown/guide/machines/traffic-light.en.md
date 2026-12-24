@@ -119,5 +119,5 @@ interpreter is running.
 ## Read the code
 
 - [Live page](/machines/traffic-light)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/traffic-light/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/traffic-light/traffic-light.fsm.ts)
 - Related concepts: [`after`](/docs/time), [Tags](/docs/tags), [States](/docs/states)

@@ -125,6 +125,6 @@ l'interpréteur.
 ## Lisez le code
 
 - [Page interactive](/machines/traffic-light)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/traffic-light/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/traffic-light/traffic-light.fsm.ts)
 - Concepts associés : [`after`](/docs/time), [Étiquettes](/docs/tags),
   [États](/docs/states)

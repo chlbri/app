@@ -24,7 +24,7 @@ de cada una:
 - qué probar en la página interactiva.
 
 No son páginas de referencia de la API. Son guías de lectura para las configuraciones
-de `src/routes/machines/<slug>/-machine.ts`.
+de `packages/machines/src/machines/<slug>/<slug>.fsm.ts`.
 
 ## Cómo leer un recorrido
 

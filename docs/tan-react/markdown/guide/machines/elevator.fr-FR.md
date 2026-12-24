@@ -139,6 +139,6 @@ afficher la phase de la cabine sans posséder le moindre minuteur.
 ## Lisez le code
 
 - [Page interactive](/machines/elevator)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/elevator/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/elevator/elevator.fsm.ts)
 - Concepts associés : [Gardes](/docs/guards), [`after`](/docs/time),
   [États](/docs/states)

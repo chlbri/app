@@ -141,6 +141,6 @@ de cycle est donc respecté.
 ## Lisez le code
 
 - [Page interactive](/machines/thermostat)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/thermostat/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/thermostat/thermostat.fsm.ts)
 - Concepts associés : [Contexte et assign](/docs/context), [Actions](/docs/actions),
   [`after`](/docs/time)

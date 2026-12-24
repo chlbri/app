@@ -1,13 +1,12 @@
 import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
-
-import { doorLockMachine } from './-machine';
+import { DoorLockMachine } from '@bemedev/machines/door-lock';
 
 /**
- * Reactive interpreter type running {@linkcode doorLockMachine} and
+ * Reactive interpreter type running {@linkcode DoorLockMachine} and
  * exposing its state and context to React.
  */
-export type DoorLockService = SyncInterpreterFrom<typeof doorLockMachine>;
+export type DoorLockService = SyncInterpreterFrom<typeof DoorLockMachine>;
 
 /**
  * Creates a door lock service that starts locked with no failed attempts and
@@ -16,7 +15,7 @@ export type DoorLockService = SyncInterpreterFrom<typeof doorLockMachine>;
  * @returns A new service of type {@linkcode DoorLockService}.
  */
 export const createDoorLockService = () =>
-  interpret(doorLockMachine, {
+  interpret(DoorLockMachine, {
     context: {
       attempts: 0,
       lastCode: '',

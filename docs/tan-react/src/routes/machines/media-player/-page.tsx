@@ -1,4 +1,5 @@
 import { useService } from '@bemedev/app-reactjs';
+import { trackAt } from '@bemedev/machines/media-player';
 import { Link } from '@tanstack/react-router';
 import {
   ArrowLeft,
@@ -18,7 +19,6 @@ import { useLocale } from '#locale';
 import type { FC } from '#types';
 
 import type { MediaPlayerService } from './-service';
-import { trackAt } from './-tracks';
 
 /**
  * Props for the {@linkcode MediaPlayerPage} component.

@@ -111,7 +111,7 @@ recréer le service.
 ## Lisez le code
 
 - [Page interactive](/machines/kanban)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/kanban/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/kanban/kanban.fsm.ts)
 - Concepts associés : [États](/docs/states),
   [Événements et transitions](/docs/transitions),
   [Hiérarchie et états imbriqués](/docs/hierarchy)

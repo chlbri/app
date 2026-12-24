@@ -121,6 +121,6 @@ que ejecuta el intérprete.
 ## Lee el código
 
 - [Página interactiva](/machines/traffic-light)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/traffic-light/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/traffic-light/traffic-light.fsm.ts)
 - Conceptos relacionados: [`after`](/docs/time), [Etiquetas](/docs/tags),
   [Estados](/docs/states)

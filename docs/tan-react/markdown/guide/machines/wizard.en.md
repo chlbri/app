@@ -113,6 +113,6 @@ machines.
 ## Read the code
 
 - [Live page](/machines/wizard)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/wizard/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/wizard/wizard.fsm.ts)
 - Related concepts: [Guards](/docs/guards), [Context & assign](/docs/context),
   [Events & transitions](/docs/transitions)

@@ -140,6 +140,6 @@ pending operations.
 ## Read the code
 
 - [Live page](/machines/atm)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/atm/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/atm/atm.fsm.ts)
 - Related concepts: [Guards](/docs/guards), [Context & assign](/docs/context),
   [Services](/docs/services)

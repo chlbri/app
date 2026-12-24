@@ -1,12 +1,11 @@
 import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
-
-import { orderMachine } from './-machine';
+import { OrderMachine } from '@bemedev/machines/order';
 
 /**
- * Interpreter service type for the {@linkcode orderMachine} pipeline.
+ * Interpreter service type for the {@linkcode OrderMachine} pipeline.
  */
-export type OrderService = SyncInterpreterFrom<typeof orderMachine>;
+export type OrderService = SyncInterpreterFrom<typeof OrderMachine>;
 
 /**
  * Creates a fresh order interpreter seeded with a newly placed order.
@@ -14,7 +13,7 @@ export type OrderService = SyncInterpreterFrom<typeof orderMachine>;
  * @returns A new type {@linkcode OrderService} waiting at the warehouse shelf.
  */
 export const createOrderService = () =>
-  interpret(orderMachine, {
+  interpret(OrderMachine, {
     context: {
       orderId: 'ORD-2048',
       moves: 0,

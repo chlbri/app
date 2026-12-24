@@ -134,6 +134,6 @@ options, so the page can show the cabin phase without owning a single timer.
 ## Read the code
 
 - [Live page](/machines/elevator)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/elevator/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/elevator/elevator.fsm.ts)
 - Related concepts: [Guards](/docs/guards), [`after`](/docs/time),
   [States](/docs/states)

@@ -89,6 +89,6 @@ nom d'état.
 ## Lisez le code
 
 - [Page interactive](/machines/desk-lamp)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/desk-lamp/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/desk-lamp/desk-lamp.fsm.ts)
 - Concepts associés : [États](/docs/states), [Étiquettes](/docs/tags),
   [Événements et transitions](/docs/transitions)

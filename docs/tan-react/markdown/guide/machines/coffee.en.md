@@ -161,6 +161,6 @@ machine is in.
 ## Read the code
 
 - [Live page](/machines/coffee)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/coffee/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/coffee/coffee.fsm.ts)
 - Related concepts: [Hierarchy & nested states](/docs/hierarchy),
   [Guards](/docs/guards), [`after`](/docs/time)

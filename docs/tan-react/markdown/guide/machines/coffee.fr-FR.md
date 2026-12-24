@@ -164,6 +164,6 @@ dans laquelle se trouve la machine.
 ## Lisez le code
 
 - [Page interactive](/machines/coffee)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/coffee/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/coffee/coffee.fsm.ts)
 - Concepts associés : [Hiérarchie et états imbriqués](/docs/hierarchy),
   [Gardes](/docs/guards), [`after`](/docs/time)

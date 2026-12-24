@@ -113,6 +113,6 @@ porte de sortie pour une commande annulée ou de test.
 ## Lisez le code
 
 - [Page interactive](/machines/order)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/order/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/order/order.fsm.ts)
 - Concepts associés : [`after`](/docs/time), [États](/docs/states),
   [Le flux du minuteur](/docs/flow-time)

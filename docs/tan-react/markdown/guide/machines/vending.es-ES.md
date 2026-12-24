@@ -124,6 +124,6 @@ así que la entrega siempre se completa.
 ## Lee el código
 
 - [Página interactiva](/machines/vending)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/vending/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/vending/vending.fsm.ts)
 - Conceptos relacionados: [Contexto y assign](/docs/context),
   [Guardas](/docs/guards), [`after`](/docs/time)

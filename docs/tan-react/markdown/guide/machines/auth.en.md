@@ -133,6 +133,6 @@ states.
 ## Read the code
 
 - [Live page](/machines/auth)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/auth/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/auth/auth.fsm.ts)
 - Related concepts: [Guards](/docs/guards), [Services](/docs/services),
   [The event flow](/docs/flow-event)

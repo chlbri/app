@@ -153,6 +153,6 @@ estado. La página puede colorear la consola a partir de las etiquetas.
 ## Lee el código
 
 - [Página interactiva](/machines/rocket)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/rocket/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/rocket/rocket.fsm.ts)
 - Conceptos relacionados: [Tiempo: `after` y `always`](/docs/time),
   [El bucle del temporizador](/docs/flow-time), [Guardas](/docs/guards)

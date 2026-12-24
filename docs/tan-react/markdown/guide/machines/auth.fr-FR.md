@@ -139,6 +139,6 @@ et `signedIn`, qui sont des états.
 ## Lisez le code
 
 - [Page interactive](/machines/auth)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/auth/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/auth/auth.fsm.ts)
 - Concepts associés : [Gardes](/docs/guards), [Services](/docs/services),
   [Le flux d'événements](/docs/flow-event)

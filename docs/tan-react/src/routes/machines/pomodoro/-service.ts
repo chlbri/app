@@ -1,12 +1,11 @@
 import { interpret } from '@bemedev/app';
 import type { SyncInterpreterFrom } from '@bemedev/app/types';
-
-import { pomodoroMachine } from './-machine';
+import { PomodoroMachine } from '@bemedev/machines/pomodoro';
 
 /**
- * Interpreter service type for the {@linkcode pomodoroMachine} timer.
+ * Interpreter service type for the {@linkcode PomodoroMachine} timer.
  */
-export type PomodoroService = SyncInterpreterFrom<typeof pomodoroMachine>;
+export type PomodoroService = SyncInterpreterFrom<typeof PomodoroMachine>;
 
 /**
  * Creates a fresh pomodoro interpreter seeded with the initial timer context.
@@ -14,7 +13,7 @@ export type PomodoroService = SyncInterpreterFrom<typeof pomodoroMachine>;
  * @returns A new type {@linkcode PomodoroService} starting at 25 focus ticks.
  */
 export const createPomodoroService = () =>
-  interpret(pomodoroMachine, {
+  interpret(PomodoroMachine, {
     context: {
       remaining: 25,
       sessions: 0,

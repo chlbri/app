@@ -106,6 +106,6 @@ escape hatch for a cancelled or test order.
 ## Read the code
 
 - [Live page](/machines/order)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/order/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/order/order.fsm.ts)
 - Related concepts: [`after`](/docs/time), [States](/docs/states),
   [The timer flow](/docs/flow-time)

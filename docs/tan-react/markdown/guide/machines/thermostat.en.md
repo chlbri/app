@@ -136,6 +136,6 @@ respected.
 ## Read the code
 
 - [Live page](/machines/thermostat)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/thermostat/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/thermostat/thermostat.fsm.ts)
 - Related concepts: [Context & assign](/docs/context), [Actions](/docs/actions),
   [`after`](/docs/time)

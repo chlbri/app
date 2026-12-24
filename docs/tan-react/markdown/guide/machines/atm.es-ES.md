@@ -143,6 +143,6 @@ muchas operaciones pendientes.
 ## Lee el código
 
 - [Página interactiva](/machines/atm)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/atm/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/atm/atm.fsm.ts)
 - Conceptos relacionados: [Guardas](/docs/guards),
   [Contexto y assign](/docs/context), [Servicios](/docs/services)

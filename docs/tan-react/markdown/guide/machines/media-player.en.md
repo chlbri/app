@@ -145,6 +145,6 @@ next track while paused, and the player will start it when you press play.
 ## Read the code
 
 - [Live page](/machines/media-player)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/media-player/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/media-player/media-player.fsm.ts)
 - Related concepts: [`after`](/docs/time), [Context & assign](/docs/context),
   [The timer loop](/docs/flow-time)

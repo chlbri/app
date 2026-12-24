@@ -119,6 +119,6 @@ style the drum and the door without listing every state in every selector.
 ## Read the code
 
 - [Live page](/machines/washing)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/washing/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/washing/washing.fsm.ts)
 - Related concepts: [Guards](/docs/guards), [`after`](/docs/time),
   [States](/docs/states)

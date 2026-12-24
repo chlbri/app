@@ -181,6 +181,6 @@ without stamina and cannot survive a lethal hit, regardless of what the UI displ
 ## Read the code
 
 - [Live page](/machines/character)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/character/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/character/character.fsm.ts)
 - Related concepts: [Hierarchy & nested states](/docs/hierarchy),
   [Actions](/docs/actions), [Guards](/docs/guards)

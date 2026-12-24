@@ -153,6 +153,6 @@ siguiente en pausa y el reproductor la iniciará cuando pulses reproducir.
 ## Lee el código
 
 - [Página interactiva](/machines/media-player)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/media-player/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/media-player/media-player.fsm.ts)
 - Conceptos relacionados: [`after`](/docs/time), [Contexto y assign](/docs/context),
   [El bucle del temporizador](/docs/flow-time)

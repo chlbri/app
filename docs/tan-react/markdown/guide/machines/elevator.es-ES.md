@@ -138,6 +138,6 @@ fase de la cabina sin tener ni un solo temporizador.
 ## Lee el código
 
 - [Página interactiva](/machines/elevator)
-- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/elevator/-machine.ts)
+- [Código fuente de la máquina](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/elevator/elevator.fsm.ts)
 - Conceptos relacionados: [Guardas](/docs/guards), [`after`](/docs/time),
   [Estados](/docs/states)

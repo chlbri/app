@@ -24,7 +24,7 @@ chacune :
 - ce qu'il faut essayer sur la page interactive.
 
 Ce ne sont pas des pages de référence d'API. Ce sont des guides de lecture des
-configurations dans `src/routes/machines/<slug>/-machine.ts`.
+configurations dans `packages/machines/src/machines/<slug>/<slug>.fsm.ts`.
 
 ## Comment lire un parcours
 

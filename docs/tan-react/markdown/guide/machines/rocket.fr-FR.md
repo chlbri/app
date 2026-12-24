@@ -153,6 +153,6 @@ chaque état. La page peut colorer la console à partir des tags.
 ## Lisez le code
 
 - [Page interactive](/machines/rocket)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/rocket/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/rocket/rocket.fsm.ts)
 - Concepts associés : [Temps : `after` et `always`](/docs/time),
   [La boucle du minuteur](/docs/flow-time), [Gardes](/docs/guards)

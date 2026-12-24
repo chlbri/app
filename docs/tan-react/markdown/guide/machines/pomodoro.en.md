@@ -165,6 +165,6 @@ and display, but they do not create states. The phase itself is always a state.
 ## Read the code
 
 - [Live page](/machines/pomodoro)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/pomodoro/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/pomodoro/pomodoro.fsm.ts)
 - Related concepts: [The timer loop](/docs/flow-time),
   [Time: `after` and `always`](/docs/time), [Guards](/docs/guards)

@@ -125,6 +125,6 @@ la distribution s'achève toujours.
 ## Lisez le code
 
 - [Page interactive](/machines/vending)
-- [Source de la machine](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/vending/-machine.ts)
+- [Source de la machine](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/vending/vending.fsm.ts)
 - Concepts associés : [Contexte et assign](/docs/context), [Gardes](/docs/guards),
   [`after`](/docs/time)

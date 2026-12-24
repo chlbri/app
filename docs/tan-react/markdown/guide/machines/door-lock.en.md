@@ -137,6 +137,6 @@ phases are clearer as states, while the keypad buffer is clearly data.
 ## Read the code
 
 - [Live page](/machines/door-lock)
-- [Machine source](https://github.com/chlbri/app/blob/main/docs/tan-react/src/routes/machines/door-lock/-machine.ts)
+- [Machine source](https://github.com/chlbri/app/blob/main/packages/machines/src/machines/door-lock/door-lock.fsm.ts)
 - Related concepts: [Guards](/docs/guards), [Context & assign](/docs/context),
   [States](/docs/states)
