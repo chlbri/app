@@ -85,7 +85,11 @@ export const QuickStartSection = () => {
             </ol>
 
             <div className='reveal min-w-0'>
-              <CodeBlock code={QUICK_START} title='quickstart.ts' />
+              <CodeBlock
+                code={QUICK_START}
+                title='quickstart.ts'
+                bodyClassName='overscroll-auto'
+              />
             </div>
 
             <div className='reveal border-mono-line bg-mono-panel/60 rounded-2xl border p-4 sm:p-5'>

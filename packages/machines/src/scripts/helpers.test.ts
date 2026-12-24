@@ -55,7 +55,7 @@ describe('machines helpers', () => {
     }));
 
     const { machineNames: mockedMachineNames } = await import('./helpers');
-    expect(mockedMachineNames()).toEqual(['alpha', 'zeta']);
+    expect([...mockedMachineNames()]).toEqual(['alpha', 'zeta']);
 
     vi.doUnmock('../../.codebase.json');
     vi.resetModules();

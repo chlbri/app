@@ -1441,6 +1441,9 @@ importers:
 
   packages/machines:
     dependencies:
+      '@bemedev/app-contract':
+        specifier: workspace:^
+        version: link:../contract
       '@bemedev/codebase':
         specifier: 'catalog:'
         version: 3.1.0(supports-color@10.2.2)

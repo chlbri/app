@@ -46,7 +46,7 @@ export function CodeBlock({
         role='region'
         aria-label={snippetName}
         className={cn(
-          'overflow-y-auto overscroll-contain p-4 font-mono text-2xs md:text-xs leading-relaxed',
+          'overflow-y-auto overscroll-contain  p-4 font-mono text-2xs md:text-xs leading-relaxed',
           bodyClassName,
         )}
       >
