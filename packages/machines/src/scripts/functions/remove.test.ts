@@ -127,6 +127,59 @@ describe('machines remove', () => {
     expect(readConfig().files).toEqual([]);
   });
 
+  it('drops non-string tracked entries while pruning', () => {
+    writeFileSync(
+      configPath(),
+      JSON.stringify({
+        version: '1.0.0',
+        path: 'machines',
+        files: ['quiz/index', 42],
+      }),
+    );
+    mkdirSync(join(cwd, 'src/machines/quiz'), { recursive: true });
+    writeFileSync(join(cwd, 'src/machines/quiz/index.ts'), 'export {};');
+
+    expect(remove({ machines: 'quiz' })).toBe(true);
+    expect(readConfig().files).toEqual([]);
+  });
+
+  it('returns true when remaining files stay imported by another machine', async () => {
+    vi.resetModules();
+    vi.doMock('../../../.codebase.json', () => ({
+      default: {
+        CODEBASE_ANALYSIS: {
+          'quiz/index': { relativePath: 'quiz/index.ts', imports: [], text: '' },
+          'quiz/types': { relativePath: 'quiz/types.ts', imports: [], text: '' },
+          'guard/index': {
+            relativePath: 'guard/index.ts',
+            imports: [{ moduleSpecifier: '../quiz/types', kind: 'named' }],
+            text: '',
+          },
+        },
+        STATS: { files: 3, imports: 1, exports: 0 },
+      },
+    }));
+
+    try {
+      const { remove: mockedRemove } = await import('./remove');
+
+      writeConfig(['quiz/index', 'quiz/types', 'guard/index']);
+      mkdirSync(join(cwd, 'src/machines/quiz'), { recursive: true });
+      mkdirSync(join(cwd, 'src/machines/guard'), { recursive: true });
+      writeFileSync(join(cwd, 'src/machines/quiz/index.ts'), 'export {};');
+      writeFileSync(join(cwd, 'src/machines/quiz/types.ts'), 'export {};');
+      writeFileSync(join(cwd, 'src/machines/guard/index.ts'), 'export {};');
+
+      expect(mockedRemove({ machines: 'quiz' })).toBe(true);
+      expect(existsSync(join(cwd, 'src/machines/quiz/index.ts'))).toBe(false);
+      expect(existsSync(join(cwd, 'src/machines/quiz/types.ts'))).toBe(true);
+      expect(readConfig().files).toContain('quiz/types');
+    } finally {
+      vi.doUnmock('../../../.codebase.json');
+      vi.resetModules();
+    }
+  });
+
   it('removes the whole machine when file keys are mixed into the request', () => {
     writeConfig();
     add({ machines: 'quiz' });
