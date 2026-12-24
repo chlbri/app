@@ -100,6 +100,15 @@ describe('cov => Performs send to itself actions', () => {
   test(...useIterator(1, 35));
   // #endregion
   test('#36 => Dispose', service.dispose);
+
+  test('#37 => describe action keys follow the registry', () => {
+    type Described = Parameters<typeof machine.describe>[0];
+    type ActionKeys = keyof NonNullable<Described['actions']>;
+
+    expectTypeOf<ActionKeys>().toEqualTypeOf<
+      'init' | 'dec' | 'inc' | 'sendDec' | 'forceSendInc'
+    >();
+  });
 });
 
 afterAll(() => vi.useRealTimers());

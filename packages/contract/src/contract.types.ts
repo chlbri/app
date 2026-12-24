@@ -6,11 +6,13 @@ import type {
   CommonConfig2,
   ContractMachineOptions,
   ContractSimpleMachineOptions,
+  EmptyO,
   EventObject,
   ToEventObject,
   ToEvents,
 } from './internal';
 import { Register } from './registry';
+import type { RegisterOptions } from './registry.types';
 import type { Contract, StatePaths } from './types';
 
 /**
@@ -27,6 +29,7 @@ type ContractSurface<
   Tags extends string,
   Paths extends string,
   Sync extends true | undefined,
+  On extends RegisterOptions | undefined = undefined,
 > = {
   config: Config;
   types: {
@@ -38,7 +41,7 @@ type ContractSurface<
     paths: Paths;
     tags: Tags;
     sync: Sync;
-  };
+  } & (On extends RegisterOptions ? { optionNames: On } : EmptyO);
   describe: (props: DescriptionProps<Contract>) => any;
 };
 
@@ -170,6 +173,7 @@ export type CreateContractNamed_F = <
       ? StatePaths<Config>
       : Current['paths']['all'];
     tags: Tags;
+    optionNames: Current['options'];
     sync: Sync;
   },
   ContractMachineOptions<
@@ -184,7 +188,8 @@ export type CreateContractNamed_F = <
       string extends Current['paths']['all']
         ? StatePaths<Config>
         : Current['paths']['all'],
-      Sync
+      Sync,
+      Current['options']
     >,
     Current['options']
   >

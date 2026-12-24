@@ -1,6 +1,7 @@
 import type { PrimitiveObject } from '@bemedev/typings';
 
 import { SimpleDescriptionProps } from '../descriptions';
+import type { RegisterOptions } from '../registry.types';
 import type { ActorsConfigMap, EventArgAll, EventObject, EventsMap } from './events';
 import { CommonConfig3 } from './machine.types';
 import { AnyMachineOptions } from './options';
@@ -28,6 +29,8 @@ export type ContractTypes = {
   paths: string;
   /** Union of tags declared by the contract states. */
   tags: string;
+  /** Registered option identifiers, set only by named contracts. */
+  optionNames?: RegisterOptions;
   /** Synchronous execution flag. */
   sync?: true;
 };
@@ -92,6 +95,19 @@ export type ContractSyncOf<Ct extends ContractLike> = ContractTypesOf<Ct>['sync'
  * @template `C` - Contract type.
  */
 export type ContractOptionsOf<C extends ContractLike> = NonNullable<C['options']>;
+
+/**
+ * Extracts the registered option identifiers of a named contract.
+ *
+ * Falls back to {@linkcode RegisterOptions} (every category typed as plain
+ * `string`) for contracts that are not backed by a `Register` entry.
+ *
+ * @template | {@linkcode ContractLike} `C` - Contract type.
+ */
+export type ContractOptionNamesOf<C extends ContractLike> =
+  ContractTypesOf<C> extends { optionNames: infer N extends RegisterOptions }
+    ? N
+    : RegisterOptions;
 
 /**
  * Extracts the union of event names declared by a contract.

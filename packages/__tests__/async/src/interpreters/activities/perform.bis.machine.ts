@@ -29,4 +29,4 @@ export default createMachine(
       union(partial({ iterator: 'number' }), 'undefined'),
     ),
   },
-);
+).describe({ actions: { inc: ['increment the context.iterator'] } });

@@ -47,6 +47,7 @@ type OutContractSurface<
   Eo extends EventObject,
   AllPaths extends string,
   Sync extends true | undefined,
+  On extends RegisterOptions | undefined = undefined,
 > = {
   config: C;
   types: {
@@ -58,7 +59,7 @@ type OutContractSurface<
     paths: AllPaths;
     tags: Tags;
     sync: Sync;
-  };
+  } & (On extends RegisterOptions ? { optionNames: On } : Record<never, never>);
   describe: (props: DescriptionProps<Contract>) => any;
 };
 
@@ -78,6 +79,7 @@ type OutContractSurface<
  * @template `Eo` - Event object type.
  * @template `AllPaths` - String union of all state paths.
  * @template `Sync` - Flag indicating sync machine execution.
+ * @template `On` - Registered option identifiers, set only for named machines.
  * @template `O` - Machine options surface.
  */
 export type OutContract<
@@ -90,11 +92,12 @@ export type OutContract<
   Eo extends EventObject = EventObject,
   AllPaths extends string = string,
   Sync extends true | undefined = undefined,
+  On extends RegisterOptions | undefined = undefined,
   O extends ContractMachineOptions<
-    OutContractSurface<C, Pc, Tc, E, A, Tags, Eo, AllPaths, Sync>,
+    OutContractSurface<C, Pc, Tc, E, A, Tags, Eo, AllPaths, Sync, On>,
     RegisterOptions
   > = ContractMachineOptions<
-    OutContractSurface<C, Pc, Tc, E, A, Tags, Eo, AllPaths, Sync>,
+    OutContractSurface<C, Pc, Tc, E, A, Tags, Eo, AllPaths, Sync, On>,
     RegisterOptions
   >,
 > = Contract<
@@ -108,7 +111,7 @@ export type OutContract<
     paths: AllPaths;
     tags: Tags;
     sync: Sync;
-  },
+  } & (On extends RegisterOptions ? { optionNames: On } : Record<never, never>),
   O
 >;
 
@@ -173,6 +176,7 @@ export type CreateMachineNoName_F = <
     Eo,
     string,
     Sync,
+    undefined,
     ContractMachineOptions<
       OutContractSurface<C, _Pc, _Tc, _E, _A, Tags, Eo, string, Sync>,
       RegisterOptions
@@ -246,6 +250,7 @@ export type CreateMachineNamed_F = <
     Eo,
     Current['paths']['all'],
     Sync,
+    Current['options'],
     ContractMachineOptions<
       OutContractSurface<
         C,
@@ -256,7 +261,8 @@ export type CreateMachineNamed_F = <
         Tags,
         Eo,
         Current['paths']['all'],
-        Sync
+        Sync,
+        Current['options']
       >,
       Current['options']
     >

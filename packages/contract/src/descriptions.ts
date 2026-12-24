@@ -1,8 +1,10 @@
 import type {
   ContractEventKeysOf,
+  ContractOptionNamesOf,
   ContractOptionsOf,
   ContractPathsOf,
 } from './internal';
+import type { RegisterOptions } from './registry.types';
 import type { Contract } from './types';
 
 /**
@@ -40,6 +42,20 @@ export type SimpleDescriptionProps = Partial<{
 }>;
 
 /**
+ * Resolves the keys accepted for one option category.
+ *
+ * Named contracts expose the identifiers of their `Register` entry; other
+ * contracts fall back to the keys of their options surface.
+ */
+type OptionKeysOf<
+  Ct extends Contract,
+  K extends keyof RegisterOptions,
+  Fallback extends keyof any,
+> = string extends ContractOptionNamesOf<Ct>[K]
+  ? Fallback
+  : ContractOptionNamesOf<Ct>[K];
+
+/**
  * Description hierarchy attached to a contract with `describe`.
  *
  * Keys come from the contract options surface, like `provideOptions`: a
@@ -55,14 +71,26 @@ export type DescriptionProps<
 > = Partial<{
   general: string[];
   states: Helper<ContractPathsOf<Ct>>;
-  guards: Helper<keyof Opts['guards']>;
-  actions: Helper<keyof Opts['actions']>;
-  delays: Helper<keyof Opts['delays']>;
+  guards: Helper<OptionKeysOf<Ct, 'guards', keyof Opts['guards']>>;
+  actions: Helper<OptionKeysOf<Ct, 'actions', keyof Opts['actions']>>;
+  delays: Helper<OptionKeysOf<Ct, 'delays', keyof Opts['delays']>>;
   events: Helper<keyof ContractEventKeysOf<Ct>>;
 
   actors: Partial<{
-    children: Helper<keyof NonNullable<NonNullable<Opts['actors']>['children']>>;
-    emitters: Helper<keyof NonNullable<NonNullable<Opts['actors']>['emitters']>>;
+    children: Helper<
+      OptionKeysOf<
+        Ct,
+        'children',
+        keyof NonNullable<NonNullable<Opts['actors']>['children']>
+      >
+    >;
+    emitters: Helper<
+      OptionKeysOf<
+        Ct,
+        'emitters',
+        keyof NonNullable<NonNullable<Opts['actors']>['emitters']>
+      >
+    >;
   }>;
 }>;
 

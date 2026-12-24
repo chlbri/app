@@ -195,6 +195,13 @@ describe('#02 => contract types', () => {
       SimpleMachineOptions<typeof syncContract>
     >();
   });
+
+  test('#11 => describe keys come from the registry', () => {
+    type Described = Parameters<typeof contract.describe>[0];
+    type ActionKeys = keyof NonNullable<Described['actions']>;
+
+    expectTypeOf<ActionKeys>().toEqualTypeOf<'dodo'>();
+  });
 });
 
 declare module '@bemedev/app-contract' {
@@ -291,6 +298,13 @@ describe('#03 => named contract', () => {
         }
       >
     >();
+  });
+
+  test('#07 => describe keys come from the registry', () => {
+    type Described = Parameters<typeof named.describe>[0];
+    type ActionKeys = keyof NonNullable<Described['actions']>;
+
+    expectTypeOf<ActionKeys>().toEqualTypeOf<'login'>();
   });
 
   describe('#04 => Params of an option', () => {

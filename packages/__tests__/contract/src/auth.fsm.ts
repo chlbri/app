@@ -3,6 +3,7 @@ import { type } from '@bemedev/app-contract/typings';
 
 export const config = {
   initial: 'idle',
+  entry: ['dodo'],
   states: {
     idle: { on: { LOGIN: '/authenticated' } },
     authenticated: { initial: 'loading', states: { loading: {} } },
@@ -22,4 +23,6 @@ export const types = {
  * type tests in `contract.test.ts` only pass when the CLI generated the file
  * from this `*.fsm.ts` source.
  */
-export default createContract('auth', config, types);
+export default createContract('auth', config, types).describe({
+  actions: { dodo: ['fine'] },
+});

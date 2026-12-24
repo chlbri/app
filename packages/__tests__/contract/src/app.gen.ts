@@ -27,7 +27,7 @@ declare module '@bemedev/app-contract' {
         children: never;
         emitters: never;
         tags: never;
-        actions: never;
+        actions: 'dodo';
         delays: never;
         guards: never;
       };
