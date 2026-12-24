@@ -6,6 +6,948 @@
 
 declare module '@bemedev/app-contract' {
   interface Register {
+    atm: {
+      paths: {
+        map: {
+          targets: '/idle' | '/authenticating' | '/menu' | '/dispensing' | '/locked';
+          initial: 'idle';
+          states: {
+            authenticating: {
+              targets: '/' | '/idle' | '/menu' | '/dispensing' | '/locked';
+            };
+            dispensing: {
+              targets: '/' | '/idle' | '/authenticating' | '/menu' | '/locked';
+            };
+            idle: {
+              targets: '/' | '/authenticating' | '/menu' | '/dispensing' | '/locked';
+            };
+            locked: {
+              targets: '/' | '/idle' | '/authenticating' | '/menu' | '/dispensing';
+            };
+            menu: {
+              targets: '/' | '/idle' | '/authenticating' | '/dispensing' | '/locked';
+            };
+          };
+        };
+        all: '/' | '/idle' | '/authenticating' | '/menu' | '/dispensing' | '/locked';
+      };
+      events:
+        | 'INSERT_CARD'
+        | 'PIN'
+        | 'CANCEL'
+        | 'WITHDRAW'
+        | 'DEPOSIT'
+        | 'EJECT'
+        | 'RESET';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'waiting' | 'busy' | 'secure' | 'ready' | 'failed';
+        actions:
+          | 'welcome'
+          | 'acceptPin'
+          | 'lockCard'
+          | 'rejectPin'
+          | 'eject'
+          | 'stageWithdrawal'
+          | 'insufficient'
+          | 'depositBalance'
+          | 'depositMessage'
+          | 'dispense'
+          | 'reset';
+        delays: 'DISPENSE';
+        guards: 'pinOk' | 'willLock' | 'canWithdraw';
+      };
+      pContext: any;
+    };
+
+    auth: {
+      paths: {
+        map: {
+          targets: '/signedOut' | '/signingIn' | '/signedIn' | '/error';
+          initial: 'signedOut';
+          states: {
+            error: { targets: '/' | '/signedOut' | '/signingIn' | '/signedIn' };
+            signedIn: { targets: '/' | '/signedOut' | '/signingIn' | '/error' };
+            signedOut: { targets: '/' | '/signingIn' | '/signedIn' | '/error' };
+            signingIn: { targets: '/' | '/signedOut' | '/signedIn' | '/error' };
+          };
+        };
+        all: '/' | '/signedOut' | '/signingIn' | '/signedIn' | '/error';
+      };
+      events: 'LOGIN' | 'SUCCESS' | 'FAILURE' | 'CANCEL' | 'LOGOUT' | 'RETRY';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'anonymous' | 'busy' | 'authenticated' | 'failed';
+        actions:
+          | 'setEmail'
+          | 'welcome'
+          | 'fail'
+          | 'cancel'
+          | 'reset'
+          | 'retry'
+          | 'exhausted';
+        delays: never;
+        guards: 'canRetry';
+      };
+      pContext: any;
+    };
+
+    character: {
+      paths: {
+        map: {
+          targets:
+            | '/alive'
+            | '/alive/idle'
+            | '/alive/moving'
+            | '/alive/jumping'
+            | '/alive/attacking'
+            | '/dead';
+          initial: 'alive';
+          states: {
+            alive: {
+              targets:
+                | '/'
+                | '/alive/idle'
+                | '/alive/moving'
+                | '/alive/jumping'
+                | '/alive/attacking'
+                | '/dead';
+              initial: 'idle';
+              states: {
+                attacking: {
+                  targets:
+                    | '/'
+                    | '/alive'
+                    | '/alive/idle'
+                    | '/alive/moving'
+                    | '/alive/jumping'
+                    | '/dead';
+                };
+                idle: {
+                  targets:
+                    | '/'
+                    | '/alive'
+                    | '/alive/moving'
+                    | '/alive/jumping'
+                    | '/alive/attacking'
+                    | '/dead';
+                };
+                jumping: {
+                  targets:
+                    | '/'
+                    | '/alive'
+                    | '/alive/idle'
+                    | '/alive/moving'
+                    | '/alive/attacking'
+                    | '/dead';
+                };
+                moving: {
+                  targets:
+                    | '/'
+                    | '/alive'
+                    | '/alive/idle'
+                    | '/alive/jumping'
+                    | '/alive/attacking'
+                    | '/dead';
+                };
+              };
+            };
+            dead: {
+              targets:
+                | '/'
+                | '/alive'
+                | '/alive/idle'
+                | '/alive/moving'
+                | '/alive/jumping'
+                | '/alive/attacking';
+            };
+          };
+        };
+        all:
+          | '/'
+          | '/alive'
+          | '/alive/idle'
+          | '/alive/moving'
+          | '/alive/jumping'
+          | '/alive/attacking'
+          | '/dead';
+      };
+      events:
+        | 'HIT'
+        | 'HEAL'
+        | 'REFILL'
+        | 'MOVE'
+        | 'JUMP'
+        | 'ATTACK'
+        | 'RETURN'
+        | 'LAND'
+        | 'REVIVE';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'alive' | 'grounded' | 'airborne' | 'attacking' | 'dead';
+        actions:
+          | 'kill'
+          | 'wound'
+          | 'heal'
+          | 'refill'
+          | 'land'
+          | 'spendStamina'
+          | 'strike'
+          | 'revive';
+        delays: 'RECOVER';
+        guards: 'lethal' | 'canAttack';
+      };
+      pContext: any;
+    };
+
+    checkout: {
+      paths: {
+        map: {
+          targets:
+            | '/cart'
+            | '/shipping'
+            | '/payment'
+            | '/processing'
+            | '/success'
+            | '/failed';
+          initial: 'cart';
+          states: {
+            cart: {
+              targets:
+                | '/'
+                | '/shipping'
+                | '/payment'
+                | '/processing'
+                | '/success'
+                | '/failed';
+            };
+            failed: {
+              targets:
+                | '/'
+                | '/cart'
+                | '/shipping'
+                | '/payment'
+                | '/processing'
+                | '/success';
+            };
+            payment: {
+              targets:
+                | '/'
+                | '/cart'
+                | '/shipping'
+                | '/processing'
+                | '/success'
+                | '/failed';
+            };
+            processing: {
+              targets:
+                | '/'
+                | '/cart'
+                | '/shipping'
+                | '/payment'
+                | '/success'
+                | '/failed';
+            };
+            shipping: {
+              targets:
+                | '/'
+                | '/cart'
+                | '/payment'
+                | '/processing'
+                | '/success'
+                | '/failed';
+            };
+            success: {
+              targets:
+                | '/'
+                | '/cart'
+                | '/shipping'
+                | '/payment'
+                | '/processing'
+                | '/failed';
+            };
+          };
+        };
+        all:
+          | '/'
+          | '/cart'
+          | '/shipping'
+          | '/payment'
+          | '/processing'
+          | '/success'
+          | '/failed';
+      };
+      events: 'RESET' | 'ADD' | 'NEXT' | 'BACK' | 'PAY' | 'FAIL' | 'RETRY';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'editing' | 'shopping' | 'busy' | 'done' | 'failed';
+        actions:
+          | 'reset'
+          | 'addCount'
+          | 'addTotal'
+          | 'addMessage'
+          | 'decline'
+          | 'confirm';
+        delays: 'APPROVE';
+        guards: 'hasItems';
+      };
+      pContext: any;
+    };
+
+    coffee: {
+      paths: {
+        map: {
+          targets:
+            | '/off'
+            | '/ready'
+            | '/drinking'
+            | '/brewing'
+            | '/brewing/grinding'
+            | '/brewing/extracting'
+            | '/brewing/pouring'
+            | '/cleaning'
+            | '/maintenance';
+          initial: 'ready';
+          states: {
+            brewing: {
+              targets:
+                | '/'
+                | '/off'
+                | '/ready'
+                | '/drinking'
+                | '/brewing/grinding'
+                | '/brewing/extracting'
+                | '/brewing/pouring'
+                | '/cleaning'
+                | '/maintenance';
+              initial: 'grinding';
+              states: {
+                extracting: {
+                  targets:
+                    | '/'
+                    | '/off'
+                    | '/ready'
+                    | '/drinking'
+                    | '/brewing'
+                    | '/brewing/grinding'
+                    | '/brewing/pouring'
+                    | '/cleaning'
+                    | '/maintenance';
+                };
+                grinding: {
+                  targets:
+                    | '/'
+                    | '/off'
+                    | '/ready'
+                    | '/drinking'
+                    | '/brewing'
+                    | '/brewing/extracting'
+                    | '/brewing/pouring'
+                    | '/cleaning'
+                    | '/maintenance';
+                };
+                pouring: {
+                  targets:
+                    | '/'
+                    | '/off'
+                    | '/ready'
+                    | '/drinking'
+                    | '/brewing'
+                    | '/brewing/grinding'
+                    | '/brewing/extracting'
+                    | '/cleaning'
+                    | '/maintenance';
+                };
+              };
+            };
+            cleaning: {
+              targets:
+                | '/'
+                | '/off'
+                | '/ready'
+                | '/drinking'
+                | '/brewing'
+                | '/brewing/grinding'
+                | '/brewing/extracting'
+                | '/brewing/pouring'
+                | '/maintenance';
+            };
+            drinking: {
+              targets:
+                | '/'
+                | '/off'
+                | '/ready'
+                | '/brewing'
+                | '/brewing/grinding'
+                | '/brewing/extracting'
+                | '/brewing/pouring'
+                | '/cleaning'
+                | '/maintenance';
+            };
+            maintenance: {
+              targets:
+                | '/'
+                | '/off'
+                | '/ready'
+                | '/drinking'
+                | '/brewing'
+                | '/brewing/grinding'
+                | '/brewing/extracting'
+                | '/brewing/pouring'
+                | '/cleaning';
+            };
+            off: {
+              targets:
+                | '/'
+                | '/ready'
+                | '/drinking'
+                | '/brewing'
+                | '/brewing/grinding'
+                | '/brewing/extracting'
+                | '/brewing/pouring'
+                | '/cleaning'
+                | '/maintenance';
+            };
+            ready: {
+              targets:
+                | '/'
+                | '/off'
+                | '/drinking'
+                | '/brewing'
+                | '/brewing/grinding'
+                | '/brewing/extracting'
+                | '/brewing/pouring'
+                | '/cleaning'
+                | '/maintenance';
+            };
+          };
+        };
+        all:
+          | '/'
+          | '/off'
+          | '/ready'
+          | '/drinking'
+          | '/brewing'
+          | '/brewing/grinding'
+          | '/brewing/extracting'
+          | '/brewing/pouring'
+          | '/cleaning'
+          | '/maintenance';
+      };
+      events:
+        | 'POWER'
+        | 'ESPRESSO'
+        | 'LATTE'
+        | 'CLEAN'
+        | 'RESTOCK'
+        | 'DRINK'
+        | 'CANCEL';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'off' | 'ready' | 'busy' | 'drinking' | 'maintenance' | 'failed';
+        actions:
+          | 'espresso'
+          | 'needStock'
+          | 'latte'
+          | 'restock'
+          | 'drink'
+          | 'returnCup'
+          | 'discard'
+          | 'shakeCup'
+          | 'finish'
+          | 'cleaned';
+        delays: 'RETURN' | 'GRIND' | 'EXTRACT' | 'POUR' | 'WASH';
+        guards: 'canBrew' | 'cupFull';
+      };
+      pContext: any;
+    };
+
+    'desk-lamp': {
+      paths: {
+        map: {
+          targets: '/off' | '/low' | '/medium' | '/high' | '/max';
+          initial: 'off';
+          states: {
+            high: { targets: '/' | '/off' | '/low' | '/medium' | '/max' };
+            low: { targets: '/' | '/off' | '/medium' | '/high' | '/max' };
+            max: { targets: '/' | '/off' | '/low' | '/medium' | '/high' };
+            medium: { targets: '/' | '/off' | '/low' | '/high' | '/max' };
+            off: { targets: '/' | '/low' | '/medium' | '/high' | '/max' };
+          };
+        };
+        all: '/' | '/off' | '/low' | '/medium' | '/high' | '/max';
+      };
+      events: 'TOGGLE' | 'OFF';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'dark' | 'lit' | 'bright';
+        actions: 'toLow' | 'toMedium' | 'toOff' | 'toHigh' | 'toMax';
+        delays: never;
+        guards: never;
+      };
+      pContext: any;
+    };
+
+    'door-lock': {
+      paths: {
+        map: {
+          targets: '/locked' | '/unlocked' | '/opened' | '/alarm';
+          initial: 'locked';
+          states: {
+            alarm: { targets: '/' | '/locked' | '/unlocked' | '/opened' };
+            locked: { targets: '/' | '/unlocked' | '/opened' | '/alarm' };
+            opened: { targets: '/' | '/locked' | '/unlocked' | '/alarm' };
+            unlocked: { targets: '/' | '/locked' | '/opened' | '/alarm' };
+          };
+        };
+        all: '/' | '/locked' | '/unlocked' | '/opened' | '/alarm';
+      };
+      events: 'PRESS' | 'OPEN' | 'LOCK' | 'CLOSE' | 'RESET';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'locked' | 'secure' | 'unlocked' | 'open' | 'alarm' | 'failed';
+        actions:
+          | 'clearAttempts'
+          | 'rememberEntry'
+          | 'clearEntry'
+          | 'accepted'
+          | 'lockOut'
+          | 'incrementAttempts'
+          | 'wrongCode'
+          | 'appendEntry'
+          | 'openDoor'
+          | 'lockDoor'
+          | 'closeDoor'
+          | 'mustCloseFirst'
+          | 'resetAlarm';
+        delays: never;
+        guards:
+          | 'entryAccepted'
+          | 'entryWillLockOut'
+          | 'entryRejected'
+          | 'entryCleared'
+          | 'entryAppendable';
+      };
+      pContext: any;
+    };
+
+    elevator: {
+      paths: {
+        map: {
+          targets:
+            | '/idle'
+            | '/movingUp'
+            | '/movingDown'
+            | '/doorsOpen'
+            | '/maintenance';
+          initial: 'idle';
+          states: {
+            doorsOpen: {
+              targets: '/' | '/idle' | '/movingUp' | '/movingDown' | '/maintenance';
+            };
+            idle: {
+              targets:
+                | '/'
+                | '/movingUp'
+                | '/movingDown'
+                | '/doorsOpen'
+                | '/maintenance';
+            };
+            maintenance: {
+              targets: '/' | '/idle' | '/movingUp' | '/movingDown' | '/doorsOpen';
+            };
+            movingDown: {
+              targets: '/' | '/idle' | '/movingUp' | '/doorsOpen' | '/maintenance';
+            };
+            movingUp: {
+              targets: '/' | '/idle' | '/movingDown' | '/doorsOpen' | '/maintenance';
+            };
+          };
+        };
+        all:
+          | '/'
+          | '/idle'
+          | '/movingUp'
+          | '/movingDown'
+          | '/doorsOpen'
+          | '/maintenance';
+      };
+      events: 'CALL' | 'EMERGENCY' | 'CLOSE' | 'RESET';
+      options: {
+        children: never;
+        emitters: never;
+        tags:
+          | 'waiting'
+          | 'doors_closed'
+          | 'moving'
+          | 'up'
+          | 'down'
+          | 'doors_open'
+          | 'failed'
+          | 'maintenance';
+        actions: 'setTarget' | 'stopEmergency' | 'arrive' | 'reset';
+        delays: 'ARRIVE' | 'HOLD';
+        guards: 'above' | 'below';
+      };
+      pContext: any;
+    };
+
+    'garage-door': {
+      paths: {
+        map: {
+          targets: '/closed' | '/opening' | '/opened' | '/closing';
+          initial: 'closed';
+          states: {
+            closed: { targets: '/' | '/opening' | '/opened' | '/closing' };
+            closing: { targets: '/' | '/closed' | '/opening' | '/opened' };
+            opened: { targets: '/' | '/closed' | '/opening' | '/closing' };
+            opening: { targets: '/' | '/closed' | '/opened' | '/closing' };
+          };
+        };
+        all: '/' | '/closed' | '/opening' | '/opened' | '/closing';
+      };
+      events: 'OPEN' | 'CLOSE';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'closed' | 'idle' | 'moving' | 'up' | 'open' | 'down';
+        actions:
+          | 'startOpening'
+          | 'alreadyClosed'
+          | 'reverseDown'
+          | 'alreadyOpening'
+          | 'arrivedOpen'
+          | 'startClosing'
+          | 'alreadyOpen'
+          | 'reverseUp'
+          | 'alreadyClosing'
+          | 'arrivedClosed';
+        delays: 'ARRIVE';
+        guards: never;
+      };
+      pContext: any;
+    };
+
+    kanban: {
+      paths: {
+        map: {
+          targets: '/backlog' | '/inProgress' | '/blocked' | '/inReview' | '/done';
+          initial: 'backlog';
+          states: {
+            backlog: {
+              targets: '/' | '/inProgress' | '/blocked' | '/inReview' | '/done';
+            };
+            blocked: {
+              targets: '/' | '/backlog' | '/inProgress' | '/inReview' | '/done';
+            };
+            done: {
+              targets: '/' | '/backlog' | '/inProgress' | '/blocked' | '/inReview';
+            };
+            inProgress: {
+              targets: '/' | '/backlog' | '/blocked' | '/inReview' | '/done';
+            };
+            inReview: {
+              targets: '/' | '/backlog' | '/inProgress' | '/blocked' | '/done';
+            };
+          };
+        };
+        all: '/' | '/backlog' | '/inProgress' | '/blocked' | '/inReview' | '/done';
+      };
+      events:
+        | 'RESET'
+        | 'START'
+        | 'BLOCK'
+        | 'REVIEW'
+        | 'UNBLOCK'
+        | 'APPROVE'
+        | 'REOPEN';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'column' | 'backlog' | 'inProgress' | 'blocked' | 'inReview' | 'done';
+        actions:
+          | 'reset'
+          | 'start'
+          | 'block'
+          | 'review'
+          | 'unblock'
+          | 'approve'
+          | 'reopen'
+          | 'reopenDone';
+        delays: never;
+        guards: never;
+      };
+      pContext: any;
+    };
+
+    'media-player': {
+      paths: {
+        map: {
+          targets: '/stopped' | '/playing' | '/advancing' | '/paused';
+          initial: 'stopped';
+          states: {
+            advancing: { targets: '/' | '/stopped' | '/playing' | '/paused' };
+            paused: { targets: '/' | '/stopped' | '/playing' | '/advancing' };
+            playing: { targets: '/' | '/stopped' | '/advancing' | '/paused' };
+            stopped: { targets: '/' | '/playing' | '/advancing' | '/paused' };
+          };
+        };
+        all: '/' | '/stopped' | '/playing' | '/advancing' | '/paused';
+      };
+      events:
+        | 'VOLUME_UP'
+        | 'VOLUME_DOWN'
+        | 'PLAY'
+        | 'NEXT_TRACK'
+        | 'PREV_TRACK'
+        | 'PAUSE'
+        | 'STOP';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'transport' | 'stopped' | 'playing' | 'paused';
+        actions:
+          | 'louder'
+          | 'quieter'
+          | 'play'
+          | 'next'
+          | 'previous'
+          | 'pause'
+          | 'stop'
+          | 'autoNext';
+        delays: 'TRACK_END';
+        guards: never;
+      };
+      pContext: any;
+    };
+
+    network: {
+      paths: {
+        map: {
+          targets: '/offline' | '/connecting' | '/online' | '/error';
+          initial: 'offline';
+          states: {
+            connecting: { targets: '/' | '/offline' | '/online' | '/error' };
+            error: { targets: '/' | '/offline' | '/connecting' | '/online' };
+            offline: { targets: '/' | '/connecting' | '/online' | '/error' };
+            online: { targets: '/' | '/offline' | '/connecting' | '/error' };
+          };
+        };
+        all: '/' | '/offline' | '/connecting' | '/online' | '/error';
+      };
+      events: 'CONNECT' | 'SUCCESS' | 'TIMEOUT' | 'PING' | 'DISCONNECT' | 'RETRY';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'down' | 'busy' | 'up' | 'failed';
+        actions:
+          | 'begin'
+          | 'online'
+          | 'timeout'
+          | 'ping'
+          | 'receipt'
+          | 'disconnect'
+          | 'retry'
+          | 'exhausted';
+        delays: 'TIMEOUT';
+        guards: 'canRetry';
+      };
+      pContext: any;
+    };
+
+    order: {
+      paths: {
+        map: {
+          targets: '/placed' | '/picking' | '/packed' | '/shipped' | '/delivered';
+          initial: 'placed';
+          states: {
+            delivered: {
+              targets: '/' | '/placed' | '/picking' | '/packed' | '/shipped';
+            };
+            packed: {
+              targets: '/' | '/placed' | '/picking' | '/shipped' | '/delivered';
+            };
+            picking: {
+              targets: '/' | '/placed' | '/packed' | '/shipped' | '/delivered';
+            };
+            placed: {
+              targets: '/' | '/picking' | '/packed' | '/shipped' | '/delivered';
+            };
+            shipped: {
+              targets: '/' | '/placed' | '/picking' | '/packed' | '/delivered';
+            };
+          };
+        };
+        all: '/' | '/placed' | '/picking' | '/packed' | '/shipped' | '/delivered';
+      };
+      events: 'RESET' | 'ADVANCE' | 'BACK' | 'RETURN';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'warehouse' | 'waiting' | 'busy' | 'transit' | 'done';
+        actions:
+          | 'reset'
+          | 'pick'
+          | 'pack'
+          | 'back'
+          | 'ship'
+          | 'deliver'
+          | 'returned';
+        delays: 'PICK' | 'PACK' | 'SHIP' | 'DELIVER';
+        guards: never;
+      };
+      pContext: any;
+    };
+
+    pomodoro: {
+      paths: {
+        map: {
+          targets:
+            | '/idle'
+            | '/focus'
+            | '/checkFocus'
+            | '/shortBreak'
+            | '/checkShort'
+            | '/longBreak'
+            | '/checkLong'
+            | '/paused';
+          initial: 'idle';
+          states: {
+            checkFocus: {
+              targets:
+                | '/'
+                | '/idle'
+                | '/focus'
+                | '/shortBreak'
+                | '/checkShort'
+                | '/longBreak'
+                | '/checkLong'
+                | '/paused';
+            };
+            checkLong: {
+              targets:
+                | '/'
+                | '/idle'
+                | '/focus'
+                | '/checkFocus'
+                | '/shortBreak'
+                | '/checkShort'
+                | '/longBreak'
+                | '/paused';
+            };
+            checkShort: {
+              targets:
+                | '/'
+                | '/idle'
+                | '/focus'
+                | '/checkFocus'
+                | '/shortBreak'
+                | '/longBreak'
+                | '/checkLong'
+                | '/paused';
+            };
+            focus: {
+              targets:
+                | '/'
+                | '/idle'
+                | '/checkFocus'
+                | '/shortBreak'
+                | '/checkShort'
+                | '/longBreak'
+                | '/checkLong'
+                | '/paused';
+            };
+            idle: {
+              targets:
+                | '/'
+                | '/focus'
+                | '/checkFocus'
+                | '/shortBreak'
+                | '/checkShort'
+                | '/longBreak'
+                | '/checkLong'
+                | '/paused';
+            };
+            longBreak: {
+              targets:
+                | '/'
+                | '/idle'
+                | '/focus'
+                | '/checkFocus'
+                | '/shortBreak'
+                | '/checkShort'
+                | '/checkLong'
+                | '/paused';
+            };
+            paused: {
+              targets:
+                | '/'
+                | '/idle'
+                | '/focus'
+                | '/checkFocus'
+                | '/shortBreak'
+                | '/checkShort'
+                | '/longBreak'
+                | '/checkLong';
+            };
+            shortBreak: {
+              targets:
+                | '/'
+                | '/idle'
+                | '/focus'
+                | '/checkFocus'
+                | '/checkShort'
+                | '/longBreak'
+                | '/checkLong'
+                | '/paused';
+            };
+          };
+        };
+        all:
+          | '/'
+          | '/idle'
+          | '/focus'
+          | '/checkFocus'
+          | '/shortBreak'
+          | '/checkShort'
+          | '/longBreak'
+          | '/checkLong'
+          | '/paused';
+      };
+      events: 'RESET' | 'SKIP' | 'START' | 'PAUSE' | 'RESUME';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'idle' | 'focus' | 'counting' | 'break' | 'long' | 'paused';
+        actions:
+          | 'reset'
+          | 'skip'
+          | 'setFocus'
+          | 'pauseFocus'
+          | 'completeForLong'
+          | 'completeForShort'
+          | 'decrement'
+          | 'pauseShort'
+          | 'pauseLong'
+          | 'resumed';
+        delays: 'TICK';
+        guards:
+          | 'longBreakDue'
+          | 'timeUp'
+          | 'phaseFocus'
+          | 'phaseShort'
+          | 'phaseLong';
+      };
+      pContext: any;
+    };
+
     quiz: {
       paths: {
         map: {
@@ -115,22 +1057,346 @@ declare module '@bemedev/app-contract' {
         tags: 'sorry' | 'done';
         actions:
           | 'changeBank'
+          | 'reset'
+          | 'resyncSession'
           | 'setDelay'
           | 'select'
           | 'reveal'
           | 'next'
           | 'previous'
-          | 'reset'
           | 'timeout';
         delays: 'TIMEOUT';
         guards:
+          | 'isEmpty'
           | 'hasDelay'
           | 'canSelect'
           | 'canReveal'
           | 'lastRevealed'
           | 'canNext'
-          | 'canPrevious'
-          | 'isEmpty';
+          | 'canPrevious';
+      };
+      pContext: any;
+    };
+
+    rocket: {
+      paths: {
+        map: {
+          targets:
+            | '/grounded'
+            | '/preflight'
+            | '/countdown'
+            | '/launched'
+            | '/orbit'
+            | '/aborted';
+          initial: 'grounded';
+          states: {
+            aborted: {
+              targets:
+                | '/'
+                | '/grounded'
+                | '/preflight'
+                | '/countdown'
+                | '/launched'
+                | '/orbit';
+            };
+            countdown: {
+              targets:
+                | '/'
+                | '/grounded'
+                | '/preflight'
+                | '/launched'
+                | '/orbit'
+                | '/aborted';
+            };
+            grounded: {
+              targets:
+                | '/'
+                | '/preflight'
+                | '/countdown'
+                | '/launched'
+                | '/orbit'
+                | '/aborted';
+            };
+            launched: {
+              targets:
+                | '/'
+                | '/grounded'
+                | '/preflight'
+                | '/countdown'
+                | '/orbit'
+                | '/aborted';
+            };
+            orbit: {
+              targets:
+                | '/'
+                | '/grounded'
+                | '/preflight'
+                | '/countdown'
+                | '/launched'
+                | '/aborted';
+            };
+            preflight: {
+              targets:
+                | '/'
+                | '/grounded'
+                | '/countdown'
+                | '/launched'
+                | '/orbit'
+                | '/aborted';
+            };
+          };
+        };
+        all:
+          | '/'
+          | '/grounded'
+          | '/preflight'
+          | '/countdown'
+          | '/launched'
+          | '/orbit'
+          | '/aborted';
+      };
+      events: 'PREFLIGHT' | 'RESET' | 'LAUNCH' | 'ABORT' | 'SEPARATE';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'ground' | 'busy' | 'countdown' | 'flying' | 'done' | 'failed';
+        actions:
+          | 'prepare'
+          | 'reset'
+          | 'arm'
+          | 'abort'
+          | 'decrement'
+          | 'ignite'
+          | 'stage';
+        delays: 'READY' | 'TICK' | 'LAUNCH' | 'SEPARATE';
+        guards: 'readyToLaunch';
+      };
+      pContext: any;
+    };
+
+    thermostat: {
+      paths: {
+        map: {
+          targets: '/off' | '/idle' | '/heating' | '/cooling' | '/fan';
+          initial: 'idle';
+          states: {
+            cooling: { targets: '/' | '/off' | '/idle' | '/heating' | '/fan' };
+            fan: { targets: '/' | '/off' | '/idle' | '/heating' | '/cooling' };
+            heating: { targets: '/' | '/off' | '/idle' | '/cooling' | '/fan' };
+            idle: { targets: '/' | '/off' | '/heating' | '/cooling' | '/fan' };
+            off: { targets: '/' | '/idle' | '/heating' | '/cooling' | '/fan' };
+          };
+        };
+        all: '/' | '/off' | '/idle' | '/heating' | '/cooling' | '/fan';
+      };
+      events: 'POWER' | 'HEAT' | 'COOL' | 'WARMER' | 'COOLER' | 'FAN';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'off' | 'comfort' | 'active' | 'heating' | 'cooling' | 'fan';
+        actions:
+          | 'markIdle'
+          | 'alreadyWarm'
+          | 'alreadyCool'
+          | 'warmer'
+          | 'cooler'
+          | 'markHeat'
+          | 'settle'
+          | 'markCool'
+          | 'markFan'
+          | 'fanDone';
+        delays: 'REACHED' | 'SPIN';
+        guards: 'needsHeat' | 'needsCool';
+      };
+      pContext: any;
+    };
+
+    'traffic-light': {
+      paths: {
+        map: {
+          targets:
+            | '/red'
+            | '/redAmber'
+            | '/green'
+            | '/amber'
+            | '/flashingOn'
+            | '/flashingOff';
+          initial: 'red';
+          states: {
+            amber: {
+              targets:
+                | '/'
+                | '/red'
+                | '/redAmber'
+                | '/green'
+                | '/flashingOn'
+                | '/flashingOff';
+            };
+            flashingOff: {
+              targets:
+                | '/'
+                | '/red'
+                | '/redAmber'
+                | '/green'
+                | '/amber'
+                | '/flashingOn';
+            };
+            flashingOn: {
+              targets:
+                | '/'
+                | '/red'
+                | '/redAmber'
+                | '/green'
+                | '/amber'
+                | '/flashingOff';
+            };
+            green: {
+              targets:
+                | '/'
+                | '/red'
+                | '/redAmber'
+                | '/amber'
+                | '/flashingOn'
+                | '/flashingOff';
+            };
+            red: {
+              targets:
+                | '/'
+                | '/redAmber'
+                | '/green'
+                | '/amber'
+                | '/flashingOn'
+                | '/flashingOff';
+            };
+            redAmber: {
+              targets:
+                | '/'
+                | '/red'
+                | '/green'
+                | '/amber'
+                | '/flashingOn'
+                | '/flashingOff';
+            };
+          };
+        };
+        all:
+          | '/'
+          | '/red'
+          | '/redAmber'
+          | '/green'
+          | '/amber'
+          | '/flashingOn'
+          | '/flashingOff';
+      };
+      events: 'NEXT' | 'EMERGENCY' | 'RECOVER';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'stop' | 'timed' | 'caution' | 'go' | 'emergency';
+        actions: 'countSwitch' | 'countEmergency';
+        delays: 'CYCLE' | 'BLINK';
+        guards: never;
+      };
+      pContext: any;
+    };
+
+    vending: {
+      paths: {
+        map: {
+          targets: '/idle' | '/credited' | '/dispensing' | '/error';
+          initial: 'idle';
+          states: {
+            credited: { targets: '/' | '/idle' | '/dispensing' | '/error' };
+            dispensing: { targets: '/' | '/idle' | '/credited' | '/error' };
+            error: { targets: '/' | '/idle' | '/credited' | '/dispensing' };
+            idle: { targets: '/' | '/credited' | '/dispensing' | '/error' };
+          };
+        };
+        all: '/' | '/idle' | '/credited' | '/dispensing' | '/error';
+      };
+      events: 'INSERT' | 'SELECT' | 'CANCEL' | 'ACK';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'waiting' | 'paid' | 'busy' | 'failed';
+        actions:
+          | 'credit'
+          | 'choose'
+          | 'charge'
+          | 'insufficient'
+          | 'refund'
+          | 'deliver';
+        delays: 'DROP';
+        guards: 'canAfford';
+      };
+      pContext: any;
+    };
+
+    washing: {
+      paths: {
+        map: {
+          targets: '/idle' | '/washing' | '/rinsing' | '/spinning' | '/done';
+          initial: 'idle';
+          states: {
+            done: { targets: '/' | '/idle' | '/washing' | '/rinsing' | '/spinning' };
+            idle: { targets: '/' | '/washing' | '/rinsing' | '/spinning' | '/done' };
+            rinsing: { targets: '/' | '/idle' | '/washing' | '/spinning' | '/done' };
+            spinning: { targets: '/' | '/idle' | '/washing' | '/rinsing' | '/done' };
+            washing: { targets: '/' | '/idle' | '/rinsing' | '/spinning' | '/done' };
+          };
+        };
+        all: '/' | '/idle' | '/washing' | '/rinsing' | '/spinning' | '/done';
+      };
+      events: 'START' | 'TOGGLE_DOOR' | 'STOP' | 'RESET';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'idle' | 'door' | 'busy' | 'washing' | 'rinsing' | 'spinning' | 'done';
+        actions:
+          | 'start'
+          | 'doorBlocked'
+          | 'toggleDoor'
+          | 'stop'
+          | 'rinse'
+          | 'spin'
+          | 'finish'
+          | 'reset';
+        delays: 'WASH' | 'RINSE' | 'SPIN';
+        guards: 'doorClosed';
+      };
+      pContext: any;
+    };
+
+    wizard: {
+      paths: {
+        map: {
+          targets: '/step1' | '/step2' | '/step3' | '/review' | '/submitted';
+          initial: 'step1';
+          states: {
+            review: { targets: '/' | '/step1' | '/step2' | '/step3' | '/submitted' };
+            step1: { targets: '/' | '/step2' | '/step3' | '/review' | '/submitted' };
+            step2: { targets: '/' | '/step1' | '/step3' | '/review' | '/submitted' };
+            step3: { targets: '/' | '/step1' | '/step2' | '/review' | '/submitted' };
+            submitted: { targets: '/' | '/step1' | '/step2' | '/step3' | '/review' };
+          };
+        };
+        all: '/' | '/step1' | '/step2' | '/step3' | '/review' | '/submitted';
+      };
+      events:
+        | 'RESET'
+        | 'SET_NAME'
+        | 'NEXT'
+        | 'SET_EMAIL'
+        | 'BACK'
+        | 'SET_ROLE'
+        | 'SUBMIT';
+      options: {
+        children: never;
+        emitters: never;
+        tags: 'step' | 'identity' | 'contact' | 'role' | 'review' | 'done';
+        actions: 'reset' | 'setName' | 'setEmail' | 'setRole' | 'stamp';
+        delays: never;
+        guards: 'nameValid' | 'emailValid' | 'roleValid' | 'allValid';
       };
       pContext: any;
     };

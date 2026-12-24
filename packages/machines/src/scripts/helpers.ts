@@ -50,7 +50,7 @@ export function getCodebase() {
  *
  * @returns The available machine names, sorted alphabetically.
  */
-export function machineNames(): string[] {
+export function machineNames() {
   const names = new Set<string>();
 
   for (const key of Object.keys(getCodebase())) {
@@ -58,5 +58,22 @@ export function machineNames(): string[] {
     names.add(key.split('/')[0]);
   }
 
-  return [...names].sort((left, right) => left.localeCompare(right));
+  const out1 = [...names].sort((left, right) => left.localeCompare(right));
+  return new Set(out1);
+}
+
+/**
+ * Keeps only the requested names that match a known machine folder basename.
+ *
+ * File keys such as `quiz/index` are rejected: callers address a machine by
+ * its folder name, and only that name is accepted by {@linkcode add} and
+ * {@linkcode remove}.
+ *
+ * @param requested - Requested machine name or list of names.
+ *
+ * @returns The known machine names found in `requested`, in input order.
+ */
+export function selectMachineNames(requested?: string | string[]): string[] {
+  const available = machineNames();
+  return toArray(requested).filter(name => available.has(name));
 }

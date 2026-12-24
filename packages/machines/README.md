@@ -5,9 +5,11 @@
 A store for custom state machines built with
 [`@bemedev/app`](https://github.com/chlbri/app).
 
-The package ships the `QuizMachine` and its session helpers. It also provides a
-`machines` CLI backed by `@bemedev/codebase` to add or remove machines in a consumer
-project without depending on `@bemedev/machines` at runtime.
+The package ships a library of state machines, each exposed from its own subpath with
+its contract, concrete machine, types and helpers separated into a folder under
+`src/machines/`. It also provides a `machines` CLI backed by `@bemedev/codebase` to
+add or remove machines in a consumer project without depending on `@bemedev/machines`
+at runtime.
 
 <br/>
 
@@ -26,14 +28,20 @@ by the runtime and typed against its options surface.
 
 ```ts
 import { add, list, remove } from '@bemedev/machines';
+import { AtmMachine } from '@bemedev/machines/atm';
 import { QuizMachine, buildView, createSession } from '@bemedev/machines/quiz';
 ```
 
-The package root exposes the `add`, `remove` and `list` helpers used by the CLI. The
-`./quiz` subpath exposes `QuizMachine`, its session helpers (`createSession`,
-`resyncSession`, `buildView`, `revealStore`, ...) and the quiz types. Send the
-`CHANGE_BANK` event to swap the question bank; `resyncSession` updates the texts of
-an existing session while keeping its order, option positions and answers.
+The package root exposes the `add`, `remove` and `list` helpers used by the CLI.
+Every machine folder is also an export subpath: `atm`, `auth`, `character`,
+`checkout`, `coffee`, `desk-lamp`, `door-lock`, `elevator`, `garage-door`, `kanban`,
+`media-player`, `network`, `order`, `pomodoro`, `quiz`, `rocket`, `thermostat`,
+`traffic-light`, `vending`, `washing` and `wizard`. Each subpath exposes its
+`<Name>Machine`, its public context type and any helpers or constants it needs. The
+`./quiz` subpath additionally exposes `createSession`, `resyncSession`, `buildView`
+and `revealStore`; send the `CHANGE_BANK` event to swap the question bank, and
+`resyncSession` updates the texts of an existing session while keeping its order,
+option positions and answers.
 
 <br/>
 

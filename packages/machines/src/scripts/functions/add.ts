@@ -1,7 +1,7 @@
 import { add as _add } from '@bemedev/codebase';
 
 import { JSON_PATH } from '../constants';
-import { getFile, toArray } from '../helpers';
+import { getFile, selectMachineNames } from '../helpers';
 
 /**
  * Options accepted by the `add` and `remove` analysis helpers.
@@ -17,9 +17,9 @@ export type Options = { machines?: string | string[] };
  * Adds the requested machines and their internal dependencies to the codebase
  * analysis.
  *
- * Reads the validated code analysis file, normalizes `machines` to an array and
- * delegates to the `add` helper of `@bemedev/codebase`, which updates the JSON
- * configuration file and writes the matching analyses to disk.
+ * Reads the validated code analysis file, keeps only known machine folder
+ * basenames and delegates to the `add` helper of `@bemedev/codebase`, which
+ * updates the JSON configuration file and writes the matching analyses to disk.
  *
  * @param options - Options holding the machine folder basenames to add.
  *
@@ -29,7 +29,7 @@ export type Options = { machines?: string | string[] };
  */
 export const add = (options: Options = {}) => {
   const { CODEBASE_ANALYSIS } = getFile();
-  const machines = toArray(options.machines);
+  const machines = selectMachineNames(options.machines);
   console.log('Adding files:', machines);
 
   return _add(CODEBASE_ANALYSIS, JSON_PATH, ...machines);

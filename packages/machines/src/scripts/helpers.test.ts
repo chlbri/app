@@ -1,4 +1,10 @@
-import { getCodebase, getFile, machineNames, toArray } from './helpers';
+import {
+  getCodebase,
+  getFile,
+  machineNames,
+  selectMachineNames,
+  toArray,
+} from './helpers';
 
 describe('machines helpers', () => {
   it('validates the code analysis file', () => {
@@ -27,6 +33,12 @@ describe('machines helpers', () => {
 
     expect(names).toContain('quiz');
     expect(names).not.toContain('app.gen');
+  });
+
+  it('selects only known machine folder names', () => {
+    expect(selectMachineNames()).toEqual([]);
+    expect(selectMachineNames('quiz')).toEqual(['quiz']);
+    expect(selectMachineNames(['quiz/index', 'quiz', 'ghost'])).toEqual(['quiz']);
   });
 
   it('sorts multiple machine names alphabetically', async () => {

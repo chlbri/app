@@ -92,13 +92,13 @@ describe('machines remove', () => {
     expect(readConfig().files).toEqual([]);
   });
 
-  it('removes a single unimported file tracked by the configuration', () => {
+  it('rejects file keys and only accepts machine folder names', () => {
     writeConfig();
     add({ machines: 'quiz' });
 
-    expect(remove({ machines: 'quiz/index' })).toBe(true);
-    expect(existsSync(join(cwd, 'src/machines/quiz/index.ts'))).toBe(false);
-    expect(readConfig().files).not.toContain('quiz/index');
+    expect(remove({ machines: 'quiz/index' })).toBeUndefined();
+    expect(existsSync(join(cwd, 'src/machines/quiz/index.ts'))).toBe(true);
+    expect(readConfig().files).toContain('quiz/index');
   });
 
   it('returns undefined when nothing can be removed', () => {
@@ -127,15 +127,13 @@ describe('machines remove', () => {
     expect(readConfig().files).toEqual([]);
   });
 
-  it('returns true without removing files still imported by others', () => {
-    writeConfig(['quiz/index', 'quiz/types', 'quiz/session']);
-    mkdirSync(join(cwd, 'src/machines/quiz'), { recursive: true });
-    writeFileSync(join(cwd, 'src/machines/quiz/index.ts'), 'export {};');
-    writeFileSync(join(cwd, 'src/machines/quiz/types.ts'), 'export {};');
+  it('removes the whole machine when file keys are mixed into the request', () => {
+    writeConfig();
+    add({ machines: 'quiz' });
 
-    expect(remove({ machines: ['quiz/index', 'quiz/types'] })).toBe(true);
+    expect(remove({ machines: ['quiz/index', 'quiz/types', 'quiz'] })).toBe(true);
     expect(existsSync(join(cwd, 'src/machines/quiz/index.ts'))).toBe(false);
-    expect(existsSync(join(cwd, 'src/machines/quiz/types.ts'))).toBe(true);
-    expect(readConfig().files).toContain('quiz/types');
+    expect(existsSync(join(cwd, 'src/machines/quiz/types.ts'))).toBe(false);
+    expect(readConfig().files).toEqual([]);
   });
 });

@@ -1,7 +1,11 @@
 import { createMachine } from '@bemedev/app';
+import type { Action2 } from '@bemedev/app/contract';
 
-import { type Action, contract } from './contract.fsm';
+import contract from './contract.fsm';
 import { buildView, resetStore, resyncSession, revealStore } from './session';
+
+/** Action type derived from {@linkcode Action2} for the quiz contract. */
+type Action = Action2<typeof contract>;
 
 /**
  * Quiz state machine built on the quiz {@linkcode contract}, wiring the

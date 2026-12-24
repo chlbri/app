@@ -9,7 +9,7 @@ import { machineNames } from '../helpers';
  * @returns The available machine names, sorted alphabetically.
  */
 export function list(): string[] {
-  const names = machineNames();
+  const names = [...machineNames()];
 
   console.log(names.length ? names.join('\n') : 'No machines found.');
   return names;

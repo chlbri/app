@@ -18,6 +18,8 @@ describe('machines add', () => {
   const originalPath = process.env.PATH;
 
   const configPath = () => join(cwd, JSON_PATH);
+  const readConfigFiles = () =>
+    (JSON.parse(readFileSync(configPath(), 'utf8')) as { files: string[] }).files;
 
   const writeConfig = (files: string[] = []) => {
     writeFileSync(
@@ -83,6 +85,16 @@ describe('machines add', () => {
     writeConfig();
 
     expect(add({ machines: ['quiz'] })).toBe(true);
+  });
+
+  it('rejects file keys and only accepts machine folder names', () => {
+    writeConfig();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(add({ machines: 'quiz/index' })).toBeUndefined();
+    expect(existsSync(join(cwd, 'src/machines/quiz/index.ts'))).toBe(false);
+    expect(readConfigFiles()).toEqual([]);
+    expect(warn).toHaveBeenCalledWith('No files specified for addition.');
   });
 
   it('keeps the copied source independent from @bemedev/machines', () => {

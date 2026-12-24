@@ -50,9 +50,89 @@
       "import": "./lib/index.js",
       "types": "./lib/index.d.ts"
     },
+    "./atm": {
+      "import": "./lib/machines/atm/index.js",
+      "types": "./lib/machines/atm/index.d.ts"
+    },
+    "./auth": {
+      "import": "./lib/machines/auth/index.js",
+      "types": "./lib/machines/auth/index.d.ts"
+    },
+    "./character": {
+      "import": "./lib/machines/character/index.js",
+      "types": "./lib/machines/character/index.d.ts"
+    },
+    "./checkout": {
+      "import": "./lib/machines/checkout/index.js",
+      "types": "./lib/machines/checkout/index.d.ts"
+    },
+    "./coffee": {
+      "import": "./lib/machines/coffee/index.js",
+      "types": "./lib/machines/coffee/index.d.ts"
+    },
+    "./desk-lamp": {
+      "import": "./lib/machines/desk-lamp/index.js",
+      "types": "./lib/machines/desk-lamp/index.d.ts"
+    },
+    "./door-lock": {
+      "import": "./lib/machines/door-lock/index.js",
+      "types": "./lib/machines/door-lock/index.d.ts"
+    },
+    "./elevator": {
+      "import": "./lib/machines/elevator/index.js",
+      "types": "./lib/machines/elevator/index.d.ts"
+    },
+    "./garage-door": {
+      "import": "./lib/machines/garage-door/index.js",
+      "types": "./lib/machines/garage-door/index.d.ts"
+    },
+    "./kanban": {
+      "import": "./lib/machines/kanban/index.js",
+      "types": "./lib/machines/kanban/index.d.ts"
+    },
+    "./media-player": {
+      "import": "./lib/machines/media-player/index.js",
+      "types": "./lib/machines/media-player/index.d.ts"
+    },
+    "./network": {
+      "import": "./lib/machines/network/index.js",
+      "types": "./lib/machines/network/index.d.ts"
+    },
+    "./order": {
+      "import": "./lib/machines/order/index.js",
+      "types": "./lib/machines/order/index.d.ts"
+    },
+    "./pomodoro": {
+      "import": "./lib/machines/pomodoro/index.js",
+      "types": "./lib/machines/pomodoro/index.d.ts"
+    },
     "./quiz": {
       "import": "./lib/machines/quiz/index.js",
       "types": "./lib/machines/quiz/index.d.ts"
+    },
+    "./rocket": {
+      "import": "./lib/machines/rocket/index.js",
+      "types": "./lib/machines/rocket/index.d.ts"
+    },
+    "./thermostat": {
+      "import": "./lib/machines/thermostat/index.js",
+      "types": "./lib/machines/thermostat/index.d.ts"
+    },
+    "./traffic-light": {
+      "import": "./lib/machines/traffic-light/index.js",
+      "types": "./lib/machines/traffic-light/index.d.ts"
+    },
+    "./vending": {
+      "import": "./lib/machines/vending/index.js",
+      "types": "./lib/machines/vending/index.d.ts"
+    },
+    "./washing": {
+      "import": "./lib/machines/washing/index.js",
+      "types": "./lib/machines/washing/index.d.ts"
+    },
+    "./wizard": {
+      "import": "./lib/machines/wizard/index.js",
+      "types": "./lib/machines/wizard/index.d.ts"
     }
   },
   "publishConfig": {
@@ -78,6 +158,7 @@
   },
   "peerDependencies": {
     "@bemedev/app": "workspace:^",
+    "@bemedev/app-contract": "workspace:^",
     "@bemedev/app-options": "workspace:^"
   },
   "devDependencies": {
