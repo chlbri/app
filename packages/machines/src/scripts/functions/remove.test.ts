@@ -63,6 +63,25 @@ describe('machines remove', () => {
     expect(remove({ machines: 'quiz' })).toBe(false);
   });
 
+  it('returns true when the configuration disappears before pruning', () => {
+    writeConfig(['quiz/index']);
+    mkdirSync(join(cwd, 'src/machines/quiz'), { recursive: true });
+    writeFileSync(join(cwd, 'src/machines/quiz/index.ts'), 'export {};');
+
+    const missing = mkdtempSync(join(tmpdir(), 'machines-remove-missing-'));
+    let calls = 0;
+    vi.mocked(process.cwd).mockImplementation(() => {
+      calls += 1;
+      return calls <= 3 ? cwd : missing;
+    });
+
+    try {
+      expect(remove({ machines: 'quiz' })).toBe(true);
+    } finally {
+      rmSync(missing, { recursive: true, force: true });
+    }
+  });
+
   it('removes an added machine folder and its tracked files', () => {
     writeConfig();
     add({ machines: 'quiz' });

@@ -110,15 +110,12 @@ export const remove = (options: Options = {}) => {
       const before = trackedFiles().length;
       _remove(CODEBASE_ANALYSIS, JSON_PATH, key);
       pruneMissing(matches);
-      /* v8 ignore else -- @preserve */
       if (trackedFiles().length < before) removed += 1;
     }
 
-    /* v8 ignore else -- @preserve */
     if (removed === 0) return result;
   }
   /* v8 ignore start -- @preserve */
-
   return result;
   /* v8 ignore stop -- @preserve */
 };
