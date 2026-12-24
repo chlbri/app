@@ -31,19 +31,17 @@ export type NextStateValue_F = <T extends StateValue>(
  * @returns Map of empty object paths to empty objects.
  */
 const collectEmptyObjects = (
-  value: unknown,
+  value: Record<string, unknown>,
   prev = '',
   out: Record<string, unknown> = {},
 ): Record<string, unknown> => {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
-
   Object.entries(value).forEach(([key, inner]) => {
     const path = prev ? `${prev}.${key}` : key;
     const isObject = !!inner && typeof inner === 'object' && !Array.isArray(inner);
 
     if (!isObject) return;
     if (Object.keys(inner).length === 0) out[path] = {};
-    else collectEmptyObjects(inner, path, out);
+    else collectEmptyObjects(inner as Record<string, unknown>, path, out);
   });
 
   return out;
@@ -92,7 +90,7 @@ export const nextSV: NextStateValue_F = (from, target) => {
     decompose(trueO.forceCast(from), { start: false, object: 'key' }),
   );
 
-  Object.assign(decomposed, collectEmptyObjects(from));
+  Object.assign(decomposed, collectEmptyObjects(from as Record<string, unknown>));
 
   const last = target.lastIndexOf(DEFAULT_DELIMITER);
 

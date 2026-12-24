@@ -43,14 +43,18 @@ describe('AsyncMachine - _while & _doWhile', () => {
   describe('#01 => _while with a context predicate', () => {
     const predicate = vi.fn(({ context }: any) => context.count < 3);
 
-    const machine = createTestMachine().provideOptions(({ _while, assign }) => ({
-      actions: {
-        whileCond: _while(
-          predicate,
-          assign('count', async ({ context }) => context.count + 1),
-        ),
-      },
-    }));
+    const machine = createTestMachine().provideOptions(
+      ({ _while, assign, action }) => ({
+        actions: {
+          whileCond: _while(
+            predicate,
+            assign('count', async ({ context }) => context.count + 1, {
+              catch: () => action(() => {}),
+            }),
+          ),
+        },
+      }),
+    );
 
     const service = interpret(machine, { context: { count: 0 } });
 

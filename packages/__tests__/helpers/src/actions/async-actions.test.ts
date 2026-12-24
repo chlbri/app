@@ -277,14 +277,17 @@ describe('Async action helpers', () => {
   });
 
   describe('#08 => assign — async fn + then handler', () => {
-    const machine = _machine8.provideOptions(({ assign }) => ({
+    const machine = _machine8.provideOptions(({ assign, action }) => ({
       actions: {
         inc: assign(
           async ({ context }) => {
             await sleep(TINY_DELAY);
             return context + 1;
           },
-          { catch: emptyActionFn, then: assign(({ context }) => context + 10) },
+          {
+            catch: () => action(() => {}),
+            then: assign(({ context }) => context + 10),
+          },
         ),
       },
     }));

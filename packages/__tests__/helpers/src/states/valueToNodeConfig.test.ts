@@ -39,4 +39,94 @@ describe('valueToNode - coverage', () => {
       states: { a: { initial: 'b', states: { b: {} } } },
     });
   });
+
+  test('#04 => string value inside the body selects the target and seeds sibling regions', () => {
+    const body = {
+      type: 'parallel',
+      states: {
+        target: { initial: 'a', states: { a: {}, b: {} } },
+        sibling: { initial: 's', states: { s: {} } },
+      },
+    };
+
+    const out = valueToNodeConfig(body as any, '/target/a');
+
+    expect(out).toStrictEqual({
+      type: 'parallel',
+      states: {
+        target: { states: { a: {} }, initial: 'a' },
+        sibling: { initial: 's', states: { s: {} } },
+      },
+    });
+  });
+
+  test('#05 => string value seeds nested parallel siblings and stops on a missing initial', () => {
+    const body = {
+      type: 'parallel',
+      states: {
+        target: { initial: 'a', states: { a: {}, b: {} } },
+        nested: {
+          type: 'parallel',
+          states: {
+            kept: { initial: 'x', states: { x: {} } },
+            parallelChild: {
+              type: 'parallel',
+              states: { leaf: { initial: 'z', states: { z: {} } } },
+            },
+          },
+        },
+        broken: { initial: 'missing' },
+      },
+    };
+
+    const out = valueToNodeConfig(body as any, '/target/a');
+
+    expect(out).toStrictEqual({
+      type: 'parallel',
+      states: {
+        target: { states: { a: {} }, initial: 'a' },
+        nested: {
+          type: 'parallel',
+          states: {
+            kept: { initial: 'x', states: { x: {} } },
+            parallelChild: {
+              type: 'parallel',
+              states: { leaf: { initial: 'z', states: { z: {} } } },
+            },
+          },
+        },
+        broken: { initial: 'missing' },
+      },
+    });
+  });
+
+  test('#06 => string value inside a nested parallel region seeds its sibling region', () => {
+    const body = {
+      type: 'parallel',
+      states: {
+        nested: {
+          type: 'parallel',
+          states: {
+            kept: { initial: 'x', states: { x: {} } },
+            other: { initial: 'y', states: { y: {} } },
+          },
+        },
+      },
+    };
+
+    const out = valueToNodeConfig(body as any, '/nested/kept/x');
+
+    expect(out).toStrictEqual({
+      type: 'parallel',
+      states: {
+        nested: {
+          type: 'parallel',
+          states: {
+            kept: { initial: 'x', states: { x: {} } },
+            other: { initial: 'y', states: { y: {} } },
+          },
+        },
+      },
+    });
+  });
 });

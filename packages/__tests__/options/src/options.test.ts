@@ -119,9 +119,11 @@ describe('#01 => createOptions / sync', () => {
 
 describe('#02 => createOptions / async', () => {
   test('#01 => assign awaits the function map', async () => {
-    const options = createOptions(asyncContract)(({ assign }) => ({
+    const options = createOptions(asyncContract)(({ assign, action }) => ({
       actions: {
-        increment: assign('count', async ({ context }) => context.count + 1),
+        increment: assign('count', async ({ context }) => context.count + 1, {
+          catch: () => action(() => console.log('toto')),
+        }),
       },
     }));
 

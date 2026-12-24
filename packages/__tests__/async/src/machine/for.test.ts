@@ -50,14 +50,18 @@ const createTestMachine = () => createMachine(config, typings);
 
 describe('AsyncMachine - for', () => {
   describe('#01 => for a static count', () => {
-    const machine = createTestMachine().provideOptions(({ _for, assign }) => ({
-      actions: {
-        static: _for(
-          3,
-          assign('count', async ({ context }) => context.count + 1),
-        ),
-      },
-    }));
+    const machine = createTestMachine().provideOptions(
+      ({ _for, assign, action }) => ({
+        actions: {
+          static: _for(
+            3,
+            assign('count', async ({ context }) => context.count + 1, {
+              catch: () => action(() => {}),
+            }),
+          ),
+        },
+      }),
+    );
 
     const service = interpret(machine, { context: { count: 0 } });
 
@@ -266,12 +270,14 @@ describe('AsyncMachine - for', () => {
 
   describe('#07 => for a batch action', () => {
     const machine = createTestMachine().provideOptions(
-      ({ _for, assign, batch }) => ({
+      ({ _for, assign, batch, action }) => ({
         actions: {
           block: _for(
             2,
             batch(
-              assign('count', async ({ context }) => context.count + 1),
+              assign('count', async ({ context }) => context.count + 1, {
+                catch: () => action(() => {}),
+              }),
               assign('count', ({ context }) => context.count + 1),
             ),
           ),
@@ -359,18 +365,24 @@ describe('AsyncMachine - for', () => {
   });
 
   describe('#10 => for computed non-positive counts', () => {
-    const machine = createTestMachine().provideOptions(({ _for, assign }) => ({
-      actions: {
-        zero: _for(
-          (() => 0) as any,
-          assign('count', async ({ context }) => context.count + 1),
-        ),
-        notANumber: _for(
-          (() => NaN) as any,
-          assign('count', async ({ context }) => context.count + 1),
-        ),
-      },
-    }));
+    const machine = createTestMachine().provideOptions(
+      ({ _for, assign, action }) => ({
+        actions: {
+          zero: _for(
+            (() => 0) as any,
+            assign('count', async ({ context }) => context.count + 1, {
+              catch: () => assign('count', ({ context }) => context.count),
+            }),
+          ),
+          notANumber: _for(
+            (() => NaN) as any,
+            assign('count', async ({ context }) => context.count + 1, {
+              catch: () => action(() => {}),
+            }),
+          ),
+        },
+      }),
+    );
 
     const service = interpret(machine, { context: { count: 0 } });
 

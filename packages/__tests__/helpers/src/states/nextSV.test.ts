@@ -35,6 +35,11 @@ describe('nextSV', () => {
         expected: { test: 'substate' },
       },
       {
+        invite: 'string from with unrelated absolute target returns target',
+        parameters: ['test', '/other/state'],
+        expected: '/other/state',
+      },
+      {
         invite: 'empty object from returns empty object',
         parameters: [{}, '/test'],
         expected: {},

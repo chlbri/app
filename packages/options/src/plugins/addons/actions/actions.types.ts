@@ -111,17 +111,14 @@ export type Assign<
 > = {
   <
     const K extends SingleOrArrayL2<keyof D>,
-    const F extends TraversableTuple<Ct, D, K> = TraversableTuple<Ct, D, K>,
+    F extends TraversableTuple<Ct, D, K> = TraversableTuple<Ct, D, K>,
   >(
     keys: K,
-    fn: FnMap<Ct, NoInfer<F>>,
+    fn: FnMap<Ct, F>,
     ...args: AsyncArgs<F, Ct>
   ): Action2<Ct>;
 
-  <const F extends F2>(
-    fn: FnMap<Ct, NoInfer<F>>,
-    ...args: AsyncArgs<F, Ct>
-  ): Action2<Ct>;
+  <F extends F2>(fn: FnMap<Ct, F>, ...args: AsyncArgs<F, Ct>): Action2<Ct>;
 };
 
 /**

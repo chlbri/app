@@ -84,7 +84,7 @@ catalog:
   '@size-limit/file': '^14.3.0'
   '@vitest/coverage-v8': 5.1.2
   '@vitest/ui': 5.1.2
-  glob: ^15.0.9
+  glob: ^15.0.10
   globals: ^17.15.1
   husky: '^9.1.7'
   onchange: '^7.1.0'
@@ -95,8 +95,8 @@ catalog:
   tslib: '^2.9.1'
   tsx: ^4.23.16
   typescript: ^7.1.2
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-  vite-plus: 1.11.1
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
   vitest: 5.1.2
   zx: '^8.8.5'
 
@@ -108,7 +108,7 @@ catalog:
   is-online: '^12.0.2'
   node-watch: '^0.7.4'
   rxjs: '^7.8.2'
-  ts-morph: '^28.0.0'
+  ts-morph: ^29.1.0
   valibot: ^1.6.0
 
   # Apps
@@ -125,18 +125,18 @@ catalog:
   '@tanstack/react-router': latest
   '@tanstack/react-router-devtools': latest
   '@tanstack/react-start': latest
-  '@tanstack/router-cli': ^1.168.2
-  '@tanstack/solid-router': 1.170.44
-  '@tanstack/solid-router-devtools': 1.167.5
-  '@tanstack/solid-start': 1.170.1
-  '@vitejs/plugin-react': ^6.3.1
+  '@tanstack/router-cli': ^1.168.4
+  '@tanstack/solid-router': 1.171.1
+  '@tanstack/solid-router-devtools': 1.167.7
+  '@tanstack/solid-start': 1.170.3
+  '@vitejs/plugin-react': ^6.4.0
   class-variance-authority: '^0.7.1'
   clsx: '^2.1.1'
   cn: '^0.5.2'
   jsdom: ^31.3.0
-  lucide-react: ^1.94.0
-  lucide-solid: ^1.94.0
-  nitro: 3.0.261221-rc
+  lucide-react: ^1.96.0
+  lucide-solid: ^1.96.0
+  nitro: 3.0.26122300
   react: '^19.3.1'
   react-dom: '^19.3.1'
   react-virtuoso: ^4.18.27

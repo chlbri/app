@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -14,6 +15,7 @@ import { add } from './add';
 
 describe('machines add', () => {
   let cwd: string;
+  const originalPath = process.env.PATH;
 
   const configPath = () => join(cwd, JSON_PATH);
 
@@ -27,12 +29,21 @@ describe('machines add', () => {
   beforeEach(() => {
     cwd = mkdtempSync(join(tmpdir(), 'machines-add-'));
     mkdirSync(join(cwd, 'src'), { recursive: true });
+
+    const bin = join(cwd, 'bin');
+    mkdirSync(bin, { recursive: true });
+    const npm = join(bin, 'npm');
+    writeFileSync(npm, '#!/bin/sh\nexit 0\n');
+    chmodSync(npm, 0o755);
+    process.env.PATH = `${bin}:${originalPath}`;
+
     vi.spyOn(process, 'cwd').mockReturnValue(cwd);
     vi.spyOn(console, 'log').mockImplementation(() => {});
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
+    process.env.PATH = originalPath;
     rmSync(cwd, { recursive: true, force: true });
   });
 

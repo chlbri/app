@@ -63,10 +63,7 @@ const collectInitialPaths = (
 
   if (isParallel(config)) {
     Object.entries<any>(config.states).forEach(([key, child]) => {
-      const childPath =
-        path === DEFAULT_DELIMITER
-          ? `${DEFAULT_DELIMITER}${key}`
-          : `${path}${DEFAULT_DELIMITER}${key}`;
+      const childPath = `${path}${DEFAULT_DELIMITER}${key}`;
       collectInitialPaths(child, childPath, out, flatBody);
     });
     return;
