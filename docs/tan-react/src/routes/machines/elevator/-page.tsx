@@ -233,7 +233,7 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                             className='absolute right-[calc(50%-7.2rem)] h-[14%] w-3.5 rounded-xs border border-[#3a606c] bg-linear-to-b from-[#2c4b55] to-[#172a30] transition-[bottom] duration-1400 ease-in-out'
                             style={{ bottom: `${(counterFloor - 1) * 20 + 2}%` }}
                           >
-                            <div className='mx-auto h-full w-px bg-[#66d9ef]/30' />
+                            <div className='bg-mono-cyan/30 mx-auto h-full w-px' />
                           </div>
                         </>
                       )}
@@ -259,7 +259,7 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                             style={{ bottom: `${(shownFloor - 1) * 20 + 19}%` }}
                           >
                             <span className='h-full w-0.5 bg-linear-to-b from-[#4d7b8a] to-[#7fb5c4]' />
-                            <span className='h-full w-0.5 bg-linear-to-b from-[#66d9ef] to-[#7fb5c4]' />
+                            <span className='from-mono-cyan h-full w-0.5 bg-linear-to-b to-[#7fb5c4]' />
                             <span className='h-full w-0.5 bg-linear-to-b from-[#4d7b8a] to-[#7fb5c4]' />
                           </div>
 

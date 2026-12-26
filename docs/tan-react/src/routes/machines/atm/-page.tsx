@@ -235,7 +235,7 @@ export const AtmPage: FC<Props> = ({ service }) => {
                                 />
                                 <div className='relative h-2 w-12 overflow-hidden rounded-full bg-[#020805] shadow-inner'>
                                   <div
-                                    className={`h-full w-9 rounded-full bg-linear-to-r from-[#e6db74] to-[#66d9ef] transition-transform duration-500 ${
+                                    className={`from--mono-yellow to-mono-cyan h-full w-9 rounded-full bg-linear-to-r transition-transform duration-500 ${
                                       hasCard ? 'translate-x-1' : 'translate-x-12'
                                     }`}
                                   />

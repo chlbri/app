@@ -98,7 +98,7 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
               >
                 <div
                   className={cn(
-                    'min-h-0 overflow-hidden rounded-xl border border-white/10 bg-[#171812]/75 shadow-2xl shadow-black/60 backdrop-blur-md transition-opacity duration-700 ease-in-out motion-reduce:transition-none',
+                    'min-h-0 overflow-hidden overscroll-contain rounded-b-3xl border border-white/10 bg-[#171812]/75 shadow-2xl shadow-black/60 backdrop-blur-md transition-opacity duration-700 ease-in-out motion-reduce:transition-none',
                     open ? 'opacity-100' : 'opacity-0',
                   )}
                 >
@@ -106,7 +106,7 @@ export const MachineConfigAccordion: FC<{ config: unknown }> = ({ config }) => {
                     tabIndex={0}
                     role='region'
                     aria-label={translate('config.jsonAria').to(locale)}
-                    className='text-mono-dim markdown-content max-h-[70dvh] overflow-auto p-4 font-mono text-xs leading-relaxed sm:p-6'
+                    className='text-mono-fg [&_.tok-keyword]:text-mono-fg [&_.tok-number]:text-mono-fg [&_.tok-string]:text-mono-fg max-h-[70dvh] overflow-auto overscroll-contain p-4 font-mono text-xs leading-relaxed sm:p-6'
                   >
                     <code>
                       {highlightCode(JSON.stringify(config, null, 2), 'json').map(

@@ -304,17 +304,16 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
                                   key={slat}
                                   className='relative flex flex-1 items-center justify-around border-b border-[#1d252f] bg-linear-to-b from-[#3d4a59] via-[#313d4a] to-[#242e38] px-5'
                                 >
-                                  {idx === 1 ? (
-                                    <>
-                                      <span className='h-4 w-14 rounded-xs border border-[#4c5d70] bg-linear-to-b from-[#66d9ef]/25 to-[#1b2936]' />
-                                      <span className='h-4 w-14 rounded-xs border border-[#4c5d70] bg-linear-to-b from-[#66d9ef]/25 to-[#1b2936]' />
-                                      <span className='h-4 w-14 rounded-xs border border-[#4c5d70] bg-linear-to-b from-[#66d9ef]/25 to-[#1b2936]' />
-                                      <span className='h-4 w-14 rounded-xs border border-[#4c5d70] bg-linear-to-b from-[#66d9ef]/25 to-[#1b2936]' />
-                                    </>
-                                  ) : null}
-                                  {idx === SLATS.length - 1 ? (
+                                  {idx === 1 &&
+                                    Array.from({ length: 4 }, (_, index) => (
+                                      <span
+                                        key={index}
+                                        className='from-mono-cyan/25 h-4 w-14 rounded-xs border border-[#4c5d70] bg-linear-to-b to-[#1b2936]'
+                                      />
+                                    ))}
+                                  {idx === SLATS.length - 1 && (
                                     <span className='h-1.5 w-16 rounded-full bg-[#161d24] shadow-inner' />
-                                  ) : null}
+                                  )}
                                 </div>
                               ))}
                             </div>
