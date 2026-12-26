@@ -54,6 +54,42 @@
   --animate-glow-pulse: glow-pulse 2s ease-in-out infinite;
   --animate-flow-dash: flow-dash 900ms linear infinite;
   --animate-hint-fade: hint-fade 7s ease-in-out infinite;
+  --animate-float-gentle: float-gentle 2.8s ease-in-out infinite;
+  --animate-steam-rise: steam-rise 2.2s ease-out infinite;
+  --animate-pour-stream: pour-stream 0.55s linear infinite;
+  --animate-flame-flicker: flame-flicker 180ms ease-in-out infinite alternate;
+  --animate-smoke-puff: smoke-puff 1.6s ease-out infinite;
+  --animate-water-slosh: water-slosh 1.8s ease-in-out infinite;
+  --animate-drum-spin-slow: drum-spin 2.2s linear infinite;
+  --animate-drum-spin-fast: drum-spin 0.45s linear infinite;
+  --animate-bubble-rise: bubble-rise 1.9s ease-in infinite;
+  --animate-eq-bounce: eq-bounce 650ms ease-in-out infinite alternate;
+  --animate-packet-dash: packet-dash 1.2s linear infinite;
+  --animate-heat-wave: heat-wave 1.8s ease-in-out infinite;
+  --animate-fan-spin: drum-spin 0.8s linear infinite;
+  --animate-card-drop: card-drop 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-stamp-slam: stamp-slam 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-cash-dispense: cash-dispense 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-vending-drop: vending-drop 650ms cubic-bezier(0.55, 0.05, 0.67, 0.19)
+    both;
+  --animate-luffy-idle: luffy-idle 2.2s ease-in-out infinite;
+  --animate-luffy-run: luffy-run 360ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  --animate-luffy-leg-a: luffy-leg-swing 360ms ease-in-out infinite;
+  --animate-luffy-leg-b: luffy-leg-swing 360ms ease-in-out -180ms infinite;
+  --animate-luffy-arm-a: luffy-arm-swing 360ms ease-in-out -180ms infinite;
+  --animate-luffy-arm-b: luffy-arm-swing 360ms ease-in-out infinite;
+  --animate-luffy-jump: luffy-jump 1.05s cubic-bezier(0.33, 1, 0.68, 1) infinite;
+  --animate-luffy-shadow-jump: luffy-shadow-jump 1.05s cubic-bezier(0.33, 1, 0.68, 1)
+    infinite;
+  --animate-luffy-hat-air: luffy-hat-air 1.05s ease-in-out infinite;
+  --animate-luffy-punch: luffy-punch 460ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-luffy-hit: luffy-hit 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-panel-shake: panel-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  --animate-hit-flash: hit-flash 450ms ease-out both;
+  --animate-manga-speed: manga-speed 450ms linear infinite;
+  --animate-manga-burst: manga-burst 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-truck-bounce: truck-bounce 520ms ease-in-out infinite;
+  --animate-radar-ping: radar-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 /*
@@ -744,5 +780,365 @@
 @keyframes ring-dash {
   to {
     stroke-dashoffset: -12;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  2D Machine scene animations                                               */
+/* -------------------------------------------------------------------------- */
+
+@keyframes float-gentle {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scaleX(0.9);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scaleX(1.18);
+  }
+}
+
+@keyframes pour-stream {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes flame-flicker {
+  0% {
+    transform: scaleY(0.92) scaleX(1.04);
+    opacity: 0.92;
+  }
+  100% {
+    transform: scaleY(1.12) scaleX(0.94);
+    opacity: 1;
+  }
+}
+
+@keyframes smoke-puff {
+  0% {
+    opacity: 0.75;
+    transform: translateY(0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18px) scale(1.65);
+  }
+}
+
+@keyframes water-slosh {
+  0%,
+  100% {
+    transform: translateX(-6%) rotate(-3deg);
+  }
+  50% {
+    transform: translateX(6%) rotate(3deg);
+  }
+}
+
+@keyframes drum-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bubble-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.7);
+  }
+  35% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px) scale(1.15);
+  }
+}
+
+@keyframes eq-bounce {
+  0% {
+    transform: scaleY(0.35);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes packet-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+@keyframes heat-wave {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(4px);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes card-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) rotate(-1.5deg) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes stamp-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.75) rotate(-14deg);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(0.95) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
+}
+
+@keyframes cash-dispense {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes vending-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-48px) rotate(-12deg);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(4px) rotate(6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes luffy-idle {
+  0%,
+  100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-3px) scaleY(1.015);
+  }
+}
+
+@keyframes luffy-run {
+  0%,
+  100% {
+    transform: translateY(2px) rotate(10deg) scaleY(0.98);
+  }
+  50% {
+    transform: translateY(-9px) rotate(13deg) scaleY(1.02);
+  }
+}
+
+@keyframes luffy-leg-swing {
+  0%,
+  100% {
+    transform: rotate(-30deg);
+  }
+  50% {
+    transform: rotate(32deg);
+  }
+}
+
+@keyframes luffy-arm-swing {
+  0%,
+  100% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(28deg);
+  }
+}
+
+@keyframes luffy-jump {
+  0% {
+    transform: translateY(-4px) scaleX(1.05) scaleY(0.93) rotate(-3deg);
+  }
+  20% {
+    transform: translateY(-42px) scaleX(0.95) scaleY(1.06) rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-58px) scaleX(1) scaleY(1) rotate(2deg);
+  }
+  80% {
+    transform: translateY(-34px) scaleX(0.97) scaleY(1.04) rotate(5deg);
+  }
+  100% {
+    transform: translateY(-4px) scaleX(1.05) scaleY(0.93) rotate(-3deg);
+  }
+}
+
+@keyframes luffy-shadow-jump {
+  0%,
+  100% {
+    transform: scaleX(1) scaleY(1);
+    opacity: 0.34;
+  }
+  50% {
+    transform: scaleX(0.42) scaleY(0.45);
+    opacity: 0.14;
+  }
+}
+
+@keyframes luffy-hat-air {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-4deg);
+  }
+  45% {
+    transform: translateY(-8px) rotate(-13deg);
+  }
+  75% {
+    transform: translateY(-3px) rotate(4deg);
+  }
+}
+
+@keyframes luffy-punch {
+  0% {
+    transform: translateX(-8px) scaleX(0.95);
+  }
+  45% {
+    transform: translateX(8px) scaleX(1.04);
+  }
+  100% {
+    transform: translateX(0px) scaleX(1);
+  }
+}
+
+@keyframes luffy-hit {
+  0% {
+    transform: translateX(0) rotate(0deg);
+  }
+  18% {
+    transform: translateX(-26px) translateY(-6px) rotate(-14deg);
+  }
+  42% {
+    transform: translateX(-16px) translateY(2px) rotate(-8deg);
+  }
+  68% {
+    transform: translateX(6px) rotate(3deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+@keyframes panel-shake {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  15% {
+    transform: translate(-8px, -4px) rotate(-1deg);
+  }
+  30% {
+    transform: translate(7px, 4px) rotate(1deg);
+  }
+  45% {
+    transform: translate(-6px, 2px) rotate(-0.6deg);
+  }
+  65% {
+    transform: translate(4px, -2px) rotate(0.5deg);
+  }
+  82% {
+    transform: translate(-2px, 1px);
+  }
+}
+
+@keyframes hit-flash {
+  0% {
+    opacity: 0.85;
+  }
+  35% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes manga-speed {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes manga-burst {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-12deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.1) rotate(4deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes truck-bounce {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes radar-ping {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
   }
 }

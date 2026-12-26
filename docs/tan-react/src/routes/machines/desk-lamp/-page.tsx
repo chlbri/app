@@ -99,61 +99,254 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
               </header>
 
               <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
-                <div className='relative flex min-h-104 items-center justify-center overflow-hidden rounded-3xl border border-[#3b4034] bg-linear-to-b from-[#191c13] to-[#0d0f0a]'>
-                  <Wrapper selector={s => GLOW_OPACITY[s.context.level] ?? 0}>
-                    {glowOpacity => (
-                      <div
-                        aria-hidden='true'
-                        style={{ opacity: glowOpacity }}
-                        className='pointer-events-none absolute h-72 w-72 rounded-full bg-[#f8e71c] blur-3xl transition-opacity duration-700 motion-reduce:transition-none'
-                      />
-                    )}
-                  </Wrapper>
+                <div className='relative flex min-h-104 flex-col items-center justify-center overflow-hidden rounded-3xl border border-[#3b4034] bg-linear-to-b from-[#191c13] to-[#0d0f0a] p-6'>
+                  <Wrapper selector={s => s.context.level}>
+                    {level => {
+                      const glowOpacity = GLOW_OPACITY[level] ?? 0;
+                      const bulbColor = LEVEL_COLOR[level] ?? LEVEL_COLOR[0];
+                      const lit = level > 0;
+                      return (
+                        <div className='relative flex w-full max-w-[360px] flex-col items-center'>
+                          <svg
+                            viewBox='0 0 360 280'
+                            role='img'
+                            aria-label={translate(
+                              LEVEL_KEYS[level] ?? LEVEL_KEYS[0],
+                            ).to(locale)}
+                            className='h-auto w-full'
+                          >
+                            <defs>
+                              <linearGradient
+                                id='lamp-cone'
+                                x1='0'
+                                y1='0'
+                                x2='0'
+                                y2='1'
+                              >
+                                <stop
+                                  offset='0%'
+                                  stopColor={bulbColor}
+                                  stopOpacity={glowOpacity * 0.72}
+                                />
+                                <stop
+                                  offset='100%'
+                                  stopColor={bulbColor}
+                                  stopOpacity='0'
+                                />
+                              </linearGradient>
+                              <linearGradient
+                                id='lamp-shade'
+                                x1='0'
+                                y1='0'
+                                x2='1'
+                                y2='1'
+                              >
+                                <stop offset='0%' stopColor='#4c5440' />
+                                <stop offset='55%' stopColor='#2b3024' />
+                                <stop offset='100%' stopColor='#181b14' />
+                              </linearGradient>
+                              <linearGradient
+                                id='wood-desk'
+                                x1='0'
+                                y1='0'
+                                x2='0'
+                                y2='1'
+                              >
+                                <stop offset='0%' stopColor='#3b2f24' />
+                                <stop offset='100%' stopColor='#201912' />
+                              </linearGradient>
+                            </defs>
 
-                  <div className='relative flex flex-col items-center'>
-                    <div className='h-16 w-1.5 bg-[#3b4034]' />
-                    <div className='h-16 w-40 rounded-t-[5rem] border border-[#4a503e] bg-linear-to-b from-[#343a2c] to-[#191c13] shadow-xl shadow-black/50' />
-                    <Wrapper
-                      selector={({ context }) => {
-                        const level = context.level;
-                        const bulbColor = LEVEL_COLOR[level] ?? LEVEL_COLOR[0];
-                        return { bulbColor, lit: level > 0 };
-                      }}
-                    >
-                      {({ bulbColor, lit }) => (
-                        <div
-                          className='-mt-3 h-9 w-9 rounded-full border border-[#4a503e] transition-colors duration-500 motion-reduce:transition-none'
-                          style={{
-                            backgroundColor: bulbColor,
-                            boxShadow: lit ? `0 0 36px ${bulbColor}` : 'none',
-                          }}
-                        />
-                      )}
-                    </Wrapper>
-
-                    <Wrapper selector={s => s.context.level}>
-                      {level => (
-                        <div className='mt-8 flex items-end gap-1.5'>
-                          {METER_STEPS.map(step => (
-                            <span
-                              key={step}
-                              className='w-3 rounded-sm transition-colors duration-500 motion-reduce:transition-none'
-                              style={{
-                                height: `${step * 10}px`,
-                                backgroundColor:
-                                  level >= step ? '#e6db74' : '#2b3024',
-                              }}
+                            {/* Volumetric 2D Light Cone */}
+                            <polygon
+                              points='168,124 252,124 338,242 92,242'
+                              fill='url(#lamp-cone)'
+                              className='transition-opacity duration-500 motion-reduce:transition-none'
                             />
-                          ))}
-                          <span className='ml-2 font-mono text-xs tracking-widest text-[#8e9585] uppercase'>
-                            {translate(LEVEL_KEYS[level] ?? LEVEL_KEYS[0]).to(
-                              locale,
-                            )}
-                          </span>
+
+                            {/* Desk surface */}
+                            <rect
+                              x='20'
+                              y='242'
+                              width='320'
+                              height='22'
+                              rx='4'
+                              fill='url(#wood-desk)'
+                              stroke='#4f4032'
+                              strokeWidth='1.5'
+                            />
+                            {/* Warm light pool on desk */}
+                            <ellipse
+                              cx='210'
+                              cy='244'
+                              rx='94'
+                              ry='8'
+                              fill={bulbColor}
+                              opacity={glowOpacity * 0.45}
+                              className='transition-opacity duration-500'
+                            />
+
+                            {/* Weighted architect lamp base */}
+                            <path
+                              d='M68 242 C72 224, 134 224, 138 242 Z'
+                              fill='#2d3326'
+                              stroke='#4c5440'
+                              strokeWidth='2'
+                            />
+                            <rect
+                              x='95'
+                              y='218'
+                              width='16'
+                              height='12'
+                              rx='3'
+                              fill='#3d4434'
+                            />
+
+                            {/* Lower articulated double arm */}
+                            <line
+                              x1='99'
+                              y1='220'
+                              x2='74'
+                              y2='138'
+                              stroke='#525a46'
+                              strokeWidth='4.5'
+                              strokeLinecap='round'
+                            />
+                            <line
+                              x1='109'
+                              y1='220'
+                              x2='84'
+                              y2='138'
+                              stroke='#3a4031'
+                              strokeWidth='4'
+                              strokeLinecap='round'
+                            />
+
+                            {/* Elbow pivot joint */}
+                            <circle
+                              cx='79'
+                              cy='136'
+                              r='8'
+                              fill='#262b20'
+                              stroke='#6a745b'
+                              strokeWidth='2.5'
+                            />
+                            <circle cx='79' cy='136' r='3' fill='#aeb59f' />
+
+                            {/* Upper boom arm */}
+                            <line
+                              x1='82'
+                              y1='132'
+                              x2='196'
+                              y2='64'
+                              stroke='#5a634d'
+                              strokeWidth='5'
+                              strokeLinecap='round'
+                            />
+                            {/* Tension spring */}
+                            <line
+                              x1='96'
+                              y1='126'
+                              x2='142'
+                              y2='98'
+                              stroke='#8e9585'
+                              strokeWidth='2'
+                              strokeDasharray='3 3'
+                            />
+
+                            {/* Head swivel joint */}
+                            <circle
+                              cx='198'
+                              cy='64'
+                              r='7'
+                              fill='#262b20'
+                              stroke='#6a745b'
+                              strokeWidth='2'
+                            />
+
+                            {/* Spun-metal dome shade */}
+                            <path
+                              d='M188 70 L214 70 L256 124 L164 124 Z'
+                              fill='url(#lamp-shade)'
+                              stroke='#5a634d'
+                              strokeWidth='2'
+                              strokeLinejoin='round'
+                            />
+                            <ellipse
+                              cx='210'
+                              cy='124'
+                              rx='46'
+                              ry='8'
+                              fill={lit ? '#3e3a20' : '#181b14'}
+                              stroke='#5a634d'
+                              strokeWidth='1.5'
+                            />
+
+                            {/* Glowing Edison Bulb + Filament */}
+                            <circle
+                              cx='210'
+                              cy='126'
+                              r='15'
+                              fill={bulbColor}
+                              opacity={lit ? 0.95 : 0.45}
+                              className='transition-all duration-500'
+                            />
+                            {lit ? (
+                              <>
+                                <circle
+                                  cx='210'
+                                  cy='126'
+                                  r='24'
+                                  fill={bulbColor}
+                                  opacity={glowOpacity * 0.45}
+                                />
+                                <path
+                                  d='M206 122 Q210 132 214 122'
+                                  fill='none'
+                                  stroke='#ffffff'
+                                  strokeWidth='2'
+                                  strokeLinecap='round'
+                                />
+                              </>
+                            ) : null}
+
+                            {/* Subtle floating dust motes when lit */}
+                            {lit ? (
+                              <g
+                                fill='#fef9c3'
+                                opacity={glowOpacity * 0.7}
+                                className='motion-safe:animate-float-gentle'
+                              >
+                                <circle cx='186' cy='168' r='1.5' />
+                                <circle cx='236' cy='184' r='1.2' />
+                                <circle cx='204' cy='208' r='1.6' />
+                                <circle cx='252' cy='218' r='1.1' />
+                              </g>
+                            ) : null}
+                          </svg>
+
+                          <div className='mt-2 flex items-end gap-1.5'>
+                            {METER_STEPS.map(step => (
+                              <span
+                                key={step}
+                                className='w-3 rounded-sm transition-colors duration-500 motion-reduce:transition-none'
+                                style={{
+                                  height: `${step * 10}px`,
+                                  backgroundColor:
+                                    level >= step ? '#e6db74' : '#2b3024',
+                                }}
+                              />
+                            ))}
+                            <span className='ml-2 font-mono text-xs tracking-widest text-[#8e9585] uppercase'>
+                              {translate(LEVEL_KEYS[level] ?? LEVEL_KEYS[0]).to(
+                                locale,
+                              )}
+                            </span>
+                          </div>
                         </div>
-                      )}
-                    </Wrapper>
-                  </div>
+                      );
+                    }}
+                  </Wrapper>
 
                   <Wrapper
                     selector={({ value, context }) => ({

@@ -156,7 +156,106 @@ export const AuthPage: FC<Props> = ({ service }) => {
                   </Wrapper>
                 </div>
 
-                <div className='mt-4 min-h-40 rounded-xl border border-[#2c2240] bg-[#0b0912] p-4 font-mono text-xs leading-relaxed'>
+                {/* 2D Cryptographic Handshake & Vault Indicator */}
+                <Wrapper selector={s => String(s.value)}>
+                  {state => {
+                    const signingIn = state === 'signingIn';
+                    const signedIn = state === 'signedIn';
+                    const error = state === 'error';
+                    const ringColor = signedIn
+                      ? '#a6e22e'
+                      : error
+                        ? '#ff7b9c'
+                        : signingIn
+                          ? '#e6db74'
+                          : '#ae81ff';
+                    return (
+                      <div className='mt-4 flex items-center gap-4 rounded-xl border border-[#2c2240] bg-[#0d0a16] px-4 py-3'>
+                        <svg
+                          aria-hidden='true'
+                          viewBox='0 0 64 64'
+                          className={`h-14 w-14 shrink-0 ${
+                            error ? 'motion-safe:animate-cup-shake' : ''
+                          }`}
+                        >
+                          <circle
+                            cx='32'
+                            cy='32'
+                            r='26'
+                            fill='none'
+                            stroke={ringColor}
+                            strokeOpacity='0.2'
+                            strokeWidth='2'
+                          />
+                          <circle
+                            cx='32'
+                            cy='32'
+                            r='22'
+                            fill='none'
+                            stroke={ringColor}
+                            strokeWidth='2.2'
+                            strokeDasharray={signingIn ? '16 10' : '140 0'}
+                            style={{ transformOrigin: '32px 32px' }}
+                            className={
+                              signingIn ? 'motion-safe:animate-drum-spin-slow' : ''
+                            }
+                          />
+                          {/* Padlock / Shield emblem */}
+                          <path
+                            d='M32 18 L43 23 V33 C43 40 38 45 32 48 C26 45 21 40 21 33 V23 Z'
+                            fill={ringColor}
+                            fillOpacity='0.14'
+                            stroke={ringColor}
+                            strokeWidth='2'
+                            strokeLinejoin='round'
+                          />
+                          {signedIn ? (
+                            <path
+                              d='M26 33 L30.5 37.5 L38.5 28.5'
+                              fill='none'
+                              stroke='#a6e22e'
+                              strokeWidth='2.5'
+                              strokeLinecap='round'
+                              strokeLinejoin='round'
+                            />
+                          ) : error ? (
+                            <path
+                              d='M27 28 L37 38 M37 28 L27 38'
+                              fill='none'
+                              stroke='#ff7b9c'
+                              strokeWidth='2.5'
+                              strokeLinecap='round'
+                            />
+                          ) : (
+                            <circle cx='32' cy='33' r='3.5' fill={ringColor} />
+                          )}
+                        </svg>
+                        <div className='min-w-0 flex-1 font-mono text-xs'>
+                          <p className='text-2xs tracking-widest text-[#8b83a3] uppercase'>
+                            TLS 1.3 · TOKEN VAULT
+                          </p>
+                          <div className='mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#241b36]'>
+                            <div
+                              className='h-full rounded-full transition-all duration-500'
+                              style={{
+                                width: signedIn
+                                  ? '100%'
+                                  : signingIn
+                                    ? '62%'
+                                    : error
+                                      ? '35%'
+                                      : '12%',
+                                backgroundColor: ringColor,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }}
+                </Wrapper>
+
+                <div className='mt-3 min-h-36 rounded-xl border border-[#2c2240] bg-[#0b0912] p-4 font-mono text-xs leading-relaxed'>
                   <Wrapper selector={s => s.context.email}>
                     {email => (
                       <p className='text-[#a39ab8]'>

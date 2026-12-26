@@ -16,17 +16,6 @@ import type { CoffeeService } from './-service';
 type Props = { service: CoffeeService };
 
 /**
- * Literal liquid gradients for the cup. Tailwind only sees class names that
- * appear whole in source, so each tone keeps its complete gradient string and
- * the machine's `cupTone` selects one. `light` is the latte, `dark` the
- * espresso.
- */
-const CUP_LIQUID = {
-  dark: 'bg-linear-to-t from-[#2f1a0d] to-[#7a4526]',
-  light: 'bg-linear-to-t from-[#b9825a] to-[#ecd2b0]',
-} as const;
-
-/**
  * Barista station page that renders the espresso machine, water and bean
  * gauges, recipe controls and the live brewing pipeline.
  *
@@ -136,89 +125,473 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                     )}
                   </Wrapper>
 
-                  <div className='mx-auto mt-8 flex max-w-sm flex-col items-center'>
-                    <div className='relative h-44 w-36 rounded-t-2xl rounded-b-lg border-4 border-[#4b3526] bg-[#2d1f17] p-3 shadow-inner'>
-                      <div className='flex h-full flex-col justify-between rounded-md bg-[#1a110c] p-2'>
-                        <div className='flex justify-between'>
-                          <span className='h-2 w-2 rounded-full bg-[#d8653f]' />
-                          <span className='h-2 w-2 rounded-full bg-[#c9a227]' />
-                        </div>
-                        <div className='self-center text-center'>
-                          <Coffee className='mx-auto h-8 w-8 text-[#d8b18b]' />
-                          <p className='text-3xs mt-1 font-mono tracking-widest text-[#bda282] uppercase'>
-                            {translate('machine.groupHead').to(locale)}
-                          </p>
-                        </div>
-                        <div className='h-1.5 rounded bg-[#6b4a33]' />
-                      </div>
-                    </div>
-
-                    <div className='h-7 w-10 bg-[#4b3526]' />
-
+                  <div className='mx-auto mt-8 flex max-w-md flex-col items-center'>
                     <Wrapper
-                      selector={({ context }) => ({
-                        cup: context.cup,
-                        shakes: context.shakes,
-                      })}
+                      selector={({ value, context }) => {
+                        const state = String(value);
+                        const fill =
+                          state === 'brewing.pouring'
+                            ? 78
+                            : state === 'brewing.extracting'
+                              ? 44
+                              : state === 'brewing.grinding'
+                                ? 16
+                                : context.cup === 'full'
+                                  ? 74
+                                  : 0;
+                        return {
+                          state,
+                          fill,
+                          cup: context.cup,
+                          cupTone: context.cupTone,
+                          shakes: context.shakes,
+                          recipe: context.recipe,
+                          water: context.water,
+                          beans: context.beans,
+                          off: state === 'off',
+                          grinding: state === 'brewing.grinding',
+                          extracting: state === 'brewing.extracting',
+                          pouring: state === 'brewing.pouring',
+                          drinking: state === 'drinking',
+                          cleaning: state === 'cleaning',
+                        };
+                      }}
                     >
-                      {({ cup, shakes }) => (
-                        <div
-                          key={shakes}
-                          data-cup={cup}
-                          className={`relative mt-1 transition-[transform,opacity] duration-500 ease-out ${
-                            cup === 'none'
-                              ? 'translate-y-3 scale-90 opacity-0'
-                              : 'translate-y-0 scale-100 opacity-100'
-                          } ${shakes > 0 ? 'motion-safe:animate-cup-shake' : ''}`}
-                        >
-                          <div className='relative mx-auto w-28'>
-                            <div
-                              aria-hidden='true'
-                              className='absolute top-1/2 -right-3 h-9 w-6 -translate-y-1/2 rounded-r-full border-4 border-l-0 border-[#4b3526]'
-                            />
-                            <div className='relative z-10 h-20 w-full overflow-hidden rounded-b-3xl border-4 border-[#4b3526] bg-[#f4eadc]'>
-                              <Wrapper
-                                selector={({ value, context }) => {
-                                  const state = String(value);
-                                  const fill =
-                                    state === 'brewing.pouring'
-                                      ? 78
-                                      : state === 'brewing.extracting'
-                                        ? 44
-                                        : state === 'brewing.grinding'
-                                          ? 16
-                                          : context.cup === 'full'
-                                            ? 72
-                                            : 0;
-                                  const liquid =
-                                    context.cupTone === 'light'
-                                      ? CUP_LIQUID.light
-                                      : CUP_LIQUID.dark;
-                                  return { fill, liquid };
+                      {({
+                        fill,
+                        cup,
+                        cupTone,
+                        shakes,
+                        recipe,
+                        water,
+                        beans,
+                        off,
+                        grinding,
+                        extracting,
+                        pouring,
+                        drinking,
+                        cleaning,
+                      }) => {
+                        const isFlowing = extracting || pouring || cleaning;
+                        const isHot =
+                          (cup === 'full' || pouring || drinking) && !off;
+                        const pressureAngle = extracting
+                          ? 62
+                          : pouring
+                            ? 44
+                            : grinding
+                              ? 12
+                              : off
+                                ? -75
+                                : -28;
+                        const liquidBottom =
+                          cupTone === 'light' ? '#b9825a' : '#2c170b';
+                        const liquidTop =
+                          cupTone === 'light' ? '#ecd2b0' : '#7a4526';
+                        const cupLiquidHeight = (fill / 100) * 60;
+
+                        return (
+                          <div className='relative w-full max-w-[340px]'>
+                            <svg
+                              viewBox='0 0 340 310'
+                              role='img'
+                              aria-label={translate('machine.groupHead').to(locale)}
+                              className='h-auto w-full drop-shadow-lg'
+                            >
+                              <defs>
+                                <linearGradient
+                                  id='espresso-steel'
+                                  x1='0'
+                                  y1='0'
+                                  x2='1'
+                                  y2='0'
+                                >
+                                  <stop offset='0%' stopColor='#3b2a1f' />
+                                  <stop offset='28%' stopColor='#5a4030' />
+                                  <stop offset='55%' stopColor='#35241a' />
+                                  <stop offset='100%' stopColor='#241811' />
+                                </linearGradient>
+                                <linearGradient
+                                  id='chrome-bezel'
+                                  x1='0'
+                                  y1='0'
+                                  x2='1'
+                                  y2='0'
+                                >
+                                  <stop offset='0%' stopColor='#8a7b6c' />
+                                  <stop offset='40%' stopColor='#efe4d6' />
+                                  <stop offset='75%' stopColor='#9d8b79' />
+                                  <stop offset='100%' stopColor='#6d5c4d' />
+                                </linearGradient>
+                                <linearGradient
+                                  id='cup-liquid-grad'
+                                  x1='0'
+                                  y1='1'
+                                  x2='0'
+                                  y2='0'
+                                >
+                                  <stop offset='0%' stopColor={liquidBottom} />
+                                  <stop offset='100%' stopColor={liquidTop} />
+                                </linearGradient>
+                                <clipPath id='cup-interior-clip'>
+                                  <path d='M124 214 L216 214 L210 264 Q208 276 194 276 L146 276 Q132 276 130 264 Z' />
+                                </clipPath>
+                              </defs>
+
+                              {/* Bean hopper on top */}
+                              <path
+                                d='M132 10 L208 10 L196 42 L144 42 Z'
+                                fill='#f4eadc'
+                                fillOpacity='0.45'
+                                stroke='#5a4030'
+                                strokeWidth='2.5'
+                              />
+                              <ellipse
+                                cx='170'
+                                cy='10'
+                                rx='38'
+                                ry='5'
+                                fill='#4b3526'
+                              />
+                              {/* Coffee beans level */}
+                              <g
+                                className={
+                                  grinding ? 'motion-safe:animate-cup-shake' : ''
+                                }
+                              >
+                                <path
+                                  d={`M${142 - beans} ${40 - beans * 4} L${198 + beans} ${40 - beans * 4} L194 42 L146 42 Z`}
+                                  fill='#4a2713'
+                                />
+                                {beans > 0 ? (
+                                  <g fill='#2b1408' opacity='0.85'>
+                                    <ellipse cx='158' cy='35' rx='5' ry='3' />
+                                    <ellipse cx='172' cy='34' rx='5' ry='3' />
+                                    <ellipse cx='184' cy='36' rx='5' ry='3' />
+                                  </g>
+                                ) : null}
+                              </g>
+
+                              {/* Main espresso chassis */}
+                              <rect
+                                x='52'
+                                y='42'
+                                width='236'
+                                height='238'
+                                rx='18'
+                                fill='url(#espresso-steel)'
+                                stroke='#241811'
+                                strokeWidth='3'
+                              />
+                              {/* Upper brushed control deck */}
+                              <rect
+                                x='64'
+                                y='52'
+                                width='212'
+                                height='68'
+                                rx='10'
+                                fill='#1e140e'
+                                stroke='#6b4a33'
+                                strokeWidth='1.5'
+                              />
+
+                              {/* Water sight-tube on left side */}
+                              <rect
+                                x='76'
+                                y='62'
+                                width='14'
+                                height='48'
+                                rx='4'
+                                fill='#120c08'
+                                stroke='#5a4030'
+                                strokeWidth='1.5'
+                              />
+                              <rect
+                                x='78'
+                                y={108 - (water / 6) * 44}
+                                width='10'
+                                height={(water / 6) * 44}
+                                rx='2.5'
+                                fill='#6f97b5'
+                                className='transition-all duration-500'
+                              />
+
+                              {/* Analog Bar Pressure Gauge */}
+                              <circle
+                                cx='170'
+                                cy='86'
+                                r='23'
+                                fill='#f7efe2'
+                                stroke='url(#chrome-bezel)'
+                                strokeWidth='4'
+                              />
+                              <path
+                                d='M154 94 A17 17 0 1 1 186 94'
+                                fill='none'
+                                stroke='#cbb49a'
+                                strokeWidth='2.5'
+                              />
+                              <path
+                                d='M174 69 A17 17 0 0 1 186 88'
+                                fill='none'
+                                stroke='#b6452c'
+                                strokeWidth='3'
+                              />
+                              <g
+                                style={{
+                                  transform: `rotate(${pressureAngle}deg)`,
+                                  transformOrigin: '170px 86px',
+                                  transition:
+                                    'transform 600ms cubic-bezier(0.22, 1, 0.36, 1)',
                                 }}
                               >
-                                {({ fill, liquid }) => (
-                                  <div
-                                    className={`absolute inset-x-0 bottom-0 transition-[height] duration-700 ${liquid}`}
-                                    style={{ height: `${fill}%` }}
+                                <line
+                                  x1='170'
+                                  y1='86'
+                                  x2='170'
+                                  y2='67'
+                                  stroke='#b6452c'
+                                  strokeWidth='2.2'
+                                  strokeLinecap='round'
+                                />
+                              </g>
+                              <circle cx='170' cy='86' r='3' fill='#2d1f17' />
+
+                              {/* Status indicator LEDs */}
+                              <circle
+                                cx='248'
+                                cy='74'
+                                r='4.5'
+                                fill={off ? '#4b3b30' : '#5c8a4a'}
+                              />
+                              <circle
+                                cx='248'
+                                cy='94'
+                                r='4.5'
+                                fill={
+                                  isFlowing
+                                    ? '#d8653f'
+                                    : drinking
+                                      ? '#c9a227'
+                                      : '#4b3b30'
+                                }
+                              />
+
+                              {/* Recessed brewing bay */}
+                              <rect
+                                x='76'
+                                y='124'
+                                width='188'
+                                height='152'
+                                rx='10'
+                                fill='#140d09'
+                              />
+                              {/* Drip tray grate */}
+                              <rect
+                                x='76'
+                                y='268'
+                                width='188'
+                                height='14'
+                                rx='4'
+                                fill='url(#chrome-bezel)'
+                              />
+                              <path
+                                d='M90 275 H250'
+                                stroke='#3b2a1f'
+                                strokeWidth='2'
+                                strokeDasharray='8 6'
+                              />
+
+                              {/* Chrome group head & portafilter */}
+                              <rect
+                                x='134'
+                                y='124'
+                                width='72'
+                                height='22'
+                                rx='4'
+                                fill='url(#chrome-bezel)'
+                              />
+                              <path
+                                d='M146 146 L194 146 L188 164 L152 164 Z'
+                                fill='#2b1d15'
+                                stroke='#9d8b79'
+                                strokeWidth='2'
+                              />
+                              {/* Portafilter handle */}
+                              <rect
+                                x='190'
+                                y='148'
+                                width='56'
+                                height='10'
+                                rx='5'
+                                fill='#241811'
+                                stroke='#6b4a33'
+                                strokeWidth='1.5'
+                              />
+                              {/* Twin spouts */}
+                              <rect
+                                x='158'
+                                y='164'
+                                width='6'
+                                height='12'
+                                rx='2'
+                                fill='#cbb8a3'
+                              />
+                              <rect
+                                x='176'
+                                y='164'
+                                width='6'
+                                height='12'
+                                rx='2'
+                                fill='#cbb8a3'
+                              />
+
+                              {/* Animated Espresso / Cleaning Stream */}
+                              {isFlowing ? (
+                                <g>
+                                  <line
+                                    x1='161'
+                                    y1='176'
+                                    x2='161'
+                                    y2='244'
+                                    stroke={cleaning ? '#8ecae6' : '#8b4513'}
+                                    strokeWidth='3.5'
+                                    strokeDasharray='10 6'
+                                    strokeLinecap='round'
+                                    className='motion-safe:animate-pour-stream'
                                   />
-                                )}
-                              </Wrapper>
-                              <div className='absolute inset-x-0 bottom-0 h-2 bg-[#2d1f17]' />
-                              <Wrapper selector={s => s.context.recipe}>
-                                {recipe => (
-                                  <div className='text-3xs absolute inset-x-0 top-2 text-center font-mono tracking-[0.3em] text-[#6b5546] uppercase'>
-                                    {recipe === 'none'
-                                      ? translate('recipe.empty').to(locale)
-                                      : recipe}
-                                  </div>
-                                )}
-                              </Wrapper>
-                            </div>
+                                  <line
+                                    x1='179'
+                                    y1='176'
+                                    x2='179'
+                                    y2='244'
+                                    stroke={cleaning ? '#8ecae6' : '#c68642'}
+                                    strokeWidth='3.5'
+                                    strokeDasharray='10 6'
+                                    strokeLinecap='round'
+                                    className='motion-safe:animate-pour-stream'
+                                  />
+                                </g>
+                              ) : null}
+
+                              {/* Rising Steam Wisps when hot */}
+                              {isHot ? (
+                                <g
+                                  fill='none'
+                                  stroke='#f4eadc'
+                                  strokeWidth='2.5'
+                                  strokeLinecap='round'
+                                  opacity='0.65'
+                                >
+                                  <path
+                                    d='M148 206 Q142 192 150 180'
+                                    className='motion-safe:animate-steam-rise'
+                                  />
+                                  <path
+                                    d='M170 202 Q178 188 168 174'
+                                    className='motion-safe:animate-steam-rise'
+                                    style={{ animationDelay: '0.55s' }}
+                                  />
+                                  <path
+                                    d='M192 206 Q186 192 194 180'
+                                    className='motion-safe:animate-steam-rise'
+                                    style={{ animationDelay: '1.1s' }}
+                                  />
+                                </g>
+                              ) : null}
+
+                              {/* Ceramic Cup & Saucer */}
+                              <g
+                                key={shakes}
+                                data-cup={cup}
+                                className={`transition-[transform,opacity] duration-500 ease-out ${
+                                  cup === 'none'
+                                    ? 'translate-y-4 opacity-0'
+                                    : 'translate-y-0 opacity-100'
+                                } ${shakes > 0 ? 'motion-safe:animate-cup-shake' : ''}`}
+                              >
+                                {/* Cup handle */}
+                                <path
+                                  d='M212 224 C234 224, 234 256, 210 256'
+                                  fill='none'
+                                  stroke='#f4eadc'
+                                  strokeWidth='7'
+                                  strokeLinecap='round'
+                                />
+                                <path
+                                  d='M212 224 C234 224, 234 256, 210 256'
+                                  fill='none'
+                                  stroke='#4b3526'
+                                  strokeWidth='2'
+                                  strokeLinecap='round'
+                                />
+                                {/* Cup ceramic body */}
+                                <path
+                                  d='M122 212 L218 212 L211 264 Q209 278 194 278 L146 278 Q131 278 129 264 Z'
+                                  fill='#f4eadc'
+                                  stroke='#4b3526'
+                                  strokeWidth='3'
+                                />
+                                {/* Rising coffee liquid + crema */}
+                                <g clipPath='url(#cup-interior-clip)'>
+                                  <rect
+                                    x='120'
+                                    y={276 - cupLiquidHeight}
+                                    width='100'
+                                    height={cupLiquidHeight + 6}
+                                    fill='url(#cup-liquid-grad)'
+                                    className='transition-all duration-700'
+                                  />
+                                  {fill > 10 ? (
+                                    <rect
+                                      x='120'
+                                      y={276 - cupLiquidHeight}
+                                      width='100'
+                                      height='5'
+                                      fill='#d9a066'
+                                      className='transition-all duration-700'
+                                    />
+                                  ) : null}
+                                </g>
+                                {/* Ceramic specular highlight */}
+                                <path
+                                  d='M134 222 L137 262'
+                                  stroke='#ffffff'
+                                  strokeWidth='3'
+                                  strokeLinecap='round'
+                                  opacity='0.55'
+                                />
+                                {/* Recipe stamp */}
+                                <text
+                                  x='170'
+                                  y='246'
+                                  textAnchor='middle'
+                                  fill={fill > 45 ? '#f8ecdc' : '#6b5546'}
+                                  fontSize='9'
+                                  fontFamily='monospace'
+                                  fontWeight='700'
+                                  letterSpacing='2'
+                                >
+                                  {(recipe === 'none'
+                                    ? translate('recipe.empty').to(locale)
+                                    : recipe
+                                  ).toUpperCase()}
+                                </text>
+                                {/* Saucer */}
+                                <ellipse
+                                  cx='170'
+                                  cy='280'
+                                  rx='64'
+                                  ry='5.5'
+                                  fill='#e9dac6'
+                                  stroke='#8c7258'
+                                  strokeWidth='2'
+                                />
+                              </g>
+                            </svg>
                           </div>
-                          <div className='mx-auto mt-1 h-2 w-36 rounded-full border border-[#c8ad8e] bg-[#e9dac6]' />
-                        </div>
-                      )}
+                        );
+                      }}
                     </Wrapper>
 
                     <Wrapper

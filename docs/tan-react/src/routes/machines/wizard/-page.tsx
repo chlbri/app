@@ -212,8 +212,15 @@ export const WizardPage: FC<Props> = ({ service }) => {
 
                 <div
                   style={{ colorScheme: 'light' }}
-                  className='rounded-2xl bg-[#fbf8f1] p-6 text-[#1f2a30] shadow-2xl shadow-black/40 sm:p-8'
+                  className='relative rounded-2xl border-2 border-[#cfc7b6] bg-[#fbf8f1] p-6 pt-8 text-[#1f2a30] shadow-2xl shadow-black/45 sm:p-8 sm:pt-10'
                 >
+                  {/* Realistic 2D Brushed-Metal Clipboard Clip */}
+                  <div
+                    aria-hidden='true'
+                    className='absolute -top-3.5 left-1/2 flex h-7 w-28 -translate-x-1/2 items-center justify-center rounded-md border border-[#6e777d] bg-linear-to-b from-[#d8dfe3] via-[#a7b2b8] to-[#7c878d] shadow-md'
+                  >
+                    <span className='h-2 w-12 rounded-full bg-[#4a5359]/60 shadow-inner' />
+                  </div>
                   <div className='flex items-center justify-between border-b border-[#857e6c] pb-4'>
                     <div>
                       <p className='text-2xs font-mono tracking-[0.25em] text-[#6b6f68] uppercase'>
@@ -229,8 +236,11 @@ export const WizardPage: FC<Props> = ({ service }) => {
                   <Wrapper selector={s => String(s.value) === 'submitted'}>
                     {submitted =>
                       submitted ? (
-                        <div className='py-12 text-center'>
-                          <Sparkles className='mx-auto h-10 w-10 text-[#c98b58]' />
+                        <div className='motion-safe:animate-card-drop relative py-12 text-center'>
+                          <div className='motion-safe:animate-stamp-slam mx-auto inline-block rounded-lg border-4 border-[#3f7a54] px-4 py-1 font-mono text-sm font-black tracking-[0.25em] text-[#3f7a54] uppercase'>
+                            APPROVED
+                          </div>
+                          <Sparkles className='mx-auto mt-4 h-9 w-9 text-[#c98b58]' />
                           <p className='mt-4 font-sans text-2xl font-bold'>
                             {translate('form.submittedTitle').to(locale)}
                           </p>

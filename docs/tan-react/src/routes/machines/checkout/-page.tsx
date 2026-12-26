@@ -311,7 +311,50 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                   </div>
 
                   <div className='relative'>
-                    <div className='mx-auto max-w-sm rounded-sm bg-[#f4f0e4] p-6 font-mono text-[#25302a] shadow-2xl shadow-black/50'>
+                    {/* 2D Thermal Receipt Printer Slot */}
+                    <div
+                      aria-hidden='true'
+                      className='mx-auto max-w-sm rounded-t-2xl border border-[#3a5240] bg-linear-to-b from-[#233328] to-[#152018] px-5 pt-4 pb-3 shadow-lg'
+                    >
+                      <div className='flex items-center justify-between'>
+                        <span className='text-3xs font-mono tracking-[0.25em] text-[#8da08f] uppercase'>
+                          POS THERMAL · 80MM
+                        </span>
+                        <Wrapper selector={s => String(s.value)}>
+                          {state => (
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                state === 'processing'
+                                  ? 'bg-mono-yellow motion-safe:animate-pulse'
+                                  : state === 'success'
+                                    ? 'bg-mono-green shadow-[0_0_8px_#a6e22e]'
+                                    : state === 'failed'
+                                      ? 'bg-mono-red'
+                                      : 'bg-[#4d6954]'
+                              }`}
+                            />
+                          )}
+                        </Wrapper>
+                      </div>
+                      <div className='mt-2.5 h-2 rounded-full bg-[#090e0a] shadow-inner' />
+                    </div>
+
+                    <div className='relative mx-auto -mt-1 max-w-sm overflow-hidden rounded-b-xs bg-[#f4f0e4] p-6 font-mono text-[#25302a] shadow-2xl shadow-black/50'>
+                      {/* Slammed PAID / DECLINED ink stamp */}
+                      <Wrapper selector={s => String(s.value)}>
+                        {state =>
+                          state === 'success' ? (
+                            <div className='motion-safe:animate-stamp-slam pointer-events-none absolute top-16 right-5 rounded-md border-4 border-[#2e7d32] px-3 py-1 text-lg font-black tracking-widest text-[#2e7d32] uppercase opacity-80'>
+                              PAID
+                            </div>
+                          ) : state === 'failed' ? (
+                            <div className='motion-safe:animate-stamp-slam pointer-events-none absolute top-16 right-5 rounded-md border-4 border-[#c62828] px-3 py-1 text-base font-black tracking-widest text-[#c62828] uppercase opacity-85'>
+                              DECLINED
+                            </div>
+                          ) : null
+                        }
+                      </Wrapper>
+
                       <div className='flex items-center justify-between border-b border-dashed border-[#b9b5a6] pb-3'>
                         <ReceiptText className='h-5 w-5' />
                         <span className='text-2xs tracking-[0.2em] uppercase'>
@@ -382,7 +425,16 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
                           </p>
                         )}
                       </Wrapper>
-                      <div className='text-3xs mt-5 flex items-center justify-between text-[#6f7368]'>
+                      {/* Realistic 2D receipt barcode */}
+                      <div
+                        aria-hidden='true'
+                        className='mt-5 h-7 w-full opacity-75'
+                        style={{
+                          backgroundImage:
+                            'repeating-linear-gradient(90deg, #25302a 0 2px, transparent 2px 4px, #25302a 4px 5px, transparent 5px 8px, #25302a 8px 11px, transparent 11px 13px)',
+                        }}
+                      />
+                      <div className='text-3xs mt-3 flex items-center justify-between text-[#6f7368]'>
                         <Package className='h-4 w-4' />
                         <span>{translate('receipt.thanks').to(locale)}</span>
                       </div>

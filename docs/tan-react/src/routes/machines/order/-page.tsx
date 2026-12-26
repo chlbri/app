@@ -132,65 +132,148 @@ export const OrderPage: FC<Props> = ({ service }) => {
                 </header>
 
                 <div className='mt-10 rounded-3xl border border-[#403a28] bg-[#1b1710]/90 p-5 sm:p-8'>
-                  <div className='relative mb-10 pt-14'>
+                  <div className='relative mb-10 pt-16'>
                     <Wrapper selector={s => stepIndexOf(s.value)}>
-                      {index => (
-                        <>
-                          <div className='absolute top-19 right-[10%] left-[10%] h-1 -translate-y-1/2 rounded-full bg-[#332d1e]' />
-                          <div
-                            className='from-mono-green via-mono-yellow to-mono-orange absolute top-19 left-[10%] h-1 -translate-y-1/2 rounded-full bg-linear-to-r transition-[width] duration-700'
-                            style={{ width: `${index * COLUMN_WIDTH}%` }}
-                          />
-                          <div
-                            className='border-mono-yellow/50 shadow-mono-yellow/10 absolute top-0 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-lg border bg-[#2b2416] shadow-lg transition-[left] duration-700'
-                            style={{ left: `${(index + 0.5) * COLUMN_WIDTH}%` }}
-                          >
-                            <Box className='text-mono-yellow h-5 w-5' />
-                          </div>
-                          <div className='grid grid-cols-5'>
-                            {STEPS.map((step, stepIndex) => {
-                              const last = stepIndex === STEPS.length - 1;
-                              const done =
-                                index > stepIndex || (last && index === stepIndex);
-                              const active = index === stepIndex && !done;
-                              const Icon = step.icon;
-                              return (
-                                <div
-                                  key={step.key}
-                                  className='z-10 flex flex-col items-center text-center'
+                      {index => {
+                        const isShipped = index === 3;
+                        const isDelivered = index === 4;
+                        return (
+                          <>
+                            {/* Highway / conveyor rail track */}
+                            <div className='absolute top-21 right-[10%] left-[10%] h-2 -translate-y-1/2 rounded-full bg-[#2a2519] shadow-inner' />
+                            <div
+                              className='from-mono-green via-mono-yellow to-mono-orange absolute top-21 left-[10%] h-2 -translate-y-1/2 rounded-full bg-linear-to-r transition-[width] duration-700'
+                              style={{ width: `${index * COLUMN_WIDTH}%` }}
+                            />
+                            {/* Animated 2D Delivery Vehicle / Taped Cardboard Parcel */}
+                            <div
+                              className='absolute top-0 -translate-x-1/2 transition-[left] duration-700 ease-out'
+                              style={{ left: `${(index + 0.5) * COLUMN_WIDTH}%` }}
+                            >
+                              {isShipped ? (
+                                <svg
+                                  aria-hidden='true'
+                                  viewBox='0 0 64 42'
+                                  className='motion-safe:animate-truck-bounce h-12 w-16 drop-shadow-md'
                                 >
-                                  <span
-                                    className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
-                                      done
-                                        ? 'border-mono-green bg-mono-green text-[#15120c]'
-                                        : active
-                                          ? 'border-mono-yellow bg-mono-yellow/10 text-mono-yellow'
-                                          : 'border-[#403a28] bg-[#15120c] text-[#9b9177]'
-                                    }`}
-                                  >
-                                    {done ? (
-                                      <Check className='h-4 w-4' />
-                                    ) : (
-                                      <Icon className='h-4 w-4' />
-                                    )}
-                                  </span>
-                                  <span
-                                    className={`text-2xs mt-2 font-mono ${
-                                      active
-                                        ? 'text-mono-yellow'
-                                        : done
-                                          ? 'text-mono-green'
-                                          : 'text-[#9b9177]'
-                                    }`}
-                                  >
-                                    {steps[step.key]}
-                                  </span>
+                                  {/* Exhaust puff */}
+                                  <circle
+                                    cx='6'
+                                    cy='30'
+                                    r='4'
+                                    fill='#c9bf9f'
+                                    opacity='0.45'
+                                    className='motion-safe:animate-smoke-puff'
+                                  />
+                                  {/* Cargo box */}
+                                  <rect
+                                    x='12'
+                                    y='8'
+                                    width='30'
+                                    height='22'
+                                    rx='3'
+                                    fill='#d9a05b'
+                                    stroke='#403a28'
+                                    strokeWidth='2'
+                                  />
+                                  {/* Cab */}
+                                  <path
+                                    d='M42 14 L54 14 L58 22 L58 30 L42 30 Z'
+                                    fill='#e6db74'
+                                    stroke='#403a28'
+                                    strokeWidth='2'
+                                    strokeLinejoin='round'
+                                  />
+                                  <path
+                                    d='M45 17 L52 17 L55 22 L45 22 Z'
+                                    fill='#1b1710'
+                                  />
+                                  {/* Wheels */}
+                                  <circle
+                                    cx='22'
+                                    cy='32'
+                                    r='5.5'
+                                    fill='#15120c'
+                                    stroke='#9b9177'
+                                    strokeWidth='2'
+                                  />
+                                  <circle
+                                    cx='49'
+                                    cy='32'
+                                    r='5.5'
+                                    fill='#15120c'
+                                    stroke='#9b9177'
+                                    strokeWidth='2'
+                                  />
+                                </svg>
+                              ) : (
+                                <div
+                                  className={`relative flex h-12 w-12 items-center justify-center rounded-lg border-2 shadow-lg ${
+                                    isDelivered
+                                      ? 'border-mono-green shadow-mono-green/20 bg-[#1f3319]'
+                                      : 'border-[#c99b52] bg-linear-to-b from-[#b88642] to-[#8f6329]'
+                                  }`}
+                                >
+                                  {/* Packing tape seam */}
+                                  {!isDelivered ? (
+                                    <span
+                                      aria-hidden='true'
+                                      className='absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 bg-[#e6d1a3]/60'
+                                    />
+                                  ) : null}
+                                  {isDelivered ? (
+                                    <Check className='text-mono-green h-6 w-6' />
+                                  ) : (
+                                    <Box className='relative h-5 w-5 text-[#2b1f0e]' />
+                                  )}
                                 </div>
-                              );
-                            })}
-                          </div>
-                        </>
-                      )}
+                              )}
+                            </div>
+                            <div className='grid grid-cols-5'>
+                              {STEPS.map((step, stepIndex) => {
+                                const last = stepIndex === STEPS.length - 1;
+                                const done =
+                                  index > stepIndex || (last && index === stepIndex);
+                                const active = index === stepIndex && !done;
+                                const Icon = step.icon;
+                                return (
+                                  <div
+                                    key={step.key}
+                                    className='z-10 flex flex-col items-center text-center'
+                                  >
+                                    <span
+                                      className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+                                        done
+                                          ? 'border-mono-green bg-mono-green text-[#15120c]'
+                                          : active
+                                            ? 'border-mono-yellow bg-mono-yellow/10 text-mono-yellow'
+                                            : 'border-[#403a28] bg-[#15120c] text-[#9b9177]'
+                                      }`}
+                                    >
+                                      {done ? (
+                                        <Check className='h-4 w-4' />
+                                      ) : (
+                                        <Icon className='h-4 w-4' />
+                                      )}
+                                    </span>
+                                    <span
+                                      className={`text-2xs mt-2 font-mono ${
+                                        active
+                                          ? 'text-mono-yellow'
+                                          : done
+                                            ? 'text-mono-green'
+                                            : 'text-[#9b9177]'
+                                      }`}
+                                    >
+                                      {steps[step.key]}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </>
+                        );
+                      }}
                     </Wrapper>
                   </div>
 

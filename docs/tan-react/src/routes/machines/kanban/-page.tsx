@@ -159,8 +159,33 @@ export const KanbanPage: FC<Props> = ({ service }) => {
 
                             <div className='mt-3 space-y-2'>
                               {isActive ? (
-                                <div className='rounded-xl border border-[#4a4330] bg-[#262218] p-3 shadow-lg shadow-black/30'>
-                                  <div className='flex items-start justify-between gap-2'>
+                                <div
+                                  key={column.key}
+                                  className={`motion-safe:animate-card-drop relative overflow-hidden rounded-xl border bg-linear-to-b from-[#2b261b] to-[#201c13] p-3.5 shadow-xl shadow-black/40 ${
+                                    column.key === 'blocked'
+                                      ? 'border-mono-red/60'
+                                      : column.key === 'done'
+                                        ? 'border-mono-green/60'
+                                        : 'border-[#544b36]'
+                                  }`}
+                                >
+                                  {/* Push-pin / magnetic tack */}
+                                  <span
+                                    aria-hidden='true'
+                                    className='absolute top-2 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#a89f8a] shadow-xs'
+                                  />
+                                  {/* Hazard caution stripe on blocked */}
+                                  {column.key === 'blocked' ? (
+                                    <div
+                                      aria-hidden='true'
+                                      className='mb-2 h-1.5 rounded-xs'
+                                      style={{
+                                        backgroundImage:
+                                          'repeating-linear-gradient(-45deg, #ff7b9c 0 6px, #2b161b 6px 12px)',
+                                      }}
+                                    />
+                                  ) : null}
+                                  <div className='mt-1 flex items-start justify-between gap-2'>
                                     <span className='text-3xs bg-mono-orange/20 text-mono-orange rounded px-1.5 py-0.5 font-mono'>
                                       FEAT
                                     </span>
@@ -176,9 +201,15 @@ export const KanbanPage: FC<Props> = ({ service }) => {
                                   <p className='text-3xs mt-1 font-mono text-[#8f8a7c]'>
                                     {translate('card.assigned').to(locale)}
                                   </p>
-                                  <div className='mt-3 h-1 overflow-hidden rounded-full bg-[#3a3426]'>
+                                  <div className='mt-3 h-1.5 overflow-hidden rounded-full bg-[#3a3426]'>
                                     <div
-                                      className='bg-mono-orange h-full rounded-full transition-[width]'
+                                      className={`h-full rounded-full transition-[width] duration-500 ${
+                                        column.key === 'done'
+                                          ? 'bg-mono-green'
+                                          : column.key === 'blocked'
+                                            ? 'bg-mono-red'
+                                            : 'bg-mono-orange'
+                                      }`}
                                       style={{
                                         width: `${((columnIndex + 1) / 5) * 100}%`,
                                       }}

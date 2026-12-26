@@ -109,13 +109,14 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
 
               <div className='mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_0.85fr]'>
                 <div className='flex justify-center'>
-                  <div className='relative flex h-80 w-80 items-center justify-center sm:h-96 sm:w-96'>
+                  <div className='relative flex h-84 w-84 items-center justify-center rounded-full bg-linear-to-b from-[#45242a] via-[#261216] to-[#14090b] p-3 shadow-[0_24px_60px_rgba(0,0,0,0.75),inset_0_2px_3px_rgba(255,255,255,0.16)] sm:h-96 sm:w-96'>
                     <Wrapper
                       selector={({ value, context }) => {
                         const state = String(value);
                         const shortBreak = state === 'shortBreak';
                         const longBreak = state === 'longBreak';
                         const paused = state === 'paused';
+                        const running = state === 'focus' || shortBreak || longBreak;
                         const phase =
                           state === 'focus'
                             ? 'focus'
@@ -133,23 +134,63 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                         );
                         const accent =
                           shortBreak || longBreak ? '#a6e22e' : '#ff7b9c';
-                        return { accent, progress };
+                        return { accent, progress, running };
                       }}
                     >
-                      {({ accent, progress }) => (
-                        <div
-                          className='absolute inset-0 rounded-full'
-                          style={{
-                            background: `conic-gradient(from -90deg, ${accent} 0deg, ${accent} ${
-                              progress * 3.6
-                            }deg, rgba(255,255,255,0.07) ${progress * 3.6}deg 360deg)`,
-                            maskImage:
-                              'radial-gradient(farthest-side, transparent calc(100% - 20px), black calc(100% - 19px))',
-                          }}
-                        />
+                      {({ accent, progress, running }) => (
+                        <>
+                          <div
+                            className='absolute inset-3 rounded-full'
+                            style={{
+                              background: `conic-gradient(from -90deg, ${accent} 0deg, ${accent} ${
+                                progress * 3.6
+                              }deg, rgba(255,255,255,0.07) ${progress * 3.6}deg 360deg)`,
+                              maskImage:
+                                'radial-gradient(farthest-side, transparent calc(100% - 18px), black calc(100% - 17px))',
+                            }}
+                          />
+                          {/* Precision analog dial ticks + sweeping needle */}
+                          <svg
+                            aria-hidden='true'
+                            viewBox='0 0 200 200'
+                            className='pointer-events-none absolute inset-7 h-[calc(100%-3.5rem)] w-[calc(100%-3.5rem)]'
+                          >
+                            <circle
+                              cx='100'
+                              cy='100'
+                              r='94'
+                              fill='none'
+                              stroke='#ffffff'
+                              strokeOpacity='0.14'
+                              strokeWidth='5'
+                              strokeDasharray='1.5 8.34'
+                            />
+                            <g
+                              style={{
+                                transform: `rotate(${progress * 3.6}deg)`,
+                                transformOrigin: '100px 100px',
+                                transition: 'transform 350ms ease-out',
+                              }}
+                            >
+                              <line
+                                x1='100'
+                                y1='22'
+                                x2='100'
+                                y2='10'
+                                stroke={accent}
+                                strokeWidth='3'
+                                strokeLinecap='round'
+                              />
+                            </g>
+                          </svg>
+                          <div
+                            className={`absolute inset-8 rounded-full border border-white/12 bg-linear-to-b from-[#291318] to-[#170a0d] shadow-[inset_0_8px_24px_rgba(0,0,0,0.85)] ${
+                              running ? 'ring-1 ring-white/10' : ''
+                            }`}
+                          />
+                        </>
                       )}
                     </Wrapper>
-                    <div className='absolute inset-7 rounded-full border border-white/10 bg-[#211013] shadow-2xl shadow-black/60' />
                     <div className='relative text-center'>
                       <Wrapper
                         selector={({ value }) => {
@@ -182,9 +223,9 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                             {Array.from({ length: 4 }).map((_, index) => (
                               <span
                                 key={index}
-                                className={`h-2 w-2 rounded-full ${
+                                className={`h-2.5 w-2.5 rounded-full transition-colors ${
                                   index < sessions % 4
-                                    ? 'bg-mono-green'
+                                    ? 'bg-mono-green shadow-[0_0_8px_#a6e22e]'
                                     : 'bg-white/15'
                                 }`}
                               />

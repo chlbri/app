@@ -123,31 +123,172 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
                   />
 
                   <div className='relative w-full max-w-md'>
-                    <div
-                      aria-hidden='true'
-                      className='mx-auto h-2 w-24 rounded-full bg-[#3a4654] shadow-[0_0_28px_rgba(102,217,239,0.35)]'
-                    />
+                    {/* Gable roof overhang + exterior motion lamp */}
+                    <div className='relative flex items-center justify-between px-4 pb-2'>
+                      <span className='h-2 w-12 rounded-full bg-[#2f3c4a]' />
+                      <Wrapper selector={s => String(s.value)}>
+                        {state => {
+                          const active =
+                            state === 'opening' ||
+                            state === 'closing' ||
+                            state === 'opened';
+                          return (
+                            <div className='flex flex-col items-center'>
+                              <div className='h-2 w-14 rounded-t bg-[#3a4654]' />
+                              <div
+                                className={`h-2.5 w-10 rounded-b-full transition-all duration-500 ${
+                                  active
+                                    ? 'bg-[#fef08a] shadow-[0_6px_32px_8px_rgba(254,240,138,0.45)]'
+                                    : 'bg-[#2a3440]'
+                                }`}
+                              />
+                            </div>
+                          );
+                        }}
+                      </Wrapper>
+                      <span className='h-2 w-12 rounded-full bg-[#2f3c4a]' />
+                    </div>
 
-                    <div className='relative mt-3 h-64 overflow-hidden rounded-t-2xl border border-[#3a4654] bg-[#080b10]'>
+                    <div className='relative h-68 overflow-hidden rounded-t-2xl border-2 border-[#3a4654] bg-[#080c12] shadow-inner'>
+                      {/* Garage interior wall, workbench & overhead motor */}
                       <div
                         aria-hidden='true'
-                        className='absolute inset-0 bg-linear-to-b from-[#101820] via-[#0d141b] to-[#121b24]'
+                        className='absolute inset-0 bg-linear-to-b from-[#131d28] via-[#0d151e] to-[#16212c]'
                       />
+                      {/* Ceiling chain-drive motor */}
+                      <div className='absolute top-2 left-1/2 h-3.5 w-16 -translate-x-1/2 rounded border border-[#3a4654] bg-[#222d3a]' />
 
-                      <div
-                        aria-hidden='true'
-                        className='absolute bottom-0 left-1/2 w-52 -translate-x-1/2'
-                      >
-                        <div className='mx-auto h-9 w-32 rounded-t-2xl bg-[#2b3947]' />
-                        <div className='mx-auto -mt-1 h-2 w-40 rounded bg-[#26323f]' />
-                        <div className='h-10 w-52 rounded-t-lg bg-[#1f2a36]' />
-                      </div>
+                      {/* Detailed 2D Parked Car inside garage */}
+                      <Wrapper selector={s => String(s.value) === 'opened'}>
+                        {opened => (
+                          <svg
+                            aria-hidden='true'
+                            viewBox='0 0 280 120'
+                            className='absolute bottom-1 left-1/2 w-64 -translate-x-1/2'
+                          >
+                            {/* Car ground shadow */}
+                            <ellipse
+                              cx='140'
+                              cy='108'
+                              rx='104'
+                              ry='8'
+                              fill='#000000'
+                              opacity='0.65'
+                            />
+                            {/* Car cabin & windshield */}
+                            <path
+                              d='M66 56 L90 28 L190 28 L214 56 Z'
+                              fill='#243647'
+                              stroke='#455c72'
+                              strokeWidth='2'
+                            />
+                            <path
+                              d='M96 34 L184 34 L200 54 L80 54 Z'
+                              fill='#0f1a24'
+                              stroke='#66d9ef'
+                              strokeOpacity='0.35'
+                              strokeWidth='1.5'
+                            />
+                            {/* Side mirrors */}
+                            <rect
+                              x='56'
+                              y='48'
+                              width='12'
+                              height='7'
+                              rx='2'
+                              fill='#33495e'
+                            />
+                            <rect
+                              x='212'
+                              y='48'
+                              width='12'
+                              height='7'
+                              rx='2'
+                              fill='#33495e'
+                            />
+                            {/* Main car body & hood */}
+                            <rect
+                              x='40'
+                              y='54'
+                              width='200'
+                              height='42'
+                              rx='12'
+                              fill='#2b3f54'
+                              stroke='#4c657d'
+                              strokeWidth='2'
+                            />
+                            {/* Front grille & license plate */}
+                            <rect
+                              x='102'
+                              y='68'
+                              width='76'
+                              height='14'
+                              rx='4'
+                              fill='#101820'
+                              stroke='#3a4d60'
+                              strokeWidth='1.5'
+                            />
+                            <rect
+                              x='122'
+                              y='84'
+                              width='36'
+                              height='8'
+                              rx='1.5'
+                              fill='#e2e8f0'
+                            />
+                            {/* Headlights glow when garage opens */}
+                            <rect
+                              x='50'
+                              y='64'
+                              width='26'
+                              height='10'
+                              rx='4'
+                              fill={opened ? '#fef08a' : '#4a5a6a'}
+                              className='transition-colors duration-500'
+                            />
+                            <rect
+                              x='204'
+                              y='64'
+                              width='26'
+                              height='10'
+                              rx='4'
+                              fill={opened ? '#fef08a' : '#4a5a6a'}
+                              className='transition-colors duration-500'
+                            />
+                            {opened ? (
+                              <g fill='#fef08a' opacity='0.22'>
+                                <ellipse cx='63' cy='69' rx='28' ry='14' />
+                                <ellipse cx='217' cy='69' rx='28' ry='14' />
+                              </g>
+                            ) : null}
+                            {/* Tires */}
+                            <rect
+                              x='48'
+                              y='88'
+                              width='30'
+                              height='20'
+                              rx='5'
+                              fill='#0b0f14'
+                            />
+                            <rect
+                              x='202'
+                              y='88'
+                              width='30'
+                              height='20'
+                              rx='5'
+                              fill='#0b0f14'
+                            />
+                          </svg>
+                        )}
+                      </Wrapper>
 
+                      {/* Concrete floor lip */}
                       <div
                         aria-hidden='true'
                         className='absolute inset-x-0 bottom-0 h-2 bg-[#232e3a]'
                       />
 
+                      {/* Ribbed sectional garage door with frosted top windows */}
                       <Wrapper selector={s => String(s.value)}>
                         {state => {
                           const panel =
@@ -158,11 +299,23 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
                               className='absolute inset-0 z-10 flex flex-col transition-transform duration-1500 ease-in-out motion-reduce:transition-none'
                               style={{ transform: panel.transform }}
                             >
-                              {SLATS.map(slat => (
+                              {SLATS.map((slat, idx) => (
                                 <div
                                   key={slat}
-                                  className='flex-1 border-b border-[#2a3440] bg-linear-to-b from-[#323d4a] to-[#252f3a]'
-                                />
+                                  className='relative flex flex-1 items-center justify-around border-b border-[#1d252f] bg-linear-to-b from-[#3d4a59] via-[#313d4a] to-[#242e38] px-5'
+                                >
+                                  {idx === 1 ? (
+                                    <>
+                                      <span className='h-4 w-14 rounded-xs border border-[#4c5d70] bg-linear-to-b from-[#66d9ef]/25 to-[#1b2936]' />
+                                      <span className='h-4 w-14 rounded-xs border border-[#4c5d70] bg-linear-to-b from-[#66d9ef]/25 to-[#1b2936]' />
+                                      <span className='h-4 w-14 rounded-xs border border-[#4c5d70] bg-linear-to-b from-[#66d9ef]/25 to-[#1b2936]' />
+                                      <span className='h-4 w-14 rounded-xs border border-[#4c5d70] bg-linear-to-b from-[#66d9ef]/25 to-[#1b2936]' />
+                                    </>
+                                  ) : null}
+                                  {idx === SLATS.length - 1 ? (
+                                    <span className='h-1.5 w-16 rounded-full bg-[#161d24] shadow-inner' />
+                                  ) : null}
+                                </div>
                               ))}
                             </div>
                           );
@@ -174,7 +327,7 @@ export const GarageDoorPage: FC<Props> = ({ service }) => {
                           const panel =
                             PANEL[state as keyof typeof PANEL] ?? PANEL.closed;
                           return (
-                            <div className='absolute top-3 left-3 z-20 flex items-center gap-2'>
+                            <div className='absolute top-3 left-3 z-20 flex items-center gap-2 rounded-full border border-white/10 bg-[#0c1118]/80 px-2.5 py-1 backdrop-blur-xs'>
                               <span
                                 className={`h-2.5 w-2.5 rounded-full ${panel.dot}`}
                               />

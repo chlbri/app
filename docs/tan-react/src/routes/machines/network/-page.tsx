@@ -135,34 +135,62 @@ export const NetworkPage: FC<Props> = ({ service }) => {
             </header>
 
             <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]'>
-              <div className='relative flex min-h-108 items-center justify-center overflow-hidden rounded-3xl border border-[#243d3b] bg-[#0a1716] p-6'>
+              <div className='relative flex min-h-108 items-center justify-center overflow-hidden rounded-3xl border border-[#243d3b] bg-linear-to-b from-[#0b1b1a] to-[#071110] p-6'>
                 <svg
                   aria-hidden='true'
                   viewBox='0 0 400 240'
                   className='absolute inset-0 h-full w-full'
                 >
-                  <Wrapper selector={s => String(s.value) === 'online'}>
-                    {online => (
-                      <path
-                        d='M70 120 H150 M250 120 H330 M200 60 V100 M200 140 V180'
-                        stroke={online ? '#66d9ef' : '#243d3b'}
-                        strokeWidth='1.5'
-                        strokeDasharray='6 6'
-                      />
-                    )}
-                  </Wrapper>
-                  <Wrapper selector={s => String(s.value) === 'connecting'}>
-                    {connecting =>
-                      connecting ? (
-                        <path
-                          d='M70 120 H150'
-                          stroke='#e6db74'
-                          strokeWidth='2'
-                          strokeDasharray='2 6'
-                          className='motion-safe:animate-pulse'
-                        />
-                      ) : null
-                    }
+                  <Wrapper selector={s => String(s.value)}>
+                    {state => {
+                      const online = state === 'online';
+                      const connecting = state === 'connecting';
+                      const error = state === 'error';
+                      return (
+                        <>
+                          {/* Base physical cable topology */}
+                          <path
+                            d='M66 120 H164 M236 120 H326 M200 66 V94 M200 146 V174'
+                            stroke={
+                              error ? '#5a3038' : online ? '#1f4e52' : '#1c3331'
+                            }
+                            strokeWidth='3'
+                            strokeLinecap='round'
+                          />
+                          {/* Animated flowing data packets when online */}
+                          {online ? (
+                            <path
+                              d='M66 120 H164 M236 120 H326 M200 66 V94 M200 146 V174'
+                              stroke='#66d9ef'
+                              strokeWidth='2.4'
+                              strokeDasharray='6 14'
+                              strokeLinecap='round'
+                              className='motion-safe:animate-packet-dash'
+                            />
+                          ) : null}
+                          {/* Handshake probe pulse when connecting */}
+                          {connecting ? (
+                            <path
+                              d='M66 120 H164'
+                              stroke='#e6db74'
+                              strokeWidth='2.8'
+                              strokeDasharray='5 12'
+                              strokeLinecap='round'
+                              className='motion-safe:animate-packet-dash'
+                            />
+                          ) : null}
+                          {/* Broken red link indicator on error */}
+                          {error ? (
+                            <path
+                              d='M110 112 L122 128 M122 112 L110 128'
+                              stroke='#ff7b9c'
+                              strokeWidth='2.5'
+                              strokeLinecap='round'
+                            />
+                          ) : null}
+                        </>
+                      );
+                    }}
                   </Wrapper>
                 </svg>
 
@@ -179,16 +207,41 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                   {({ online, connecting, offline }) =>
                     (
                       [
-                        { x: '11%', y: '50%', label: 'nodes.laptop', on: !offline },
+                        {
+                          x: '14%',
+                          y: '50%',
+                          label: 'nodes.laptop',
+                          kind: 'laptop',
+                          on: !offline,
+                        },
                         {
                           x: '50%',
                           y: '50%',
                           label: 'nodes.router',
+                          kind: 'router',
                           on: online || connecting,
                         },
-                        { x: '82%', y: '50%', label: 'nodes.edge', on: online },
-                        { x: '50%', y: '24%', label: 'nodes.dns', on: online },
-                        { x: '50%', y: '75%', label: 'nodes.cdn', on: online },
+                        {
+                          x: '84%',
+                          y: '50%',
+                          label: 'nodes.edge',
+                          kind: 'edge',
+                          on: online,
+                        },
+                        {
+                          x: '50%',
+                          y: '22%',
+                          label: 'nodes.dns',
+                          kind: 'dns',
+                          on: online,
+                        },
+                        {
+                          x: '50%',
+                          y: '78%',
+                          label: 'nodes.cdn',
+                          kind: 'cdn',
+                          on: online,
+                        },
                       ] as const
                     ).map(node => (
                       <div
@@ -196,14 +249,39 @@ export const NetworkPage: FC<Props> = ({ service }) => {
                         className='absolute -translate-x-1/2 -translate-y-1/2 text-center'
                         style={{ left: node.x, top: node.y }}
                       >
-                        <div
-                          className={`flex h-16 w-16 items-center justify-center rounded-2xl border transition-[background-color,border-color,color,box-shadow] duration-500 ${
-                            node.on
-                              ? 'border-mono-cyan/50 text-mono-cyan shadow-mono-cyan/10 bg-[#0f2726] shadow-lg'
-                              : 'border-[#243d3b] bg-[#0a1716] text-[#46635f]'
-                          }`}
-                        >
-                          <Cable className='h-6 w-6' />
+                        <div className='relative flex items-center justify-center'>
+                          {node.on &&
+                          (online || (connecting && node.kind === 'router')) ? (
+                            <span
+                              aria-hidden='true'
+                              className='border-mono-cyan/40 motion-safe:animate-radar-ping pointer-events-none absolute inset-0 rounded-2xl border'
+                            />
+                          ) : null}
+                          <div
+                            className={`relative flex h-16 w-16 items-center justify-center rounded-2xl border transition-[background-color,border-color,color,box-shadow] duration-500 ${
+                              node.on
+                                ? 'border-mono-cyan/60 text-mono-cyan shadow-mono-cyan/15 bg-[#0f2928] shadow-lg'
+                                : 'border-[#243d3b] bg-[#0a1716] text-[#46635f]'
+                            }`}
+                          >
+                            {node.kind === 'router' ? (
+                              <Wifi className='h-6 w-6' />
+                            ) : node.kind === 'dns' ? (
+                              <Radio className='h-6 w-6' />
+                            ) : node.kind === 'edge' ? (
+                              <Activity className='h-6 w-6' />
+                            ) : (
+                              <Cable className='h-6 w-6' />
+                            )}
+                            {/* Hardware status LED */}
+                            <span
+                              className={`absolute top-2 right-2 h-1.5 w-1.5 rounded-full ${
+                                node.on
+                                  ? 'bg-mono-green shadow-[0_0_6px_#a6e22e]'
+                                  : 'bg-[#2a423f]'
+                              }`}
+                            />
+                          </div>
                         </div>
                         <p className='text-3xs mt-2 font-mono text-[#6f958f] uppercase'>
                           {translate(node.label).to(locale)}

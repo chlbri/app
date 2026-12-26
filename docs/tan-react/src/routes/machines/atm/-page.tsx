@@ -207,21 +207,87 @@ export const AtmPage: FC<Props> = ({ service }) => {
                       </div>
                     </div>
 
-                    <div className='mt-3 flex items-center justify-between border-t border-[#1d3626] pt-3'>
+                    <div className='mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#1d3626] pt-3'>
                       <span className='text-2xs font-mono text-[#5f8e70]'>
                         {pin
                           ? `PIN ${'•'.repeat(pin.length)}`
                           : translate('terminal.pinPlaceholder').to(locale)}
                       </span>
-                      <button
-                        type='button'
-                        onClick={() => service.send('INSERT_CARD')}
-                        className='text-2xs text-mono-green inline-flex cursor-pointer items-center gap-2 rounded border border-[#3d6b4e] px-3 py-1.5 font-mono transition hover:bg-[#102a1b]'
-                      >
-                        <CreditCard className='h-3.5 w-3.5' />{' '}
-                        {translate('terminal.insertCard').to(locale)}
-                      </button>
+                      <div className='flex items-center gap-3'>
+                        {/* Realistic 2D Card Reader Slot with sliding bank card */}
+                        <Wrapper selector={s => String(s.value)}>
+                          {state => {
+                            const hasCard = state !== 'idle';
+                            const locked = state === 'locked';
+                            return (
+                              <div
+                                aria-hidden='true'
+                                className='relative flex items-center gap-2 rounded-md border border-[#2f4d3a] bg-[#07150d] px-2.5 py-1.5'
+                              >
+                                <span
+                                  className={`h-2 w-2 rounded-full ${
+                                    locked
+                                      ? 'bg-mono-red motion-safe:animate-pulse'
+                                      : hasCard
+                                        ? 'bg-mono-green shadow-[0_0_8px_#a6e22e]'
+                                        : 'bg-[#355a42]'
+                                  }`}
+                                />
+                                <div className='relative h-2 w-12 overflow-hidden rounded-full bg-[#020805] shadow-inner'>
+                                  <div
+                                    className={`h-full w-9 rounded-full bg-linear-to-r from-[#e6db74] to-[#66d9ef] transition-transform duration-500 ${
+                                      hasCard ? 'translate-x-1' : 'translate-x-12'
+                                    }`}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          }}
+                        </Wrapper>
+                        <button
+                          type='button'
+                          onClick={() => service.send('INSERT_CARD')}
+                          className='text-2xs text-mono-green inline-flex cursor-pointer items-center gap-2 rounded border border-[#3d6b4e] px-3 py-1.5 font-mono transition hover:bg-[#102a1b]'
+                        >
+                          <CreditCard className='h-3.5 w-3.5' />{' '}
+                          {translate('terminal.insertCard').to(locale)}
+                        </button>
+                      </div>
                     </div>
+
+                    {/* Animated Cash Dispenser Slot */}
+                    <Wrapper
+                      selector={({ value, context }) => ({
+                        dispensing: String(value) === 'dispensing',
+                        amount: context.amount,
+                      })}
+                    >
+                      {({ dispensing, amount }) => (
+                        <div className='mt-3 overflow-hidden rounded-lg border border-[#244330] bg-[#030b07] px-3 py-2'>
+                          <div className='flex items-center justify-between'>
+                            <span className='text-3xs font-mono tracking-[0.25em] text-[#4c755b] uppercase'>
+                              CASH DISPENSER
+                            </span>
+                            <span
+                              className={`h-1.5 w-8 rounded-full ${
+                                dispensing
+                                  ? 'bg-mono-green shadow-[0_0_10px_#a6e22e] motion-safe:animate-pulse'
+                                  : 'bg-[#1a3323]'
+                              }`}
+                            />
+                          </div>
+                          <div className='relative mt-1.5 flex h-9 items-center justify-center overflow-hidden rounded bg-[#020705] shadow-inner'>
+                            <div className='h-1 w-4/5 rounded-full bg-[#13261a]' />
+                            {dispensing ? (
+                              <div className='border-mono-green/60 text-mono-green motion-safe:animate-cash-dispense absolute inset-x-8 flex items-center justify-between rounded-sm border bg-linear-to-r from-[#1a472a] via-[#26633c] to-[#1a472a] px-3 py-1 font-mono text-xs font-bold shadow-md'>
+                                <span>€ {amount}</span>
+                                <Banknote className='h-4 w-4' />
+                              </div>
+                            ) : null}
+                          </div>
+                        </div>
+                      )}
+                    </Wrapper>
                   </div>
 
                   <div className='mt-4 grid grid-cols-2 gap-4'>

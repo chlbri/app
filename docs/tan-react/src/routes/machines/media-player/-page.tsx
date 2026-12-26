@@ -203,22 +203,140 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                         }`}
                       >
                         <div className='relative h-full w-full overflow-hidden rounded-[1.35rem] bg-[#0d0815]'>
-                          <div className='absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.18),transparent_55%)]' />
-                          <Wrapper selector={s => String(s.value) === 'playing'}>
-                            {spinning => (
-                              <div
-                                className={`absolute top-1/2 left-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10 bg-[#0a0710] ${
-                                  spinning
-                                    ? 'motion-safe:animate-[spin_9s_linear_infinite]'
-                                    : ''
-                                }`}
-                              >
-                                <div className='absolute top-1/2 left-1/2 h-14 w-14 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-[#14101c]' />
-                                <div className='bg-mono-purple absolute top-1/2 left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full' />
-                              </div>
-                            )}
-                          </Wrapper>
-                          <p className='text-2xs absolute bottom-6 left-6 font-mono tracking-[0.3em] text-white/60 uppercase'>
+                          <div className='absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.14),transparent_60%)]' />
+                          {/* Realistic 2D Vinyl Turntable & Articulated Tonearm */}
+                          <svg
+                            aria-hidden='true'
+                            viewBox='0 0 260 260'
+                            className='h-full w-full'
+                          >
+                            {/* Platter base */}
+                            <circle
+                              cx='122'
+                              cy='132'
+                              r='92'
+                              fill='#161022'
+                              stroke='#38294c'
+                              strokeWidth='3'
+                            />
+                            {/* Spinning grooved vinyl disc */}
+                            <g
+                              style={{ transformOrigin: '122px 132px' }}
+                              className={
+                                playing
+                                  ? 'motion-safe:animate-[spin_6s_linear_infinite]'
+                                  : ''
+                              }
+                            >
+                              <circle
+                                cx='122'
+                                cy='132'
+                                r='84'
+                                fill='#09070d'
+                                stroke='#272033'
+                                strokeWidth='2'
+                              />
+                              <circle
+                                cx='122'
+                                cy='132'
+                                r='72'
+                                fill='none'
+                                stroke='#ffffff'
+                                strokeOpacity='0.08'
+                                strokeWidth='1'
+                              />
+                              <circle
+                                cx='122'
+                                cy='132'
+                                r='60'
+                                fill='none'
+                                stroke='#ffffff'
+                                strokeOpacity='0.07'
+                                strokeWidth='1'
+                              />
+                              <circle
+                                cx='122'
+                                cy='132'
+                                r='48'
+                                fill='none'
+                                stroke='#ffffff'
+                                strokeOpacity='0.08'
+                                strokeWidth='1'
+                              />
+                              {/* Specular vinyl sheen arc */}
+                              <path
+                                d='M62 96 A72 72 0 0 1 154 68'
+                                fill='none'
+                                stroke='#ffffff'
+                                strokeOpacity='0.14'
+                                strokeWidth='10'
+                                strokeLinecap='round'
+                              />
+                              {/* Center label */}
+                              <circle
+                                cx='122'
+                                cy='132'
+                                r='28'
+                                fill='#ae81ff'
+                                fillOpacity='0.85'
+                              />
+                              <circle cx='122' cy='132' r='22' fill='#140e1f' />
+                              <circle cx='122' cy='132' r='4.5' fill='#e6db74' />
+                              <line
+                                x1='122'
+                                y1='112'
+                                x2='122'
+                                y2='120'
+                                stroke='#e6db74'
+                                strokeWidth='2'
+                                strokeLinecap='round'
+                              />
+                            </g>
+
+                            {/* Articulated S-shaped Tonearm pivoting onto the groove */}
+                            <g
+                              style={{
+                                transform: playing
+                                  ? 'rotate(22deg)'
+                                  : 'rotate(-4deg)',
+                                transformOrigin: '222px 54px',
+                                transition:
+                                  'transform 650ms cubic-bezier(0.22, 1, 0.36, 1)',
+                              }}
+                            >
+                              {/* Gimbal pivot base */}
+                              <circle
+                                cx='222'
+                                cy='54'
+                                r='16'
+                                fill='#221831'
+                                stroke='#5a4578'
+                                strokeWidth='2'
+                              />
+                              <circle cx='222' cy='54' r='6' fill='#8f82a3' />
+                              {/* Tonearm wand */}
+                              <path
+                                d='M222 54 L222 146 Q222 162 208 176 L196 188'
+                                fill='none'
+                                stroke='#cbd5e1'
+                                strokeWidth='4'
+                                strokeLinecap='round'
+                              />
+                              {/* Cartridge headshell */}
+                              <rect
+                                x='186'
+                                y='182'
+                                width='14'
+                                height='20'
+                                rx='2.5'
+                                transform='rotate(40 193 192)'
+                                fill='#38294c'
+                                stroke='#e6db74'
+                                strokeWidth='1.5'
+                              />
+                            </g>
+                          </svg>
+                          <p className='text-2xs absolute bottom-5 left-6 font-mono tracking-[0.3em] text-white/60 uppercase'>
                             {translate('art.side').to(locale)}
                           </p>
                         </div>
@@ -249,9 +367,9 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                           {BARS.map((height, index) => (
                             <span
                               key={index}
-                              className={`w-full rounded-t-full bg-linear-to-t ${
+                              className={`w-full origin-bottom rounded-t-full bg-linear-to-t ${
                                 playing
-                                  ? 'from-mono-purple to-mono-yellow opacity-90 motion-safe:animate-pulse'
+                                  ? 'from-mono-purple to-mono-yellow motion-safe:animate-eq-bounce opacity-90'
                                   : 'from-[#4a3a60] to-[#6a5684] opacity-40'
                               }`}
                               style={{

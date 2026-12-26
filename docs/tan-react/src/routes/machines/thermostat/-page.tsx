@@ -135,7 +135,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
 
               <div className='mt-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-[1fr_0.9fr]'>
                 <div className='flex justify-center'>
-                  <div className='relative flex h-80 w-80 items-center justify-center sm:h-96 sm:w-96'>
+                  <div className='relative flex h-84 w-84 items-center justify-center rounded-full bg-linear-to-b from-[#3a424a] via-[#1c2228] to-[#0f1317] p-3 shadow-[0_24px_60px_rgba(0,0,0,0.75),inset_0_2px_3px_rgba(255,255,255,0.2)] sm:h-96 sm:w-96'>
                     <Wrapper
                       selector={({ value, context }) => {
                         const state = String(value);
@@ -151,23 +151,80 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                           100,
                           Math.max(0, ((context.target - 16) / 12) * 100),
                         );
-                        return { accent, percentage };
+                        return { state, accent, percentage };
                       }}
                     >
-                      {({ accent, percentage }) => (
-                        <div
-                          className='absolute inset-0 rounded-full'
-                          style={{
-                            background: `conic-gradient(from 220deg, ${accent} 0deg, ${accent} ${
-                              percentage * 2.8
-                            }deg, rgba(255,255,255,0.08) ${percentage * 2.8}deg 280deg, transparent 280deg)`,
-                            maskImage:
-                              'radial-gradient(farthest-side, transparent calc(100% - 22px), black calc(100% - 21px))',
-                          }}
-                        />
+                      {({ state, accent, percentage }) => (
+                        <>
+                          {/* Precision radial dial ticks + active arc */}
+                          <div
+                            className='absolute inset-3 rounded-full'
+                            style={{
+                              background: `conic-gradient(from 220deg, ${accent} 0deg, ${accent} ${
+                                percentage * 2.8
+                              }deg, rgba(255,255,255,0.08) ${percentage * 2.8}deg 280deg, transparent 280deg)`,
+                              maskImage:
+                                'radial-gradient(farthest-side, transparent calc(100% - 20px), black calc(100% - 19px))',
+                            }}
+                          />
+                          <div className='absolute inset-9 overflow-hidden rounded-full border border-white/15 bg-linear-to-b from-[#161c22] to-[#0b0e12] shadow-[inset_0_8px_24px_rgba(0,0,0,0.85)]'>
+                            {/* Subtle glass lens glare */}
+                            <div
+                              aria-hidden='true'
+                              className='pointer-events-none absolute -top-12 -left-10 h-36 w-64 -rotate-12 rounded-full bg-white/[0.045] blur-md'
+                            />
+                            {/* State-driven 2D thermal / airflow visualization */}
+                            {state === 'heating' ? (
+                              <svg
+                                aria-hidden='true'
+                                viewBox='0 0 120 40'
+                                className='pointer-events-none absolute inset-x-0 bottom-3 mx-auto h-10 w-36 opacity-70'
+                              >
+                                <path
+                                  d='M18 32 Q28 18 18 6 M46 32 Q56 18 46 6 M74 32 Q84 18 74 6 M102 32 Q112 18 102 6'
+                                  fill='none'
+                                  stroke='#ff7b9c'
+                                  strokeWidth='2.5'
+                                  strokeLinecap='round'
+                                  className='motion-safe:animate-heat-wave'
+                                />
+                              </svg>
+                            ) : state === 'cooling' ? (
+                              <svg
+                                aria-hidden='true'
+                                viewBox='0 0 120 40'
+                                className='pointer-events-none absolute inset-x-0 top-3 mx-auto h-10 w-36 opacity-70'
+                              >
+                                <g
+                                  stroke='#66d9ef'
+                                  strokeWidth='2'
+                                  strokeLinecap='round'
+                                  className='motion-safe:animate-float-gentle'
+                                >
+                                  <line x1='30' y1='10' x2='30' y2='24' />
+                                  <line x1='23' y1='17' x2='37' y2='17' />
+                                  <line x1='60' y1='8' x2='60' y2='26' />
+                                  <line x1='51' y1='17' x2='69' y2='17' />
+                                  <line x1='90' y1='10' x2='90' y2='24' />
+                                  <line x1='83' y1='17' x2='97' y2='17' />
+                                </g>
+                              </svg>
+                            ) : state === 'fan' ? (
+                              <svg
+                                aria-hidden='true'
+                                viewBox='0 0 60 60'
+                                className='motion-safe:animate-fan-spin pointer-events-none absolute top-4 left-1/2 h-9 w-9 -translate-x-1/2 opacity-55'
+                              >
+                                <path
+                                  d='M30 30 C30 14, 42 12, 38 26 C52 24, 52 38, 36 34 C38 48, 24 48, 26 34 C12 36, 12 22, 26 26 Z'
+                                  fill='#ae81ff'
+                                />
+                              </svg>
+                            ) : null}
+                          </div>
+                        </>
                       )}
                     </Wrapper>
-                    <div className='absolute inset-8 rounded-full border border-white/10 bg-[#11161a] shadow-2xl shadow-black/60' />
                     <div className='relative text-center'>
                       <p className='text-2xs font-mono tracking-[0.3em] text-[#7f8b93] uppercase'>
                         {translate('dial.target').to(locale)}
@@ -193,7 +250,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                           type='button'
                           aria-label={translate('dial.lowerTarget').to(locale)}
                           onClick={() => service.send('COOLER')}
-                          className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
+                          className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/6 shadow transition hover:bg-white/15'
                         >
                           <Minus className='h-5 w-5' />
                         </button>
@@ -201,7 +258,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                           type='button'
                           aria-label={translate('dial.raiseTarget').to(locale)}
                           onClick={() => service.send('WARMER')}
-                          className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/4 transition hover:bg-white/10'
+                          className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/6 shadow transition hover:bg-white/15'
                         >
                           <Plus className='h-5 w-5' />
                         </button>

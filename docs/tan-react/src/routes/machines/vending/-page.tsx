@@ -142,56 +142,172 @@ export const VendingPage: FC<Props> = ({ service }) => {
                     </Wrapper>
                   </div>
 
-                  <div className='mt-4 rounded-2xl border border-[#4a3a68] bg-[#0f0b16] p-3 shadow-inner'>
+                  {/* Illuminated glass showcase with diagonal glare & metal spiral coils */}
+                  <div className='relative mt-4 overflow-hidden rounded-2xl border-2 border-[#4a3a68] bg-linear-to-b from-[#120d1c] to-[#0a0710] p-3.5 shadow-inner'>
+                    <div
+                      aria-hidden='true'
+                      className='pointer-events-none absolute -top-10 -left-10 h-56 w-40 rotate-12 bg-white/[0.04] blur-sm'
+                    />
                     <Wrapper
                       selector={({ value, context }) => ({
                         credit: context.credit,
                         product: context.product,
                         credited: String(value) === 'credited',
+                        dispensing: String(value) === 'dispensing',
                       })}
                     >
-                      {({ credit, product, credited }) => (
-                        <div className='grid grid-cols-2 gap-3'>
-                          {PRODUCTS.map(item => {
-                            const affordable = credit >= item.price;
-                            const active = product === item.name;
+                      {({ credit, product, credited, dispensing }) => (
+                        <>
+                          <div className='grid grid-cols-2 gap-3'>
+                            {PRODUCTS.map((item, idx) => {
+                              const affordable = credit >= item.price;
+                              const active = product === item.name;
+                              const accentHex =
+                                idx === 0
+                                  ? '#ff7b9c'
+                                  : idx === 1
+                                    ? '#e6db74'
+                                    : idx === 2
+                                      ? '#a6e22e'
+                                      : '#ae81ff';
 
-                            return (
-                              <button
-                                key={item.name}
-                                type='button'
-                                onClick={() =>
-                                  service.send({
-                                    type: 'SELECT',
-                                    payload: { name: item.name, price: item.price },
-                                  })
-                                }
-                                className={`group relative flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-[#171020] p-4 transition-[border-color,background-color,opacity] ${
-                                  active
-                                    ? 'border-mono-yellow bg-mono-yellow/10'
-                                    : `${item.tone} hover:bg-white/4`
-                                } ${credited && affordable ? 'opacity-100' : 'opacity-80'}`}
-                              >
-                                <span
-                                  className={`text-4xl ${item.tone.split(' ')[0]}`}
+                              return (
+                                <button
+                                  key={item.name}
+                                  type='button'
+                                  onClick={() =>
+                                    service.send({
+                                      type: 'SELECT',
+                                      payload: {
+                                        name: item.name,
+                                        price: item.price,
+                                      },
+                                    })
+                                  }
+                                  className={`group relative flex cursor-pointer flex-col items-center gap-2 overflow-hidden rounded-xl border bg-[#171020] p-4 transition-[border-color,background-color,opacity,transform] hover:-translate-y-0.5 ${
+                                    active
+                                      ? 'border-mono-yellow bg-mono-yellow/10'
+                                      : `${item.tone} hover:bg-white/4`
+                                  } ${credited && affordable ? 'opacity-100' : 'opacity-80'}`}
                                 >
-                                  {item.art}
-                                </span>
-                                <span className='text-mono-fg font-mono text-xs font-semibold'>
-                                  {item.name}
-                                </span>
-                                <span className='text-2xs text-mono-comment font-mono'>
-                                  € {item.price.toFixed(2)}
-                                </span>
-                                <span
-                                  className={`absolute top-2 right-2 h-1.5 w-1.5 rounded-full ${
-                                    affordable ? 'bg-mono-green' : 'bg-mono-red'
-                                  }`}
-                                />
-                              </button>
-                            );
-                          })}
-                        </div>
+                                  {/* 2D Illustrated Product Can/Pack + Spiral Coil */}
+                                  <svg
+                                    aria-hidden='true'
+                                    viewBox='0 0 64 56'
+                                    className={`h-14 w-16 ${
+                                      active && dispensing
+                                        ? 'motion-safe:animate-cup-shake'
+                                        : ''
+                                    }`}
+                                  >
+                                    {/* Metal vending coil */}
+                                    <ellipse
+                                      cx='32'
+                                      cy='46'
+                                      rx='20'
+                                      ry='5'
+                                      fill='none'
+                                      stroke='#6b5d85'
+                                      strokeWidth='2'
+                                    />
+                                    {idx === 0 || idx === 3 ? (
+                                      /* Soda can / bottle */
+                                      <g>
+                                        <rect
+                                          x='19'
+                                          y='10'
+                                          width='26'
+                                          height='36'
+                                          rx='5'
+                                          fill={accentHex}
+                                          fillOpacity='0.22'
+                                          stroke={accentHex}
+                                          strokeWidth='2'
+                                        />
+                                        <rect
+                                          x='23'
+                                          y='6'
+                                          width='18'
+                                          height='4'
+                                          rx='1.5'
+                                          fill='#cbd5e1'
+                                        />
+                                        <line
+                                          x1='24'
+                                          y1='15'
+                                          x2='24'
+                                          y2='40'
+                                          stroke='#ffffff'
+                                          strokeOpacity='0.45'
+                                          strokeWidth='2'
+                                          strokeLinecap='round'
+                                        />
+                                      </g>
+                                    ) : (
+                                      /* Snack / Mint foil pouch */
+                                      <g>
+                                        <path
+                                          d='M17 10 L47 10 L44 45 L20 45 Z'
+                                          fill={accentHex}
+                                          fillOpacity='0.22'
+                                          stroke={accentHex}
+                                          strokeWidth='2'
+                                          strokeLinejoin='round'
+                                        />
+                                        <line
+                                          x1='18'
+                                          y1='16'
+                                          x2='46'
+                                          y2='16'
+                                          stroke={accentHex}
+                                          strokeWidth='1.5'
+                                        />
+                                        <circle
+                                          cx='32'
+                                          cy='29'
+                                          r='6'
+                                          fill={accentHex}
+                                          fillOpacity='0.5'
+                                        />
+                                      </g>
+                                    )}
+                                  </svg>
+                                  <span className='text-mono-fg font-mono text-xs font-semibold'>
+                                    {item.name}
+                                  </span>
+                                  <span className='text-2xs text-mono-comment font-mono'>
+                                    € {item.price.toFixed(2)}
+                                  </span>
+                                  {/* Shelf rail */}
+                                  <span className='absolute inset-x-0 bottom-0 h-1 bg-[#3a2d52]' />
+                                  <span
+                                    className={`absolute top-2 right-2 h-2 w-2 rounded-full ${
+                                      affordable
+                                        ? 'bg-mono-green shadow-[0_0_8px_#a6e22e]'
+                                        : 'bg-mono-red'
+                                    }`}
+                                  />
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {/* Push-flap pickup bay with animated dispensed item */}
+                          <div className='mt-3 flex h-14 items-center justify-center overflow-hidden rounded-xl border-2 border-[#3a2d52] bg-[#08050d] shadow-inner'>
+                            {dispensing && product ? (
+                              <div
+                                key={product}
+                                className='border-mono-yellow/60 bg-mono-yellow/15 text-mono-yellow motion-safe:animate-vending-drop flex items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-xs font-bold'
+                              >
+                                <PackageCheck className='h-4 w-4' /> {product}
+                              </div>
+                            ) : (
+                              <span className='text-3xs font-mono tracking-[0.35em] text-[#5c4c78] uppercase'>
+                                PUSH · PICKUP BAY
+                              </span>
+                            )}
+                          </div>
+                        </>
                       )}
                     </Wrapper>
                   </div>

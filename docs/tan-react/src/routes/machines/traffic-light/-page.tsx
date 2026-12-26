@@ -17,21 +17,6 @@ import type { TrafficLightService } from './-service';
 type Props = { service: TrafficLightService };
 
 /**
- * Visual descriptor for each traffic-light bulb: its active and idle Tailwind
- * classes plus the glow color used when the bulb is on.
- */
-const LIGHTS = [
-  { key: 'red', on: 'bg-mono-red', idle: 'bg-mono-red/10', shadow: '#ff7b9c' },
-  {
-    key: 'amber',
-    on: 'bg-mono-yellow',
-    idle: 'bg-mono-yellow/10',
-    shadow: '#e6db74',
-  },
-  { key: 'green', on: 'bg-mono-green', idle: 'bg-mono-green/10', shadow: '#a6e22e' },
-] as const;
-
-/**
  * Renders the traffic-light example page: the three-bulb signal, the current
  * instruction, switch/emergency counters and controls to advance the phase,
  * trigger an emergency or recover.
@@ -101,7 +86,7 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
 
                 <div className='mt-12 grid grid-cols-1 gap-8 lg:grid-cols-[0.9fr_1.1fr]'>
                   <div className='flex justify-center'>
-                    <div className='relative rounded-4xl border border-[#33342b] bg-[#1b1c16] p-5 shadow-2xl shadow-black/60'>
+                    <div className='relative flex w-full max-w-sm flex-col items-center rounded-4xl border border-[#33342b] bg-linear-to-b from-[#171914] to-[#0e100c] p-5 shadow-2xl shadow-black/60'>
                       <Wrapper
                         selector={({ value }) => {
                           const state = String(value);
@@ -115,48 +100,227 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                               state === 'amber' ||
                               state === 'flashingOff',
                             green: state === 'green',
+                            flashing:
+                              state === 'flashingOn' || state === 'flashingOff',
                           };
                         }}
                       >
-                        {active => (
-                          <div className='flex flex-col gap-4 rounded-[1.35rem] bg-[#10110d] p-5'>
-                            {LIGHTS.map(light => {
-                              const on = active[light.key];
-                              return (
-                                <div
-                                  key={light.key}
-                                  aria-hidden='true'
-                                  className={`h-28 w-28 rounded-full border border-black/50 transition-[opacity,box-shadow] duration-300 sm:h-32 sm:w-32 ${
-                                    on ? light.on : light.idle
-                                  }`}
-                                  style={{
-                                    boxShadow: on
-                                      ? `0 0 0 6px rgba(0,0,0,0.35), 0 0 45px 8px ${light.shadow}66`
-                                      : 'inset 0 3px 18px rgba(0,0,0,0.65)',
-                                    opacity: on ? 1 : 0.35,
-                                  }}
+                        {({ red, amber, green, flashing }) => {
+                          const glowColor = red
+                            ? '#ff4d6d'
+                            : amber
+                              ? '#facc15'
+                              : green
+                                ? '#4ade80'
+                                : '#33342b';
+                          return (
+                            <>
+                              <svg
+                                viewBox='0 0 260 390'
+                                role='img'
+                                aria-label={translate(
+                                  flashing ? 'sequence.flashing' : 'sequence.normal',
+                                ).to(locale)}
+                                className='h-auto w-full max-w-[260px]'
+                              >
+                                <defs>
+                                  <pattern
+                                    id='fresnel-lens'
+                                    width='6'
+                                    height='6'
+                                    patternUnits='userSpaceOnUse'
+                                  >
+                                    <circle
+                                      cx='3'
+                                      cy='3'
+                                      r='1.4'
+                                      fill='#000000'
+                                      fillOpacity='0.22'
+                                    />
+                                  </pattern>
+                                  <linearGradient
+                                    id='signal-housing'
+                                    x1='0'
+                                    y1='0'
+                                    x2='1'
+                                    y2='0'
+                                  >
+                                    <stop offset='0%' stopColor='#252721' />
+                                    <stop offset='50%' stopColor='#34362e' />
+                                    <stop offset='100%' stopColor='#191b16' />
+                                  </linearGradient>
+                                  <radialGradient id='red-glow'>
+                                    <stop offset='0%' stopColor='#ff8fa3' />
+                                    <stop offset='45%' stopColor='#ef233c' />
+                                    <stop offset='100%' stopColor='#7f1d1d' />
+                                  </radialGradient>
+                                  <radialGradient id='amber-glow'>
+                                    <stop offset='0%' stopColor='#fef08a' />
+                                    <stop offset='45%' stopColor='#eab308' />
+                                    <stop offset='100%' stopColor='#854d0e' />
+                                  </radialGradient>
+                                  <radialGradient id='green-glow'>
+                                    <stop offset='0%' stopColor='#bbf7d0' />
+                                    <stop offset='45%' stopColor='#22c55e' />
+                                    <stop offset='100%' stopColor='#14532d' />
+                                  </radialGradient>
+                                </defs>
+
+                                {/* Horizontal steel mast arm & bolts */}
+                                <rect
+                                  x='145'
+                                  y='42'
+                                  width='115'
+                                  height='14'
+                                  rx='3'
+                                  fill='#2e3129'
+                                  stroke='#44473b'
+                                  strokeWidth='1.5'
                                 />
-                              );
-                            })}
-                          </div>
-                        )}
+                                <rect
+                                  x='156'
+                                  y='38'
+                                  width='12'
+                                  height='22'
+                                  rx='2'
+                                  fill='#3e4137'
+                                />
+
+                                {/* Vertical support pole */}
+                                <rect
+                                  x='118'
+                                  y='298'
+                                  width='24'
+                                  height='74'
+                                  fill='#252821'
+                                  stroke='#3b3e33'
+                                  strokeWidth='1.5'
+                                />
+                                {/* Wet asphalt ground & light reflection */}
+                                <ellipse
+                                  cx='130'
+                                  cy='372'
+                                  rx='96'
+                                  ry='10'
+                                  fill={glowColor}
+                                  opacity={red || amber || green ? 0.22 : 0.05}
+                                  className='transition-all duration-300'
+                                />
+
+                                {/* Signal backplate with yellow safety border */}
+                                <rect
+                                  x='54'
+                                  y='14'
+                                  width='152'
+                                  height='292'
+                                  rx='24'
+                                  fill='#12130f'
+                                  stroke='#e6db74'
+                                  strokeOpacity='0.4'
+                                  strokeWidth='2.5'
+                                />
+
+                                {/* Main riveted cast-aluminum housing */}
+                                <rect
+                                  x='68'
+                                  y='24'
+                                  width='124'
+                                  height='272'
+                                  rx='18'
+                                  fill='url(#signal-housing)'
+                                  stroke='#46493d'
+                                  strokeWidth='2'
+                                />
+
+                                {/* Three signal lamps with curved sun visors */}
+                                {[
+                                  {
+                                    cy: 76,
+                                    on: red,
+                                    fill: 'url(#red-glow)',
+                                    off: '#2e1619',
+                                    bloom: '#ef233c',
+                                  },
+                                  {
+                                    cy: 160,
+                                    on: amber,
+                                    fill: 'url(#amber-glow)',
+                                    off: '#2d2714',
+                                    bloom: '#eab308',
+                                  },
+                                  {
+                                    cy: 244,
+                                    on: green,
+                                    fill: 'url(#green-glow)',
+                                    off: '#142b1c',
+                                    bloom: '#22c55e',
+                                  },
+                                ].map((lamp, idx) => (
+                                  <g key={idx}>
+                                    {/* Ambient halo bloom when lit */}
+                                    <circle
+                                      cx='130'
+                                      cy={lamp.cy}
+                                      r='52'
+                                      fill={lamp.bloom}
+                                      opacity={lamp.on ? 0.28 : 0}
+                                      className='transition-opacity duration-300'
+                                    />
+                                    {/* Recessed socket */}
+                                    <circle
+                                      cx='130'
+                                      cy={lamp.cy}
+                                      r='35'
+                                      fill='#0d0e0b'
+                                      stroke='#1d1f19'
+                                      strokeWidth='3'
+                                    />
+                                    {/* Lit or dark Fresnel lens */}
+                                    <circle
+                                      cx='130'
+                                      cy={lamp.cy}
+                                      r='31'
+                                      fill={lamp.on ? lamp.fill : lamp.off}
+                                      className='transition-all duration-300'
+                                    />
+                                    <circle
+                                      cx='130'
+                                      cy={lamp.cy}
+                                      r='31'
+                                      fill='url(#fresnel-lens)'
+                                    />
+                                    {/* Glass highlight */}
+                                    <path
+                                      d={`M110 ${lamp.cy - 14} A24 24 0 0 1 146 ${lamp.cy - 18}`}
+                                      fill='none'
+                                      stroke='#ffffff'
+                                      strokeWidth='2.5'
+                                      strokeLinecap='round'
+                                      opacity={lamp.on ? 0.55 : 0.14}
+                                    />
+                                    {/* Top metal sun visor / hood */}
+                                    <path
+                                      d={`M94 ${lamp.cy - 8} A36 36 0 0 1 166 ${lamp.cy - 8} L162 ${lamp.cy - 20} A34 26 0 0 0 98 ${lamp.cy - 20} Z`}
+                                      fill='#1b1c17'
+                                      stroke='#3c3f34'
+                                      strokeWidth='1.2'
+                                    />
+                                  </g>
+                                ))}
+                              </svg>
+                              <div className='mt-2 text-center'>
+                                <span className='text-mono-comment text-2xs font-mono tracking-[0.25em] uppercase'>
+                                  {translate(
+                                    flashing
+                                      ? 'sequence.flashing'
+                                      : 'sequence.normal',
+                                  ).to(locale)}
+                                </span>
+                              </div>
+                            </>
+                          );
+                        }}
                       </Wrapper>
-                      <div className='mt-4 text-center'>
-                        <Wrapper
-                          selector={({ value }) => {
-                            const state = String(value);
-                            return state === 'flashingOn' || state === 'flashingOff';
-                          }}
-                        >
-                          {flashing => (
-                            <span className='text-mono-comment text-2xs font-mono tracking-[0.25em] uppercase'>
-                              {translate(
-                                flashing ? 'sequence.flashing' : 'sequence.normal',
-                              ).to(locale)}
-                            </span>
-                          )}
-                        </Wrapper>
-                      </div>
                     </div>
                   </div>
 

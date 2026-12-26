@@ -242,41 +242,274 @@ export const RocketPage: FC<Props> = ({ service }) => {
                   </div>
                 </div>
 
-                <div className='relative flex min-h-120 items-end justify-center overflow-hidden rounded-3xl border border-[#2d354a] bg-linear-to-b from-[#0b1120] via-[#0a0f1c] to-[#151017] p-6'>
-                  <div className='absolute bottom-0 h-12 w-full border-t border-[#2d354a] bg-[#0e1422]' />
-                  <div
-                    aria-hidden='true'
-                    className='bg-mono-orange/10 absolute bottom-10 h-40 w-40 rounded-full blur-2xl'
-                  />
+                <div className='relative flex min-h-120 items-end justify-center overflow-hidden rounded-3xl border border-[#2d354a] bg-linear-to-b from-[#070b16] via-[#0b1326] to-[#1a141c] p-6'>
                   <Wrapper selector={s => s.value as string}>
                     {state => {
                       const counting = isCounting(state);
                       const flying = isFlying(state);
+                      const orbit = state === 'orbit';
                       const aborted = isAborted(state);
+                      const preflight = state === 'preflight';
 
                       return (
-                        <div
-                          className={`relative transition-[transform,opacity] duration-1000 ${
-                            flying
-                              ? '-translate-y-24'
-                              : aborted
-                                ? 'translate-y-2 opacity-60'
-                                : 'translate-y-0'
-                          }`}
-                        >
-                          <div className='relative mx-auto h-56 w-20'>
-                            <div className='absolute top-0 left-1/2 h-20 w-10 -translate-x-1/2 rounded-t-full border border-[#4a5570] bg-linear-to-b from-[#d9e2f5] to-[#8b97b3]' />
-                            <div className='absolute top-16 left-1/2 h-28 w-16 -translate-x-1/2 rounded-t-lg border border-[#4a5570] bg-linear-to-b from-[#eef2ff] to-[#9aa6c4]' />
-                            <div className='border-mono-cyan absolute top-24 left-1/2 h-6 w-6 -translate-x-1/2 rounded-full border-2 bg-[#0a0f1c]' />
-                            <div className='border-mono-orange/60 absolute top-24 left-0 h-16 w-7 rounded-bl-2xl border bg-[#b55f17]' />
-                            <div className='border-mono-orange/60 absolute top-24 right-0 h-16 w-7 rounded-br-2xl border bg-[#b55f17]' />
-                            <div className='absolute top-40 left-1/2 h-10 w-10 -translate-x-1/2 rounded-b-full bg-[#3a4258]' />
-                            {counting || flying ? (
-                              <div className='from-mono-orange via-mono-yellow absolute top-48 left-1/2 h-16 w-8 -translate-x-1/2 rounded-b-full bg-linear-to-b to-transparent blur-[1px] motion-safe:animate-pulse' />
+                        <div className='relative flex w-full flex-col items-center'>
+                          <svg
+                            viewBox='0 0 360 360'
+                            role='img'
+                            aria-label={state}
+                            className='h-auto w-full max-w-[360px]'
+                          >
+                            <defs>
+                              <linearGradient
+                                id='rocket-body'
+                                x1='0'
+                                y1='0'
+                                x2='1'
+                                y2='0'
+                              >
+                                <stop offset='0%' stopColor='#9aa8c7' />
+                                <stop offset='38%' stopColor='#f1f5ff' />
+                                <stop offset='72%' stopColor='#cbd5e1' />
+                                <stop offset='100%' stopColor='#64748b' />
+                              </linearGradient>
+                              <linearGradient
+                                id='rocket-flame'
+                                x1='0'
+                                y1='0'
+                                x2='0'
+                                y2='1'
+                              >
+                                <stop offset='0%' stopColor='#ffffff' />
+                                <stop offset='30%' stopColor='#fde047' />
+                                <stop offset='70%' stopColor='#f97316' />
+                                <stop
+                                  offset='100%'
+                                  stopColor='#ef4444'
+                                  stopOpacity='0'
+                                />
+                              </linearGradient>
+                              <linearGradient
+                                id='earth-curve'
+                                x1='0'
+                                y1='0'
+                                x2='0'
+                                y2='1'
+                              >
+                                <stop offset='0%' stopColor='#38bdf8' />
+                                <stop offset='100%' stopColor='#1e3a8a' />
+                              </linearGradient>
+                            </defs>
+
+                            {/* Twinkling starfield */}
+                            <g fill='#ffffff' opacity='0.7'>
+                              <circle cx='42' cy='46' r='1.4' />
+                              <circle cx='116' cy='28' r='1.1' />
+                              <circle cx='248' cy='36' r='1.6' />
+                              <circle cx='312' cy='72' r='1.2' />
+                              <circle cx='78' cy='108' r='1' />
+                              <circle cx='286' cy='132' r='1.3' />
+                              <circle cx='34' cy='168' r='1.2' />
+                              <circle cx='324' cy='196' r='1.1' />
+                            </g>
+
+                            {/* Earth horizon curve when in orbit */}
+                            <path
+                              d='M-20 350 Q180 265 380 350 L380 370 L-20 370 Z'
+                              fill='url(#earth-curve)'
+                              opacity={orbit ? 0.55 : 0}
+                              className='transition-opacity duration-1000'
+                            />
+
+                            {/* Launch pad & gantry tower (fades out in orbit) */}
+                            <g
+                              opacity={orbit ? 0.12 : 1}
+                              className='transition-opacity duration-700'
+                            >
+                              {/* Concrete pad & flame trench */}
+                              <rect
+                                x='24'
+                                y='316'
+                                width='312'
+                                height='30'
+                                rx='4'
+                                fill='#1b2234'
+                                stroke='#334155'
+                                strokeWidth='2'
+                              />
+                              <path
+                                d='M134 316 L146 336 L214 336 L226 316 Z'
+                                fill='#090d16'
+                              />
+                              {/* Umbilical truss tower */}
+                              <g stroke='#475569' strokeWidth='2.2' fill='none'>
+                                <rect x='76' y='130' width='26' height='186' />
+                                <line x1='76' y1='160' x2='102' y2='184' />
+                                <line x1='102' y1='160' x2='76' y2='184' />
+                                <line x1='76' y1='208' x2='102' y2='232' />
+                                <line x1='102' y1='208' x2='76' y2='232' />
+                                <line x1='76' y1='256' x2='102' y2='280' />
+                                <line x1='102' y1='256' x2='76' y2='280' />
+                              </g>
+                              {/* Retracting swing arms */}
+                              <line
+                                x1='102'
+                                y1='174'
+                                x2={flying ? '118' : '154'}
+                                y2={flying ? '156' : '174'}
+                                stroke='#fd971f'
+                                strokeWidth='4'
+                                strokeLinecap='round'
+                                className='transition-all duration-700'
+                              />
+                              <line
+                                x1='102'
+                                y1='232'
+                                x2={flying ? '118' : '152'}
+                                y2={flying ? '214' : '232'}
+                                stroke='#fd971f'
+                                strokeWidth='4'
+                                strokeLinecap='round'
+                                className='transition-all duration-700'
+                              />
+                            </g>
+
+                            {/* Billowing ignition smoke clouds */}
+                            {counting || (flying && !orbit) ? (
+                              <g fill='#cbd5e1' opacity='0.65'>
+                                <circle
+                                  cx='144'
+                                  cy='314'
+                                  r='18'
+                                  className='motion-safe:animate-smoke-puff'
+                                />
+                                <circle
+                                  cx='180'
+                                  cy='318'
+                                  r='22'
+                                  className='motion-safe:animate-smoke-puff'
+                                  style={{ animationDelay: '0.25s' }}
+                                />
+                                <circle
+                                  cx='216'
+                                  cy='314'
+                                  r='18'
+                                  className='motion-safe:animate-smoke-puff'
+                                  style={{ animationDelay: '0.5s' }}
+                                />
+                              </g>
                             ) : null}
-                          </div>
-                          <p className='text-2xs mt-6 text-center font-mono tracking-[0.3em] text-[#7c86a3] uppercase'>
-                            {state === 'orbit'
+
+                            {/* Rocket Vehicle */}
+                            <g
+                              className={`transition-transform duration-1000 ease-out ${
+                                orbit
+                                  ? 'motion-safe:animate-orbit -translate-y-22'
+                                  : flying
+                                    ? '-translate-y-20'
+                                    : aborted
+                                      ? 'translate-y-1 opacity-60'
+                                      : 'translate-y-0'
+                              }`}
+                            >
+                              {/* Exhaust Flame Plume */}
+                              {counting || flying ? (
+                                <g
+                                  style={{ transformOrigin: '180px 286px' }}
+                                  className='motion-safe:animate-flame-flicker'
+                                >
+                                  <path
+                                    d={
+                                      flying
+                                        ? 'M162 284 Q180 374 198 284 Z'
+                                        : 'M166 284 Q180 338 194 284 Z'
+                                    }
+                                    fill='url(#rocket-flame)'
+                                  />
+                                  <path
+                                    d='M171 284 Q180 326 189 284 Z'
+                                    fill='#fef9c3'
+                                  />
+                                </g>
+                              ) : null}
+
+                              {/* Spent lower booster drifting away in orbit */}
+                              <g
+                                className={
+                                  orbit ? 'motion-safe:animate-stage-drift' : ''
+                                }
+                              >
+                                {/* Side boosters */}
+                                <path
+                                  d='M140 202 L152 190 L156 202 L156 280 L140 280 Z'
+                                  fill='#c26218'
+                                  stroke='#7c2d12'
+                                  strokeWidth='1.5'
+                                />
+                                <path
+                                  d='M204 202 L208 190 L220 202 L220 280 L204 280 Z'
+                                  fill='#c26218'
+                                  stroke='#7c2d12'
+                                  strokeWidth='1.5'
+                                />
+                                {/* Engine bells */}
+                                <path
+                                  d='M162 276 L198 276 L202 290 L158 290 Z'
+                                  fill='#334155'
+                                  stroke='#64748b'
+                                  strokeWidth='1.5'
+                                />
+                              </g>
+
+                              {/* Main fuselage & nose fairing */}
+                              <path
+                                d='M180 112 C196 136, 202 158, 202 182 L202 278 L158 278 L158 182 C158 158, 164 136, 180 112 Z'
+                                fill='url(#rocket-body)'
+                                stroke='#475569'
+                                strokeWidth='2'
+                              />
+                              {/* Nose tip & stage band */}
+                              <path
+                                d='M180 112 C187 124, 191 134, 193 142 L167 142 C169 134, 173 124, 180 112 Z'
+                                fill='#fd971f'
+                              />
+                              <rect
+                                x='158'
+                                y='228'
+                                width='44'
+                                height='7'
+                                fill='#1e293b'
+                              />
+                              {/* Cabin porthole */}
+                              <circle
+                                cx='180'
+                                cy='178'
+                                r='10'
+                                fill='#082f49'
+                                stroke='#66d9ef'
+                                strokeWidth='2.5'
+                              />
+                              <circle
+                                cx='177'
+                                cy='175'
+                                r='2.5'
+                                fill='#bae6fd'
+                                opacity='0.8'
+                              />
+                              {/* Preflight vent frost */}
+                              {preflight ? (
+                                <path
+                                  d='M156 208 Q140 204 132 212'
+                                  fill='none'
+                                  stroke='#e2e8f0'
+                                  strokeWidth='2'
+                                  strokeDasharray='4 4'
+                                  className='motion-safe:animate-pulse'
+                                />
+                              ) : null}
+                            </g>
+                          </svg>
+                          <p className='text-2xs mt-2 text-center font-mono tracking-[0.3em] text-[#7c86a3] uppercase'>
+                            {orbit
                               ? translate('vehicle.orbitAchieved').to(locale)
                               : flying
                                 ? translate('vehicle.ascent').to(locale)

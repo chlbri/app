@@ -120,8 +120,35 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
 
               <div className='mt-10 grid grid-cols-1 gap-6 lg:grid-cols-[0.95fr_1.05fr]'>
                 <div className='rounded-2xl border border-[#28414b] bg-[#0e171b] p-4 sm:p-6'>
-                  <div className='relative h-120 overflow-hidden rounded-xl border border-[#1e333b] bg-[#081013]'>
-                    <div className='absolute inset-y-4 left-1/2 w-40 -translate-x-1/2 border-x border-[#2a4650]' />
+                  <div className='relative h-120 overflow-hidden rounded-xl border border-[#1e333b] bg-linear-to-b from-[#070e11] via-[#091216] to-[#060b0e]'>
+                    {/* Steel guide rails */}
+                    <div className='absolute inset-y-3 left-1/2 w-44 -translate-x-1/2 border-x-2 border-[#2a4650] bg-[#060d10]/70' />
+                    <div className='absolute inset-y-3 left-[calc(50%-5.8rem)] w-1 bg-[#1b3139]' />
+                    <div className='absolute inset-y-3 right-[calc(50%-5.8rem)] w-1 bg-[#1b3139]' />
+
+                    {/* Overhead traction sheave pulley wheel */}
+                    <Wrapper
+                      selector={s => {
+                        const state = String(s.value);
+                        return state === 'movingUp' || state === 'movingDown';
+                      }}
+                    >
+                      {moving => (
+                        <div className='absolute top-1.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-12'>
+                          <span
+                            className={`h-4 w-4 rounded-full border-2 border-[#4d7b8a] bg-[#0e2027] ${
+                              moving ? 'motion-safe:animate-drum-spin-slow' : ''
+                            }`}
+                          />
+                          <span
+                            className={`h-4 w-4 rounded-full border-2 border-[#4d7b8a] bg-[#0e2027] ${
+                              moving ? 'motion-safe:animate-drum-spin-slow' : ''
+                            }`}
+                          />
+                        </div>
+                      )}
+                    </Wrapper>
+
                     {FLOORS.map(value => (
                       <div
                         key={value}
@@ -139,80 +166,142 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                       </div>
                     ))}
 
+                    {/* Counterweight moving in opposite direction of cabin */}
                     <Wrapper
                       selector={({ value, context }) => {
                         const state = String(value);
                         const moving =
                           state === 'movingUp' || state === 'movingDown';
-                        return moving ? context.target : context.floor;
+                        const shownFloor = moving ? context.target : context.floor;
+                        return 6 - shownFloor;
                       }}
                     >
-                      {shownFloor => (
+                      {counterFloor => (
                         <div
-                          className='absolute left-1/2 h-[19%] w-36 -translate-x-1/2 transition-[bottom] duration-1400 ease-in-out'
-                          style={{ bottom: `${(shownFloor - 1) * 20}%` }}
+                          aria-hidden='true'
+                          className='absolute right-[calc(50%-7.2rem)] h-[14%] w-3.5 rounded-xs border border-[#3a606c] bg-linear-to-b from-[#2c4b55] to-[#172a30] transition-[bottom] duration-1400 ease-in-out'
+                          style={{ bottom: `${(counterFloor - 1) * 20 + 2}%` }}
                         >
-                          <div className='shadow-mono-cyan/10 relative flex h-full flex-col overflow-hidden rounded-md border border-[#3a606c] bg-linear-to-b from-[#163039] to-[#0d1e24] shadow-xl'>
-                            <div className='text-2xs text-mono-cyan flex h-6 items-center justify-between border-b border-[#2a4650] px-2 font-mono'>
-                              <Wrapper
-                                selector={s => {
-                                  const state = String(s.value);
-                                  return state === 'movingUp'
-                                    ? 'up'
-                                    : state === 'movingDown'
-                                      ? 'down'
-                                      : 'still';
-                                }}
-                              >
-                                {direction => (
-                                  <span>
-                                    {direction === 'up'
-                                      ? '▲'
-                                      : direction === 'down'
-                                        ? '▼'
-                                        : '■'}
-                                  </span>
-                                )}
-                              </Wrapper>
+                          <div className='mx-auto h-full w-px bg-[#66d9ef]/30' />
+                        </div>
+                      )}
+                    </Wrapper>
+
+                    <Wrapper
+                      selector={({ value, context }) => {
+                        const state = String(value);
+                        const moving =
+                          state === 'movingUp' || state === 'movingDown';
+                        return {
+                          shownFloor: moving ? context.target : context.floor,
+                          emergency: state === 'emergency',
+                        };
+                      }}
+                    >
+                      {({ shownFloor, emergency }) => (
+                        <>
+                          {/* Steel hoist cables stretching from top sheave to cabin */}
+                          <div
+                            aria-hidden='true'
+                            className='absolute top-3 left-1/2 flex w-14 -translate-x-1/2 justify-between transition-[bottom] duration-1400 ease-in-out'
+                            style={{ bottom: `${(shownFloor - 1) * 20 + 19}%` }}
+                          >
+                            <span className='h-full w-0.5 bg-linear-to-b from-[#4d7b8a] to-[#7fb5c4]' />
+                            <span className='h-full w-0.5 bg-linear-to-b from-[#4d7b8a] to-[#7fb5c4]' />
+                            <span className='h-full w-0.5 bg-linear-to-b from-[#4d7b8a] to-[#7fb5c4]' />
+                          </div>
+
+                          <div
+                            className='absolute left-1/2 h-[19%] w-38 -translate-x-1/2 transition-[bottom] duration-1400 ease-in-out'
+                            style={{ bottom: `${(shownFloor - 1) * 20}%` }}
+                          >
+                            <div
+                              className={`shadow-mono-cyan/15 relative flex h-full flex-col overflow-hidden rounded-md border-2 bg-linear-to-b from-[#1a3944] to-[#0c1d23] shadow-2xl ${
+                                emergency
+                                  ? 'border-mono-red shadow-mono-red/25'
+                                  : 'border-[#4d7b8a]'
+                              }`}
+                            >
+                              <div className='text-2xs text-mono-cyan flex h-6 items-center justify-between border-b border-[#2a4650] bg-[#0d1c22] px-2 font-mono'>
+                                <Wrapper
+                                  selector={s => {
+                                    const state = String(s.value);
+                                    return state === 'movingUp'
+                                      ? 'up'
+                                      : state === 'movingDown'
+                                        ? 'down'
+                                        : 'still';
+                                  }}
+                                >
+                                  {direction => (
+                                    <span
+                                      className={
+                                        direction === 'up'
+                                          ? 'text-mono-green'
+                                          : direction === 'down'
+                                            ? 'text-mono-orange'
+                                            : 'text-mono-cyan'
+                                      }
+                                    >
+                                      {direction === 'up'
+                                        ? '▲'
+                                        : direction === 'down'
+                                          ? '▼'
+                                          : '■'}
+                                    </span>
+                                  )}
+                                </Wrapper>
+                                <Wrapper
+                                  selector={s => String(s.value) === 'doorsOpen'}
+                                >
+                                  {open => (
+                                    <span>
+                                      {translate(
+                                        open ? 'shaft.open' : 'shaft.cabin',
+                                      ).to(locale)}
+                                    </span>
+                                  )}
+                                </Wrapper>
+                              </div>
                               <Wrapper
                                 selector={s => String(s.value) === 'doorsOpen'}
                               >
                                 {open => (
-                                  <span>
-                                    {translate(
-                                      open ? 'shaft.open' : 'shaft.cabin',
-                                    ).to(locale)}
-                                  </span>
+                                  <div
+                                    className={`relative flex-1 overflow-hidden ${
+                                      open
+                                        ? 'bg-linear-to-b from-[#2f4538] via-[#1c2b24] to-[#0f1714]'
+                                        : 'bg-[#10242b]'
+                                    }`}
+                                  >
+                                    {/* Warm interior ceiling light strip when open */}
+                                    <div
+                                      className={`absolute inset-x-4 top-0 h-1.5 rounded-b bg-[#fef08a]/70 blur-[1px] transition-opacity duration-500 ${
+                                        open ? 'opacity-100' : 'opacity-0'
+                                      }`}
+                                    />
+                                    {/* Brushed stainless sliding doors */}
+                                    <div
+                                      className={`absolute inset-y-0 left-0 w-1/2 border-r border-[#4d7b8a] bg-linear-to-r from-[#1d3e4a] via-[#2b5766] to-[#1c3c47] transition-transform duration-500 ease-out ${
+                                        open ? '-translate-x-full' : 'translate-x-0'
+                                      }`}
+                                    />
+                                    <div
+                                      className={`absolute inset-y-0 right-0 w-1/2 border-l border-[#4d7b8a] bg-linear-to-l from-[#1d3e4a] via-[#2b5766] to-[#1c3c47] transition-transform duration-500 ease-out ${
+                                        open ? 'translate-x-full' : 'translate-x-0'
+                                      }`}
+                                    />
+                                    {open ? (
+                                      <span className='text-2xs text-mono-green absolute inset-0 flex items-center justify-center font-mono tracking-widest'>
+                                        {translate('shaft.doorsOpen').to(locale)}
+                                      </span>
+                                    ) : null}
+                                  </div>
                                 )}
                               </Wrapper>
                             </div>
-                            <Wrapper selector={s => String(s.value) === 'doorsOpen'}>
-                              {open => (
-                                <div
-                                  className={`relative flex-1 ${
-                                    open ? 'bg-[#0b1114]' : 'bg-[#10242b]'
-                                  }`}
-                                >
-                                  <div
-                                    className={`absolute inset-y-0 left-0 w-1/2 border-r border-[#2a4650] bg-[#1a3b46] transition-transform duration-500 ${
-                                      open ? '-translate-x-full' : 'translate-x-0'
-                                    }`}
-                                  />
-                                  <div
-                                    className={`absolute inset-y-0 right-0 w-1/2 border-l border-[#2a4650] bg-[#1a3b46] transition-transform duration-500 ${
-                                      open ? 'translate-x-full' : 'translate-x-0'
-                                    }`}
-                                  />
-                                  {open ? (
-                                    <span className='text-2xs text-mono-green absolute inset-0 flex items-center justify-center font-mono tracking-widest'>
-                                      {translate('shaft.doorsOpen').to(locale)}
-                                    </span>
-                                  ) : null}
-                                </div>
-                              )}
-                            </Wrapper>
                           </div>
-                        </div>
+                        </>
                       )}
                     </Wrapper>
                   </div>
