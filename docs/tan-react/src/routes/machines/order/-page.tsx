@@ -207,26 +207,210 @@ export const OrderPage: FC<Props> = ({ service }) => {
                                   />
                                 </svg>
                               ) : (
-                                <div
-                                  className={`relative flex h-12 w-12 items-center justify-center rounded-lg border-2 shadow-lg ${
-                                    isDelivered
-                                      ? 'border-mono-green shadow-mono-green/20 bg-[#1f3319]'
-                                      : 'border-[#c99b52] bg-linear-to-b from-[#b88642] to-[#8f6329]'
-                                  }`}
+                                /* Realistic 2D Kraft Cardboard Parcel (open -> filled -> sealed carton -> delivered) */
+                                <svg
+                                  aria-hidden='true'
+                                  viewBox='0 0 64 56'
+                                  className='h-14 w-16 drop-shadow-lg'
                                 >
-                                  {/* Packing tape seam */}
-                                  {!isDelivered ? (
-                                    <span
-                                      aria-hidden='true'
-                                      className='absolute inset-y-0 left-1/2 w-2 -translate-x-1/2 bg-[#e6d1a3]/60'
-                                    />
-                                  ) : null}
-                                  {isDelivered ? (
-                                    <Check className='text-mono-green h-6 w-6' />
+                                  {/* Ground shadow */}
+                                  <ellipse
+                                    cx='32'
+                                    cy='50'
+                                    rx='22'
+                                    ry='4'
+                                    fill='#000000'
+                                    opacity='0.45'
+                                  />
+
+                                  {index < 2 ? (
+                                    /* Open corrugated cardboard box (placed / picking) */
+                                    <g>
+                                      {/* Back interior cavity */}
+                                      <polygon
+                                        points='12,18 32,10 52,18 32,26'
+                                        fill='#5e3d19'
+                                        stroke='#3a240e'
+                                        strokeWidth='1.5'
+                                      />
+                                      {/* Open back-left & back-right flaps */}
+                                      <polygon
+                                        points='12,18 32,10 26,4 6,12'
+                                        fill='#d8a866'
+                                        stroke='#6b471e'
+                                        strokeWidth='1.5'
+                                        strokeLinejoin='round'
+                                      />
+                                      <polygon
+                                        points='32,10 52,18 58,12 38,4'
+                                        fill='#c99652'
+                                        stroke='#6b471e'
+                                        strokeWidth='1.5'
+                                        strokeLinejoin='round'
+                                      />
+                                      {/* Packed item peeking out during picking */}
+                                      {index === 1 ? (
+                                        <g>
+                                          <rect
+                                            x='22'
+                                            y='12'
+                                            width='18'
+                                            height='12'
+                                            rx='2'
+                                            fill='#66d9ef'
+                                            stroke='#1c3d45'
+                                            strokeWidth='1.4'
+                                          />
+                                          <line
+                                            x1='26'
+                                            y1='15'
+                                            x2='36'
+                                            y2='15'
+                                            stroke='#ffffff'
+                                            strokeOpacity='0.6'
+                                            strokeWidth='1.5'
+                                          />
+                                        </g>
+                                      ) : null}
+                                      {/* Front-left kraft face */}
+                                      <polygon
+                                        points='12,18 32,26 32,48 12,40'
+                                        fill='#c6924e'
+                                        stroke='#6b471e'
+                                        strokeWidth='1.6'
+                                        strokeLinejoin='round'
+                                      />
+                                      {/* Front-right shaded kraft face */}
+                                      <polygon
+                                        points='32,26 52,18 52,40 32,48'
+                                        fill='#9f6f34'
+                                        stroke='#6b471e'
+                                        strokeWidth='1.6'
+                                        strokeLinejoin='round'
+                                      />
+                                      {/* Open front-left & front-right flaps */}
+                                      <polygon
+                                        points='12,18 32,26 26,31 6,23'
+                                        fill='#deb274'
+                                        stroke='#6b471e'
+                                        strokeWidth='1.5'
+                                        strokeLinejoin='round'
+                                      />
+                                      <polygon
+                                        points='32,26 52,18 58,23 38,31'
+                                        fill='#b98542'
+                                        stroke='#6b471e'
+                                        strokeWidth='1.5'
+                                        strokeLinejoin='round'
+                                      />
+                                    </g>
                                   ) : (
-                                    <Box className='relative h-5 w-5 text-[#2b1f0e]' />
+                                    /* Sealed Kraft Cardboard Shipping Box (carton scellé — packed / delivered) */
+                                    <g>
+                                      {/* Top kraft lid */}
+                                      <polygon
+                                        points='12,18 32,9 52,18 32,27'
+                                        fill='#deb274'
+                                        stroke='#6b471e'
+                                        strokeWidth='1.6'
+                                        strokeLinejoin='round'
+                                      />
+                                      {/* Front-left kraft face */}
+                                      <polygon
+                                        points='12,18 32,27 32,49 12,40'
+                                        fill='#c6924e'
+                                        stroke='#6b471e'
+                                        strokeWidth='1.6'
+                                        strokeLinejoin='round'
+                                      />
+                                      {/* Front-right shaded kraft face */}
+                                      <polygon
+                                        points='32,27 52,18 52,40 32,49'
+                                        fill='#9f6f34'
+                                        stroke='#6b471e'
+                                        strokeWidth='1.6'
+                                        strokeLinejoin='round'
+                                      />
+                                      {/* Center lid seam */}
+                                      <line
+                                        x1='22'
+                                        y1='13.5'
+                                        x2='42'
+                                        y2='22.5'
+                                        stroke='#7a5122'
+                                        strokeWidth='1.2'
+                                      />
+                                      {/* Packing tape strip across top seam & folded down front-left lip */}
+                                      <polygon
+                                        points='20,14.5 25,12.2 45,21.2 40,23.5'
+                                        fill='#f3dfb8'
+                                        fillOpacity='0.9'
+                                        stroke='#a67c46'
+                                        strokeWidth='0.9'
+                                      />
+                                      <polygon
+                                        points='40,23.5 45,21.2 45,29.5 40,31.8'
+                                        fill='#e3c998'
+                                        fillOpacity='0.92'
+                                        stroke='#a67c46'
+                                        strokeWidth='0.9'
+                                      />
+                                      {/* White shipping label + mini barcode on front-left face */}
+                                      <polygon
+                                        points='15,24 27,29.5 27,37.5 15,32'
+                                        fill='#f8f4e8'
+                                        stroke='#7a5122'
+                                        strokeWidth='0.9'
+                                      />
+                                      <line
+                                        x1='17'
+                                        y1='27.5'
+                                        x2='25'
+                                        y2='31.2'
+                                        stroke='#2b2416'
+                                        strokeWidth='1.2'
+                                      />
+                                      <line
+                                        x1='17'
+                                        y1='30'
+                                        x2='23'
+                                        y2='32.8'
+                                        stroke='#2b2416'
+                                        strokeWidth='1'
+                                        strokeDasharray='1.5 1'
+                                      />
+                                      {/* "This side up" handling arrows on right face */}
+                                      <path
+                                        d='M45 36 V32 M43.5 33.5 L45 32 L46.5 33.5 M49 34 V30 M47.5 31.5 L49 30 L50.5 31.5'
+                                        fill='none'
+                                        stroke='#4a2f12'
+                                        strokeWidth='1'
+                                        strokeLinecap='round'
+                                      />
+                                      {/* Green delivered verification badge */}
+                                      {isDelivered ? (
+                                        <g transform='translate(42, 4)'>
+                                          <circle
+                                            cx='8'
+                                            cy='8'
+                                            r='8'
+                                            fill='#a6e22e'
+                                            stroke='#15120c'
+                                            strokeWidth='1.6'
+                                          />
+                                          <path
+                                            d='M4.5 8.2 L7 10.7 L11.8 5.6'
+                                            fill='none'
+                                            stroke='#15120c'
+                                            strokeWidth='2'
+                                            strokeLinecap='round'
+                                            strokeLinejoin='round'
+                                          />
+                                        </g>
+                                      ) : null}
+                                    </g>
                                   )}
-                                </div>
+                                </svg>
                               )}
                             </div>
                             <div className='grid grid-cols-5'>

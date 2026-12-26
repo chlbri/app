@@ -126,7 +126,11 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                     <div className='absolute inset-y-3 left-[calc(50%-5.8rem)] w-1 bg-[#1b3139]' />
                     <div className='absolute inset-y-3 right-[calc(50%-5.8rem)] w-1 bg-[#1b3139]' />
 
-                    {/* Overhead traction sheave pulley wheel */}
+                    {/* Overhead machine beam & aligned traction sheaves (pulleys) */}
+                    <div
+                      aria-hidden='true'
+                      className='absolute inset-x-0 top-0 z-10 h-7 border-b border-[#28414b] bg-[#0c181d]/95'
+                    />
                     <Wrapper
                       selector={s => {
                         const state = String(s.value);
@@ -134,17 +138,58 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                       }}
                     >
                       {moving => (
-                        <div className='absolute top-1.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-12'>
-                          <span
-                            className={`h-4 w-4 rounded-full border-2 border-[#4d7b8a] bg-[#0e2027] ${
+                        <div
+                          aria-hidden='true'
+                          className='pointer-events-none absolute inset-x-0 top-1 z-20 h-5'
+                        >
+                          {/* Horizontal cable linking main sheave to counterweight sheave */}
+                          <div className='absolute top-1 left-1/2 h-0.5 w-[6.7rem] bg-[#4d7b8a]' />
+
+                          {/* Main cabin hoist sheave — centered directly over the cabin cables */}
+                          <svg
+                            viewBox='0 0 24 24'
+                            className={`absolute top-0 left-1/2 h-5 w-5 -translate-x-1/2 ${
                               moving ? 'motion-safe:animate-drum-spin-slow' : ''
                             }`}
-                          />
-                          <span
-                            className={`h-4 w-4 rounded-full border-2 border-[#4d7b8a] bg-[#0e2027] ${
+                          >
+                            <circle
+                              cx='12'
+                              cy='12'
+                              r='9.5'
+                              fill='#0e2027'
+                              stroke='#66d9ef'
+                              strokeWidth='2'
+                            />
+                            <path
+                              d='M12 3 V21 M3 12 H21'
+                              stroke='#4d7b8a'
+                              strokeWidth='1.6'
+                            />
+                            <circle cx='12' cy='12' r='3' fill='#66d9ef' />
+                          </svg>
+
+                          {/* Counterweight deflector sheave — centered directly over the counterweight */}
+                          <svg
+                            viewBox='0 0 24 24'
+                            className={`absolute top-0 right-[calc(50%-7.45rem)] h-5 w-5 ${
                               moving ? 'motion-safe:animate-drum-spin-slow' : ''
                             }`}
-                          />
+                          >
+                            <circle
+                              cx='12'
+                              cy='12'
+                              r='9.5'
+                              fill='#0e2027'
+                              stroke='#4d7b8a'
+                              strokeWidth='2'
+                            />
+                            <path
+                              d='M12 3 V21 M3 12 H21'
+                              stroke='#3a606c'
+                              strokeWidth='1.6'
+                            />
+                            <circle cx='12' cy='12' r='2.8' fill='#8db4c2' />
+                          </svg>
                         </div>
                       )}
                     </Wrapper>
@@ -166,7 +211,7 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                       </div>
                     ))}
 
-                    {/* Counterweight moving in opposite direction of cabin */}
+                    {/* Counterweight + its vertical hoist cable aligned under the right pulley */}
                     <Wrapper
                       selector={({ value, context }) => {
                         const state = String(value);
@@ -177,13 +222,20 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                       }}
                     >
                       {counterFloor => (
-                        <div
-                          aria-hidden='true'
-                          className='absolute right-[calc(50%-7.2rem)] h-[14%] w-3.5 rounded-xs border border-[#3a606c] bg-linear-to-b from-[#2c4b55] to-[#172a30] transition-[bottom] duration-1400 ease-in-out'
-                          style={{ bottom: `${(counterFloor - 1) * 20 + 2}%` }}
-                        >
-                          <div className='mx-auto h-full w-px bg-[#66d9ef]/30' />
-                        </div>
+                        <>
+                          <div
+                            aria-hidden='true'
+                            className='absolute top-5 right-[calc(50%-6.85rem)] w-0.5 bg-linear-to-b from-[#4d7b8a] to-[#3a606c] transition-[bottom] duration-1400 ease-in-out'
+                            style={{ bottom: `${(counterFloor - 1) * 20 + 16}%` }}
+                          />
+                          <div
+                            aria-hidden='true'
+                            className='absolute right-[calc(50%-7.2rem)] h-[14%] w-3.5 rounded-xs border border-[#3a606c] bg-linear-to-b from-[#2c4b55] to-[#172a30] transition-[bottom] duration-1400 ease-in-out'
+                            style={{ bottom: `${(counterFloor - 1) * 20 + 2}%` }}
+                          >
+                            <div className='mx-auto h-full w-px bg-[#66d9ef]/30' />
+                          </div>
+                        </>
                       )}
                     </Wrapper>
 
@@ -203,11 +255,11 @@ export const ElevatorPage: FC<Props> = ({ service }) => {
                           {/* Steel hoist cables stretching from top sheave to cabin */}
                           <div
                             aria-hidden='true'
-                            className='absolute top-3 left-1/2 flex w-14 -translate-x-1/2 justify-between transition-[bottom] duration-1400 ease-in-out'
+                            className='absolute top-5 left-1/2 flex w-5 -translate-x-1/2 justify-between transition-[bottom] duration-1400 ease-in-out'
                             style={{ bottom: `${(shownFloor - 1) * 20 + 19}%` }}
                           >
                             <span className='h-full w-0.5 bg-linear-to-b from-[#4d7b8a] to-[#7fb5c4]' />
-                            <span className='h-full w-0.5 bg-linear-to-b from-[#4d7b8a] to-[#7fb5c4]' />
+                            <span className='h-full w-0.5 bg-linear-to-b from-[#66d9ef] to-[#7fb5c4]' />
                             <span className='h-full w-0.5 bg-linear-to-b from-[#4d7b8a] to-[#7fb5c4]' />
                           </div>
 
