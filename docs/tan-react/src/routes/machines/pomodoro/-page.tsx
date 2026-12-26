@@ -153,7 +153,7 @@ export const PomodoroPage: FC<Props> = ({ service }) => {
                           <svg
                             aria-hidden='true'
                             viewBox='0 0 200 200'
-                            className='pointer-events-none absolute inset-7 h-[calc(100%-3.5rem)] w-[calc(100%-3.5rem)]'
+                            className='pointer-events-none absolute inset-7 size-[calc(100%-3.5rem)]'
                           >
                             <circle
                               cx='100'

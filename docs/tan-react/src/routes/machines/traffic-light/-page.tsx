@@ -121,7 +121,7 @@ export const TrafficLightPage: FC<Props> = ({ service }) => {
                                 aria-label={translate(
                                   flashing ? 'sequence.flashing' : 'sequence.normal',
                                 ).to(locale)}
-                                className='h-auto w-full max-w-[260px]'
+                                className='h-auto w-full max-w-65'
                               >
                                 <defs>
                                   <pattern

@@ -146,7 +146,7 @@ export const VendingPage: FC<Props> = ({ service }) => {
                   <div className='relative mt-4 overflow-hidden rounded-2xl border-2 border-[#4a3a68] bg-linear-to-b from-[#120d1c] to-[#0a0710] p-3.5 shadow-inner'>
                     <div
                       aria-hidden='true'
-                      className='pointer-events-none absolute -top-10 -left-10 h-56 w-40 rotate-12 bg-white/[0.04] blur-sm'
+                      className='pointer-events-none absolute -top-10 -left-10 h-56 w-40 rotate-12 bg-white/4 blur-sm'
                     />
                     <Wrapper
                       selector={({ value, context }) => ({

@@ -59,7 +59,7 @@ export const Route = createFileRoute('/machines/')({
             <div className='relative overflow-hidden'>
               <div
                 aria-hidden='true'
-                className='pointer-events-none absolute inset-0 opacity-[0.18]'
+                className='pointer-events-none absolute inset-0 opacity-18'
                 style={{
                   backgroundImage:
                     'linear-gradient(rgba(248,248,242,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(248,248,242,0.15) 1px, transparent 1px)',

@@ -191,7 +191,7 @@ export const CoffeePage: FC<Props> = ({ service }) => {
                         const cupLiquidHeight = (fill / 100) * 60;
 
                         return (
-                          <div className='relative w-full max-w-[340px]'>
+                          <div className='relative w-full max-w-85'>
                             <svg
                               viewBox='0 0 340 310'
                               role='img'

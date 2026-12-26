@@ -88,7 +88,7 @@ export const CheckoutPage: FC<Props> = ({ service }) => {
             <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#101812] text-[#eef4ea]'>
               <div
                 aria-hidden='true'
-                className='pointer-events-none absolute inset-0 opacity-[0.12]'
+                className='pointer-events-none absolute inset-0 opacity-12'
                 style={{
                   backgroundImage:
                     'repeating-linear-gradient(45deg, transparent 0 18px, #a6e22e 18px 19px)',

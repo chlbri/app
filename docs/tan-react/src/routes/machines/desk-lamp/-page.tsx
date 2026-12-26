@@ -106,7 +106,7 @@ export const DeskLampPage: FC<Props> = ({ service }) => {
                       const bulbColor = LEVEL_COLOR[level] ?? LEVEL_COLOR[0];
                       const lit = level > 0;
                       return (
-                        <div className='relative flex w-full max-w-[360px] flex-col items-center'>
+                        <div className='relative flex w-full max-w-90 flex-col items-center'>
                           <svg
                             viewBox='0 0 360 280'
                             role='img'

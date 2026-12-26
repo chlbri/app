@@ -79,7 +79,7 @@ export const OrderPage: FC<Props> = ({ service }) => {
             <div className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#15120c] text-[#f8f2e4]'>
               <div
                 aria-hidden='true'
-                className='pointer-events-none absolute inset-0 opacity-[0.16]'
+                className='pointer-events-none absolute inset-0 opacity-16'
                 style={{
                   backgroundImage:
                     'repeating-linear-gradient(-45deg, #e6db74 0 2px, transparent 2px 22px)',

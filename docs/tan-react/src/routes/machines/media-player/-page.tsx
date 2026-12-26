@@ -223,9 +223,7 @@ export const MediaPlayerPage: FC<Props> = ({ service }) => {
                             <g
                               style={{ transformOrigin: '122px 132px' }}
                               className={
-                                playing
-                                  ? 'motion-safe:animate-[spin_6s_linear_infinite]'
-                                  : ''
+                                playing ? 'motion-safe:animate-vinyl-spin' : ''
                               }
                             >
                               <circle

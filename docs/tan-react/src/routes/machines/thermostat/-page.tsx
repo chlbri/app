@@ -171,7 +171,7 @@ export const ThermostatPage: FC<Props> = ({ service }) => {
                             {/* Subtle glass lens glare */}
                             <div
                               aria-hidden='true'
-                              className='pointer-events-none absolute -top-12 -left-10 h-36 w-64 -rotate-12 rounded-full bg-white/[0.045] blur-md'
+                              className='pointer-events-none absolute -top-12 -left-10 h-36 w-64 -rotate-12 rounded-full bg-white/5 blur-md'
                             />
                             {/* State-driven 2D thermal / airflow visualization */}
                             {state === 'heating' ? (

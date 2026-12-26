@@ -257,7 +257,7 @@ export const RocketPage: FC<Props> = ({ service }) => {
                             viewBox='0 0 360 360'
                             role='img'
                             aria-label={state}
-                            className='h-auto w-full max-w-[360px]'
+                            className='h-auto w-full max-w-90'
                           >
                             <defs>
                               <linearGradient

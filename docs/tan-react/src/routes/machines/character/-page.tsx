@@ -125,7 +125,7 @@ const LuffyMangaScene: FC<{ pose: Pose; hp: number }> = ({ pose, hp }) => {
       viewBox='0 0 540 360'
       role='img'
       aria-label={`Monkey D. Luffy — ${isHit ? 'hit' : pose}`}
-      className={`h-full w-full max-w-[540px] select-none ${
+      className={`h-full w-full max-w-135 select-none ${
         hitState.active ? 'motion-safe:animate-panel-shake' : ''
       }`}
     >
@@ -1439,7 +1439,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
       {locale => (
         <div
           style={{ colorScheme: 'light' }}
-          className='relative flex flex-1 flex-col justify-center overflow-hidden bg-[#ffffff] text-[#0a0a0a]'
+          className='relative flex flex-1 flex-col justify-center overflow-hidden bg-white text-[#0a0a0a]'
         >
           {/* Subtle manga halftone margin tone */}
           <div
@@ -1455,12 +1455,12 @@ export const CharacterPage: FC<Props> = ({ service }) => {
             <div className='flex flex-wrap items-center justify-between gap-3'>
               <Link
                 to='/machines'
-                className='inline-flex items-center gap-2 border-[2.5px] border-[#0a0a0a] bg-[#ffffff] px-3 py-1.5 font-mono text-xs font-extrabold text-[#0a0a0a] shadow-[4px_4px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#fef08a]'
+                className='inline-flex items-center gap-2 border-[2.5px] border-[#0a0a0a] bg-white px-3 py-1.5 font-mono text-xs font-extrabold text-[#0a0a0a] shadow-[4px_4px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#fef08a]'
               >
                 <ArrowLeft className='h-3.5 w-3.5' />{' '}
                 {translate('nav.allMachines').to(locale)}
               </Link>
-              <span className='text-2xs border-[2.5px] border-[#0a0a0a] bg-[#dc2626] px-3 py-1 font-mono font-black tracking-widest text-[#ffffff] uppercase shadow-[4px_4px_0_#0a0a0a]'>
+              <span className='text-2xs border-[2.5px] border-[#0a0a0a] bg-[#dc2626] px-3 py-1 font-mono font-black tracking-widest text-white uppercase shadow-[4px_4px_0_#0a0a0a]'>
                 ONE PIECE · {translate('hero.badge').to(locale)}
               </span>
             </div>
@@ -1479,7 +1479,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                 </h1>
               </div>
               <div className='grid grid-cols-3 gap-2.5 text-center font-mono'>
-                <div className='border-[3px] border-[#0a0a0a] bg-[#ffffff] px-3.5 py-2 shadow-[4px_4px_0_#0a0a0a]'>
+                <div className='border-3 border-[#0a0a0a] bg-white px-3.5 py-2 shadow-[4px_4px_0_#0a0a0a]'>
                   <Heart className='mx-auto h-4 w-4 text-[#dc2626]' />
                   <Wrapper selector={s => s.context.hp}>
                     {hp => <p className='mt-1 text-xl font-black'>{hp}</p>}
@@ -1488,7 +1488,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                     {translate('stats.hp').to(locale)}
                   </p>
                 </div>
-                <div className='border-[3px] border-[#0a0a0a] bg-[#ffffff] px-3.5 py-2 shadow-[4px_4px_0_#0a0a0a]'>
+                <div className='border-3 border-[#0a0a0a] bg-white px-3.5 py-2 shadow-[4px_4px_0_#0a0a0a]'>
                   <Zap className='mx-auto h-4 w-4 text-[#ca8a04]' />
                   <Wrapper selector={s => s.context.stamina}>
                     {stamina => <p className='mt-1 text-xl font-black'>{stamina}</p>}
@@ -1497,7 +1497,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                     {translate('stats.stamina').to(locale)}
                   </p>
                 </div>
-                <div className='border-[3px] border-[#0a0a0a] bg-[#ffffff] px-3.5 py-2 shadow-[4px_4px_0_#0a0a0a]'>
+                <div className='border-3 border-[#0a0a0a] bg-white px-3.5 py-2 shadow-[4px_4px_0_#0a0a0a]'>
                   <Sparkles className='mx-auto h-4 w-4 text-[#0284c7]' />
                   <Wrapper selector={s => s.context.xp}>
                     {xp => <p className='mt-1 text-xl font-black'>{xp}</p>}
@@ -1512,7 +1512,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
             {/* Authentic Manga Page Koma Grid (crisp white gutters, sharp black frames) */}
             <div className='mt-8 grid grid-cols-1 gap-5 lg:grid-cols-[1.12fr_0.88fr]'>
               {/* Main Action Koma Panel */}
-              <div className='relative flex min-h-120 flex-col justify-between border-[3.5px] border-[#0a0a0a] bg-[#ffffff] p-4 shadow-[7px_7px_0_#0a0a0a]'>
+              <div className='relative flex min-h-120 flex-col justify-between border-[3.5px] border-[#0a0a0a] bg-white p-4 shadow-[7px_7px_0_#0a0a0a]'>
                 <div className='text-2xs flex items-center justify-between font-mono font-extrabold text-[#0a0a0a]'>
                   <span className='border-2 border-[#0a0a0a] bg-[#fef08a] px-2 py-0.5 uppercase'>
                     {translate('hero.level').to(locale)} · EAST BLUE
@@ -1527,7 +1527,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                       <span
                         className={`border-2 border-[#0a0a0a] px-2.5 py-0.5 font-black uppercase ${
                           dead
-                            ? 'bg-[#dc2626] text-[#ffffff]'
+                            ? 'bg-[#dc2626] text-white'
                             : 'bg-[#0a0a0a] text-[#fef08a]'
                         }`}
                       >
@@ -1587,7 +1587,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
 
               {/* Right Manga Koma Stack: Actions Panel + Speech Bubble Log */}
               <aside className='flex flex-col gap-5'>
-                <div className='border-[3.5px] border-[#0a0a0a] bg-[#ffffff] p-5 shadow-[6px_6px_0_#0a0a0a]'>
+                <div className='border-[3.5px] border-[#0a0a0a] bg-white p-5 shadow-[6px_6px_0_#0a0a0a]'>
                   <p className='text-2xs font-mono font-black tracking-widest text-[#0a0a0a] uppercase'>
                     {translate('actions.title').to(locale)}
                   </p>
@@ -1611,7 +1611,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                           type='button'
                           onClick={() => service.send('RETURN')}
                           disabled={disabled}
-                          className='cursor-pointer border-2 border-[#0a0a0a] bg-[#ffffff] py-2.5 font-mono text-xs font-extrabold text-[#0a0a0a] shadow-[3px_3px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#f4f4f5] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none'
+                          className='cursor-pointer border-2 border-[#0a0a0a] bg-white py-2.5 font-mono text-xs font-extrabold text-[#0a0a0a] shadow-[3px_3px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#f4f4f5] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none'
                         >
                           {translate('actions.return').to(locale)}
                         </button>
@@ -1628,7 +1628,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                           type='button'
                           onClick={() => service.send('JUMP')}
                           disabled={disabled}
-                          className='cursor-pointer border-2 border-[#0a0a0a] bg-[#ffffff] py-2.5 font-mono text-xs font-extrabold text-[#0a0a0a] shadow-[3px_3px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#f4f4f5] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none'
+                          className='cursor-pointer border-2 border-[#0a0a0a] bg-white py-2.5 font-mono text-xs font-extrabold text-[#0a0a0a] shadow-[3px_3px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#f4f4f5] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none'
                         >
                           {translate('actions.jump').to(locale)}
                         </button>
@@ -1642,7 +1642,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                           type='button'
                           onClick={() => service.send('LAND')}
                           disabled={disabled}
-                          className='cursor-pointer border-2 border-[#0a0a0a] bg-[#ffffff] py-2.5 font-mono text-xs font-extrabold text-[#0a0a0a] shadow-[3px_3px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#f4f4f5] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none'
+                          className='cursor-pointer border-2 border-[#0a0a0a] bg-white py-2.5 font-mono text-xs font-extrabold text-[#0a0a0a] shadow-[3px_3px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#f4f4f5] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none'
                         >
                           {translate('actions.land').to(locale)}
                         </button>
@@ -1663,7 +1663,7 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                           type='button'
                           onClick={() => service.send('ATTACK')}
                           disabled={disabled}
-                          className='inline-flex cursor-pointer items-center justify-center gap-2 border-2 border-[#0a0a0a] bg-[#dc2626] py-2.5 font-mono text-xs font-black text-[#ffffff] shadow-[3px_3px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#b91c1c] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none'
+                          className='inline-flex cursor-pointer items-center justify-center gap-2 border-2 border-[#0a0a0a] bg-[#dc2626] py-2.5 font-mono text-xs font-black text-white shadow-[3px_3px_0_#0a0a0a] transition hover:-translate-y-0.5 hover:bg-[#b91c1c] disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none'
                         >
                           <Swords className='h-4 w-4' />{' '}
                           {translate('actions.attack').to(locale)}
@@ -1729,11 +1729,11 @@ export const CharacterPage: FC<Props> = ({ service }) => {
                 </div>
 
                 {/* Manga Speech-Bubble Dialogue Koma */}
-                <div className='relative border-[3.5px] border-[#0a0a0a] bg-[#ffffff] p-5 shadow-[6px_6px_0_#0a0a0a]'>
+                <div className='relative border-[3.5px] border-[#0a0a0a] bg-white p-5 shadow-[6px_6px_0_#0a0a0a]'>
                   <p className='text-2xs font-mono font-black tracking-widest text-[#404040] uppercase'>
                     {translate('log.title').to(locale)}
                   </p>
-                  <div className='relative mt-3 rounded-[1.75rem] border-[2.5px] border-[#0a0a0a] bg-[#ffffff] px-4 py-3'>
+                  <div className='relative mt-3 rounded-[1.75rem] border-[2.5px] border-[#0a0a0a] bg-white px-4 py-3'>
                     <Wrapper selector={s => s.context.message}>
                       {message => (
                         <p className='min-h-10 font-sans text-sm leading-snug font-extrabold text-[#0a0a0a] uppercase'>
