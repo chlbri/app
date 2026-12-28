@@ -221,7 +221,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
                                 {/* Sloshing water level & soap bubbles during wash/rinse */}
                                 {washing || rinsing ? (
                                   <>
-                                    <div className='motion-safe:animate-water-slosh absolute -inset-x-6 bottom-0 h-[44%] rounded-t-[45%] bg-linear-to-t from-[#0d4d5c]/90 via-[#22859c]/65 to-[#66d9ef]/30' />
+                                    <div className='motion-safe:animate-water-slosh to-mono-cyan/30 absolute -inset-x-6 bottom-0 h-[44%] rounded-t-[45%] bg-linear-to-t from-[#0d4d5c]/90 via-[#22859c]/65' />
                                     <div
                                       aria-hidden='true'
                                       className='pointer-events-none absolute inset-x-8 bottom-8 flex justify-around'
@@ -241,7 +241,7 @@ export const WashingPage: FC<Props> = ({ service }) => {
 
                                 {/* High-speed spin vortex blur */}
                                 {spinning ? (
-                                  <div className='motion-safe:animate-drum-spin-fast pointer-events-none absolute inset-2 rounded-full border-4 border-[#66d9ef]/35 blur-[2px]' />
+                                  <div className='motion-safe:animate-drum-spin-fast border-mono-cyan/35 pointer-events-none absolute inset-2 rounded-full border-4 blur-[2px]' />
                                 ) : null}
                               </div>
 
