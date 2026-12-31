@@ -11,6 +11,21 @@ The package is self-contained: every type it needs is vendored inside
 `@bemedev/app-contract`, and it does not import or re-export anything from
 `@bemedev/app`.
 
+## 5.0.0 — Upcoming breaking changes
+
+> **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
+> following breaking changes. They are **not** part of the 4.5.x line.
+
+- **Async actions become entry actors**: asynchronous actions are replaced by
+  **actors** that start when the state is **entered**, after all `entry` actions.
+  Async actions no longer exist.
+- **`register` registers the whole machine type**: `register` now registers the full
+  machine type instead of only a subset of helper types.
+- **Simplified typings**: the typing surface is simplified, so fewer generic
+  parameters have to be named explicitly.
+
+---
+
 ## Installation
 
 ```bash
