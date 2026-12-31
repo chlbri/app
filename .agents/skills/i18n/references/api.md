@@ -1,7 +1,7 @@
 # `@bemedev/i18n` API reference
 
-Everything below is verified against `@bemedev/i18n` 1.1.x and `@bemedev/i18n-cli`
-1.1.x. Keep this file as the source of truth when the skill and the code disagree.
+Everything below is verified against `@bemedev/i18n` 1.3.x and `@bemedev/i18n-cli`
+1.3.x. Keep this file as the source of truth when the skill and the code disagree.
 
 ## Install
 
@@ -41,6 +41,8 @@ const named = create(
   registry**. Write the machine, run `i18n-cli generate`, then typecheck.
 - A named machine's `config` is typed as the broad `LanguageMessages`, not the
   literal config. This matters for `translation.fromMachine` — see below.
+- Config leaves may be strings, `dt(...)` messages, numbers or booleans. Numbers and
+  booleans are returned as-is and must keep the same primitive type in every locale.
 
 ### Statically evaluable config
 
@@ -247,6 +249,20 @@ dt('Online: {names:list}', {
   Extra arguments crash the substitution (`match!` is `null`), so keep call sites and
   templates in sync.
 
+## Literal leaves
+
+A translation leaf can be:
+
+- a string message, optionally with `{name}` placeholders and formatters;
+- a `dt(...)` message of type `CustomMessage`;
+- a number;
+- a boolean.
+
+Numbers and booleans are not formatted; they are returned as-is and fall back like
+other leaves. A secondary locale must use the same primitive type as the base config
+(`number` stays `number`, `boolean` stays `boolean`). Falsy leaves such as `0` and
+`false` are valid and preserved.
+
 ## Structure
 
 Nested objects and arrays are both supported:
@@ -256,6 +272,7 @@ create(
   dt => ({
     nav: { home: 'Home', docs: 'Docs' },
     steps: ['One', 'Two', 'Three'],
+    counter: { total: 4, enabled: true },
     'flat.key': 'Also works',
   }),
   'en',
@@ -266,6 +283,14 @@ create(
 - Literal dotted keys win over traversal. Do not mix a literal `'a.b'` key and a
   nested `{ a: { b } }` tree for the same path.
 - Translating a container returns a translated object/array.
+- Nested objects and arrays resolve recursively across the locale chain. A secondary
+  locale may omit nested properties or array elements; missing leaves fall back to
+  the highest-priority locale that defines them.
+- When translating a container, pass arguments keyed relative to the requested path:
+  `translate('nav', { badge: { count: 2 } })`. Full dot-paths such as
+  `{ 'nav.badge': { count: 2 } }` remain accepted as a fallback.
+- Number and boolean leaves are included in translated containers and keep their
+  primitive types.
 - Arrays are best for fixed, ordered copy. For dynamic lists, prefer one key per item
   or a parameterized message.
 
@@ -280,6 +305,11 @@ The resolver walks:
 The base locale passed to `create` is installed, so a missing key eventually falls
 back to the base text. If no translation matches, the result is `''`. Install locales
 that should be selectable, even if they only contain a subset.
+
+Resolution is recursive for containers: nested objects and arrays merge across every
+candidate, so untranslated nested properties and missing array elements fall back to
+parent or main locales. Leaf values (strings, `CustomMessage`, numbers, booleans) use
+the first candidate that defines them; falsy leaves such as `0` and `false` are kept.
 
 ## Registry (`i18n-cli`)
 
@@ -329,6 +359,11 @@ declare module '@bemedev/i18n' {
 
 - The generated file is a normal `.ts` file that must be part of the TypeScript
   program. Add it to `tsconfig.include`, or import it for its side effect.
+- The metadata pre-computes number and boolean leaves with their primitive types
+  (`'count': number; 'enabled': boolean`).
+- Nested objects in `translation` are wrapped in `Partial` and array items allow
+  `undefined`, so sparse secondary locales type-check at every depth.
+- Container argument types are keyed relative to the requested path.
 - The file is deterministic, sorted by machine name and safe to commit if the repo
   tracks generated files.
 - The CLI ignores unnamed machines and files that only call
@@ -388,3 +423,7 @@ entry. Write the machine, run the CLI, then wire `translate` and typecheck.
 7. `i18n-cli` deletes the registry when it finds no machines.
 8. `localee` is an ordinary message key used by the examples, not a library reserved
    word.
+9. Number and boolean leaves are values, not message templates; they must keep their
+   primitive type in every locale.
+10. Container translation arguments are keyed relative to the requested path; full
+    dot-paths still work as a fallback.

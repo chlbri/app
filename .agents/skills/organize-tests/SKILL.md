@@ -22,9 +22,9 @@ reformat test files according to the project's test conventions.
 2. Read and apply every rule from
    `.github/instructions/organize-tests.instructions.md`.
 3. Use the companion skills to assist with formatting decisions:
-   - **`analyze_tests`** — determine whether each `test()` call should be formatted
+   - **`analyze-tests`** — determine whether each `test()` call should be formatted
      as single-line or multi-line before editing.
-   - **`check_spacing`** — verify blank-line spacing between `test()` calls after
+   - **`check-spacing`** — verify blank-line spacing between `test()` calls after
      editing.
 
 ## Rules enforced

@@ -121,6 +121,9 @@ Key and message rules are detailed in `references/extraction.md`. The short vers
 - One message = one full sentence; never concatenate translated fragments.
 - Parameterize values: `{name}`, `{count:number}`, `{date:date}`, `{count:plural}`,
   `{status:enum}`, `{names:list}`.
+- Message leaves may be strings, `dt(...)` messages, numbers or booleans. Use
+  numbers/booleans only for data that is itself localized (counts, flags); UI labels
+  stay strings.
 - Skip every technical literal listed under "Out of scope".
 
 ## Step 2 — Choose the layout
@@ -206,8 +209,11 @@ export const machine = create(
   }));
 ```
 
-Every locale uses the same key tree. Partial secondary locales are allowed by the
-runtime and fall back, but translate every key unless a fallback is intentional.
+Every locale uses the same key tree. Partial secondary locales are allowed at any
+depth: missing nested object properties and array elements fall back recursively to
+parent or main locales. Numbers and booleans are leaves and must keep the same
+primitive type as the base config. Translate every key unless a fallback is
+intentional.
 
 ### Light mode
 
@@ -304,8 +310,9 @@ Without this step:
 - a stale registry keeps deleted keys alive.
 
 Re-run after adding or renaming a machine, and after changing keys or parameters.
-Never hand-edit `i18n.gen.ts`. Step 5 covers the full CLI options and package
-scripts.
+Never hand-edit `i18n.gen.ts`. The registry pre-computes number and boolean leaves
+with their primitive types and wraps nested locale shapes in deep `Partial` types.
+Step 5 covers the full CLI options and package scripts.
 
 ## Step 4 — Replace strings in `.tsx`
 
@@ -338,6 +345,9 @@ Rules:
   user-facing copy. Do not translate `role`, `id`, `data-*`, `className`, `to`,
   `href` or `src`.
 - Do not build sentences by concatenation. Move the whole sentence into one key.
+- When translating a whole object or array, key the arguments relative to the
+  requested path (for example `translate('intro', { title: { name: 'Ada' } })`). Full
+  dot-paths remain accepted as a fallback.
 - Replace ternaries, manual plural checks and `toLocaleString` calls with the
   formatting markers.
 - Rich text with links/`<strong>` cannot be one translated string: split at the
@@ -391,6 +401,9 @@ Notes:
   Double-check `--cwd` before running.
 - Never hand-edit `i18n.gen.ts`. Re-run the CLI after adding/renaming machines or
   changing keys/params.
+- The generated metadata pre-computes number and boolean leaves as `number` /
+  `boolean`, marks nested object properties optional and allows `undefined` array
+  items so sparse secondary locales type-check.
 - The named `create` overload only type-checks once the machine exists in the
   generated registry. On first setup, write the machine, run the CLI, then run the
   typechecker.
@@ -429,6 +442,8 @@ Also:
 - [ ] Locale files pass `.config` to `provideTranslation`.
 - [ ] Every parameter in a message has an argument at the call site, and no extra
       arguments are passed.
+- [ ] Number and boolean leaves keep their master primitive type in secondary
+      locales; container arguments are keyed relative to the requested path.
 - [ ] JSX structure, classes, routes and accessibility semantics are unchanged.
 - [ ] `i18n.gen.ts` regenerated; `--cwd` correct; file included in `tsconfig`.
 - [ ] Typecheck, tests and build pass.

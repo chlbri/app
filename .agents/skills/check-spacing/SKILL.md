@@ -13,7 +13,7 @@ files.
 ## Usage
 
 ```bash
-node .github/skills/check_spacing/check_spacing.mjs <path/to/file.test.ts>
+node .agents/skills/check-spacing/check_spacing.mjs <path/to/file.test.ts>
 ```
 
 ## Rules enforced

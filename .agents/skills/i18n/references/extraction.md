@@ -95,6 +95,10 @@ Rules:
    shared key when the meaning and grammar are identical.
 7. **Arrays** for fixed ordered copy (`steps: ['One', 'Two', 'Three']`); keys per
    item for dynamic lists.
+8. **Primitive leaves** are allowed for localized data: use a number or boolean leaf
+   when the rendered value itself is numeric/boolean (`count: 3`, `enabled: true`).
+   Keep translatable labels and sentences as strings; secondary locales must use the
+   same primitive type.
 
 ## Parameterization
 
@@ -120,6 +124,11 @@ Guidelines:
   `enum` and `plural` always need options; `number`, `date` and `list` options are
   optional.
 - For a boolean label, use two keys or an enum; do not translate `'true'`/`'false'`.
+  A boolean leaf (`enabled: true`) is for localized data, not for label copy.
+- Secondary locales may omit nested object properties and array elements; the runtime
+  merges translations recursively and falls back to parent or main locales.
+- When translating a whole object or array, argument keys are relative to the
+  requested path (for example `translate('quiz', { progress: { current: 1 } })`).
 
 ## JSX patterns
 
