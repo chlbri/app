@@ -150,10 +150,11 @@ Four coupled changes:
    keep deprecated type aliases for one release.
    - _Alternative if a non-breaking rollout is needed:_ keep `MaybePromise`
      action/guard execution inside the single interpreter (await results) while still
-     merging machine/interpreter classes and deprecating `sync: true`. Confirm which
-     is preferred.
-3. `sync?: true` in `ContractSchemas`/config is accepted as a deprecated no-op for
-   one release (so apps/`docs` gallery keep compiling), then removed.
+     merging machine/interpreter classes and removing `sync: true`. Confirm which is
+     preferred.
+3. `sync?: true` is **fully removed** (not deprecated, no no-op): `sync` disappears
+   from `ContractSchemas`, `ContractTypes` and configs, and every `sync: true` usage
+   (apps, `docs` gallery, tests) is cleaned in Steps 13-14.
    `ContractSyncOf`/`IsSync`/`MaybePromise2` become deprecated aliases (`IsSync` →
    true, `MaybePromise2<Ct, T>` → `T`).
 4. Promise config uses a single `TransitionConfig` for `then`/`catch` (not arrays),
@@ -165,10 +166,12 @@ Four coupled changes:
 6. Promise events are `${id}::then` and `${id}::catch`; settlement after the origin
    state exited is ignored; re-entry restarts the promise; `finally` runs after
    `then`/`catch` on both paths.
-7. `RegisterType` extends with full typing fields as **optional** members so
-   hand-written registers keep compiling; CLI-generated registers fill them.
-   Unsupported dynamic type schemas (e.g. `type(({ optional }) => …)` with non-static
-   arguments) fall back to `any` with a CLI warning.
+7. `RegisterType` extends with the full typing fields as **required** members (no
+   backward compatibility): every register entry declares `context`, `pContext`,
+   `eventMap`, `actorsMap` and `tags`; CLI-generated registers and hand-written ones
+   are updated in Steps 11-13. Unsupported dynamic type schemas (e.g.
+   `type(({ optional }) => …)` with non-static arguments) fall back to `any` with a
+   CLI warning.
 8. The CLI's extracted types must be import-free inline declarations (keeping
    `app.gen.ts` hermetic).
 9. **Overload reduction scope:** the named factories derive the full type surface
@@ -258,48 +261,45 @@ Four coupled changes:
   `packages/contract/src/contract.types.ts`,
   `packages/app/src/exports/types.types.ts`
 - **Change:**
-  - Extend `RegisterType` entry (new optional members, backward compatible):
+  - Extend `RegisterType` entry with the full type surface (all required, no
+    backward-compatible optional members, no `sync`):
     ```ts
     export type RegisterType = Record<
       string,
       {
         paths: { map: TargetDef; all: string };
-        events: string; // keep for descriptions/compat
+        events: string;
         options: RegisterOptions;
-        pContext?: any; // kept
-        context?: any; // new: full context type
-        eventMap?: EventsMap; // new: payload map
-        actorsMap?: ActorsConfigMap; // new: children/emitters/promises payloads
-        tags?: string; // new: tag union
-        sync?: true; // temporary until merge removes it
+        pContext: any;
+        context: any;
+        eventMap: EventsMap;
+        actorsMap: ActorsConfigMap;
+        tags: string;
       }
     >;
     ```
-    Every new member stays optional so hand-written registers keep compiling; the
-    resolver falls back field-by-field (Assumption 7).
+    Every member is required (Assumption 7): the entry is the single source of typing
+    for named calls, so generated and hand-written registers declare the full surface
+    and the resolver performs no field-level fallback.
   - Add two single-purpose resolvers shared by `createContract` and `createMachine`
     instead of duplicating derivation in each overload:
     - `ContractTypesFromRegister<Current>`: builds the full `ContractTypes` surface
       from the entry (`events` from `ToEventObject<ToEvents<_E, _A>>` with
-      `_E = Current['eventMap'] ?? EmptyObject` and
-      `_A = Current['actorsMap'] ?? ActorsConfigMap<children, emitters, promises>`,
-      `context` from `Current['context']`, `pContext` from `Current['pContext']`,
-      `paths` from `Current['paths']['all']` (or `StatePaths<Config>` when it is
-      `string`), `tags` from `Current['tags'] ?? Current['options']['tags']`,
-      `optionNames: Current['options']`, `sync` from `Current['sync']`), falling back
-      to the current derivations when a member is absent.
+      `_E = Current['eventMap']` and `_A = Current['actorsMap']`, `context` from
+      `Current['context']`, `pContext` from `Current['pContext']`, `paths` from
+      `Current['paths']['all']` (or `StatePaths<Config>` when it is the broad
+      `string`), `tags` from `Current['tags']`, `optionNames: Current['options']`).
     - `ContractTypesFromSchemas<S extends ContractSchemas>`: maps one schema object
       to the same `ContractTypes` shape (`inferT<S['eventsMap']>`,
       `inferT<S['actorsMap']>`, `inferT<S['context']>`, `inferT<S['pContext']>`) with
       today's defaults (`context: undefined`, `pContext: any`, `eventsMap: never`,
-      `actorsMap: ActorsConfigMap<children, emitters, promises>`, `tags: string`,
-      `sync: undefined`).
+      `actorsMap: ActorsConfigMap<children, emitters, promises>`, `tags: string`).
   - Collapse the factory generic lists around those resolvers:
     - Named overloads become `<Name, Current, Config>` plus one optional
       `Overrides extends ContractSchemas` (only if the third argument stays
       accepted); `createMachine('name', config)` and `createContract('name', config)`
-      resolve `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `sync`
-      and `options` from `Current`; an explicit `types` argument overrides only the
+      resolve `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths` and
+      `options` from `Current`; an explicit `types` argument overrides only the
       fields it provides. No per-field generic defaults/fallbacks (`Tc`, `Pc`, `E`,
       `A`, `_E`, `_A`, `_Pc`, `_Tc`, `Eo`, `Tags`, `Sync`) remain in the overloads.
     - Unnamed overloads become `<Config, Schemas extends ContractSchemas = {}>`
@@ -433,8 +433,8 @@ Four coupled changes:
     `PredicateS3<Ct> = FnR<Ct, boolean>`; `ChildFunction2<Ct, R> = FnR<Ct, R>`.
   - Deprecate `IsSync`, `MaybePromise2`, `ContractSyncOf` (retain as aliases:
     `IsSync = true`, `MaybePromise2<Ct, T> = T`, `ContractSyncOf = undefined`),
-    remove `sync?: true` from `ContractSchemas`/`ContractTypes` (accept but ignore in
-    configs during deprecation).
+    remove `sync` entirely from `ContractSchemas`/`ContractTypes` and configs (no
+    deprecated no-op; every `sync: true` usage is cleaned in Steps 13-14).
   - Collapse duplicate app types: single `Action`/`ActionMap`,
     `Transition`/`Transitions`, `NodeConfig`, `Node`, `Emitter`, `Child`, plus
     `Promise`; keep `Sync*`/`Async*` names as deprecated aliases where exported
@@ -562,15 +562,15 @@ Four coupled changes:
   - Generalize serialization to emit inline TS types for `context`, `pContext`,
     `eventsMap`, `actorsMap` (children/emitters/promises with payload strings like
     `'number'`, `'never'`, `'string'`, object payloads, arrays — including
-    `promises: { p: { then: ..., catch?: ... } }`), `sync` (temporary), with fallback
-    `any` + warning for dynamic callbacks (`type(({ optional }) => …)`).
+    `promises: { p: { then: ..., catch?: ... } }`), with fallback `any` + warning for
+    dynamic callbacks (`type(({ optional }) => …)`).
   - Emit full fields in `emitRegisterEntry`: keep `paths`, `events`, `options`; add
-    `context`, `eventMap`, `actorsMap`, `tags`, `sync` (omit `sync` once Step 7
-    removes it); `pContext` no longer `any` when extractable.
+    `context`, `eventMap`, `actorsMap`, `tags` (all required, no `sync`); `pContext`
+    no longer `any` when extractable.
   - Emit each type union once: `events` stays the event-name union used by
     descriptions; payloads live only in `eventMap`/`actorsMap` (children, emitters,
-    promises); `context`, `pContext`, `tags` and `sync` are emitted once. The
-    generated entry is the single typing source for named calls, so
+    promises); `context`, `pContext` and `tags` are emitted once. The generated entry
+    is the single typing source for named calls, so
     `createMachine('name', config)`/`createContract('name', config)` need no third
     argument (existing sources that still pass `types` keep compiling because it is
     an optional override).
@@ -627,8 +627,9 @@ Four coupled changes:
     `packages/__tests__/helpers/src/machine/provide-describe.test.ts` (sync/async
     aliases or updates).
   - `docs/tan-react/src/__tests__/examples.test.ts` and any
-    `apps`/`packages/machines` configs using `sync: true` (should still work as
-    deprecated no-op or be cleaned).
+    `apps`/`packages/machines`/`docs` configs using `sync: true` are cleaned (the
+    flag is fully removed, so every `sync: true` is deleted rather than kept as a
+    no-op).
   - Overload/inference guard type tests (in `packages/__tests__/contract`,
     `packages/__tests__/helpers` and `packages/__tests__/options`): named
     `createContract('auth', config)` / `createMachine('name', config)` resolve
@@ -654,7 +655,7 @@ Four coupled changes:
   `actors.promises: { fetchData: async () => … }`,
   `actorsMap: type({ promises: { fetchData: { then: '…', catch: '…' } } })`), note
   start-after-entry-actions and non-blocking behavior; document the unified runtime
-  and migration from async actions/guards to promise actors, and deprecation of
+  and migration from async actions/guards to promise actors, and removal of
   `sync: true`; mention CLI-generated Register now types the whole machine (no third
   argument needed).
 - **Verify:** doc examples compile/run (`docs/tan-react` tests); markdown link/nav
