@@ -12,11 +12,10 @@ the `name` field of its frontmatter.
 | `check-spacing`           | Detect blank-line spacing violations between consecutive `test()` calls                            |
 | `create-machine`          | Create an example state machine and its page in the `docs/tan-react` site                          |
 | `create-markdown-article` | Create a markdown article in `/docs` or `/q-a` with English, French and Spanish files              |
-| `create-plan`             | Create an actionable plan from a prompt under the `no-touch` read-only policy                      |
+| `create-plan`             | Write the plan to implement as the only new file in `.agents/plans/`                               |
 | `i18n`                    | Create, extend and wire `@bemedev/i18n` translations for `.tsx` pages                              |
 | `jsdoc`                   | Enforce comprehensive JSDoc documentation standards in TypeScript files                            |
 | `modern-web-guidance`     | Search modern web development best practices (synced from `modern-web-guidance`)                   |
-| `no-touch`                | Enforce a strict read-only, no-modification policy on workspace files                              |
 | `organize-tests`          | Apply the test-organization conventions from `.github/instructions/organize-tests.instructions.md` |
 | `rag`                     | Generate a Markdown knowledge base documenting the repository structure in `rag/`                  |
 | `statechart-svg`          | Build inline SVG statechart, hierarchy, flow and pipeline diagrams for `docs/tan-react/markdown`   |

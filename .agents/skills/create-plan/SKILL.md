@@ -1,33 +1,38 @@
 ---
 name: create-plan
 description:
-  Create an actionable, step-by-step plan from a user prompt without touching the
-  workspace. Applies the no-touch policy, investigates read-only, and returns the
-  plan in the chat response.
+  Create an actionable, step-by-step plan from a user prompt and write it as a new
+  file in `.agents/plans/`. Investigates read-only and produces only the plan to be
+  implemented, as that single file.
 ---
 
 # Create Plan
 
-Turn a user prompt into an actionable plan while leaving every workspace file
-untouched.
+Turn a user prompt into an actionable plan and write it to a new file in
+`.agents/plans/`.
 
 ## Usage
 
 1. Invoke `create-plan` with the prompt or goal to plan.
-2. The skill applies [`no-touch`](../no-touch/SKILL.md) for the whole run.
+2. The skill investigates read-only and writes the plan to
+   `.agents/plans/NN-<slug>.md`, which is the only output it produces.
 
 ## Rules
 
-1. **Load `no-touch` first** — follow `.agents/skills/no-touch/SKILL.md` for the
-   entire run.
-2. **Read-only only** — inspect files (`read_file`, `grep`, `list_directory`) and run
-   only non-mutating commands. Never create, edit, move, or delete workspace files.
-3. **Ground every step** — cite the real files, symbols, and commands found in the
+1. **Write the plan file only** — creating `.agents/plans/NN-<slug>.md` is the only
+   workspace change allowed. Never edit, move, or delete any other file, and never
+   create scratch, temporary, or extra files.
+2. **Read-only investigation** — inspect files (`read_file`, `grep`,
+   `list_directory`) and run only non-mutating commands.
+3. **Only the plan to implement** — the plan file contains only the plan that will be
+   implemented: no commentary, no scratch notes, no alternatives that will not be
+   applied.
+4. **Ground every step** — cite the real files, symbols, and commands found in the
    repository. Do not invent paths.
-4. **Ask only blocking questions** — if the prompt is ambiguous, ask the minimum
+5. **Ask only blocking questions** — if the prompt is ambiguous, ask the minimum
    questions needed; otherwise list assumptions in the plan.
-5. **Plan, do not implement** — deliver steps for the user (or a later run) to
-   execute.
+6. **Plan, do not implement** — write the steps for a later run to execute; never
+   apply the change itself.
 
 ## Plan format
 
@@ -63,14 +68,13 @@ Every plan is numbered sequentially and renders as `#NN => <Plan Title>`.
 
 ## Output
 
-- Return the plan in the chat response as markdown, starting with the
-  `#NN => <Plan Title>` heading.
-- Only write the plan to `.agents/plans/NN-<slug>.md` when the user explicitly asks
-  to save it; that file must be new and must not overwrite an existing file.
+- Always write the plan to the new file `.agents/plans/NN-<slug>.md`; that file must
+  not overwrite an existing file.
+- The plan file is the only output: do not write any other file, and do not repeat
+  the full plan in the chat response — only confirm the created path.
 
 ## When to use
 
 - Before implementing a non-trivial change when the user wants a reviewable plan
   first
 - When the user asks "what would you do" or "draft a plan"
-- When `no-touch` forbids making the change directly
