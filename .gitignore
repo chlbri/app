@@ -35,7 +35,9 @@ lib-cov
 
 # Coverage directory used by tools like istanbul
 .coverage
-coverage
+/coverage
+apps/*/coverage/
+packages/*/coverage/
 *.lcov
 
 # nyc test coverage
