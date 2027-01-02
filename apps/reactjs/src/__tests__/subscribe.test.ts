@@ -19,45 +19,40 @@ describe('#01 => subscribe receives the initial state once on first start', () =
     expect(fn).not.toHaveBeenCalled();
   });
 
-  test('#01 => starts the service', () => {
-    service.start();
-  });
+  test('#01 => starts the service', service.start);
 
   test('#02 => calls fn once with the initial state', () => {
     expect(fn).toHaveBeenCalledTimes(1);
+  });
 
+  test('#03 => value is "idle"', () => {
     const state = fn.mock.lastCall?.[0];
     expect(state.value).toBe('idle');
+  });
+
+  test('#04 => context is { count: 0 }', () => {
+    const state = fn.mock.lastCall?.[0];
     expect(state.context).toEqual({ count: 0 });
   });
 
-  test('#03 => starting again does not replay the initial state', () => {
-    service.start();
-    expect(fn).toHaveBeenCalledTimes(1);
-  });
+  test('#05 => starts the service again', service.start);
+  test('#06 => calls fn only once', () => expect(fn).toHaveBeenCalledTimes(1));
+  test('#07 => sends START', () => service.send('START'));
+  test('#08 => calls fn twice', () => expect(fn).toHaveBeenCalledTimes(2));
 
-  test('#04 => sends START', () => {
-    service.send('START');
-  });
-
-  test('#05 => calls fn again when the state value changes', () => {
-    expect(fn).toHaveBeenCalledTimes(2);
+  test('#09 => value is active.speed_low', () => {
     expect(fn.mock.lastCall?.[0].value).toEqual({ active: 'speed_low' });
   });
 
-  test('#06 => unsubscribes', () => {
-    subscriber.unsubscribe();
-  });
+  test('#10 => unsubscribes', subscriber.unsubscribe);
+  test('#11 => clears the fn mock', fn.mockClear);
+  test('#12 => sends INC', () => service.send('INC'));
 
-  test('#07 => stops notifying after unsubscribe', () => {
-    fn.mockClear();
-    service.send('INC');
+  test('#13 => does not call fn after unsubscribe', () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
-  test('#08 => stops the service', () => {
-    service.stop();
-  });
+  test('#14 => stops the service', service.stop);
 });
 
 describe('#02 => late subscription starts from the current state', () => {
@@ -72,16 +67,12 @@ describe('#02 => late subscription starts from the current state', () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
-  test('#01 => sends INC', () => {
-    service.send('INC');
-  });
+  test('#01 => sends INC', () => service.send('INC'));
+  test('#02 => calls fn once', () => expect(fn).toHaveBeenCalledTimes(1));
 
-  test('#02 => receives the next change', () => {
-    expect(fn).toHaveBeenCalledTimes(1);
+  test('#03 => context is { count: 1 }', () => {
     expect(fn.mock.lastCall?.[0].context).toEqual({ count: 1 });
   });
 
-  test('#03 => stops the service', () => {
-    service.stop();
-  });
+  test('#04 => stops the service', service.stop);
 });

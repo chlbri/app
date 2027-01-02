@@ -17,7 +17,6 @@ describe('REAL LIFE TESTS', () => {
 
     const service = interpret(machine, { context: 0 });
 
-    // #region Hooks
     type SE = Parameters<typeof service.send>[0];
 
     const useSend = (event: SE, index: number) => {
@@ -39,8 +38,6 @@ describe('REAL LIFE TESTS', () => {
         expect(service.state.value).toEqual(value);
       });
     };
-
-    // #endregion
 
     describe('TESTS', () => {
       const { start } = constructTests(service);
@@ -78,7 +75,6 @@ describe('REAL LIFE TESTS', () => {
 
     const service = interpret(machine, { context: 0 });
 
-    // #region Hooks
     type SE = Parameters<typeof service.send>[0];
 
     const useSend = (event: SE, index: number) => {
@@ -100,8 +96,6 @@ describe('REAL LIFE TESTS', () => {
         expect(service.state.value).toEqual(value);
       });
     };
-
-    // #endregion
 
     describe('TESTS', () => {
       const { start } = constructTests(service);
@@ -138,7 +132,7 @@ describe('REAL LIFE TESTS', () => {
       test(...useValue({ parallel: { atomic: 'idle', compound: 'idle' } }, 15));
       test(...useIterator(27, 16));
 
-      test('#26 => #Decomposed', () => {
+      test('#17 => #Decomposed', () => {
         const expected = {
           initial: 'idle',
           states: {
@@ -536,10 +530,6 @@ describe('REAL LIFE TESTS', () => {
   });
 
   describe('#03 => Real life testing #2', () => {
-    // #region Typings
-
-    // #endregion
-
     const mainMachine = _mainMachine3.provideOptions(({ assign }) => ({
       actions: {
         changeLang: assign('lang', {
@@ -576,7 +566,6 @@ describe('REAL LIFE TESTS', () => {
           },
         }),
 
-        // #region Fields
         'fields.register': assign('states.fields', () => 'registration' as const),
 
         'fields.register.finish': assign(
@@ -585,9 +574,7 @@ describe('REAL LIFE TESTS', () => {
         ),
 
         'fields.modify': assign('states.fields', () => 'idle' as const),
-        // #endregion
 
-        // #region Values
         'values.start.register': assign(
           'states.values',
           () => 'registration' as const,
@@ -603,12 +590,7 @@ describe('REAL LIFE TESTS', () => {
         ),
 
         'values.modify': assign('states.values', () => 'idle' as const),
-        // #endregion
 
-        /**
-         * Prepare at starting point
-         * @returns
-         */
         prepare: assign(() => {
           const current = { label: '', type: 'text' } as any;
           return {
@@ -622,14 +604,10 @@ describe('REAL LIFE TESTS', () => {
 
     const service = interpret(mainMachine, { context: {} });
 
-    // #region Hooks
-
     const { start, send, useLang, useStateValue } = constructTests(
       service,
       ({ contexts }) => ({ useLang: contexts(({ context: { lang } }) => lang) }),
     );
-
-    // #endregion
 
     describe('TESTS', () => {
       test(...start(0));
@@ -652,15 +630,21 @@ describe('REAL LIFE TESTS', () => {
           expect(service.state.context.fields).toHaveLength(2);
         });
 
-        test('#02 => These 2 are same', () => {
+        test('#02 => the first field is empty', () => {
           expect(service.state.context.fields?.[0]).toEqual({
             label: '',
             type: 'text',
           });
+        });
+
+        test('#03 => the second field is empty', () => {
           expect(service.state.context.fields?.[1]).toEqual({
             label: '',
             type: 'text',
           });
+        });
+
+        test('#04 => both fields are equal', () => {
           expect(service.state.context.fields?.[0]).toEqual(
             service.state.context.fields?.[1],
           );
@@ -717,12 +701,17 @@ describe('REAL LIFE TESTS', () => {
         ),
       );
 
-      test('#15 => Values should be registered', () => {
-        expect(service.state.context.values).toEqual({
-          name: 'John Doe',
-          email: 'john@example.com',
+      describe('#15 => Values should be registered', () => {
+        test('#01 => values are registered', () => {
+          expect(service.state.context.values).toEqual({
+            name: 'John Doe',
+            email: 'john@example.com',
+          });
         });
-        expect(service.state.context.states?.values).toBe('registered');
+
+        test('#02 => the values state is registered', () => {
+          expect(service.state.context.states?.values).toBe('registered');
+        });
       });
 
       test(...send('VALUES:MODIFY', 16));
@@ -740,11 +729,16 @@ describe('REAL LIFE TESTS', () => {
 
       test(...send({ type: 'REMOVE', payload: { index: 1 } }, 21));
 
-      test('#22 => Should remove second field', () => {
-        expect(service.state.context.fields).toHaveLength(1);
-        expect(service.state.context.fields?.[0]).toEqual({
-          label: 'Name',
-          type: 'text',
+      describe('#22 => Should remove second field', () => {
+        test('#01 => only one field remains', () => {
+          expect(service.state.context.fields).toHaveLength(1);
+        });
+
+        test('#02 => the remaining field is Name', () => {
+          expect(service.state.context.fields?.[0]).toEqual({
+            label: 'Name',
+            type: 'text',
+          });
         });
       });
 

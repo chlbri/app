@@ -292,7 +292,7 @@ describe('#01 => parseTree', () => {
     });
   });
 
-  describe('#08bis => actors promises', () => {
+  describe('#09 => actors promises', () => {
     const config = {
       actors: {
         load: {
@@ -320,23 +320,32 @@ describe('#01 => parseTree', () => {
       expect(result.actions.toArray).toContain('onFinally');
     });
 
-    test('#05 => guards extracted from then and finally', () => {
+    test('#05 => canLoad guard extracted', () => {
       expect(result.guards.toArray).toContain('canLoad');
+    });
+
+    test('#06 => alwaysTrue guard extracted', () => {
       expect(result.guards.toArray).toContain('alwaysTrue');
     });
 
-    test('#06 => targets extracted from then and catch', () => {
+    test('#07 => /done target extracted', () => {
       expect(result.targets.toArray).toContain('/done');
+    });
+
+    test('#08 => /failed target extracted', () => {
       expect(result.targets.toArray).toContain('/failed');
     });
 
-    test('#07 => promise is not classified as emitter or child', () => {
+    test('#09 => promise is not classified as emitter', () => {
       expect(result.emitters.toArray).not.toContain('load');
+    });
+
+    test('#10 => promise is not classified as child', () => {
       expect(result.children.toArray).not.toContain('load');
     });
   });
 
-  describe('#09 => compound state', () => {
+  describe('#10 => compound state', () => {
     const config = {
       initial: 'idle',
       states: {
@@ -391,7 +400,7 @@ describe('#01 => parseTree', () => {
     });
   });
 
-  describe('#10 => parallel state', () => {
+  describe('#11 => parallel state', () => {
     const config = {
       type: 'parallel' as const,
       states: { a: { entry: 'entryA' }, b: { entry: 'entryB' } },
@@ -419,7 +428,7 @@ describe('#01 => parseTree', () => {
     });
   });
 
-  describe('#11 => deeply nested states', () => {
+  describe('#12 => deeply nested states', () => {
     const config = {
       initial: 'level1',
       states: {
@@ -490,7 +499,7 @@ describe('#01 => parseTree', () => {
     });
   });
 
-  describe('#12 => no duplicates across states', () => {
+  describe('#13 => no duplicates across states', () => {
     const config = {
       initial: 'a',
       states: {
@@ -511,7 +520,7 @@ describe('#01 => parseTree', () => {
     });
   });
 
-  describe('#13 => combined config (actions, guards, delays, emitters, children)', () => {
+  describe('#14 => combined config (actions, guards, delays, emitters, children)', () => {
     const config = {
       initial: 'idle',
       entry: 'onEntry',
@@ -579,32 +588,46 @@ describe('#01 => parseTree', () => {
       expect(result.children.toArray).toContain('childMachine');
     });
 
-    test('#11bis => promise key extracted', () => {
+    test('#12 => promise key extracted', () => {
       expect(result.promises.toArray).toContain('loader');
     });
 
-    test('#11ter => promise action extracted', () => {
+    test('#13 => promise action extracted', () => {
       expect(result.actions.toArray).toContain('onLoaded');
     });
 
-    test('#12 => paths.map.initial is set', () => {
+    test('#14 => paths.map.initial is set', () => {
       expect((result.paths.map as any).initial).toBe('idle');
     });
 
-    test('#13 => no duplicates in any collection', () => {
-      const collections = [
-        result.actions.toArray,
-        result.guards.toArray,
-        result.emitters.toArray,
-        result.children.toArray,
-        result.promises.toArray,
-        result.delays.toArray,
-      ];
+    test('#15 => actions has no duplicates', () => {
+      const unique = new Set(result.actions.toArray);
+      expect(unique.size).toBe(result.actions.toArray.length);
+    });
 
-      for (const arr of collections) {
-        const unique = new Set(arr);
-        expect(unique.size).toBe(arr.length);
-      }
+    test('#16 => guards has no duplicates', () => {
+      const unique = new Set(result.guards.toArray);
+      expect(unique.size).toBe(result.guards.toArray.length);
+    });
+
+    test('#17 => emitters has no duplicates', () => {
+      const unique = new Set(result.emitters.toArray);
+      expect(unique.size).toBe(result.emitters.toArray.length);
+    });
+
+    test('#18 => children has no duplicates', () => {
+      const unique = new Set(result.children.toArray);
+      expect(unique.size).toBe(result.children.toArray.length);
+    });
+
+    test('#19 => promises has no duplicates', () => {
+      const unique = new Set(result.promises.toArray);
+      expect(unique.size).toBe(result.promises.toArray.length);
+    });
+
+    test('#20 => delays has no duplicates', () => {
+      const unique = new Set(result.delays.toArray);
+      expect(unique.size).toBe(result.delays.toArray.length);
     });
   });
 });

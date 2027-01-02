@@ -54,7 +54,7 @@ describe('Machine - _while & _doWhile', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends WHILE_COND', () => service.send('WHILE_COND'));
 
     test('#03 => action is repeated while the predicate holds', () =>
@@ -76,7 +76,7 @@ describe('Machine - _while & _doWhile', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends WHILE_ASYNC', () => service.send('WHILE_ASYNC'));
 
     test('#03 => asynchronous predicate drives the loop', () =>
@@ -97,7 +97,7 @@ describe('Machine - _while & _doWhile', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends WHILE_FALSE', () => service.send('WHILE_FALSE'));
 
     test('#03 => action is never executed', () =>
@@ -119,7 +119,7 @@ describe('Machine - _while & _doWhile', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends WHILE_MAP', () => service.send('WHILE_MAP'));
 
     test('#03 => matching event branch drives the loop', () =>
@@ -135,7 +135,7 @@ describe('Machine - _while & _doWhile', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends WHILE_NOOP', () => service.send('WHILE_NOOP'));
 
     test('#03 => context is unchanged', () =>
@@ -159,7 +159,7 @@ describe('Machine - _while & _doWhile', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends DO_WHILE_FALSE', () => service.send('DO_WHILE_FALSE'));
 
     test('#03 => action is executed at least once', () =>
@@ -183,7 +183,7 @@ describe('Machine - _while & _doWhile', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends DO_WHILE_COND', () => service.send('DO_WHILE_COND'));
 
     test('#03 => action is repeated while the predicate holds', () =>
@@ -202,7 +202,7 @@ describe('Machine - _while & _doWhile', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends DO_WHILE_NOOP', () => service.send('DO_WHILE_NOOP'));
 
     test('#03 => context is unchanged', () =>
@@ -232,7 +232,7 @@ describe('Machine - _while & _doWhile', () => {
     );
 
     const service = interpret(machine, { context: { count: 0 } });
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends SIBLING', () => service.send('SIBLING'));
 
     test('#03 => sibling action observes the merged context', () => {
@@ -261,7 +261,7 @@ describe('Machine - _while & _doWhile', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends DO_WHILE_NOOP', () => service.send('DO_WHILE_NOOP'));
 
     test('#03 => context is unchanged', () => {

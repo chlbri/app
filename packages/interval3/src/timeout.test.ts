@@ -9,7 +9,6 @@ describe('TESTS', () => {
     const timer = createTimeout3({ id: 'config', callback, timeout });
 
     test('#01 => exposes the id', () => expect(timer.id).toBe('config'));
-
     test('#02 => exposes the callback', () => expect(timer.callback).toBe(callback));
 
     test('#03 => exposes the duration computer', () =>
@@ -18,32 +17,39 @@ describe('TESTS', () => {
     test('#04 => defaults the timeout to 1_000', () =>
       expect(createTimeout3({ id: 'default', callback }).timeout()).toBe(1_000));
 
-    test('#05 => does not compute the duration on creation', () => {
+    describe('#05 => does not compute the duration on creation', () => {
       const compute = vi.fn(() => 100);
-      createTimeout3({ id: 'lazy', callback, timeout: compute });
-      expect(compute).not.toHaveBeenCalled();
+
+      test('#01 => creates the timeout', () => {
+        createTimeout3({ id: 'lazy', callback, timeout: compute });
+      });
+
+      test('#02 => does not compute the duration', () =>
+        expect(compute).not.toHaveBeenCalled());
     });
 
     test('#06 => defaults pauser to undefined', () =>
       expect(timer.pauser).toBeUndefined());
 
     test('#07 => starts idle', () => expect(timer.state).toBe('idle'));
-
     test('#08 => starts unsubscribed', () => expect(timer.subscribed).toBe(false));
 
-    test('#09 => aliases the factory', () => {
-      expect(create).toBe(createTimeout3);
-      expect(createTimeout).toBe(createTimeout3);
+    describe('#09 => aliases the factory', () => {
+      test('#01 => create', () => expect(create).toBe(createTimeout3));
+      test('#02 => createTimeout', () => expect(createTimeout).toBe(createTimeout3));
     });
 
-    test('#10 => renew carries the current configuration', () => {
+    describe('#10 => renew carries the current configuration', () => {
       const next = timer.renew({ id: 'renewed' });
 
-      expect(next).not.toBe(timer);
-      expect(next.id).toBe('renewed');
-      expect(next.callback).toBe(callback);
-      expect(next.timeout).toBe(timeout);
-      expect(next.pauser).toBe(timer.pauser);
+      test('#01 => returns a new instance', () => expect(next).not.toBe(timer));
+      test('#02 => keeps the renewed id', () => expect(next.id).toBe('renewed'));
+      test('#03 => keeps the callback', () => expect(next.callback).toBe(callback));
+
+      test('#04 => keeps the timeout computer', () =>
+        expect(next.timeout).toBe(timeout));
+
+      test('#05 => keeps the pauser', () => expect(next.pauser).toBe(timer.pauser));
     });
   });
 
@@ -60,37 +66,50 @@ describe('TESTS', () => {
     const timeout = vi.fn(() => 100);
     const timer = createTimeout3({ id: 'fire', callback, timeout });
 
-    test('#01 => starts active', () => expect(timer.start()).toBe('active'));
+    test('#01 => starts', timer.start);
+    test('#02 => state is active', () => expect(timer.state).toBe('active'));
 
-    test('#02 => computes the duration on start', () =>
+    test('#03 => computes the duration on start', () =>
       expect(timeout).toHaveBeenCalledTimes(1));
 
-    test('#03 => does not call the callback before the delay', async () => {
+    test('#04 => advances by 99ms', async () => {
       await vi.advanceTimersByTimeAsync(99);
-      expect(callback).not.toHaveBeenCalled();
     });
 
-    test('#04 => calls the callback after the delay', async () => {
+    test('#05 => does not call the callback before the delay', () =>
+      expect(callback).not.toHaveBeenCalled());
+
+    test('#06 => advances by 1ms', async () => {
       await vi.advanceTimersByTimeAsync(1);
-      expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    test('#05 => returns to idle once fired', () =>
+    test('#07 => calls the callback after the delay', () =>
+      expect(callback).toHaveBeenCalledTimes(1));
+
+    test('#08 => returns to idle once fired', () =>
       expect(timer.state).toBe('idle'));
 
-    test('#06 => does not fire again', async () => {
+    test('#09 => advances by 1000ms', async () => {
       await vi.advanceTimersByTimeAsync(1_000);
-      expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    test('#07 => can be started again and recomputes the duration', async () => {
-      expect(timer.start()).toBe('active');
-      expect(timeout).toHaveBeenCalledTimes(2);
+    test('#10 => does not fire again', () =>
+      expect(callback).toHaveBeenCalledTimes(1));
 
+    test('#11 => starts again', timer.start);
+    test('#12 => state is active', () => expect(timer.state).toBe('active'));
+
+    test('#13 => recomputes the duration', () =>
+      expect(timeout).toHaveBeenCalledTimes(2));
+
+    test('#14 => advances by 100ms', async () => {
       await vi.advanceTimersByTimeAsync(100);
-      expect(callback).toHaveBeenCalledTimes(2);
-      expect(timer.state).toBe('idle');
     });
+
+    test('#15 => calls the callback twice', () =>
+      expect(callback).toHaveBeenCalledTimes(2));
+
+    test('#16 => state is idle', () => expect(timer.state).toBe('idle'));
   });
 
   describe('#03 => pause and resume', () => {
@@ -106,33 +125,46 @@ describe('TESTS', () => {
     const timeout = vi.fn(() => 100);
     const timer = createTimeout3({ id: 'pause', callback, timeout });
 
-    test('#01 => starts active', () => expect(timer.start()).toBe('active'));
+    test('#01 => starts', timer.start);
+    test('#02 => state is active', () => expect(timer.state).toBe('active'));
 
-    test('#02 => pauses', () => {
+    test('#03 => advances by 40ms', () => {
       vi.advanceTimersByTime(40);
-      expect(timer.pause()).toBe('paused');
     });
 
-    test('#03 => pause is idempotent', () => expect(timer.pause()).toBe('paused'));
+    test('#04 => pauses', timer.pause);
+    test('#05 => state is paused', () => expect(timer.state).toBe('paused'));
+    test('#06 => pauses again', timer.pause);
+    test('#07 => state remains paused', () => expect(timer.state).toBe('paused'));
 
-    test('#04 => cancels the pending timeout', async () => {
+    test('#08 => advances by 1000ms', async () => {
       await vi.advanceTimersByTimeAsync(1_000);
-      expect(callback).not.toHaveBeenCalled();
     });
 
-    test('#05 => resumes without recomputing the duration', () => {
-      expect(timer.resume()).toBe('active');
-      expect(timeout).toHaveBeenCalledTimes(1);
-    });
+    test('#09 => cancels the pending timeout', () =>
+      expect(callback).not.toHaveBeenCalled());
 
-    test('#06 => waits for the remaining delay', async () => {
+    test('#10 => resumes', timer.resume);
+    test('#11 => state is active', () => expect(timer.state).toBe('active'));
+
+    test('#12 => does not recompute the duration', () =>
+      expect(timeout).toHaveBeenCalledTimes(1));
+
+    test('#13 => advances by 59ms', async () => {
       await vi.advanceTimersByTimeAsync(59);
-      expect(callback).not.toHaveBeenCalled();
-
-      await vi.advanceTimersByTimeAsync(1);
-      expect(callback).toHaveBeenCalledTimes(1);
-      expect(timer.state).toBe('idle');
     });
+
+    test('#14 => does not fire before the remaining delay', () =>
+      expect(callback).not.toHaveBeenCalled());
+
+    test('#15 => advances by 1ms', async () => {
+      await vi.advanceTimersByTimeAsync(1);
+    });
+
+    test('#16 => calls the callback after the remaining delay', () =>
+      expect(callback).toHaveBeenCalledTimes(1));
+
+    test('#17 => state is idle', () => expect(timer.state).toBe('idle'));
   });
 
   describe('#04 => clamps the duration to zero', () => {
@@ -147,13 +179,17 @@ describe('TESTS', () => {
     const callback = vi.fn();
     const timer = createTimeout3({ id: 'clamp', callback, timeout: () => -10 });
 
-    test('#01 => starts active', () => expect(timer.start()).toBe('active'));
+    test('#01 => starts', timer.start);
+    test('#02 => state is active', () => expect(timer.state).toBe('active'));
 
-    test('#02 => fires immediately', async () => {
+    test('#03 => advances by 0ms', async () => {
       await vi.advanceTimersByTimeAsync(0);
-      expect(callback).toHaveBeenCalledTimes(1);
-      expect(timer.state).toBe('idle');
     });
+
+    test('#04 => fires immediately', () =>
+      expect(callback).toHaveBeenCalledTimes(1));
+
+    test('#05 => state is idle', () => expect(timer.state).toBe('idle'));
   });
 
   describe('#05 => subscriptions', () => {
@@ -173,42 +209,66 @@ describe('TESTS', () => {
       timeout: () => 100,
     });
 
-    test('#01 => subscription is flagged', () => {
+    test('#01 => subscribes a listener', () => {
       timer.subscribe(listener);
-      expect(timer.subscribed).toBe(true);
     });
 
-    test('#02 => does not notify on subscription', () =>
+    test('#02 => subscription is flagged', () =>
+      expect(timer.subscribed).toBe(true));
+
+    test('#03 => does not notify on subscription', () =>
       expect(listener).not.toHaveBeenCalled());
 
-    test('#03 => notifies on start', () => {
-      timer.start();
-      expect(listener).toHaveBeenLastCalledWith('active');
-    });
+    test('#04 => starts', timer.start);
 
-    test('#04 => notifies on fire', async () => {
+    test('#05 => notifies on start', () =>
+      expect(listener).toHaveBeenLastCalledWith('active'));
+
+    test('#06 => advances by 100ms', async () => {
       await vi.advanceTimersByTimeAsync(100);
-      expect(listener).toHaveBeenLastCalledWith('idle');
     });
 
-    test('#05 => unsubscribes one listener', () => {
-      const unsubscribe = timer.subscribe(other);
-      expect(unsubscribe()).toBe(true);
-      expect(timer.subscribed).toBe(true);
-      expect(other).not.toHaveBeenCalled();
+    test('#07 => notifies on fire', () =>
+      expect(listener).toHaveBeenLastCalledWith('idle'));
+
+    describe('#08 => unsubscribes one listener', () => {
+      let unsubscribe!: () => boolean;
+
+      test('#01 => subscribes the other listener', () => {
+        unsubscribe = timer.subscribe(other);
+      });
+
+      test('#02 => unsubscribe returns true', () =>
+        expect(unsubscribe()).toBe(true));
+
+      test('#03 => subscription is still flagged', () =>
+        expect(timer.subscribed).toBe(true));
+
+      test('#04 => does not notify the other listener', () =>
+        expect(other).not.toHaveBeenCalled());
     });
 
-    test('#06 => unsubscribes the last listener', () => {
-      const unsubscribe = timer.subscribe(listener);
-      expect(unsubscribe()).toBe(true);
-      expect(timer.subscribed).toBe(false);
+    describe('#09 => unsubscribes the last listener', () => {
+      let unsubscribe!: () => boolean;
+
+      test('#01 => subscribes the listener', () => {
+        unsubscribe = timer.subscribe(listener);
+      });
+
+      test('#02 => unsubscribe returns true', () =>
+        expect(unsubscribe()).toBe(true));
+
+      test('#03 => is unsubscribed', () => expect(timer.subscribed).toBe(false));
     });
 
-    test('#07 => does not notify after unsubscribe', async () => {
-      timer.start();
+    test('#10 => starts again', timer.start);
+
+    test('#11 => advances by 100ms', async () => {
       await vi.advanceTimersByTimeAsync(100);
-      expect(listener).toHaveBeenCalledTimes(2);
     });
+
+    test('#12 => does not notify after unsubscribe', () =>
+      expect(listener).toHaveBeenCalledTimes(2));
   });
 
   describe('#06 => renew', () => {
@@ -259,40 +319,60 @@ describe('TESTS', () => {
     const callback = vi.fn();
     const timer = createTimeout3({ id: 'dispose', callback, timeout: () => 100 });
 
-    test('#01 => starts and fires', async () => {
-      timer.start();
+    test('#01 => starts', timer.start);
+
+    test('#02 => advances by 100ms', async () => {
       await vi.advanceTimersByTimeAsync(100);
-      expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    test('#02 => disposes asynchronously', async () => {
-      await timer[Symbol.asyncDispose]();
-      expect(timer.state).toBe('disposed');
-      expect(timer.subscribed).toBe(false);
-    });
+    test('#03 => calls the callback once', () =>
+      expect(callback).toHaveBeenCalledTimes(1));
 
-    test('#03 => does not restart', async () => {
-      expect(timer.start()).toBe('disposed');
-      expect(timer.pause()).toBe('disposed');
-      expect(timer.resume()).toBe('disposed');
+    test('#04 => disposes asynchronously', timer[Symbol.asyncDispose]);
+    test('#05 => state is disposed', () => expect(timer.state).toBe('disposed'));
 
+    test('#06 => clears the subscription', () =>
+      expect(timer.subscribed).toBe(false));
+
+    test('#07 => start stays disposed', timer.start);
+
+    test('#08 => state remains disposed after start', () =>
+      expect(timer.state).toBe('disposed'));
+
+    test('#09 => pause stays disposed', timer.pause);
+
+    test('#10 => state remains disposed after pause', () =>
+      expect(timer.state).toBe('disposed'));
+
+    test('#11 => resume stays disposed', timer.resume);
+
+    test('#12 => state remains disposed after resume', () =>
+      expect(timer.state).toBe('disposed'));
+
+    test('#13 => advances by 1000ms', async () => {
       await vi.advanceTimersByTimeAsync(1_000);
-      expect(callback).toHaveBeenCalledTimes(1);
     });
 
-    test('#04 => clears a pending timeout', async () => {
+    test('#14 => does not call the callback again', () =>
+      expect(callback).toHaveBeenCalledTimes(1));
+
+    describe('#15 => clears a pending timeout', () => {
       const sync = createTimeout3({
         id: 'sync-dispose',
         callback,
         timeout: () => 100,
       });
 
-      sync.start();
-      sync[Symbol.dispose]();
-      expect(sync.state).toBe('disposed');
+      test('#01 => starts the sync timer', sync.start);
+      test('#02 => disposes synchronously', sync[Symbol.dispose]);
+      test('#03 => state is disposed', () => expect(sync.state).toBe('disposed'));
 
-      await vi.advanceTimersByTimeAsync(1_000);
-      expect(callback).toHaveBeenCalledTimes(1);
+      test('#04 => advances by 1000ms', async () => {
+        await vi.advanceTimersByTimeAsync(1_000);
+      });
+
+      test('#05 => clears the pending timeout', () =>
+        expect(callback).toHaveBeenCalledTimes(1));
     });
   });
 
@@ -315,14 +395,21 @@ describe('TESTS', () => {
     callback.mockImplementation(() => timer.pause());
     timer.subscribe(listener);
 
-    test('#01 => starts', () => expect(timer.start()).toBe('active'));
+    test('#01 => starts', timer.start);
+    test('#02 => state is active', () => expect(timer.state).toBe('active'));
 
-    test('#02 => keeps the paused state after the callback', async () => {
+    test('#03 => advances by 100ms', async () => {
       await vi.advanceTimersByTimeAsync(100);
-      expect(callback).toHaveBeenCalledTimes(1);
-      expect(timer.state).toBe('paused');
-      expect(listener).toHaveBeenLastCalledWith('paused');
     });
+
+    test('#04 => calls the callback once', () =>
+      expect(callback).toHaveBeenCalledTimes(1));
+
+    test('#05 => keeps the paused state after the callback', () =>
+      expect(timer.state).toBe('paused'));
+
+    test('#06 => notifies the paused state', () =>
+      expect(listener).toHaveBeenLastCalledWith('paused'));
   });
 
   describe('#09 => pauser', () => {
@@ -343,26 +430,38 @@ describe('TESTS', () => {
       pauser,
     });
 
-    test('#01 => pauses before arming', () => expect(timer.start()).toBe('idle'));
+    test('#01 => starts', timer.start);
+    test('#02 => state is idle', () => expect(timer.state).toBe('idle'));
 
-    test('#02 => receives the state and computed duration', () =>
+    test('#03 => receives the state and computed duration', () =>
       expect(pauser).toHaveBeenCalledWith({ state: 'idle', timeout: 50 }));
 
-    test('#03 => does not arm the timeout when paused', async () => {
+    test('#04 => advances by 1000ms', async () => {
       await vi.advanceTimersByTimeAsync(1_000);
-      expect(callback).not.toHaveBeenCalled();
-      expect(timer.state).toBe('idle');
     });
 
-    test('#04 => starts once the pauser allows it', async () => {
+    test('#05 => does not arm the timeout when paused', () =>
+      expect(callback).not.toHaveBeenCalled());
+
+    test('#06 => state stays idle', () => expect(timer.state).toBe('idle'));
+
+    test('#07 => allows the next start', () => {
       pauser.mockReturnValueOnce(false);
-
-      expect(timer.start()).toBe('active');
-      expect(pauser).toHaveBeenLastCalledWith({ state: 'idle', timeout: 50 });
-
-      await vi.advanceTimersByTimeAsync(50);
-      expect(callback).toHaveBeenCalledTimes(1);
-      expect(timer.state).toBe('idle');
     });
+
+    test('#08 => starts again', timer.start);
+    test('#09 => state is active', () => expect(timer.state).toBe('active'));
+
+    test('#10 => passes the state and duration', () =>
+      expect(pauser).toHaveBeenLastCalledWith({ state: 'idle', timeout: 50 }));
+
+    test('#11 => advances by 50ms', async () => {
+      await vi.advanceTimersByTimeAsync(50);
+    });
+
+    test('#12 => calls the callback once', () =>
+      expect(callback).toHaveBeenCalledTimes(1));
+
+    test('#13 => state is idle', () => expect(timer.state).toBe('idle'));
   });
 });

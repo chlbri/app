@@ -41,40 +41,59 @@ describe('toPredicate - coverage', () => {
       expect(_toPredicate({ or: [] }, {})).toStrictEqual({ errors: [] });
     });
 
-    test('#03 => a boolean guard resolves to a constant predicate', () => {
-      const { func, errors } = _toPredicate('flag', { flag: true } as any);
+    test('#03 => boolean guard resolves with no errors', () => {
+      const { errors } = _toPredicate('flag', { flag: true } as any);
 
       expect(errors).toHaveLength(0);
+    });
+
+    test('#04 => boolean guard func returns true', () => {
+      const { func } = _toPredicate('flag', { flag: true } as any);
+
       expect((func as Fn)()).toBe(true);
     });
 
-    test('#04 => and resolves when a guard exists', () => {
-      const { predicate, errors } = toPredicate(
-        { and: ['yes'] },
-        { yes: () => true },
-      );
+    test('#05 => and resolves with no errors', () => {
+      const { errors } = toPredicate({ and: ['yes'] }, { yes: () => true });
 
       expect(errors).toHaveLength(0);
+    });
+
+    test('#06 => and predicate returns true', () => {
+      const { predicate } = toPredicate({ and: ['yes'] }, { yes: () => true });
+
       expect(predicate!({} as any)).toBe(true);
     });
 
-    test('#05 => or resolves when a guard exists', () => {
-      const { predicate, errors } = toPredicate(
-        { or: ['yes'] },
-        { yes: () => true },
-      );
+    test('#07 => or resolves with no errors', () => {
+      const { errors } = toPredicate({ or: ['yes'] }, { yes: () => true });
 
       expect(errors).toHaveLength(0);
+    });
+
+    test('#08 => or predicate returns true', () => {
+      const { predicate } = toPredicate({ or: ['yes'] }, { yes: () => true });
+
       expect(predicate!({} as any)).toBe(true);
     });
   });
 
   describe('#04 => _toPredicate', () => {
-    test('#01 => _toPredicate returns structured function tree', () => {
-      const { func, errors } = _toPredicate('isTrue', { isTrue: () => true });
+    test('#01 => returns no errors', () => {
+      const { errors } = _toPredicate('isTrue', { isTrue: () => true });
 
       expect(errors).toHaveLength(0);
+    });
+
+    test('#02 => returns a function', () => {
+      const { func } = _toPredicate('isTrue', { isTrue: () => true });
+
       expect(typeof func).toBe('function');
+    });
+
+    test('#03 => func returns true', () => {
+      const { func } = _toPredicate('isTrue', { isTrue: () => true });
+
       expect((func as Fn)({} as any)).toBe(true);
     });
   });

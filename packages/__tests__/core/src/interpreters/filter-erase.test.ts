@@ -115,10 +115,18 @@ describe('Filter and Erase actions', () => {
       test(...useSend('FILTER_ACTIVE', 6));
       test(...useValue('filtered', 7));
 
-      test('#08 => Check filtered people (only active)', () => {
+      test('#08 => Check filtered people length', () => {
         const people = service.select('people');
         expect(people).toHaveLength(3);
+      });
+
+      test('#09 => Check all filtered people are active', () => {
+        const people = service.select('people');
         expect(people?.every(p => p.active)).toBe(true);
+      });
+
+      test('#10 => Check filtered people names', () => {
+        const people = service.select('people');
         expect(people?.map(p => p.name)).toEqual(['Alice', 'Charlie', 'Eve']);
       });
     });
@@ -150,25 +158,28 @@ describe('Filter and Erase actions', () => {
         }));
       });
 
-      test(...useSend('FILTER_HIGH_SCORES', 5));
-      test(...useSend('RETURN'));
+      test(...useSend('FILTER_HIGH_SCORES', 4));
+      test(...useSend('RETURN', 5));
 
       test(
-        ...useSend({
-          type: 'SET_SCORES',
-          payload: {
-            scores: { user1: 95, user2: 60, user3: 85, user4: 45, user5: 90 },
+        ...useSend(
+          {
+            type: 'SET_SCORES',
+            payload: {
+              scores: { user1: 95, user2: 60, user3: 85, user4: 45, user5: 90 },
+            },
           },
-        }),
+          6,
+        ),
       );
 
-      test('#04 => Check scores', () => {
+      test('#07 => Check scores', () => {
         expect(Object.keys(service.select('scores') ?? {}).length).toBe(5);
       });
 
-      test(...useSend('FILTER_HIGH_SCORES', 5));
+      test(...useSend('FILTER_HIGH_SCORES', 8));
 
-      test('#06 => Check filtered scores (>= 80)', () => {
+      test('#09 => Check filtered scores (>= 80)', () => {
         const scores = service.select('scores');
 
         expect(scores).toEqual({ user1: 95, user3: 85, user5: 90 });
@@ -255,21 +266,24 @@ describe('Filter and Erase actions', () => {
       });
 
       test(
-        ...useSend({
-          type: 'SET_SCORES',
-          payload: {
-            scores: { user1: 95, user2: 60, user3: 85, user4: 45, user5: 90 },
+        ...useSend(
+          {
+            type: 'SET_SCORES',
+            payload: {
+              scores: { user1: 95, user2: 60, user3: 85, user4: 45, user5: 90 },
+            },
           },
-        }),
+          4,
+        ),
       );
 
-      test('#04 => Check scores', () => {
+      test('#05 => Check scores', () => {
         expect(Object.keys(service.select('scores') ?? {}).length).toBe(5);
       });
 
-      test(...useSend('FILTER_HIGH_SCORES', 5));
+      test(...useSend('FILTER_HIGH_SCORES', 6));
 
-      test('#06 => Check filtered scores (>= 80)', () => {
+      test('#07 => Check filtered scores (>= 80)', () => {
         const scores = service.select('scores');
 
         expect(scores).toEqual({ user1: 95, user3: 85, user5: 90 });
@@ -392,21 +406,24 @@ describe('Filter and Erase actions', () => {
       });
 
       test(
-        ...useSend({
-          type: 'SET_SCORES',
-          payload: {
-            scores: { user1: 95, user2: 60, user3: 85, user4: 45, user5: 90 },
+        ...useSend(
+          {
+            type: 'SET_SCORES',
+            payload: {
+              scores: { user1: 95, user2: 60, user3: 85, user4: 45, user5: 90 },
+            },
           },
-        }),
+          4,
+        ),
       );
 
-      test('#04 => Check scores', () => {
+      test('#05 => Check scores', () => {
         expect(Object.keys(service.select('scores') ?? {}).length).toBe(5);
       });
 
-      test(...useSend('FILTER_HIGH_SCORES', 5));
+      test(...useSend('FILTER_HIGH_SCORES', 6));
 
-      test('#06 => Check filtered scores via else (>= 80)', () => {
+      test('#07 => Check filtered scores via else (>= 80)', () => {
         const scores = service.select('scores');
         expect(scores).toEqual({ user1: 95, user3: 85, user5: 90 });
       });
@@ -438,21 +455,24 @@ describe('Filter and Erase actions', () => {
       });
 
       test(
-        ...useSend({
-          type: 'SET_SCORES',
-          payload: {
-            scores: { user1: 95, user2: 60, user3: 85, user4: 45, user5: 90 },
+        ...useSend(
+          {
+            type: 'SET_SCORES',
+            payload: {
+              scores: { user1: 95, user2: 60, user3: 85, user4: 45, user5: 90 },
+            },
           },
-        }),
+          4,
+        ),
       );
 
-      test('#04 => Check scores', () => {
+      test('#05 => Check scores', () => {
         expect(Object.keys(service.select('scores') ?? {}).length).toBe(5);
       });
 
-      test(...useSend('FILTER_HIGH_SCORES', 5));
+      test(...useSend('FILTER_HIGH_SCORES', 6));
 
-      test('#06 => Check scores kept via nothing (all preserved)', () => {
+      test('#07 => Check scores kept via nothing (all preserved)', () => {
         const scores = service.select('scores');
         expect(scores).toEqual({
           user1: 95,
@@ -1139,15 +1159,15 @@ describe('Filter and Erase actions', () => {
         }));
       });
 
-      test(...useSend({ type: 'SET_NAME', payload: { name: 'John Doe' } }, 3));
+      test(...useSend({ type: 'SET_NAME', payload: { name: 'John Doe' } }, 4));
 
-      test('#04 => Check name', () => {
+      test('#05 => Check name', () => {
         expect(service.select('name')).toBe('John Doe');
       });
 
-      test(...useSend('CLEAR_NAME', 5));
+      test(...useSend('CLEAR_NAME', 6));
 
-      test('#06 => Check name is undefined', () => {
+      test('#07 => Check name is undefined', () => {
         expect(service.select('name')).toBeUndefined();
       });
     });
@@ -1186,25 +1206,25 @@ describe('Filter and Erase actions', () => {
             type: 'SET_USER',
             payload: { name: 'Jane Doe', email: 'jane@example.com' },
           },
-          3,
+          4,
         ),
       );
 
-      test('#04 => Check user name', () => {
+      test('#05 => Check user name', () => {
         expect(service.select('user')?.name).toBe('Jane Doe');
       });
 
-      test('#05 => Check user email', () => {
+      test('#06 => Check user email', () => {
         expect(service.select('user')?.email).toBe('jane@example.com');
       });
 
-      test(...useSend('CLEAR_EMAIL', 6));
+      test(...useSend('CLEAR_EMAIL', 7));
 
-      test('#07 => Check name still exists', () => {
+      test('#08 => Check name still exists', () => {
         expect(service.select('user')?.name).toBe('Jane Doe');
       });
 
-      test('#08 => Check email is undefined', () => {
+      test('#09 => Check email is undefined', () => {
         expect(service.select('user')?.email).toBeUndefined();
       });
     });

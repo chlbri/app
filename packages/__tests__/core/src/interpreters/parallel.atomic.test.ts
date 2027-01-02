@@ -32,28 +32,36 @@ describe('parallel with an atomic region', () => {
 
   const service = interpret(machine, { context: { count: 0 } });
 
-  test('#01 => starts idle', () => {
-    service.start();
-    expect(service.state.value).toBe('idle');
+  test('#01 => start', service.start);
+  test('#02 => starts idle', () => expect(service.state.value).toBe('idle'));
+
+  test('#03 => send NEXT', () => {
+    service.send('NEXT');
   });
 
-  test('#02 => entering parallel keeps the atomic region active', () => {
-    service.send('NEXT');
+  test('#04 => entering parallel keeps the atomic region active', () => {
     expect(service.state.value).toStrictEqual({
       parallel: { atomic: {}, compound: 'idle' },
     });
   });
 
-  test('#03 => transitioning another region preserves the atomic region', () => {
+  test('#05 => send ADVANCE', () => {
     service.send('ADVANCE');
+  });
+
+  test('#06 => transitioning another region preserves the atomic region', () => {
     expect(service.state.value).toStrictEqual({
       parallel: { atomic: {}, compound: 'advanced' },
     });
+  });
+
+  test('#07 => possibleEvents contains INC', () => {
     expect(service.possibleEvents).toContain('INC');
   });
 
-  test('#04 => event handled only by the atomic region still fires', () => {
+  test('#08 => send INC', () => {
     service.send('INC');
-    expect(service.select('count')).toBe(1);
   });
+
+  test('#09 => count is 1', () => expect(service.select('count')).toBe(1));
 });

@@ -2,7 +2,7 @@
 name: organize-tests
 description:
   Apply and enforce all test-organization conventions defined in
-  `.github/instructions/organize-tests.instructions.md` to every `*.test.ts` file in
+  `.agents/instructions/organize-tests.instructions.md` to every `*.test.ts` file in
   the codebase. Use when adding new tests, refactoring existing tests, or ensuring
   test files conform to project conventions before committing or during code review.
 ---
@@ -10,7 +10,7 @@ description:
 # Organize Tests
 
 Apply and enforce all test-organization conventions defined in
-`.github/instructions/organize-tests.instructions.md` to every `*.test.ts` file in
+`.agents/instructions/organize-tests.instructions.md` to every `*.test.ts` file in
 the codebase.
 
 ## Usage
@@ -20,7 +20,7 @@ reformat test files according to the project's test conventions.
 
 1. Identify all `*.test.ts` files in scope.
 2. Read and apply every rule from
-   `.github/instructions/organize-tests.instructions.md`.
+   `.agents/instructions/organize-tests.instructions.md`.
 3. Use the companion skills to assist with formatting decisions:
    - **`analyze-tests`** — determine whether each `test()` call should be formatted
      as single-line or multi-line before editing.
@@ -29,7 +29,7 @@ reformat test files according to the project's test conventions.
 
 ## Rules enforced
 
-All rules are defined in `.github/instructions/organize-tests.instructions.md`. This
+All rules are defined in `.agents/instructions/organize-tests.instructions.md`. This
 skill acts as the entry point that applies them in full to the target files.
 
 ## When to use

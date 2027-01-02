@@ -286,17 +286,29 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
         ),
       );
 
-      test('#05 => Check updated context from UPDATE_ALL', () => {
+      test('#05 => Check updated context name from UPDATE_ALL', () => {
         expect(service.select('name')).toBe('Alice');
+      });
+
+      test('#06 => Check updated context age from UPDATE_ALL', () => {
         expect(service.select('age')).toBe(28);
+      });
+
+      test('#07 => Check updated context role from UPDATE_ALL', () => {
         expect(service.select('role')).toBe('manager');
       });
 
-      test(...useSend({ type: 'PARTIAL_UPDATE', payload: { name: 'Bob' } }, 6));
+      test(...useSend({ type: 'PARTIAL_UPDATE', payload: { name: 'Bob' } }, 8));
 
-      test('#07 => Check partial update maintains other fields', () => {
+      test('#09 => Check name after partial update', () => {
         expect(service.select('name')).toBe('Bob');
+      });
+
+      test('#10 => Check age after partial update', () => {
         expect(service.select('age')).toBe(28);
+      });
+
+      test('#11 => Check role after partial update', () => {
         expect(service.select('role')).toBe('manager');
       });
     });

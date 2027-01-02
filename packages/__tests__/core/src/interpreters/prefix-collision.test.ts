@@ -33,7 +33,6 @@ describe('Sibling states sharing a name prefix', () => {
     }).provideOptions(({ action }) => ({
       actions: {
         openEntry: action(() => {
-          // Fire-and-forget background work, as in an un-awaited async entry.
           void gate.then(() => undefined);
         }),
       },
@@ -54,24 +53,23 @@ describe('Sibling states sharing a name prefix', () => {
       await service.send('OPEN');
     });
 
-    test('#04 => value is "open" and not a parallel-like object', () => {
-      expect(service.value).toBe('open');
+    test('#04 => value is "open"', () => expect(service.value).toBe('open'));
+
+    test('#05 => state.value is "open"', () => {
       expect(service.state.value).toBe('open');
     });
 
-    test('#05 => no emitted value is a multi-state object', () => {
+    test('#06 => no emitted value is a multi-state object', () => {
       const objects = values.filter(value => typeof value === 'object');
 
       expect(objects).toStrictEqual([]);
     });
 
-    test('#06 => stop while the entry action is pending', () => {
-      service.stop();
-      release();
-    });
+    test('#07 => stop while the entry action is pending', service.stop);
+    test('#08 => release the pending gate', release);
+    test('#09 => value is still "open"', () => expect(service.value).toBe('open'));
 
-    test('#07 => value is still "open"', () => {
-      expect(service.value).toBe('open');
+    test('#10 => state.value is still "open"', () => {
       expect(service.state.value).toBe('open');
     });
   });

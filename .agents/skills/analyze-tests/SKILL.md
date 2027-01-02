@@ -40,10 +40,10 @@ the test string:
 | `SINGLE` | `test('...', () => expect(...));` on one line — no blank line with an adjacent `SINGLE` |
 | `MULTI`  | `() => {` block form — exactly one blank line before **and** after                      |
 
-A test is `SINGLE` when `len(indent + inline_form) <= 75`.
+A test is `SINGLE` when `len(indent + inline_form) <= 85`.
 
 ## When to use
 
 Run this before editing a test file whenever you need to determine the correct format
 for new or refactored `test()` calls (see
-`.github/instructions/organize-tests.instructions.md` § 3).
+`.agents/instructions/organize-tests.instructions.md` § 3).

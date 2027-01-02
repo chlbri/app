@@ -42,6 +42,7 @@ describe('TESTS', () => {
 
     test('#11 => with a number: returns false', () =>
       expect(isFnMap(42)).toBe(false));
+
     test('#12 => with a boolean: returns false', () =>
       expect(isFnMap(true)).toBe(false));
   });

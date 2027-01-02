@@ -6,8 +6,7 @@ import { describe, expect, test, vi } from 'vite-plus/test';
 
 import { machine1, type Machine1 } from './data';
 
-describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
-  // Configuration de base pour l'interpréteur
+describe('#01 => subscriberMap reduceFn coverage', () => {
   const baseConfig = {
     context: { iterator: 0 },
     pContext: undefined,
@@ -16,115 +15,147 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
   };
 
   describe('#01 => function subscriber cases', () => {
-    test('#01 => should handle function subscriber', async () => {
+    describe('#01 => should handle function subscriber', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn(() => 'function-result');
-
       const subscriber = service.subscribe(mockFn, { equals: defaultCheck });
 
-      service.start();
-      await service.send('NEXT');
+      test('#01 => start', service.start);
 
-      expect(mockFn).toHaveBeenCalled();
-      expect(subscriber.state).toBe('active');
+      test('#02 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
 
-      service.stop();
+      test('#03 => mockFn is called', () => expect(mockFn).toHaveBeenCalled());
+
+      test('#04 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#05 => stop', service.stop);
     });
 
-    test('#01 => should handle function subscriber with different states', async () => {
+    describe('#02 => should handle function subscriber with different states', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn(
         (state: State<(typeof machine1)['__contract']>) =>
           `result-${state.context.iterator}`,
       );
-
       const subscriber = service.subscribe(mockFn);
 
-      service.start();
-      expect(mockFn).toHaveBeenCalledTimes(9); // Appelé à l'initialisation et à chaque changement de contexte
-      await service.send('NEXT');
+      test('#01 => start', service.start);
 
-      expect(mockFn).toHaveBeenCalledTimes(15);
-      expect(subscriber.state).toBe('active');
+      test('#02 => mockFn is called 9 times', () =>
+        expect(mockFn).toHaveBeenCalledTimes(9));
 
-      service.stop();
+      test('#03 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
+
+      test('#04 => mockFn is called 15 times', () =>
+        expect(mockFn).toHaveBeenCalledTimes(15));
+
+      test('#05 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#06 => stop', service.stop);
     });
 
-    test('#01 => should not call function when subscriber is paused', async () => {
+    describe('#03 => should not call function when subscriber is paused', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn();
-
       const subscriber = service.subscribe(mockFn);
 
-      service.start();
-      expect(mockFn).toHaveBeenCalledTimes(9); // Appelé à l'initialisation et à chaque changement de contexte
-      subscriber.close();
-      expect(mockFn).toHaveBeenCalledTimes(9);
-      await service.send('NEXT');
+      test('#01 => start', service.start);
 
-      expect(subscriber.state).toBe('paused');
-      expect(mockFn).toHaveBeenCalledTimes(9);
+      test('#02 => mockFn is called 9 times', () =>
+        expect(mockFn).toHaveBeenCalledTimes(9));
 
-      service.stop();
+      test('#03 => close', subscriber.close);
+
+      test('#04 => mockFn is still called 9 times', () =>
+        expect(mockFn).toHaveBeenCalledTimes(9));
+
+      test('#05 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
+
+      test('#06 => subscriber state is paused', () =>
+        expect(subscriber.state).toBe('paused'));
+
+      test('#07 => mockFn is still called 9 times', () =>
+        expect(mockFn).toHaveBeenCalledTimes(9));
+
+      test('#08 => stop', service.stop);
     });
 
-    test('#01 => should not call function when subscriber is disposed', async () => {
+    describe('#04 => should not call function when subscriber is disposed', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn();
-
       const subscriber = service.subscribe(mockFn);
 
-      service.start();
-      subscriber.unsubscribe();
-      await service.send('NEXT');
+      test('#01 => start', service.start);
+      test('#02 => unsubscribe', subscriber.unsubscribe);
 
-      expect(subscriber.state).toBe('inactive');
+      test('#03 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
 
-      service.stop();
+      test('#04 => subscriber state is inactive', () =>
+        expect(subscriber.state).toBe('inactive'));
+
+      test('#05 => stop', service.stop);
     });
 
-    test('#01 => should handle function subscriber reopening', async () => {
+    describe('#05 => should handle function subscriber reopening', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn(() => 'reopened-result');
-
       const subscriber = service.subscribe(mockFn);
 
-      service.start();
+      test('#01 => start', service.start);
+      test('#02 => close', subscriber.close);
 
-      // Pause puis reopen
-      subscriber.close();
-      expect(subscriber.state).toBe('paused');
+      test('#03 => subscriber state is paused', () =>
+        expect(subscriber.state).toBe('paused'));
 
-      subscriber.open();
-      expect(subscriber.state).toBe('active');
+      test('#04 => open', subscriber.open);
 
-      await service.send('NEXT');
+      test('#05 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
 
-      expect(mockFn).toHaveBeenCalled();
+      test('#06 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
 
-      service.stop();
+      test('#07 => mockFn is called', () => expect(mockFn).toHaveBeenCalled());
+      test('#08 => stop', service.stop);
     });
   });
 
-  describe('#01 => object subscriber cases', () => {
+  describe('#02 => object subscriber cases', () => {
     describe('#01 => event type matching cases', () => {
-      test('#01 => should handle matching event type with handler', async () => {
+      describe('#01 => should handle matching event type with handler', () => {
         const service = interpret(machine1, baseConfig);
         const nextFn = vi.fn(() => 'next-result');
-
         const subscriber = service.subscribe({ NEXT: nextFn });
 
-        service.start();
-        await service.send('NEXT');
-        expect((service.event as any).type).toBe('NEXT');
+        test('#01 => start', service.start);
 
-        expect(nextFn).toHaveBeenCalled();
-        expect(subscriber.state).toBe('active');
+        test('#02 => send NEXT', async () => {
+          await service.send('NEXT');
+        });
 
-        service.stop();
+        test('#03 => event type is NEXT', () =>
+          expect((service.event as any).type).toBe('NEXT'));
+
+        test('#04 => nextFn is called', () => expect(nextFn).toHaveBeenCalled());
+
+        test('#05 => subscriber state is active', () =>
+          expect(subscriber.state).toBe('active'));
+
+        test('#06 => stop', service.stop);
       });
 
-      test('#01 => should handle matching event type with handler and payload access', async () => {
+      describe('#02 => should handle matching event type with handler and payload access', () => {
         const service = interpret(machine1, baseConfig);
         const nextFn = vi.fn((state: StatePFrom<Machine1>) => {
           const payload = state.payload;
@@ -133,133 +164,159 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
           }
           return 'next-no-payload';
         }) as any;
-
         const subscriber = service.subscribe({ NEXT: nextFn });
 
-        service.start();
-        await service.send('NEXT');
+        test('#01 => start', service.start);
 
-        expect(nextFn).toHaveBeenCalled();
-        expect(subscriber.state).toBe('active');
+        test('#02 => send NEXT', async () => {
+          await service.send('NEXT');
+        });
 
-        service.stop();
+        test('#03 => nextFn is called', () => expect(nextFn).toHaveBeenCalled());
+
+        test('#04 => subscriber state is active', () =>
+          expect(subscriber.state).toBe('active'));
+
+        test('#05 => stop', service.stop);
       });
 
-      test('#01 => should handle non-matching event type with else', async () => {
+      describe('#03 => should handle non-matching event type with else', () => {
         const service = interpret(machine1, baseConfig);
         const nextFn = vi.fn();
         const elseFn = vi.fn(() => 'else-for-unknown');
-
         const subscriber = service.subscribe({ NEXT: nextFn, else: elseFn });
 
-        service.start();
+        test('#01 => start', service.start);
 
-        // Simuler un événement qui ne correspond pas
-        // (utiliser un événement interne pour déclencher else)
-        await service.send('NEXT');
+        test('#02 => send NEXT', async () => {
+          await service.send('NEXT');
+        });
 
-        expect(nextFn).toHaveBeenCalled();
-        expect(subscriber.state).toBe('active');
+        test('#03 => nextFn is called', () => expect(nextFn).toHaveBeenCalled());
 
-        service.stop();
+        test('#04 => subscriber state is active', () =>
+          expect(subscriber.state).toBe('active'));
+
+        test('#05 => stop', service.stop);
       });
 
-      test('#01 => should handle event type matching but handler is null', async () => {
+      describe('#04 => should handle event type matching but handler is null', () => {
         const service = interpret(machine1, baseConfig);
         const elseFn = vi.fn(() => 'else-null-handler');
-
         const subscriber = service.subscribe({ NEXT: undefined, else: elseFn });
 
-        service.start();
-        await service.send('NEXT');
+        test('#01 => start', service.start);
 
-        expect(subscriber.state).toBe('active');
+        test('#02 => send NEXT', async () => {
+          await service.send('NEXT');
+        });
 
-        service.stop();
+        test('#03 => subscriber state is active', () =>
+          expect(subscriber.state).toBe('active'));
+
+        test('#04 => stop', service.stop);
       });
 
-      test('#01.05 => should handle event type matching but handler is undefined', async () => {
+      describe('#05 => should handle event type matching but handler is undefined', () => {
         const service = interpret(machine1, baseConfig);
         const elseFn = vi.fn(() => 'else-undefined-handler');
-
         const subscriber = service.subscribe({ NEXT: undefined, else: elseFn });
 
-        service.start();
-        await service.send('NEXT');
+        test('#01 => start', service.start);
 
-        expect(subscriber.state).toBe('active');
+        test('#02 => send NEXT', async () => {
+          await service.send('NEXT');
+        });
 
-        service.stop();
+        test('#03 => subscriber state is active', () =>
+          expect(subscriber.state).toBe('active'));
+
+        test('#04 => stop', service.stop);
       });
     });
 
-    describe('#01 => multiple event handlers', () => {
-      test('#01 => should handle multiple event types with specific handlers', async () => {
+    describe('#02 => multiple event handlers', () => {
+      describe('#01 => should handle multiple event types with specific handlers', () => {
         const service = interpret(machine1, baseConfig);
         const nextFn = vi.fn(() => 'next-handler');
-
         const subscriber = service.subscribe({ NEXT: nextFn });
 
-        service.start();
-        await service.send('NEXT');
+        test('#01 => start', service.start);
 
-        expect(nextFn).toHaveBeenCalled();
-        expect(subscriber.state).toBe('active');
+        test('#02 => send NEXT', async () => {
+          await service.send('NEXT');
+        });
 
-        service.stop();
+        test('#03 => nextFn is called', () => expect(nextFn).toHaveBeenCalled());
+
+        test('#04 => subscriber state is active', () =>
+          expect(subscriber.state).toBe('active'));
+
+        test('#05 => stop', service.stop);
       });
 
-      test('#01 => should handle first matching event type in order', async () => {
+      describe('#02 => should handle first matching event type in order', () => {
         const service = interpret(machine1, baseConfig);
         const firstFn = vi.fn(() => 'first-handler');
-
         const subscriber = service.subscribe({ NEXT: firstFn });
 
-        service.start();
-        await service.send('NEXT');
+        test('#01 => start', service.start);
 
-        expect(firstFn).toHaveBeenCalled();
-        expect(subscriber.state).toBe('active');
+        test('#02 => send NEXT', async () => {
+          await service.send('NEXT');
+        });
 
-        service.stop();
+        test('#03 => firstFn is called', () => expect(firstFn).toHaveBeenCalled());
+
+        test('#04 => subscriber state is active', () =>
+          expect(subscriber.state).toBe('active'));
+
+        test('#05 => stop', service.stop);
       });
     });
 
-    describe('#01.03 => else handler cases', () => {
-      test('#01.03 => should handle else without specific handlers', async () => {
+    describe('#03 => else handler cases', () => {
+      describe('#01 => should handle else without specific handlers', () => {
         const service = interpret(machine1, baseConfig);
         const elseFn = vi.fn(() => 'else-result');
-
         const subscriber = service.subscribe({ else: elseFn });
 
-        service.start();
-        await service.send('NEXT');
+        test('#01 => start', service.start);
 
-        expect(subscriber.state).toBe('active');
+        test('#02 => send NEXT', async () => {
+          await service.send('NEXT');
+        });
 
-        service.stop();
+        test('#03 => subscriber state is active', () =>
+          expect(subscriber.state).toBe('active'));
+
+        test('#04 => stop', service.stop);
       });
 
-      test('#01.03 => should handle mixed handlers with else', async () => {
+      describe('#02 => should handle mixed handlers with else', () => {
         const service = interpret(machine1, baseConfig);
         const nextFn = vi.fn(() => 'next-result');
         const elseFn = vi.fn(() => 'else-result');
-
         const subscriber = service.subscribe({ NEXT: nextFn, else: elseFn });
 
-        service.start();
-        await service.send('NEXT');
+        test('#01 => start', service.start);
 
-        expect(nextFn).toHaveBeenCalled();
-        expect(subscriber.state).toBe('active');
+        test('#02 => send NEXT', async () => {
+          await service.send('NEXT');
+        });
 
-        service.stop();
+        test('#03 => nextFn is called', () => expect(nextFn).toHaveBeenCalled());
+
+        test('#04 => subscriber state is active', () =>
+          expect(subscriber.state).toBe('active'));
+
+        test('#05 => stop', service.stop);
       });
     });
   });
 
-  describe('#01.03 => edge cases and error handling', () => {
-    test('#01.03 => should handle custom equality function', async () => {
+  describe('#03 => edge cases and error handling', () => {
+    describe('#01 => should handle custom equality function', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn(() => 'custom-equality');
       const customEquals = vi.fn(
@@ -268,163 +325,210 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
           b: State<(typeof machine1)['__contract']>,
         ) => a.context.iterator === b.context.iterator,
       );
-
       const subscriber = service.subscribe(mockFn, { equals: customEquals });
 
-      service.start();
-      await service.send('NEXT');
+      test('#01 => start', service.start);
 
-      expect(subscriber.state).toBe('active');
+      test('#02 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
 
-      service.stop();
+      test('#03 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#04 => stop', service.stop);
     });
 
-    test('#01.03 => should handle states equal according to custom equality', async () => {
+    describe('#02 => should handle states equal according to custom equality', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn();
-      const customEquals = vi.fn(returnTrue); // Always equal
-
+      const customEquals = vi.fn(returnTrue);
       const subscriber = service.subscribe(mockFn, { equals: customEquals });
 
-      service.start();
-      await service.send('NEXT');
+      test('#01 => start', service.start);
 
-      expect(subscriber.state).toBe('active');
+      test('#02 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
 
-      service.stop();
+      test('#03 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#04 => stop', service.stop);
     });
 
-    test('#01.03.03 => should handle empty object subscriber', async () => {
+    describe('#03 => should handle empty object subscriber', () => {
       const service = interpret(machine1, baseConfig);
-
       const subscriber = service.subscribe({});
 
-      service.start();
-      await service.send('NEXT');
+      test('#01 => start', service.start);
 
-      expect(subscriber.state).toBe('active');
+      test('#02 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
 
-      service.stop();
+      test('#03 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#04 => stop', service.stop);
     });
 
-    test('#01.03.04 => should handle subscriber with custom id', async () => {
+    describe('#04 => should handle subscriber with custom id', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn(() => 'custom-id-result');
-
       const subscriber = service.subscribe(mockFn, { id: 'custom-subscriber-id' });
 
-      expect(subscriber.id).toBe('custom-subscriber-id');
+      test('#01 => id is custom-subscriber-id', () =>
+        expect(subscriber.id).toBe('custom-subscriber-id'));
 
-      service.start();
-      await service.send('NEXT');
+      test('#02 => start', service.start);
 
-      expect(subscriber.state).toBe('active');
+      test('#03 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
 
-      service.stop();
+      test('#04 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#05 => stop', service.stop);
     });
   });
 
-  describe('#01.04 => subscriber lifecycle', () => {
-    test('#01.04 => should handle subscriber state changes', () => {
+  describe('#04 => subscriber lifecycle', () => {
+    describe('#01 => should handle subscriber state changes', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn(() => 'lifecycle-result');
-
       const subscriber = service.subscribe(mockFn);
 
-      expect(subscriber.state).toBe('active');
+      test('#01 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
 
-      service.start();
+      test('#02 => start', service.start);
+      test('#03 => close', subscriber.close);
 
-      // Test paused state
-      subscriber.close();
-      expect(subscriber.state).toBe('paused');
+      test('#04 => subscriber state is paused', () =>
+        expect(subscriber.state).toBe('paused'));
 
-      // Test reopened state
-      subscriber.open();
-      expect(subscriber.state).toBe('active');
+      test('#05 => open', subscriber.open);
 
-      // Test disposed state
-      subscriber.unsubscribe();
-      expect(subscriber.state).toBe('inactive');
+      test('#06 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
 
-      service.stop();
+      test('#07 => unsubscribe', subscriber.unsubscribe);
+
+      test('#08 => subscriber state is inactive', () =>
+        expect(subscriber.state).toBe('inactive'));
+
+      test('#09 => stop', service.stop);
     });
 
-    test('#01.04 => should not reopen after disposal', () => {
+    describe('#02 => should not reopen after disposal', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn(() => 'dispose-reopen-result');
       const subscriber = service.subscribe(mockFn);
 
-      service.start();
+      test('#01 => start', service.start);
+      test('#02 => unsubscribe', subscriber.unsubscribe);
 
-      subscriber.unsubscribe();
-      expect(subscriber.state).toBe('inactive');
+      test('#03 => subscriber state is inactive', () =>
+        expect(subscriber.state).toBe('inactive'));
 
-      subscriber.open();
-      expect(subscriber.state).toBe('inactive');
+      test('#04 => open', subscriber.open);
 
-      service.stop();
+      test('#05 => subscriber state is still inactive', () =>
+        expect(subscriber.state).toBe('inactive'));
+
+      test('#06 => stop', service.stop);
     });
 
-    test('#01.04.03 => should handle multiple close/open cycles', async () => {
+    describe('#03 => should handle multiple close/open cycles', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn(() => 'cycle-result');
-
       const subscriber = service.subscribe(mockFn);
 
-      service.start();
+      test('#01 => start', service.start);
+      test('#02 => close cycle 1', subscriber.close);
 
-      // Multiple close/open cycles
-      for (let i = 0; i < 3; i++) {
-        subscriber.close();
-        expect(subscriber.state).toBe('paused');
+      test('#03 => subscriber state is paused', () =>
+        expect(subscriber.state).toBe('paused'));
 
-        subscriber.open();
-        expect(subscriber.state).toBe('active');
-      }
+      test('#04 => open cycle 1', subscriber.open);
 
-      await subscriber[Symbol.asyncDispose]();
-      expect(subscriber.state).toBe('disposed');
+      test('#05 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
 
-      service.stop();
+      test('#06 => close cycle 2', subscriber.close);
+
+      test('#07 => subscriber state is paused', () =>
+        expect(subscriber.state).toBe('paused'));
+
+      test('#08 => open cycle 2', subscriber.open);
+
+      test('#09 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#10 => close cycle 3', subscriber.close);
+
+      test('#11 => subscriber state is paused', () =>
+        expect(subscriber.state).toBe('paused'));
+
+      test('#12 => open cycle 3', subscriber.open);
+
+      test('#13 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#14 => async dispose', subscriber[Symbol.asyncDispose]);
+
+      test('#15 => subscriber state is disposed', () =>
+        expect(subscriber.state).toBe('disposed'));
+
+      test('#16 => stop', service.stop);
     });
 
-    test('#01.04.05 => emitInitial ignores a paused subscriber', async () => {
+    describe('#04 => emitInitial ignores a paused subscriber', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn();
-
       const subscriber = service.subscribe(mockFn);
-      subscriber.close();
 
-      service.start();
+      test('#01 => close', subscriber.close);
+      test('#02 => start', service.start);
 
-      expect(subscriber.state).toBe('paused');
-      expect(mockFn).not.toHaveBeenCalled();
+      test('#03 => subscriber state is paused', () =>
+        expect(subscriber.state).toBe('paused'));
 
-      service.stop();
+      test('#04 => mockFn is not called', () =>
+        expect(mockFn).not.toHaveBeenCalled());
+
+      test('#05 => stop', service.stop);
     });
 
-    test('#01.04.06 => open notifies when the value changed while paused', async () => {
+    describe('#05 => open notifies when the value changed while paused', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn();
-
       const subscriber = service.subscribe(mockFn);
+      let calls = 0;
 
-      service.start();
-      subscriber.close();
+      test('#01 => start', service.start);
+      test('#02 => close', subscriber.close);
 
-      const changed = { ...service.state, value: 'changed' } as any;
-      subscriber.fn(changed);
+      test('#03 => notify changed state while paused', () => {
+        const changed = { ...service.state, value: 'changed' } as any;
+        subscriber.fn(changed);
+      });
 
-      const calls = mockFn.mock.calls.length;
-      subscriber.open();
+      test('#04 => capture call count', () => {
+        calls = mockFn.mock.calls.length;
+      });
 
-      expect(mockFn.mock.calls.length).toBe(calls + 1);
+      test('#05 => open', subscriber.open);
 
-      service.stop();
+      test('#06 => mockFn is called once more', () =>
+        expect(mockFn.mock.calls.length).toBe(calls + 1));
+
+      test('#07 => stop', service.stop);
     });
 
-    test('#01.04.04 => should handle subscriber ID uniqueness', () => {
+    describe('#06 => should handle subscriber ID uniqueness', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn1 = vi.fn(() => 'first-subscriber');
       const mockFn2 = vi.fn(() => 'second-subscriber');
@@ -432,55 +536,61 @@ describe.concurrent('#01 => subscriberMap reduceFn coverage', () => {
       const subscriber1 = service.subscribe(mockFn1, { id: 'unique-id' });
       const subscriber2 = service.subscribe(mockFn2, { id: 'unique-id' });
 
-      // Should return the same subscriber for same ID
-      expect(subscriber1).toBe(subscriber2);
-      expect(subscriber1.id).toBe('unique-id');
+      test('#01 => same instance is returned for same id', () =>
+        expect(subscriber1).toBe(subscriber2));
 
-      service.start();
-      service.stop();
+      test('#02 => id is unique-id', () => expect(subscriber1.id).toBe('unique-id'));
+      test('#03 => start', service.start);
+      test('#04 => stop', service.stop);
     });
   });
 
-  describe('#01.05 => integration with machine states', () => {
-    test('#01.05 => should handle state transitions', async () => {
+  describe('#05 => integration with machine states', () => {
+    describe('#01 => should handle state transitions', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn((state: State<(typeof machine1)['__contract']>) => {
         return `state-${state.value}`;
       });
-
       const subscriber = service.subscribe(mockFn);
 
-      service.start();
-      expect(service.value).toBe('idle');
+      test('#01 => start', service.start);
+      test('#02 => value is idle', () => expect(service.value).toBe('idle'));
 
-      await service.send('NEXT');
-      expect(service.value).toBe('final');
+      test('#03 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
 
-      expect(mockFn).toHaveBeenCalled();
-      expect(subscriber.state).toBe('active');
+      test('#04 => value is final', () => expect(service.value).toBe('final'));
+      test('#05 => mockFn is called', () => expect(mockFn).toHaveBeenCalled());
 
-      service.stop();
+      test('#06 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#07 => stop', service.stop);
     });
 
-    test('#01.05 => should handle context changes', async () => {
+    describe('#02 => should handle context changes', () => {
       const service = interpret(machine1, baseConfig);
       const mockFn = vi.fn((state: State<(typeof machine1)['__contract']>) => {
         return `iterator-${state.context.iterator}`;
       });
-
       const subscriber = service.subscribe(mockFn);
 
-      service.start();
+      test('#01 => start', service.start);
 
-      // Le contexte peut changer via les activities
-      expect(service.context.iterator).toBe(0);
+      test('#02 => context iterator is 0', () =>
+        expect(service.context.iterator).toBe(0));
 
-      await service.send('NEXT');
+      test('#03 => send NEXT', async () => {
+        await service.send('NEXT');
+      });
 
-      expect(mockFn).toHaveBeenCalled();
-      expect(subscriber.state).toBe('active');
+      test('#04 => mockFn is called', () => expect(mockFn).toHaveBeenCalled());
 
-      service.stop();
+      test('#05 => subscriber state is active', () =>
+        expect(subscriber.state).toBe('active'));
+
+      test('#06 => stop', service.stop);
     });
   });
 });

@@ -62,7 +62,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
 
     test('#02 => context is at 0', () =>
       expect(service.state.context).toEqual({ count: 0 }));
@@ -90,7 +90,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends MAPPED', () => service.send('MAPPED'));
 
     test('#03 => matching key is used', () =>
@@ -114,7 +114,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends UNMAPPED', () => service.send('UNMAPPED'));
 
     test('#03 => missing key is a no-op', () =>
@@ -145,7 +145,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 2 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends DYNAMIC', () => service.send('DYNAMIC'));
 
     test('#03 => count is resolved from the extended state', () => {
@@ -190,7 +190,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends ZERO', () => service.send('ZERO'));
 
     test('#03 => zero count is a no-op', () =>
@@ -226,7 +226,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends NOOP', () => service.send('NOOP'));
 
     test('#03 => context is unchanged', () =>
@@ -253,7 +253,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends BLOCK', () => service.send('BLOCK'));
 
     test('#03 => the batch is repeated 2 times', () =>
@@ -281,7 +281,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends SIBLING', () => service.send('SIBLING'));
 
     test('#03 => sibling action observes the merged context', () =>
@@ -304,7 +304,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends PLAIN', () => service.send('PLAIN'));
 
     test('#03 => action without mergers is repeated', () =>
@@ -332,7 +332,7 @@ describe('Machine - for', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    test('#01 => starts the service', () => service.start());
+    test('#01 => starts the service', service.start);
     test('#02 => sends ZERO', () => service.send('ZERO'));
 
     test('#03 => computed zero count is a no-op', () =>

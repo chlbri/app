@@ -3,7 +3,7 @@ import { type } from '@bemedev/app-contract/typings';
 import { describe, expect, test, vi } from 'vite-plus/test';
 
 describe('Guard short-circuit', () => {
-  test('#01 => guards stop evaluating after the first false', () => {
+  describe('#01 => guards stop evaluating after the first false', () => {
     const second = vi.fn(() => true);
 
     const machine = createMachine(
@@ -20,14 +20,14 @@ describe('Guard short-circuit', () => {
     ).provideOptions(() => ({ guards: { first: () => false, second } }));
 
     const service = interpret(machine);
-    service.start();
-    service.send('GO');
 
-    expect(service.value).toBe('idle');
-    expect(second).not.toHaveBeenCalled();
+    test('#01 => starts the service', service.start);
+    test('#02 => sends GO', () => service.send('GO'));
+    test('#03 => value is idle', () => expect(service.value).toBe('idle'));
+    test('#04 => second is not called', () => expect(second).not.toHaveBeenCalled());
   });
 
-  test('#02 => a missing guard evaluates to false in normal mode with a warning', () => {
+  describe('#02 => a missing guard evaluates to false in normal mode with a warning', () => {
     const machine = createMachine(
       {
         initial: 'idle',
@@ -40,16 +40,19 @@ describe('Guard short-circuit', () => {
     );
 
     const service = interpret(machine, { mode: 'normal' });
-    service.start();
-    service.send('GO');
 
-    expect(service.value).toBe('idle');
-    expect(Array.from(service._warningsCollector ?? [])).toContain(
-      'Predicate (missing) is not defined',
-    );
+    test('#01 => starts the service', service.start);
+    test('#02 => sends GO', () => service.send('GO'));
+    test('#03 => value is idle', () => expect(service.value).toBe('idle'));
+
+    test('#04 => warnings contain the missing predicate', () => {
+      expect(Array.from(service._warningsCollector ?? [])).toContain(
+        'Predicate (missing) is not defined',
+      );
+    });
   });
 
-  test('#03 => a missing guard evaluates to false in strict mode with an error', () => {
+  describe('#03 => a missing guard evaluates to false in strict mode with an error', () => {
     const machine = createMachine(
       {
         initial: 'idle',
@@ -62,12 +65,15 @@ describe('Guard short-circuit', () => {
     );
 
     const service = interpret(machine);
-    service.start();
-    service.send('GO');
 
-    expect(service.value).toBe('idle');
-    expect(Array.from(service._errorsCollector ?? [])).toContain(
-      'Predicate (missing) is not defined',
-    );
+    test('#01 => starts the service', service.start);
+    test('#02 => sends GO', () => service.send('GO'));
+    test('#03 => value is idle', () => expect(service.value).toBe('idle'));
+
+    test('#04 => errors contain the missing predicate', () => {
+      expect(Array.from(service._errorsCollector ?? [])).toContain(
+        'Predicate (missing) is not defined',
+      );
+    });
   });
 });

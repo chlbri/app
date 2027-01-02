@@ -11,7 +11,7 @@ describe('after', () => {
     vi.useFakeTimers();
   });
 
-  test('#01 => simple', async () => {
+  describe('#01 => simple', () => {
     let machine: any = createMachine(
       {
         initial: 'idle',
@@ -23,15 +23,25 @@ describe('after', () => {
     machine = machine.provideOptions(() => ({ delays: { DELAY } }));
 
     const service = interpret(machine);
-    service.start();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(service.state.value).toEqual('idle');
 
-    await vi.advanceTimersByTimeAsync(DELAY);
-    expect(service.state.value).toEqual('active');
+    test('#01 => start', service.start);
+
+    test('#02 => advance timers by 0 ms', async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    test('#03 => value is idle', () => expect(service.state.value).toEqual('idle'));
+
+    test('#04 => advance timers by DELAY', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY);
+    });
+
+    test('#05 => value is active', () => {
+      expect(service.state.value).toEqual('active');
+    });
   });
 
-  test('#02 => complex, two delays', async () => {
+  describe('#02 => complex, two delays', () => {
     let machine: any = createMachine(
       {
         initial: 'idle',
@@ -49,18 +59,31 @@ describe('after', () => {
     }));
 
     const service = interpret(machine);
-    service.start();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(service.state.value).toEqual('idle');
 
-    await vi.advanceTimersByTimeAsync(DELAY);
-    expect(service.state.value).toEqual('idle');
+    test('#01 => start', service.start);
 
-    await vi.advanceTimersByTimeAsync(DELAY);
-    expect(service.state.value).toEqual('result2');
+    test('#02 => advance timers by 0 ms', async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    test('#03 => value is idle', () => expect(service.state.value).toEqual('idle'));
+
+    test('#04 => advance timers by DELAY', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY);
+    });
+
+    test('#05 => value is idle', () => expect(service.state.value).toEqual('idle'));
+
+    test('#06 => advance timers by DELAY again', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY);
+    });
+
+    test('#07 => value is result2', () => {
+      expect(service.state.value).toEqual('result2');
+    });
   });
 
-  test('#03 => complex, two delays with parameters', async () => {
+  describe('#03 => complex, two delays with parameters', () => {
     let machine: any = createMachine(
       {
         initial: 'idle',
@@ -84,18 +107,31 @@ describe('after', () => {
     }));
 
     const service = interpret(machine);
-    service.start();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(service.state.value).toEqual('idle');
 
-    await vi.advanceTimersByTimeAsync(DELAY);
-    expect(service.state.value).toEqual('idle');
+    test('#01 => start', service.start);
 
-    await vi.advanceTimersByTimeAsync(DELAY * 3);
-    expect(service.state.value).toEqual('result2');
+    test('#02 => advance timers by 0 ms', async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    test('#03 => value is idle', () => expect(service.state.value).toEqual('idle'));
+
+    test('#04 => advance timers by DELAY', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY);
+    });
+
+    test('#05 => value is idle', () => expect(service.state.value).toEqual('idle'));
+
+    test('#06 => advance timers by DELAY * 3', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY * 3);
+    });
+
+    test('#07 => value is result2', () => {
+      expect(service.state.value).toEqual('result2');
+    });
   });
 
-  test('#04 => Inside the remainings', async () => {
+  describe('#04 => Inside the remainings', () => {
     let machine: any = createMachine(
       {
         initial: 'idle',
@@ -113,27 +149,55 @@ describe('after', () => {
     machine = machine.provideOptions(() => ({ delays: { DELAY2: DELAY * 3 } }));
 
     const service = interpret(machine);
-    service.start();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(service.state.value).toEqual('idle');
 
-    await vi.advanceTimersByTimeAsync(DELAY);
-    service.send('NEXT');
-    await vi.advanceTimersByTimeAsync(0);
-    expect(service.state.value).toEqual('active');
+    test('#01 => start', service.start);
 
-    await vi.advanceTimersByTimeAsync(DELAY * 4);
-    expect(service.state.value).toEqual('active');
+    test('#02 => advance timers by 0 ms', async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
 
-    service.send('NEXT');
-    await vi.advanceTimersByTimeAsync(0);
-    expect(service.state.value).toEqual('idle');
+    test('#03 => value is idle', () => expect(service.state.value).toEqual('idle'));
 
-    await vi.advanceTimersByTimeAsync(DELAY * 3);
-    expect(service.state.value).toEqual('active');
+    test('#04 => advance timers by DELAY', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY);
+    });
+
+    test('#05 => send NEXT', () => service.send('NEXT'));
+
+    test('#06 => advance timers by 0 ms', async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    test('#07 => value is active', () => {
+      expect(service.state.value).toEqual('active');
+    });
+
+    test('#08 => advance timers by DELAY * 4', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY * 4);
+    });
+
+    test('#09 => value is active', () => {
+      expect(service.state.value).toEqual('active');
+    });
+
+    test('#10 => send NEXT', () => service.send('NEXT'));
+
+    test('#11 => advance timers by 0 ms', async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    test('#12 => value is idle', () => expect(service.state.value).toEqual('idle'));
+
+    test('#13 => advance timers by DELAY * 3', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY * 3);
+    });
+
+    test('#14 => value is active', () => {
+      expect(service.state.value).toEqual('active');
+    });
   });
 
-  test('#05 => after transition - delay is too long', async () => {
+  describe('#05 => after transition - delay is too long', () => {
     let machine: any = createMachine(
       {
         initial: 'idle',
@@ -147,18 +211,32 @@ describe('after', () => {
     }));
 
     const service = interpret(machine);
-    service.start();
-    expect(service.state.value).toEqual('idle');
 
-    expect(service._warningsCollector?.size).toBe(1);
-    expect(service._warningsCollector).toContain('Delay DELAY is too long');
-    vi.advanceTimersByTime(DEFAULT_MAX_TIME_PROMISE * 1.2);
-    vi.advanceTimersToNextTimer();
-    console.warn(service._warningsCollector);
-    service.stop();
+    test('#01 => start', service.start);
+    test('#02 => value is idle', () => expect(service.state.value).toEqual('idle'));
+
+    test('#03 => warnings collector size is 1', () => {
+      expect(service._warningsCollector?.size).toBe(1);
+    });
+
+    test('#04 => warnings collector contains the message', () => {
+      expect(service._warningsCollector).toContain('Delay DELAY is too long');
+    });
+
+    test('#05 => advance timers by the long delay', () => {
+      vi.advanceTimersByTime(DEFAULT_MAX_TIME_PROMISE * 1.2);
+    });
+
+    test('#06 => advance to next timer', vi.advanceTimersToNextTimer);
+
+    test('#07 => warn warnings collector', () => {
+      console.warn(service._warningsCollector);
+    });
+
+    test('#08 => stop', service.stop);
   });
 
-  test('#06 => not-defined', async () => {
+  describe('#06 => not-defined', () => {
     const machine: any = createMachine(
       {
         initial: 'idle',
@@ -168,15 +246,23 @@ describe('after', () => {
     );
 
     const service = interpret(machine);
-    service.start();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(service.state.value).toEqual('idle');
 
-    await vi.advanceTimersByTimeAsync(100_000);
-    expect(service.state.value).toEqual('idle');
+    test('#01 => start', service.start);
+
+    test('#02 => advance timers by 0 ms', async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    test('#03 => value is idle', () => expect(service.state.value).toEqual('idle'));
+
+    test('#04 => advance timers by 100_000 ms', async () => {
+      await vi.advanceTimersByTimeAsync(100_000);
+    });
+
+    test('#05 => value is idle', () => expect(service.state.value).toEqual('idle'));
   });
 
-  describe('#07 => always and after conflict on state with context', async () => {
+  describe('#07 => always and after conflict on state with context', () => {
     const machine: any = createMachine(
       {
         initial: 'idle',

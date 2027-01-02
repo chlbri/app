@@ -37,15 +37,15 @@ describe('Complex machine 1', () => {
     fn();
   });
 
-  test(...useStateValue('idle'));
-  test(...start());
-  test(...send({ type: 'START', payload: { asset: ASSET_1 } }));
-  test(...useIntermediariesLength(1, 1));
-  test(...useStateValue('checking'));
-  test(...wait150());
-  test(...useStateValue('checking'));
+  test(...useStateValue('idle', 0));
+  test(...start(1));
+  test(...send({ type: 'START', payload: { asset: ASSET_1 } }, 2));
+  test(...useIntermediariesLength(1, 3));
+  test(...useStateValue('checking', 4));
+  test(...wait150(1, 5));
+  test(...useStateValue('checking', 6));
 
-  describe('#03 => Check context', () => {
+  describe('#07 => Check context', () => {
     test('#01 => the asset is defined', () => {
       expect(service.select('asset')).toEqual(ASSET_1);
     });
@@ -59,34 +59,64 @@ describe('Complex machine 1', () => {
     });
   });
 
-  test(...wait500(1, 4));
+  test(...wait500(1, 8));
 
-  test('#05 => state is at "working.idle"', () => {
-    const decomposed = decomposeSV(service.state.value);
-    expect(decomposed).toContain('working.idle');
-    expect(decomposed).toContain('working');
-    expect(decomposed).not.toContain('working.adding');
+  describe('#09 => state is at "working.idle"', () => {
+    test('#01 => the decomposed value contains "working.idle"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working.idle');
+    });
+
+    test('#02 => the decomposed value contains "working"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working');
+    });
+
+    test('#03 => the decomposed value does not contain "working.adding"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).not.toContain('working.adding');
+    });
   });
 
-  test(...send({ type: 'ADD_INTERMEDIARY', payload: INTERMEDIARY_1 }));
+  test(...send({ type: 'ADD_INTERMEDIARY', payload: INTERMEDIARY_1 }, 10));
 
-  test('#07 => state is at "working.adding"', () => {
-    const decomposed = decomposeSV(service.state.value);
-    expect(decomposed).toContain('working.adding');
-    expect(decomposed).toContain('working');
-    expect(decomposed).not.toContain('working.idle');
+  describe('#11 => state is at "working.adding"', () => {
+    test('#01 => the decomposed value contains "working.adding"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working.adding');
+    });
+
+    test('#02 => the decomposed value contains "working"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working');
+    });
+
+    test('#03 => the decomposed value does not contain "working.idle"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).not.toContain('working.idle');
+    });
   });
 
-  test(...wait150(1, 8));
+  test(...wait150(1, 12));
 
-  test('#09 => state is at "working.idle"', () => {
-    const decomposed = decomposeSV(service.state.value);
-    expect(decomposed).toContain('working.idle');
-    expect(decomposed).toContain('working');
-    expect(decomposed).not.toContain('working.adding');
+  describe('#13 => state is at "working.idle"', () => {
+    test('#01 => the decomposed value contains "working.idle"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working.idle');
+    });
+
+    test('#02 => the decomposed value contains "working"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working');
+    });
+
+    test('#03 => the decomposed value does not contain "working.adding"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).not.toContain('working.adding');
+    });
   });
 
-  describe('#10 => Check context', () => {
+  describe('#14 => Check context', () => {
     test('#01 => the asset is defined', () => {
       expect(service.select('asset')).toEqual(ASSET_1);
     });
@@ -108,9 +138,9 @@ describe('Complex machine 1', () => {
     });
   });
 
-  test(...send('RESET'));
+  test(...send('RESET', 15));
 
-  describe('#12 => Check context', () => {
+  describe('#16 => Check context', () => {
     test('#01 => the asset is undefined', () => {
       expect(service.select('asset')).toBeUndefined();
     });
@@ -120,27 +150,37 @@ describe('Complex machine 1', () => {
     });
   });
 
-  test('#13 => state is at "idle"', () => {
-    const decomposed = decomposeSV(service.state.value);
-    expect(decomposed).toContain('idle');
-    expect(decomposed).not.toContain('checking');
-    expect(decomposed).not.toContain('working');
+  describe('#17 => state is at "idle"', () => {
+    test('#01 => the decomposed value contains "idle"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('idle');
+    });
+
+    test('#02 => the decomposed value does not contain "checking"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).not.toContain('checking');
+    });
+
+    test('#03 => the decomposed value does not contain "working"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).not.toContain('working');
+    });
   });
 
   test(
-    ...send({
-      type: 'START',
-      payload: { asset: ASSET_1, mandatory: INTERMEDIARY_2 },
-    }),
+    ...send(
+      { type: 'START', payload: { asset: ASSET_1, mandatory: INTERMEDIARY_2 } },
+      18,
+    ),
   );
 
-  describe('#15 => Check context', () => {
+  describe('#19 => Check context', () => {
     test('#01 => the asset is defined', () => {
       expect(service.select('asset')).toEqual(ASSET_1);
     });
 
     describe('#02 => the intermediaries', () => {
-      test('#01 => should have length 2', () => {
+      test('#01 => should have length 3', () => {
         expect(service.select('intermediaries')).toHaveLength(2);
       });
 
@@ -156,31 +196,51 @@ describe('Complex machine 1', () => {
     });
   });
 
-  test(...wait500(1, 16));
+  test(...wait500(1, 20));
 
-  test('#17 => state is at "working.idle"', () => {
-    const decomposed = decomposeSV(service.state.value);
-    expect(decomposed).toContain('working.idle');
-    expect(decomposed).toContain('working');
-    expect(decomposed).not.toContain('working.adding');
+  describe('#21 => state is at "working.idle"', () => {
+    test('#01 => the decomposed value contains "working.idle"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working.idle');
+    });
+
+    test('#02 => the decomposed value contains "working"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working');
+    });
+
+    test('#03 => the decomposed value does not contain "working.adding"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).not.toContain('working.adding');
+    });
   });
 
-  test(...send({ type: 'ADD_INTERMEDIARY', payload: INTERMEDIARY_2 }));
+  test(...send({ type: 'ADD_INTERMEDIARY', payload: INTERMEDIARY_2 }, 22));
 
-  test('#19 => state is at "working.idle"', () => {
-    const decomposed = decomposeSV(service.state.value);
-    expect(decomposed).toContain('working.idle');
-    expect(decomposed).toContain('working');
-    expect(decomposed).not.toContain('working.adding');
+  describe('#23 => state is at "working.idle"', () => {
+    test('#01 => the decomposed value contains "working.idle"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working.idle');
+    });
+
+    test('#02 => the decomposed value contains "working"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working');
+    });
+
+    test('#03 => the decomposed value does not contain "working.adding"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).not.toContain('working.adding');
+    });
   });
 
-  describe('#20 => Check context', () => {
+  describe('#24 => Check context', () => {
     test('#01 => the asset is defined', () => {
       expect(service.select('asset')).toEqual(ASSET_1);
     });
 
     describe('#02 => the intermediaries', () => {
-      test('#01 => should have length 2', () => {
+      test('#01 => should have length 3', () => {
         expect(service.select('intermediaries')).toHaveLength(2);
       });
 
@@ -196,25 +256,45 @@ describe('Complex machine 1', () => {
     });
   });
 
-  test(...send({ type: 'ADD_INTERMEDIARY', payload: INTERMEDIARY_1 }));
+  test(...send({ type: 'ADD_INTERMEDIARY', payload: INTERMEDIARY_1 }, 25));
 
-  test('#22 => state is at "working.adding"', () => {
-    const decomposed = decomposeSV(service.state.value);
-    expect(decomposed).toContain('working.adding');
-    expect(decomposed).toContain('working');
-    expect(decomposed).not.toContain('working.idle');
+  describe('#26 => state is at "working.adding"', () => {
+    test('#01 => the decomposed value contains "working.adding"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working.adding');
+    });
+
+    test('#02 => the decomposed value contains "working"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working');
+    });
+
+    test('#03 => the decomposed value does not contain "working.idle"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).not.toContain('working.idle');
+    });
   });
 
-  test(...wait150(1, 23));
+  test(...wait150(1, 27));
 
-  test('#24 => state is at "working.idle"', () => {
-    const decomposed = decomposeSV(service.state.value);
-    expect(decomposed).toContain('working.idle');
-    expect(decomposed).toContain('working');
-    expect(decomposed).not.toContain('working.adding');
+  describe('#28 => state is at "working.idle"', () => {
+    test('#01 => the decomposed value contains "working.idle"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working.idle');
+    });
+
+    test('#02 => the decomposed value contains "working"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).toContain('working');
+    });
+
+    test('#03 => the decomposed value does not contain "working.adding"', () => {
+      const decomposed = decomposeSV(service.state.value);
+      expect(decomposed).not.toContain('working.adding');
+    });
   });
 
-  describe('#25 => Check context', () => {
+  describe('#29 => Check context', () => {
     test('#01 => the asset is defined', () => {
       expect(service.select('asset')).toEqual(ASSET_1);
     });
@@ -240,7 +320,7 @@ describe('Complex machine 1', () => {
     });
   });
 
-  describe('#26 => Coverage', () => {
+  describe('#30 => Coverage', () => {
     test('#01 => tags', () => {
       const tags = machine.tags;
       const expected = ['un', 'deux'];

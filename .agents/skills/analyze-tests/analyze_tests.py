@@ -5,5 +5,5 @@ tests = [
 ]
 for t in tests:
     n = len(indent + t)
-    mark = "SINGLE" if n <= 75 else "MULTI"
+    mark = "SINGLE" if n <= 85 else "MULTI"
     print(f"{n:3d} [{mark}]: {t[:70]}")

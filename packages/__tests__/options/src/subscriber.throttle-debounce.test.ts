@@ -1,5 +1,5 @@
 import { createOptions } from '@bemedev/app-options';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vite-plus/test';
 
 import counter from './contracts/counter.fsm';
 import { interpretContract, machineWithOptions } from './fixtures';
@@ -33,322 +33,372 @@ describe('#01 => throttle and debounce are disabled by default or when <= 0', ()
     ['debounce negative', { debounce: -10 }],
   ];
 
-  for (const [name, options] of cases) {
-    test(`#01 => ${name} calls on every change`, async () => {
+  cases.forEach(([name, options], index) => {
+    const number = String(index + 1).padStart(2, '0');
+
+    describe(`#${number} => ${name} calls on every change`, () => {
       const service = createService();
       const fn = vi.fn();
 
-      service.start();
-      service.subscribe(fn, { ...options, equals });
-      service.send('INC');
-      service.send('INC');
-      service.send('INC');
+      test('#01 => start', service.start);
 
-      expect(fn).toHaveBeenCalledTimes(3);
-      service.stop();
+      test('#02 => subscribe', () => {
+        service.subscribe(fn, { ...options, equals });
+      });
+
+      test('#03 => send INC', () => service.send('INC'));
+      test('#04 => send INC again', () => service.send('INC'));
+      test('#05 => send INC once more', () => service.send('INC'));
+
+      test('#06 => calls on every change', () =>
+        expect(fn).toHaveBeenCalledTimes(3));
+
+      test('#07 => stop', service.stop);
     });
-  }
+  });
 });
 
 describe('#02 => throttle', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => {
+  beforeAll(() => vi.useFakeTimers());
+  afterAll(() => {
     vi.clearAllTimers();
     vi.useRealTimers();
   });
 
-  test('#01 => calls immediately then suppresses calls during the interval', async () => {
+  describe('#01 => calls immediately then suppresses calls during the interval', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
-    service.subscribe(fn, { throttle: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(1);
+    test('#02 => subscribe with throttle', () => {
+      service.subscribe(fn, { throttle: 100, equals });
+    });
 
-    service.send('INC');
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(1);
-
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#05 => send INC again', () => service.send('INC'));
+    test('#06 => send INC once more', () => service.send('INC'));
+    test('#07 => still called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#08 => stop', service.stop);
   });
 
-  test('#02 => trailing call delivers the latest state at the end of the interval', async () => {
+  describe('#02 => trailing call delivers the latest state at the end of the interval', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
-    service.subscribe(fn, { throttle: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    service.send('INC');
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(1);
+    test('#02 => subscribe with throttle', () => {
+      service.subscribe(fn, { throttle: 100, equals });
+    });
 
-    vi.advanceTimersByTime(99);
-    expect(fn).toHaveBeenCalledTimes(1);
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => send INC again', () => service.send('INC'));
+    test('#05 => send INC once more', () => service.send('INC'));
+    test('#06 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#07 => advance timers by 99 ms', () => vi.advanceTimersByTime(99));
+    test('#08 => still called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#09 => advance timers by 1 ms', () => vi.advanceTimersByTime(1));
+    test('#10 => called twice', () => expect(fn).toHaveBeenCalledTimes(2));
 
-    vi.advanceTimersByTime(1);
-    expect(fn).toHaveBeenCalledTimes(2);
-    expect(fn.mock.lastCall?.[0].context.count).toBe(3);
+    test('#11 => last call count is 3', () => {
+      expect(fn.mock.lastCall?.[0].context.count).toBe(3);
+    });
 
-    service.stop();
+    test('#12 => stop', service.stop);
   });
 
-  test('#03 => calls immediately again once the interval has elapsed', async () => {
+  describe('#03 => calls immediately again once the interval has elapsed', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
-    service.subscribe(fn, { throttle: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(1);
+    test('#02 => subscribe with throttle', () => {
+      service.subscribe(fn, { throttle: 100, equals });
+    });
 
-    vi.advanceTimersByTime(100);
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(2);
-
-    vi.advanceTimersByTime(100);
-    expect(fn).toHaveBeenCalledTimes(2);
-
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#05 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#06 => send INC again', () => service.send('INC'));
+    test('#07 => called twice', () => expect(fn).toHaveBeenCalledTimes(2));
+    test('#08 => advance timers again', () => vi.advanceTimersByTime(100));
+    test('#09 => still called twice', () => expect(fn).toHaveBeenCalledTimes(2));
+    test('#10 => stop', service.stop);
   });
 
-  test('#04 => close cancels a pending trailing call', async () => {
+  describe('#04 => close cancels a pending trailing call', () => {
     const service = createService();
     const fn = vi.fn();
+    let subscriber: any;
 
-    service.start();
-    const subscriber = service.subscribe(fn, { throttle: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(1);
+    test('#02 => subscribe with throttle', () => {
+      subscriber = service.subscribe(fn, { throttle: 100, equals });
+    });
 
-    subscriber.close();
-    vi.advanceTimersByTime(100);
-
-    expect(fn).toHaveBeenCalledTimes(1);
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => send INC again', () => service.send('INC'));
+    test('#05 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#06 => close', () => subscriber.close());
+    test('#07 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#08 => still called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#09 => stop', service.stop);
   });
 
-  test('#05 => unsubscribe cancels a pending trailing call', async () => {
+  describe('#05 => unsubscribe cancels a pending trailing call', () => {
     const service = createService();
     const fn = vi.fn();
+    let subscriber: any;
 
-    service.start();
-    const subscriber = service.subscribe(fn, { throttle: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    service.send('INC');
-    subscriber.unsubscribe();
-    vi.advanceTimersByTime(100);
+    test('#02 => subscribe with throttle', () => {
+      subscriber = service.subscribe(fn, { throttle: 100, equals });
+    });
 
-    expect(fn).toHaveBeenCalledTimes(1);
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => send INC again', () => service.send('INC'));
+    test('#05 => unsubscribe', () => subscriber.unsubscribe());
+    test('#06 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#07 => still called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#08 => stop', service.stop);
   });
 
-  test('#06 => dispose cancels a pending trailing call', async () => {
+  describe('#06 => dispose cancels a pending trailing call', () => {
     const service = createService();
     const fn = vi.fn();
+    let subscriber: any;
 
-    service.start();
-    const subscriber = service.subscribe(fn, { throttle: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    service.send('INC');
-    subscriber.dispose();
-    vi.advanceTimersByTime(100);
+    test('#02 => subscribe with throttle', () => {
+      subscriber = service.subscribe(fn, { throttle: 100, equals });
+    });
 
-    expect(fn).toHaveBeenCalledTimes(1);
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => send INC again', () => service.send('INC'));
+    test('#05 => dispose', () => subscriber.dispose());
+    test('#06 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#07 => still called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#08 => stop', service.stop);
   });
 
-  test('#07 => throttle applies when debounce is also set to a non-positive value', async () => {
+  describe('#07 => throttle applies when debounce is also set to a non-positive value', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
-    service.subscribe(fn, { throttle: 100, debounce: 0, equals } as any);
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(1);
+    test('#02 => subscribe with throttle and zero debounce', () => {
+      service.subscribe(fn, { throttle: 100, debounce: 0, equals } as any);
+    });
 
-    vi.advanceTimersByTime(100);
-    expect(fn).toHaveBeenCalledTimes(2);
-
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => send INC again', () => service.send('INC'));
+    test('#05 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#06 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#07 => called twice', () => expect(fn).toHaveBeenCalledTimes(2));
+    test('#08 => stop', service.stop);
   });
 
-  test('#08 => cancels a pending trailing call when the interval has elapsed', async () => {
+  describe('#08 => cancels a pending trailing call when the interval has elapsed', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
-    service.subscribe(fn, { throttle: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(1);
+    test('#02 => subscribe with throttle', () => {
+      service.subscribe(fn, { throttle: 100, equals });
+    });
 
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(1);
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#05 => send INC again', () => service.send('INC'));
+    test('#06 => still called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#07 => set system time', () => vi.setSystemTime(Date.now() + 100));
+    test('#08 => send INC once more', () => service.send('INC'));
+    test('#09 => called twice', () => expect(fn).toHaveBeenCalledTimes(2));
+    test('#10 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#11 => still called twice', () => expect(fn).toHaveBeenCalledTimes(2));
 
-    vi.setSystemTime(Date.now() + 100);
-    service.send('INC');
-    expect(fn).toHaveBeenCalledTimes(2);
+    test('#12 => last call count is 3', () => {
+      expect(fn.mock.lastCall?.[0].context.count).toBe(3);
+    });
 
-    vi.advanceTimersByTime(100);
-    expect(fn).toHaveBeenCalledTimes(2);
-    expect(fn.mock.lastCall?.[0].context.count).toBe(3);
-
-    service.stop();
+    test('#13 => stop', service.stop);
   });
 });
 
 describe('#03 => debounce', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => {
+  beforeAll(() => vi.useFakeTimers());
+  afterAll(() => {
     vi.clearAllTimers();
     vi.useRealTimers();
   });
 
-  test('#01 => waits for the quiet period before calling', async () => {
+  describe('#01 => waits for the quiet period before calling', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
-    service.subscribe(fn, { debounce: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    expect(fn).not.toHaveBeenCalled();
+    test('#02 => subscribe with debounce', () => {
+      service.subscribe(fn, { debounce: 100, equals });
+    });
 
-    vi.advanceTimersByTime(99);
-    expect(fn).not.toHaveBeenCalled();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => not called yet', () => expect(fn).not.toHaveBeenCalled());
+    test('#05 => advance timers by 99 ms', () => vi.advanceTimersByTime(99));
+    test('#06 => still not called', () => expect(fn).not.toHaveBeenCalled());
+    test('#07 => advance timers by 1 ms', () => vi.advanceTimersByTime(1));
+    test('#08 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
 
-    vi.advanceTimersByTime(1);
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn.mock.lastCall?.[0].context.count).toBe(1);
+    test('#09 => last call count is 1', () => {
+      expect(fn.mock.lastCall?.[0].context.count).toBe(1);
+    });
 
-    service.stop();
+    test('#10 => stop', service.stop);
   });
 
-  test('#02 => resets the timer on every change and delivers the latest state', async () => {
+  describe('#02 => resets the timer on every change and delivers the latest state', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
-    service.subscribe(fn, { debounce: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    vi.advanceTimersByTime(50);
-    service.send('INC');
-    expect(fn).not.toHaveBeenCalled();
+    test('#02 => subscribe with debounce', () => {
+      service.subscribe(fn, { debounce: 100, equals });
+    });
 
-    vi.advanceTimersByTime(99);
-    expect(fn).not.toHaveBeenCalled();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => advance timers by 50 ms', () => vi.advanceTimersByTime(50));
+    test('#05 => send INC again', () => service.send('INC'));
+    test('#06 => not called yet', () => expect(fn).not.toHaveBeenCalled());
+    test('#07 => advance timers by 99 ms', () => vi.advanceTimersByTime(99));
+    test('#08 => still not called', () => expect(fn).not.toHaveBeenCalled());
+    test('#09 => advance timers by 1 ms', () => vi.advanceTimersByTime(1));
+    test('#10 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
 
-    vi.advanceTimersByTime(1);
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn.mock.lastCall?.[0].context.count).toBe(2);
+    test('#11 => last call count is 2', () => {
+      expect(fn.mock.lastCall?.[0].context.count).toBe(2);
+    });
 
-    service.stop();
+    test('#12 => stop', service.stop);
   });
 
-  test('#03 => collapses several synchronous changes into one trailing call', async () => {
+  describe('#03 => collapses several synchronous changes into one trailing call', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
-    service.subscribe(fn, { debounce: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    service.send('INC');
-    service.send('INC');
-    expect(fn).not.toHaveBeenCalled();
+    test('#02 => subscribe with debounce', () => {
+      service.subscribe(fn, { debounce: 100, equals });
+    });
 
-    vi.advanceTimersByTime(100);
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn.mock.lastCall?.[0].context.count).toBe(3);
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => send INC again', () => service.send('INC'));
+    test('#05 => send INC once more', () => service.send('INC'));
+    test('#06 => not called yet', () => expect(fn).not.toHaveBeenCalled());
+    test('#07 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#08 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
 
-    service.stop();
+    test('#09 => last call count is 3', () => {
+      expect(fn.mock.lastCall?.[0].context.count).toBe(3);
+    });
+
+    test('#10 => stop', service.stop);
   });
 
-  test('#04 => close cancels a pending call', async () => {
+  describe('#04 => close cancels a pending call', () => {
     const service = createService();
     const fn = vi.fn();
+    let subscriber: any;
 
-    service.start();
-    const subscriber = service.subscribe(fn, { debounce: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    subscriber.close();
-    vi.advanceTimersByTime(100);
+    test('#02 => subscribe with debounce', () => {
+      subscriber = service.subscribe(fn, { debounce: 100, equals });
+    });
 
-    expect(fn).not.toHaveBeenCalled();
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => close', () => subscriber.close());
+    test('#05 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#06 => not called', () => expect(fn).not.toHaveBeenCalled());
+    test('#07 => stop', service.stop);
   });
 
-  test('#05 => unsubscribe cancels a pending call', async () => {
+  describe('#05 => unsubscribe cancels a pending call', () => {
     const service = createService();
     const fn = vi.fn();
+    let subscriber: any;
 
-    service.start();
-    const subscriber = service.subscribe(fn, { debounce: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    subscriber.unsubscribe();
-    vi.advanceTimersByTime(100);
+    test('#02 => subscribe with debounce', () => {
+      subscriber = service.subscribe(fn, { debounce: 100, equals });
+    });
 
-    expect(fn).not.toHaveBeenCalled();
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => unsubscribe', () => subscriber.unsubscribe());
+    test('#05 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#06 => not called', () => expect(fn).not.toHaveBeenCalled());
+    test('#07 => stop', service.stop);
   });
 
-  test('#06 => dispose cancels a pending call', async () => {
+  describe('#06 => dispose cancels a pending call', () => {
     const service = createService();
     const fn = vi.fn();
+    let subscriber: any;
 
-    service.start();
-    const subscriber = service.subscribe(fn, { debounce: 100, equals });
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    subscriber.dispose();
-    vi.advanceTimersByTime(100);
+    test('#02 => subscribe with debounce', () => {
+      subscriber = service.subscribe(fn, { debounce: 100, equals });
+    });
 
-    expect(fn).not.toHaveBeenCalled();
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => dispose', () => subscriber.dispose());
+    test('#05 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#06 => not called', () => expect(fn).not.toHaveBeenCalled());
+    test('#07 => stop', service.stop);
   });
 
-  test('#07 => debounce applies when throttle is also set to a non-positive value', async () => {
+  describe('#07 => debounce applies when throttle is also set to a non-positive value', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
-    service.subscribe(fn, { throttle: 0, debounce: 100, equals } as any);
+    test('#01 => start', service.start);
 
-    service.send('INC');
-    expect(fn).not.toHaveBeenCalled();
+    test('#02 => subscribe with debounce and zero throttle', () => {
+      service.subscribe(fn, { throttle: 0, debounce: 100, equals } as any);
+    });
 
-    vi.advanceTimersByTime(100);
-    expect(fn).toHaveBeenCalledTimes(1);
-
-    service.stop();
+    test('#03 => send INC', () => service.send('INC'));
+    test('#04 => not called yet', () => expect(fn).not.toHaveBeenCalled());
+    test('#05 => advance timers by 100 ms', () => vi.advanceTimersByTime(100));
+    test('#06 => called once', () => expect(fn).toHaveBeenCalledTimes(1));
+    test('#07 => stop', service.stop);
   });
 });
 
 describe('#04 => throttle and debounce are mutually exclusive', () => {
-  test('#01 => throws when both options are positive', async () => {
+  describe('#01 => throws when both options are positive', () => {
     const service = createService();
     const fn = vi.fn();
 
-    service.start();
+    test('#01 => start', service.start);
 
-    expect(() =>
-      service.subscribe(fn, { throttle: 100, debounce: 100, equals } as any),
-    ).toThrow('Cannot set both throttle and debounce');
+    test('#02 => throws', () => {
+      expect(() =>
+        service.subscribe(fn, { throttle: 100, debounce: 100, equals } as any),
+      ).toThrow('Cannot set both throttle and debounce');
+    });
 
-    service.stop();
+    test('#03 => stop', service.stop);
   });
 });

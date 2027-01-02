@@ -130,7 +130,7 @@ export default createContract('kept', {
     });
   });
 
-  test('#02 => warns and uses defaults when no previous entry exists', () => {
+  test('#02 => uses defaults when no previous entry exists', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       const project = createProject();
@@ -145,6 +145,19 @@ export default createContract('kept', {
         eventsMapType: '{}',
         actorsMapType: '{}',
       });
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  test('#03 => warns when no previous entry exists', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const project = createProject();
+      const path = '/virtual/fresh.fsm.ts';
+      project.createSourceFile(path, source.replace("'kept'", "'fresh'"));
+
+      extractMachineInfo(path, project);
 
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining(
@@ -210,7 +223,7 @@ export default createMachine('satisfies', config);
     });
   });
 
-  test('#03 => warns and falls back to defaults on an unresolved types identifier', () => {
+  test('#03 => falls back to defaults on an unresolved types identifier', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     try {
       const project = createProject();
@@ -230,6 +243,24 @@ export default createContract('unknown', { initial: 'idle', states: { idle: {} }
         eventsMapType: '{}',
         actorsMapType: '{}',
       });
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  test('#04 => warns on an unresolved types identifier', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const project = createProject();
+      const path = '/virtual/unknown.fsm.ts';
+      project.createSourceFile(
+        path,
+        `import { createContract } from '@bemedev/app-contract';
+export default createContract('unknown', { initial: 'idle', states: { idle: {} } }, unknownTypes);
+`,
+      );
+
+      extractMachineInfo(path, project);
 
       expect(warn).toHaveBeenCalledWith(
         expect.stringContaining('Unresolved types identifier'),

@@ -148,7 +148,6 @@ describe('machine coverage', () => {
 
     describe('#05 => Check the service', () => {
       test(...useStateValue({ working: { fetch: 'idle', ui: 'idle' } }, 1));
-
       test(...useIterator(6, 2));
       test(...useIteratorC(6, 3));
 
@@ -168,7 +167,6 @@ describe('machine coverage', () => {
 
     describe('#08 => Check the service', () => {
       test(...useStateValue({ working: { fetch: 'idle', ui: 'idle' } }, 1));
-
       test(...useIterator(18, 2));
       test(...useIteratorC(12, 3));
 
@@ -179,7 +177,6 @@ describe('machine coverage', () => {
 
     describe('#10 => Check the service', () => {
       test(...useStateValue({ working: { fetch: 'idle', ui: 'idle' } }, 1));
-
       test(...useIterator(18, 2));
       test(...useIteratorC(12, 3));
 
@@ -187,12 +184,10 @@ describe('machine coverage', () => {
     });
 
     test(...resume(11));
-
     test(...useWaiter(12, 12));
 
     describe('#13 => Check the service', () => {
       test(...useStateValue({ working: { fetch: 'idle', ui: 'idle' } }, 1));
-
       test(...useIterator(42, 2));
       test(...useIteratorC(24, 3));
       const array = [...Array(12).fill('sendPanelToUser')];
@@ -203,7 +198,6 @@ describe('machine coverage', () => {
 
     describe('#15 => Check the service', () => {
       test(...useStateValue({ working: { fetch: 'idle', ui: 'input' } }, 1));
-
       test(...useIterator(42, 2));
       test(...useIteratorC(24, 3));
       test(...useInput('', 4));
@@ -214,7 +208,6 @@ describe('machine coverage', () => {
 
     describe('#17 => Check the service', () => {
       test(...useStateValue({ working: { fetch: 'idle', ui: 'input' } }, 1));
-
       test(...useIterator(66, 2));
       test(...useIteratorC(36, 3));
       test(...useInput('', 4));
@@ -231,7 +224,6 @@ describe('machine coverage', () => {
 
     describe('#19 => Check the service', () => {
       test(...useStateValue({ working: { fetch: 'idle', ui: 'idle' } }, 1));
-
       test(...useIterator(66, 2));
       test(...useIteratorC(36, 3));
       test(...useInput('', 4));
@@ -243,7 +235,6 @@ describe('machine coverage', () => {
 
       describe('#21 => Check the service', () => {
         test(...useStateValue({ working: { fetch: 'idle', ui: 'idle' } }, 1));
-
         test(...useIterator(90, 2));
         test(...useIteratorC(48, 3));
         test(...useInput('', 4));
@@ -251,12 +242,10 @@ describe('machine coverage', () => {
       });
 
       test('#22 => Close the subscriber', subscriber.close.bind(subscriber));
-
       test(...useWrite({ value: INPUT }));
 
       describe('#24 => Check the service', () => {
         test(...useStateValue({ working: { fetch: 'idle', ui: 'input' } }, 1));
-
         test(...useIterator(90, 2));
         test(...useIteratorC(48, 3));
         test(...useInput(INPUT, 4));
@@ -267,7 +256,6 @@ describe('machine coverage', () => {
 
       describe('#26 => Check the service', () => {
         test(...useStateValue({ working: { fetch: 'idle', ui: 'input' } }, 1));
-
         test(...useIterator(102, 2));
         test(...useIteratorC(54, 3));
         test(...useInput(INPUT, 4));
@@ -279,7 +267,6 @@ describe('machine coverage', () => {
 
       describe('#28 => Check the service', () => {
         test(...useStateValue({ working: { fetch: 'idle', ui: 'input' } }, 1));
-
         test(...useIterator(102, 2));
         test(...useIteratorC(54, 3));
         test(...useInput(INPUT, 4));
@@ -291,7 +278,6 @@ describe('machine coverage', () => {
 
       describe('#30 => Check the service', () => {
         test(...useStateValue({ working: { fetch: 'idle', ui: 'input' } }, 1));
-
         test(...useIterator(102, 2));
         test(...useIteratorC(54, 3));
         test(...useInput(INPUT, 4));
@@ -303,7 +289,6 @@ describe('machine coverage', () => {
 
       describe('#32 => Check the service', () => {
         test(...useStateValue({ working: { fetch: 'idle', ui: 'input' } }, 1));
-
         test(...useIterator(114, 2));
         test(...useIteratorC(60, 3));
         test(...useInput(INPUT, 4));
@@ -625,7 +610,6 @@ describe('#04 = > coverage retrieve initial', () => {
   test(...start());
   test(...useStateValue('idle'));
   test(...send('NEXT'));
-
   test(...useStateValue({ state1: { state11: { state111: 'state1111' } } }, 3));
 
   describe('#04 => Cover machine.retrieveParentFromInitial', () => {

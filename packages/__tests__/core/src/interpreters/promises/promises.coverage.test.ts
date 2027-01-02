@@ -38,28 +38,38 @@ describe('Coverage => promise actors', () => {
 
     const service = interpret(machine);
 
-    test('#01 => start', () => {
-      service.start();
-      expect(service.value).toBe('idle');
-    });
+    test('#01 => start', service.start);
+    test('#02 => status is idle', () => expect(service.value).toBe('idle'));
 
-    test('#02 => GO enters the loading state and starts the source', () => {
+    test('#03 => send GO', () => {
       service.send('GO');
-      expect(service.value).toEqual({ loading: 'inner1' });
-      expect(source).toHaveBeenCalledOnce();
     });
 
-    test('#03 => NEXT keeps the running promise', () => {
+    test('#04 => value is loading inner1', () =>
+      expect(service.value).toEqual({ loading: 'inner1' }));
+
+    test('#05 => source is called once', () =>
+      expect(source).toHaveBeenCalledOnce());
+
+    test('#06 => send NEXT', () => {
       service.send('NEXT');
-      expect(service.value).toEqual({ loading: 'inner2' });
-      expect(source).toHaveBeenCalledOnce();
     });
 
-    test('#04 => the promise settles and reaches done', async () => {
+    test('#07 => value is loading inner2', () =>
+      expect(service.value).toEqual({ loading: 'inner2' }));
+
+    test('#08 => source is still called once', () =>
+      expect(source).toHaveBeenCalledOnce());
+
+    test('#09 => resolve the source', () => {
       resolveSource(1);
-      await flush();
-      expect(service.value).toBe('done');
     });
+
+    test('#10 => flush', async () => {
+      await flush();
+    });
+
+    test('#11 => status is done', () => expect(service.value).toBe('done'));
   });
 
   describe('#02 => a promise settling after a soft reset', () => {
@@ -88,22 +98,25 @@ describe('Coverage => promise actors', () => {
 
     const service = interpret(machine);
 
-    test('#01 => GO enters the loading state', () => {
-      service.start();
+    test('#01 => start', service.start);
+
+    test('#02 => send GO', () => {
       service.send('GO');
-      expect(service.value).toBe('loading');
     });
 
-    test('#02 => softReset returns to the initial state', () => {
-      service.softReset();
-      expect(service.value).toBe('idle');
-    });
+    test('#03 => value is loading', () => expect(service.value).toBe('loading'));
+    test('#04 => softReset', service.softReset);
+    test('#05 => status is idle', () => expect(service.value).toBe('idle'));
 
-    test('#03 => the stale promise settlement is ignored', async () => {
+    test('#06 => resolve the stale source', () => {
       resolveSource(1);
-      await flush();
-      expect(service.value).toBe('idle');
     });
+
+    test('#07 => flush', async () => {
+      await flush();
+    });
+
+    test('#08 => status stays idle', () => expect(service.value).toBe('idle'));
   });
 
   describe('#03 => a failing then guard', () => {
@@ -125,15 +138,15 @@ describe('Coverage => promise actors', () => {
 
     const service = interpret(machine);
 
-    test('#01 => start enters the loading state', () => {
-      service.start();
-      expect(service.value).toBe('loading');
+    test('#01 => start', service.start);
+    test('#02 => value is loading', () => expect(service.value).toBe('loading'));
+
+    test('#03 => flush', async () => {
+      await flush();
     });
 
-    test('#02 => the failed guard keeps the state unchanged', async () => {
-      await flush();
-      expect(service.value).toBe('loading');
-    });
+    test('#04 => value remains loading', () =>
+      expect(service.value).toBe('loading'));
   });
 
   describe('#04 => a throwing then action', () => {
@@ -159,17 +172,19 @@ describe('Coverage => promise actors', () => {
 
     const service = interpret(machine, { mode: 'normal' });
 
-    test('#01 => the settlement failure is recorded', async () => {
-      service.start();
+    test('#01 => start', service.start);
+
+    test('#02 => flush', async () => {
       await flush();
-      expect(
-        warned(service._warningsCollector, 'Promise (load) settlement failed:'),
-      ).toBe(true);
     });
 
-    test('#02 => the state is left unchanged', () => {
-      expect(service.value).toBe('loading');
-    });
+    test('#03 => the settlement failure is recorded', () =>
+      expect(
+        warned(service._warningsCollector, 'Promise (load) settlement failed:'),
+      ).toBe(true));
+
+    test('#04 => the state is left unchanged', () =>
+      expect(service.value).toBe('loading'));
   });
 
   describe('#05 => a throwing finally activity', () => {
@@ -193,17 +208,19 @@ describe('Coverage => promise actors', () => {
 
     const service = interpret(machine, { mode: 'normal' });
 
-    test('#01 => the finally failure is recorded', async () => {
-      service.start();
+    test('#01 => start', service.start);
+
+    test('#02 => flush', async () => {
       await flush();
-      expect(
-        warned(service._warningsCollector, 'Promise (load) finally failed:'),
-      ).toBe(true);
     });
 
-    test('#02 => the then transition is still applied', () => {
-      expect(service.value).toBe('done');
-    });
+    test('#03 => the finally failure is recorded', () =>
+      expect(
+        warned(service._warningsCollector, 'Promise (load) finally failed:'),
+      ).toBe(true));
+
+    test('#04 => the then transition is still applied', () =>
+      expect(service.value).toBe('done'));
   });
 
   describe('#06 => a failing finally guard', () => {
@@ -233,15 +250,17 @@ describe('Coverage => promise actors', () => {
 
     const service = interpret(machine);
 
-    test('#01 => the then transition is still applied', async () => {
-      service.start();
+    test('#01 => start', service.start);
+
+    test('#02 => flush', async () => {
       await flush();
-      expect(service.value).toBe('done');
     });
 
-    test('#02 => the finally action is skipped when its guard fails', () => {
-      expect(onFinally).not.toHaveBeenCalled();
-    });
+    test('#03 => the then transition is still applied', () =>
+      expect(service.value).toBe('done'));
+
+    test('#04 => the finally action is skipped when its guard fails', () =>
+      expect(onFinally).not.toHaveBeenCalled());
   });
 
   describe('#07 => a promise settling after an aborted step', () => {
@@ -276,18 +295,26 @@ describe('Coverage => promise actors', () => {
 
     const service = interpret(machine, { mode: 'strict' });
 
-    test('#01 => the strict error aborts the step after the state changed', () => {
-      service.start();
+    test('#01 => start', service.start);
+
+    test('#02 => sending CANCEL throws', () => {
       expect(() => service.send('CANCEL')).toThrow(
         'Async actions are not supported',
       );
-      expect(service.value).toBe('cancelled');
     });
 
-    test('#02 => the stale settlement is ignored', async () => {
+    test('#03 => the state changed to cancelled', () =>
+      expect(service.value).toBe('cancelled'));
+
+    test('#04 => resolve the stale source', () => {
       resolveSource(1);
-      await flush();
-      expect(service.value).toBe('cancelled');
     });
+
+    test('#05 => flush', async () => {
+      await flush();
+    });
+
+    test('#06 => status stays cancelled', () =>
+      expect(service.value).toBe('cancelled'));
   });
 });

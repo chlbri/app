@@ -24,53 +24,82 @@ describe('#01 => after timeout lifecycle', () => {
   beforeAll(() => vi.useFakeTimers());
   afterAll(() => vi.useRealTimers());
 
-  test('#01 => transitioning away pauses the invalid cached timeout', async () => {
+  describe('#01 => transitioning away pauses the invalid cached timeout', () => {
     const service = interpret(timedMachine());
-    service.start();
-    expect(service.state.value).toBe('idle');
-    await service.send('NEXT');
-    expect(service.state.value).toBe('active');
-    service.stop();
+
+    test('#01 => start', service.start);
+    test('#02 => value is idle', () => expect(service.state.value).toBe('idle'));
+
+    test('#03 => send NEXT', async () => {
+      await service.send('NEXT');
+    });
+
+    test('#04 => value is active', () => expect(service.state.value).toBe('active'));
+    test('#05 => stop', service.stop);
   });
 
-  test('#02 => pause/resume restarts a paused cached timeout', async () => {
+  describe('#02 => pause/resume restarts a paused cached timeout', () => {
     const service = interpret(timedMachine());
-    service.start();
-    await vi.advanceTimersByTimeAsync(100);
-    service.pause();
-    service.resume();
-    await vi.advanceTimersByTimeAsync(DELAY);
-    expect(service.state.value).toBe('active');
-    service.stop();
+
+    test('#01 => start', service.start);
+
+    test('#02 => advance timers by 100', async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+
+    test('#03 => pause', service.pause);
+    test('#04 => resume', service.resume);
+
+    test('#05 => advance timers by DELAY', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY);
+    });
+
+    test('#06 => value is active', () => expect(service.state.value).toBe('active'));
+    test('#07 => stop', service.stop);
   });
 
-  test('#03 => a non-transitioning event reuses the active timeout', async () => {
+  describe('#03 => a non-transitioning event reuses the active timeout', () => {
     const service = interpret(timedMachine());
-    service.start();
-    await vi.advanceTimersByTimeAsync(100);
-    await service.send('NOOP');
-    expect(service.state.value).toBe('idle');
-    service.stop();
+
+    test('#01 => start', service.start);
+
+    test('#02 => advance timers by 100', async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+
+    test('#03 => send NOOP', async () => {
+      await service.send('NOOP');
+    });
+
+    test('#04 => value is idle', () => expect(service.state.value).toBe('idle'));
+    test('#05 => stop', service.stop);
   });
 
-  test('#04 => an event sent while paused reuses the paused timeout', async () => {
+  describe('#04 => an event sent while paused reuses the paused timeout', () => {
     const service = interpret(timedMachine());
-    service.start();
-    await vi.advanceTimersByTimeAsync(100);
 
-    service.pause();
-    await service.send('NOOP');
-    service.resume();
+    test('#01 => start', service.start);
 
-    service.stop();
+    test('#02 => advance timers by 100', async () => {
+      await vi.advanceTimersByTimeAsync(100);
+    });
+
+    test('#03 => pause', service.pause);
+
+    test('#04 => send NOOP', async () => {
+      await service.send('NOOP');
+    });
+
+    test('#05 => resume', service.resume);
+    test('#06 => stop', service.stop);
   });
 });
 
-describe('#03 => cached timeout reuse', () => {
+describe('#02 => cached timeout reuse', () => {
   beforeAll(() => vi.useFakeTimers());
   afterAll(() => vi.useRealTimers());
 
-  test('#01 => re-entering a state reuses its paused cached timeout', async () => {
+  describe('#01 => re-entering a state reuses its paused cached timeout', () => {
     const reenterConfig = createConfig({
       initial: 'idle',
       states: {
@@ -85,20 +114,33 @@ describe('#03 => cached timeout reuse', () => {
       reenterMachine.provideOptions(() => ({ delays: { DELAY } })),
     );
 
-    service.start();
-    await service.send('NEXT');
-    expect(service.state.value).toBe('active');
+    let back: ReturnType<typeof service.send>;
 
-    const back = service.send('BACK');
-    await vi.advanceTimersByTimeAsync(DELAY);
-    await back;
+    test('#01 => start', service.start);
 
-    expect(service.state.value).toBe('active');
+    test('#02 => send NEXT', async () => {
+      await service.send('NEXT');
+    });
 
-    service.stop();
+    test('#03 => value is active', () => expect(service.state.value).toBe('active'));
+
+    test('#04 => send BACK', () => {
+      back = service.send('BACK');
+    });
+
+    test('#05 => advance timers by DELAY', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY);
+    });
+
+    test('#06 => await the BACK event', async () => {
+      await back;
+    });
+
+    test('#07 => value is active', () => expect(service.state.value).toBe('active'));
+    test('#08 => stop', service.stop);
   });
 
-  test('#02 => an inner transition reuses the active parent timeout', async () => {
+  describe('#02 => an inner transition reuses the active parent timeout', () => {
     const compoundConfig = createConfig({
       initial: 'parent',
       states: {
@@ -117,15 +159,26 @@ describe('#03 => cached timeout reuse', () => {
       compoundMachine.provideOptions(() => ({ delays: { DELAY } })),
     );
 
-    service.start();
-    expect(service.state.value).toStrictEqual({ parent: 'a' });
+    let sent: ReturnType<typeof service.send>;
 
-    const sent = service.send('NEXT');
-    await vi.advanceTimersByTimeAsync(DELAY);
-    await sent;
+    test('#01 => start', service.start);
 
-    expect(service.state.value).toBe('done');
+    test('#02 => value is parent a', () =>
+      expect(service.state.value).toStrictEqual({ parent: 'a' }));
 
-    service.stop();
+    test('#03 => send NEXT', () => {
+      sent = service.send('NEXT');
+    });
+
+    test('#04 => advance timers by DELAY', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY);
+    });
+
+    test('#05 => await the NEXT event', async () => {
+      await sent;
+    });
+
+    test('#06 => value is done', () => expect(service.state.value).toBe('done'));
+    test('#07 => stop', service.stop);
   });
 });

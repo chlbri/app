@@ -6,7 +6,7 @@ import { describe, expect, test, vi } from 'vite-plus/test';
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
 describe('#01 => promise actors', () => {
-  test('#01 => entry actions finish before the source and the promise is non-blocking', async () => {
+  describe('#01 => entry actions finish before the source and the promise is non-blocking', () => {
     const order: string[] = [];
     let resolvePromise!: (value: number) => void;
     const promise = new Promise<number>(resolve => {
@@ -74,26 +74,39 @@ describe('#01 => promise actors', () => {
 
     const service = interpret(machine, { context: { value: 0 } });
 
-    service.start();
-    expect(order).toEqual([]);
+    test('#01 => start', service.start);
+    test('#02 => order is empty', () => expect(order).toEqual([]));
 
-    service.send('GO');
-    expect(service.value).toBe('loading');
-    expect(order).toEqual(['entry', 'source']);
+    test('#03 => send GO', () => {
+      service.send('GO');
+    });
 
-    // Non-blocking: another event transitions while the promise is pending.
-    service.send('CANCEL');
-    expect(service.value).toBe('other');
+    test('#04 => value is loading', () => expect(service.value).toBe('loading'));
 
-    resolvePromise(42);
-    await flush();
+    test('#05 => order is entry then source', () =>
+      expect(order).toEqual(['entry', 'source']));
 
-    // Settlement after the origin state exited is ignored.
-    expect(service.value).toBe('other');
-    expect(order).toEqual(['entry', 'source']);
+    test('#06 => send CANCEL', () => {
+      service.send('CANCEL');
+    });
+
+    test('#07 => value is other', () => expect(service.value).toBe('other'));
+
+    test('#08 => resolve the promise', () => {
+      resolvePromise(42);
+    });
+
+    test('#09 => flush', async () => {
+      await flush();
+    });
+
+    test('#10 => value stays other', () => expect(service.value).toBe('other'));
+
+    test('#11 => order is unchanged', () =>
+      expect(order).toEqual(['entry', 'source']));
   });
 
-  test('#02 => then switches state, runs finally and continues _next', async () => {
+  describe('#02 => then switches state, runs finally and continues _next', () => {
     const order: string[] = [];
 
     const machine = createMachine(
@@ -130,18 +143,24 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine, { context: { value: 0 } });
-    service.start();
-    service.send('GO');
-    expect(service.value).toBe('loading');
 
-    await flush();
+    test('#01 => start', service.start);
 
-    expect(service.value).toBe('final');
-    expect(service.context.value).toBe(7);
-    expect(order).toEqual(['finally']);
+    test('#02 => send GO then value is loading', () => {
+      service.send('GO');
+      expect(service.value).toBe('loading');
+    });
+
+    test('#03 => flush', async () => {
+      await flush();
+    });
+
+    test('#04 => value is final', () => expect(service.value).toBe('final'));
+    test('#05 => context value is 7', () => expect(service.context.value).toBe(7));
+    test('#06 => order is finally', () => expect(order).toEqual(['finally']));
   });
 
-  test('#03 => catch switches state, runs finally and carries the rejection payload', async () => {
+  describe('#03 => catch switches state, runs finally and carries the rejection payload', () => {
     const order: string[] = [];
     let received: any;
 
@@ -193,18 +212,26 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine, { context: { value: '' } });
-    service.start();
-    service.send('GO');
-    expect(service.value).toBe('loading');
 
-    await flush();
+    test('#01 => start', service.start);
 
-    expect(service.value).toBe('failed');
-    expect(received).toBe('boom');
-    expect(order).toEqual(['catch:boom', 'finally']);
+    test('#02 => send GO then value is loading', () => {
+      service.send('GO');
+      expect(service.value).toBe('loading');
+    });
+
+    test('#03 => flush', async () => {
+      await flush();
+    });
+
+    test('#04 => value is failed', () => expect(service.value).toBe('failed'));
+    test('#05 => received is boom', () => expect(received).toBe('boom'));
+
+    test('#06 => order is catch boom then finally', () =>
+      expect(order).toEqual(['catch:boom', 'finally']));
   });
 
-  test('#04 => missing promise source records a warning', () => {
+  describe('#04 => missing promise source records a warning', () => {
     const machine = createMachine(
       {
         initial: 'idle',
@@ -214,14 +241,16 @@ describe('#01 => promise actors', () => {
     );
 
     const service = interpret(machine, { mode: 'normal' });
-    service.start();
 
-    expect(Array.from(service._warningsCollector ?? [])).toContain(
-      'Promise (load) is not defined',
-    );
+    test('#01 => start', service.start);
+
+    test('#02 => warning is recorded', () =>
+      expect(Array.from(service._warningsCollector ?? [])).toContain(
+        'Promise (load) is not defined',
+      ));
   });
 
-  test('#05 => re-entry restarts the promise', async () => {
+  describe('#05 => re-entry restarts the promise', () => {
     const source = vi.fn(async () => 1);
 
     const machine = createMachine(
@@ -240,23 +269,26 @@ describe('#01 => promise actors', () => {
     ).provideOptions(() => ({ actors: { promises: { load: source } } }));
 
     const service = interpret(machine);
-    service.start();
-    expect(source).toHaveBeenCalledTimes(1);
 
-    service.send('LEAVE');
-    expect(service.value).toBe('other');
-    await flush();
-    expect(service.value).toBe('other');
+    test('#01 => leave before the source settles keeps other', async () => {
+      service.start();
+      expect(source).toHaveBeenCalledTimes(1);
+      service.send('LEAVE');
+      expect(service.value).toBe('other');
+      await flush();
+      expect(service.value).toBe('other');
+    });
 
-    service.send('BACK');
-    expect(service.value).toBe('idle');
-    expect(source).toHaveBeenCalledTimes(2);
-
-    await flush();
-    expect(service.value).toBe('done');
+    test('#02 => back restarts the source and resolves to done', async () => {
+      service.send('BACK');
+      expect(service.value).toBe('idle');
+      expect(source).toHaveBeenCalledTimes(2);
+      await flush();
+      expect(service.value).toBe('done');
+    });
   });
 
-  test('#06 => settlement of a previous entry is ignored after re-entry', async () => {
+  describe('#06 => settlement of a previous entry is ignored after re-entry', () => {
     const resolvers: ((value: number) => void)[] = [];
     const source = vi.fn(
       () =>
@@ -281,23 +313,42 @@ describe('#01 => promise actors', () => {
     ).provideOptions(() => ({ actors: { promises: { load: source } } }));
 
     const service = interpret(machine);
-    service.start();
-    service.send('LEAVE');
-    service.send('BACK');
-    expect(source).toHaveBeenCalledTimes(2);
 
-    // The previous entry's promise settles after re-entry: ignored.
-    resolvers[0](1);
-    await flush();
-    expect(service.value).toBe('idle');
+    test('#01 => start', service.start);
 
-    // The new entry's promise settles: applied.
-    resolvers[1](2);
-    await flush();
-    expect(service.value).toBe('done');
+    test('#02 => send LEAVE', () => {
+      service.send('LEAVE');
+    });
+
+    test('#03 => send BACK', () => {
+      service.send('BACK');
+    });
+
+    test('#04 => source called twice', () =>
+      expect(source).toHaveBeenCalledTimes(2));
+
+    test('#05 => resolve the first entry', () => {
+      resolvers[0](1);
+    });
+
+    test('#06 => flush', async () => {
+      await flush();
+    });
+
+    test('#07 => value is idle', () => expect(service.value).toBe('idle'));
+
+    test('#08 => resolve the second entry', () => {
+      resolvers[1](2);
+    });
+
+    test('#09 => flush', async () => {
+      await flush();
+    });
+
+    test('#10 => value is done', () => expect(service.value).toBe('done'));
   });
 
-  test('#07 => a state left immediately by always does not start its source', async () => {
+  describe('#07 => a state left immediately by always does not start its source', () => {
     const skipped = vi.fn(async () => 0);
     const started = vi.fn(async () => 1);
 
@@ -321,105 +372,121 @@ describe('#01 => promise actors', () => {
     ).provideOptions(() => ({ actors: { promises: { skipped, started } } }));
 
     const service = interpret(machine);
-    service.start();
-    service.send('GO');
 
-    expect(service.value).toBe('ready');
-    expect(skipped).not.toHaveBeenCalled();
-    expect(started).toHaveBeenCalledOnce();
+    test('#01 => start', service.start);
 
-    await flush();
-    expect(service.value).toBe('done');
+    test('#02 => send GO reaches ready without starting skipped', () => {
+      service.send('GO');
+      expect(service.value).toBe('ready');
+      expect(skipped).not.toHaveBeenCalled();
+      expect(started).toHaveBeenCalledOnce();
+    });
+
+    test('#03 => flush', async () => {
+      await flush();
+    });
+
+    test('#04 => value is done', () => expect(service.value).toBe('done'));
   });
 
-  test('#08 => a source times out into catch after DEFAULT_MAX_TIME_PROMISE', async () => {
-    vi.useFakeTimers();
-    try {
-      let received: any;
+  describe('#08 => a source times out into catch after DEFAULT_MAX_TIME_PROMISE', () => {
+    beforeAll(() => vi.useFakeTimers());
+    afterAll(() => vi.useRealTimers());
 
-      const machine = createMachine(
-        {
-          initial: 'loading',
-          states: {
-            loading: {
-              actors: {
-                load: {
-                  then: '/done',
-                  catch: { target: '/failed', actions: 'onCatch' },
-                },
+    let received: any;
+
+    const machine = createMachine(
+      {
+        initial: 'loading',
+        states: {
+          loading: {
+            actors: {
+              load: {
+                then: '/done',
+                catch: { target: '/failed', actions: 'onCatch' },
               },
             },
-            done: {},
-            failed: {},
+          },
+          done: {},
+          failed: {},
+        },
+      },
+      {
+        actorsMap: type({ promises: { load: { then: 'number', catch: 'string' } } }),
+      },
+    ).provideOptions(() => ({
+      actions: {
+        onCatch: {
+          'load::catch': ({ payload }) => {
+            received = payload;
+            return {};
           },
         },
-        {
-          actorsMap: type({
-            promises: { load: { then: 'number', catch: 'string' } },
-          }),
-        },
-      ).provideOptions(() => ({
-        actions: {
-          onCatch: {
-            'load::catch': ({ payload }) => {
-              received = payload;
-              return {};
-            },
-          },
-        },
-        actors: { promises: { load: () => new Promise<number>(() => {}) } },
-      }));
+      },
+      actors: { promises: { load: () => new Promise<number>(() => {}) } },
+    }));
 
-      const service = interpret(machine);
-      service.start();
-      expect(service.value).toBe('loading');
+    const service = interpret(machine);
 
+    test('#01 => start', service.start);
+    test('#02 => value is loading', () => expect(service.value).toBe('loading'));
+
+    test('#03 => advance timers past the max', async () => {
       await vi.advanceTimersByTimeAsync(DEFAULT_MAX_TIME_PROMISE + 1);
-      expect(service.value).toBe('failed');
-      expect(received).toBe(`Timed out after ${DEFAULT_MAX_TIME_PROMISE} ms.`);
-    } finally {
-      vi.useRealTimers();
-    }
+    });
+
+    test('#04 => value is failed', () => expect(service.value).toBe('failed'));
+
+    test('#05 => received is the timeout message', () =>
+      expect(received).toBe(`Timed out after ${DEFAULT_MAX_TIME_PROMISE} ms.`));
   });
 
-  test('#09 => __longRuns: true lets a source outlive DEFAULT_MAX_TIME_PROMISE', async () => {
-    vi.useFakeTimers();
-    try {
-      let resolveSource!: (value: number) => void;
+  describe('#09 => __longRuns: true lets a source outlive DEFAULT_MAX_TIME_PROMISE', () => {
+    beforeAll(() => vi.useFakeTimers());
+    afterAll(() => vi.useRealTimers());
 
-      const machine = createMachine(
-        {
-          __longRuns: true,
-          initial: 'loading',
-          states: { loading: { actors: { load: { then: '/done' } } }, done: {} },
+    let resolveSource!: (value: number) => void;
+
+    const machine = createMachine(
+      {
+        __longRuns: true,
+        initial: 'loading',
+        states: { loading: { actors: { load: { then: '/done' } } }, done: {} },
+      },
+      { actorsMap: type({ promises: { load: { then: 'number' } } }) },
+    ).provideOptions(() => ({
+      actors: {
+        promises: {
+          load: () =>
+            new Promise<number>(resolve => {
+              resolveSource = resolve;
+            }),
         },
-        { actorsMap: type({ promises: { load: { then: 'number' } } }) },
-      ).provideOptions(() => ({
-        actors: {
-          promises: {
-            load: () =>
-              new Promise<number>(resolve => {
-                resolveSource = resolve;
-              }),
-          },
-        },
-      }));
+      },
+    }));
 
-      const service = interpret(machine);
-      service.start();
+    const service = interpret(machine);
 
+    test('#01 => start', service.start);
+
+    test('#02 => advance timers past the max', async () => {
       await vi.advanceTimersByTimeAsync(DEFAULT_MAX_TIME_PROMISE + 1);
-      expect(service.value).toBe('loading');
+    });
 
+    test('#03 => value is loading', () => expect(service.value).toBe('loading'));
+
+    test('#04 => resolve the source', () => {
       resolveSource(1);
+    });
+
+    test('#05 => advance timers by 0', async () => {
       await vi.advanceTimersByTimeAsync(0);
-      expect(service.value).toBe('done');
-    } finally {
-      vi.useRealTimers();
-    }
+    });
+
+    test('#06 => value is done', () => expect(service.value).toBe('done'));
   });
 
-  test('#10 => softReset restarts an initial-state promise and ignores stale settlements', async () => {
+  describe('#10 => softReset restarts an initial-state promise and ignores stale settlements', () => {
     const resolvers: ((value: number) => void)[] = [];
     const source = vi.fn(
       () =>
@@ -437,24 +504,37 @@ describe('#01 => promise actors', () => {
     ).provideOptions(() => ({ actors: { promises: { load: source } } }));
 
     const service = interpret(machine);
-    service.start();
-    expect(source).toHaveBeenCalledTimes(1);
 
-    service.softReset();
-    expect(service.value).toBe('loading');
-    expect(source).toHaveBeenCalledTimes(2);
+    test('#01 => start', service.start);
+    test('#02 => source called once', () => expect(source).toHaveBeenCalledTimes(1));
+    test('#03 => softReset', service.softReset);
+    test('#04 => value is loading', () => expect(service.value).toBe('loading'));
 
-    // The first source was aborted and its settlement ignored.
-    resolvers[0](1);
-    await flush();
-    expect(service.value).toBe('loading');
+    test('#05 => source called twice', () =>
+      expect(source).toHaveBeenCalledTimes(2));
 
-    resolvers[1](2);
-    await flush();
-    expect(service.value).toBe('done');
+    test('#06 => resolve the first source', () => {
+      resolvers[0](1);
+    });
+
+    test('#07 => flush', async () => {
+      await flush();
+    });
+
+    test('#08 => value is loading', () => expect(service.value).toBe('loading'));
+
+    test('#09 => resolve the second source', () => {
+      resolvers[1](2);
+    });
+
+    test('#10 => flush', async () => {
+      await flush();
+    });
+
+    test('#11 => value is done', () => expect(service.value).toBe('done'));
   });
 
-  test('#11 => repeated softReset restores the initial context and send still works', () => {
+  describe('#11 => repeated softReset restores the initial context and send still works', () => {
     const machine = createMachine(
       {
         initial: 'idle',
@@ -472,24 +552,30 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine, { context: { count: 0 } });
-    service.start();
-    service.send('GO');
-    expect(service.value).toBe('done');
-    expect(service.context.count).toBe(5);
 
-    service.softReset();
-    expect(service.value).toBe('idle');
-    expect(service.context.count).toBe(0);
+    test('#01 => start', service.start);
 
-    service.send('GO');
-    expect(service.value).toBe('done');
-    expect(service.context.count).toBe(5);
+    test('#02 => send GO', () => {
+      service.send('GO');
+    });
 
-    service.softReset();
-    expect(service.context.count).toBe(0);
+    test('#03 => value is done', () => expect(service.value).toBe('done'));
+    test('#04 => count is 5', () => expect(service.context.count).toBe(5));
+    test('#05 => softReset', service.softReset);
+    test('#06 => value is idle', () => expect(service.value).toBe('idle'));
+    test('#07 => count is 0', () => expect(service.context.count).toBe(0));
+
+    test('#08 => send GO', () => {
+      service.send('GO');
+    });
+
+    test('#09 => value is done', () => expect(service.value).toBe('done'));
+    test('#10 => count is 5', () => expect(service.context.count).toBe(5));
+    test('#11 => softReset', service.softReset);
+    test('#12 => count is 0', () => expect(service.context.count).toBe(0));
   });
 
-  test('#12 => a settlement after stop is ignored', async () => {
+  describe('#12 => a settlement after stop is ignored', () => {
     let resolveSource!: (value: number) => void;
     const source = vi.fn(
       () =>
@@ -507,16 +593,23 @@ describe('#01 => promise actors', () => {
     ).provideOptions(() => ({ actors: { promises: { load: source } } }));
 
     const service = interpret(machine);
-    service.start();
-    expect(service.value).toBe('loading');
 
-    service.stop();
-    resolveSource(1);
-    await flush();
-    expect(service.value).toBe('loading');
+    test('#01 => start', service.start);
+    test('#02 => value is loading', () => expect(service.value).toBe('loading'));
+    test('#03 => stop', service.stop);
+
+    test('#04 => resolve the source', () => {
+      resolveSource(1);
+    });
+
+    test('#05 => flush', async () => {
+      await flush();
+    });
+
+    test('#06 => value is loading', () => expect(service.value).toBe('loading'));
   });
 
-  test('#13 => a self-target transition does not restart the promise', () => {
+  describe('#13 => a self-target transition does not restart the promise', () => {
     const source = vi.fn(() => new Promise<number>(() => {}));
 
     const machine = createMachine(
@@ -538,22 +631,36 @@ describe('#01 => promise actors', () => {
     ).provideOptions(() => ({ actors: { promises: { load: source } } }));
 
     const service = interpret(machine);
-    service.start();
-    expect(source).toHaveBeenCalledTimes(1);
 
-    service.send('STAY');
-    expect(service.value).toBe('loading');
-    expect(source).toHaveBeenCalledTimes(1);
+    test('#01 => start', service.start);
+    test('#02 => source called once', () => expect(source).toHaveBeenCalledTimes(1));
 
-    service.send('LEAVE');
-    service.send('BACK');
-    expect(service.value).toBe('loading');
-    expect(source).toHaveBeenCalledTimes(2);
+    test('#03 => send STAY', () => {
+      service.send('STAY');
+    });
 
-    service.stop();
+    test('#04 => value is loading', () => expect(service.value).toBe('loading'));
+
+    test('#05 => source is still called once', () =>
+      expect(source).toHaveBeenCalledTimes(1));
+
+    test('#06 => send LEAVE', () => {
+      service.send('LEAVE');
+    });
+
+    test('#07 => send BACK', () => {
+      service.send('BACK');
+    });
+
+    test('#08 => value is loading', () => expect(service.value).toBe('loading'));
+
+    test('#09 => source called twice', () =>
+      expect(source).toHaveBeenCalledTimes(2));
+
+    test('#10 => stop', service.stop);
   });
 
-  test('#14 => the source receives the current context then assigns its result', async () => {
+  describe('#14 => the source receives the current context then assigns its result', () => {
     let seen = 0;
 
     const machine = createMachine(
@@ -588,18 +695,24 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine, { context: { value: 0 } });
-    service.start();
-    service.send('GO');
-    expect(service.value).toBe('loading');
 
-    await flush();
+    test('#01 => start', service.start);
 
-    expect(seen).toBe(21);
-    expect(service.value).toBe('done');
-    expect(service.context.value).toBe(42);
+    test('#02 => send GO then value is loading', () => {
+      service.send('GO');
+      expect(service.value).toBe('loading');
+    });
+
+    test('#03 => flush', async () => {
+      await flush();
+    });
+
+    test('#04 => seen is 21', () => expect(seen).toBe(21));
+    test('#05 => value is done', () => expect(service.value).toBe('done'));
+    test('#06 => context value is 42', () => expect(service.context.value).toBe(42));
   });
 
-  test('#15 => a synchronous throw from the source is routed to catch', async () => {
+  describe('#15 => a synchronous throw from the source is routed to catch', () => {
     let received: any;
 
     const machine = createMachine(
@@ -640,15 +753,18 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine);
-    service.start();
 
-    await flush();
+    test('#01 => start', service.start);
 
-    expect(service.value).toBe('failed');
-    expect(received).toBe('sync');
+    test('#02 => flush', async () => {
+      await flush();
+    });
+
+    test('#03 => value is failed', () => expect(service.value).toBe('failed'));
+    test('#04 => received is sync', () => expect(received).toBe('sync'));
   });
 
-  test('#16 => a settlement while paused is ignored and not replayed on resume', async () => {
+  describe('#16 => a settlement while paused is ignored and not replayed on resume', () => {
     let resolveSource!: (value: number) => void;
     const source = vi.fn(
       () =>
@@ -666,76 +782,88 @@ describe('#01 => promise actors', () => {
     ).provideOptions(() => ({ actors: { promises: { load: source } } }));
 
     const service = interpret(machine);
-    service.start();
-    expect(service.value).toBe('loading');
 
-    service.pause();
-    resolveSource(1);
-    await flush();
-    expect(service.value).toBe('loading');
+    test('#01 => start', service.start);
+    test('#02 => value is loading', () => expect(service.value).toBe('loading'));
+    test('#03 => pause', service.pause);
 
-    service.resume();
-    expect(service.value).toBe('loading');
+    test('#04 => resolve the source', () => {
+      resolveSource(1);
+    });
+
+    test('#05 => flush', async () => {
+      await flush();
+    });
+
+    test('#06 => value is loading', () => expect(service.value).toBe('loading'));
+    test('#07 => resume', service.resume);
+    test('#08 => value is loading', () => expect(service.value).toBe('loading'));
   });
 
-  test('#17 => leaving the state aborts a pending source and cancels its timeout', async () => {
-    vi.useFakeTimers();
-    try {
-      let caught = 0;
+  describe('#17 => leaving the state aborts a pending source and cancels its timeout', () => {
+    beforeAll(() => vi.useFakeTimers());
+    afterAll(() => vi.useRealTimers());
 
-      const machine = createMachine(
-        {
-          initial: 'loading',
-          states: {
-            loading: {
-              actors: {
-                load: {
-                  then: '/done',
-                  catch: { target: '/failed', actions: 'onCatch' },
-                },
+    let caught = 0;
+
+    const machine = createMachine(
+      {
+        initial: 'loading',
+        states: {
+          loading: {
+            actors: {
+              load: {
+                then: '/done',
+                catch: { target: '/failed', actions: 'onCatch' },
               },
-              on: { CANCEL: '/other' },
             },
-            done: {},
-            failed: {},
-            other: {},
+            on: { CANCEL: '/other' },
           },
+          done: {},
+          failed: {},
+          other: {},
         },
-        {
-          eventsMap: type({ CANCEL: 'never' }),
-          actorsMap: type({
-            promises: { load: { then: 'number', catch: 'string' } },
-          }),
+      },
+      {
+        eventsMap: type({ CANCEL: 'never' }),
+        actorsMap: type({ promises: { load: { then: 'number', catch: 'string' } } }),
+      },
+    ).provideOptions(() => ({
+      actions: {
+        onCatch: () => {
+          caught++;
+          return {};
         },
-      ).provideOptions(() => ({
-        actions: {
-          onCatch: () => {
-            caught++;
-            return {};
-          },
-        },
-        actors: { promises: { load: () => new Promise<number>(() => {}) } },
-      }));
+      },
+      actors: { promises: { load: () => new Promise<number>(() => {}) } },
+    }));
 
-      const service = interpret(machine);
-      service.start();
-      expect(service.value).toBe('loading');
+    const service = interpret(machine);
 
+    test('#01 => start', service.start);
+    test('#02 => value is loading', () => expect(service.value).toBe('loading'));
+
+    test('#03 => send CANCEL', () => {
       service.send('CANCEL');
-      expect(service.value).toBe('other');
+    });
 
+    test('#04 => value is other', () => expect(service.value).toBe('other'));
+
+    test('#05 => advance timers by 0', async () => {
       await vi.advanceTimersByTimeAsync(0);
-      expect(vi.getTimerCount()).toBe(0);
+    });
 
+    test('#06 => timer count is 0', () => expect(vi.getTimerCount()).toBe(0));
+
+    test('#07 => advance timers past the max', async () => {
       await vi.advanceTimersByTimeAsync(DEFAULT_MAX_TIME_PROMISE + 1);
-      expect(service.value).toBe('other');
-      expect(caught).toBe(0);
-    } finally {
-      vi.useRealTimers();
-    }
+    });
+
+    test('#08 => value is other', () => expect(service.value).toBe('other'));
+    test('#09 => caught is 0', () => expect(caught).toBe(0));
   });
 
-  test('#18 => two promise actors run independently and stale settlement is ignored', async () => {
+  describe('#18 => two promise actors run independently and stale settlement is ignored', () => {
     const resolvers: ((value: number) => void)[] = [];
     const source = () =>
       new Promise<number>(resolve => {
@@ -759,20 +887,33 @@ describe('#01 => promise actors', () => {
     ).provideOptions(() => ({ actors: { promises: { a: source, b: source } } }));
 
     const service = interpret(machine);
-    service.start();
-    expect(service.value).toBe('loading');
-    expect(resolvers).toHaveLength(2);
 
-    resolvers[0](1);
-    await flush();
-    expect(service.value).toBe('doneA');
+    test('#01 => start', service.start);
+    test('#02 => value is loading', () => expect(service.value).toBe('loading'));
+    test('#03 => resolvers has length 2', () => expect(resolvers).toHaveLength(2));
 
-    resolvers[1](2);
-    await flush();
-    expect(service.value).toBe('doneA');
+    test('#04 => resolve the first actor', () => {
+      resolvers[0](1);
+    });
+
+    test('#05 => flush', async () => {
+      await flush();
+    });
+
+    test('#06 => value is doneA', () => expect(service.value).toBe('doneA'));
+
+    test('#07 => resolve the second actor', () => {
+      resolvers[1](2);
+    });
+
+    test('#08 => flush', async () => {
+      await flush();
+    });
+
+    test('#09 => value stays doneA', () => expect(service.value).toBe('doneA'));
   });
 
-  test('#19 => a catch-only promise routes a rejection to catch', async () => {
+  describe('#19 => a catch-only promise routes a rejection to catch', () => {
     let received: any;
 
     const machine = createMachine(
@@ -807,15 +948,18 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine);
-    service.start();
 
-    await flush();
+    test('#01 => start', service.start);
 
-    expect(service.value).toBe('failed');
-    expect(received).toBe('nope');
+    test('#02 => flush', async () => {
+      await flush();
+    });
+
+    test('#03 => value is failed', () => expect(service.value).toBe('failed'));
+    test('#04 => received is nope', () => expect(received).toBe('nope'));
   });
 
-  test('#20 => a then without target keeps the state and only applies actions', async () => {
+  describe('#20 => a then without target keeps the state and only applies actions', () => {
     const source = vi.fn(async () => 5);
 
     const machine = createMachine(
@@ -835,16 +979,19 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine, { context: { value: 0 } });
-    service.start();
 
-    await flush();
+    test('#01 => start', service.start);
 
-    expect(service.value).toBe('loading');
-    expect(service.context.value).toBe(5);
-    expect(source).toHaveBeenCalledOnce();
+    test('#02 => flush', async () => {
+      await flush();
+    });
+
+    test('#03 => value is loading', () => expect(service.value).toBe('loading'));
+    test('#04 => context value is 5', () => expect(service.context.value).toBe(5));
+    test('#05 => source called once', () => expect(source).toHaveBeenCalledOnce());
   });
 
-  test('#21 => a catch-less rejection runs finally and keeps the state', async () => {
+  describe('#21 => a catch-less rejection runs finally and keeps the state', () => {
     const order: string[] = [];
 
     const machine = createMachine(
@@ -870,15 +1017,18 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine);
-    service.start();
 
-    await flush();
+    test('#01 => start', service.start);
 
-    expect(service.value).toBe('loading');
-    expect(order).toEqual(['finally']);
+    test('#02 => flush', async () => {
+      await flush();
+    });
+
+    test('#03 => value is loading', () => expect(service.value).toBe('loading'));
+    test('#04 => order is finally', () => expect(order).toEqual(['finally']));
   });
 
-  test('#22 => a finally-only promise runs finally on resolution', async () => {
+  describe('#22 => a finally-only promise runs finally on resolution', () => {
     const order: string[] = [];
 
     const machine = createMachine(
@@ -898,15 +1048,18 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine);
-    service.start();
 
-    await flush();
+    test('#01 => start', service.start);
 
-    expect(service.value).toBe('loading');
-    expect(order).toEqual(['finally']);
+    test('#02 => flush', async () => {
+      await flush();
+    });
+
+    test('#03 => value is loading', () => expect(service.value).toBe('loading'));
+    test('#04 => order is finally', () => expect(order).toEqual(['finally']));
   });
 
-  test('#23 => a settlement can enter a state that starts another promise', async () => {
+  describe('#23 => a settlement can enter a state that starts another promise', () => {
     const order: string[] = [];
 
     const machine = createMachine(
@@ -939,16 +1092,23 @@ describe('#01 => promise actors', () => {
     }));
 
     const service = interpret(machine);
-    service.start();
-    expect(order).toEqual(['first']);
 
-    await flush();
+    test('#01 => start then order is first', () => {
+      service.start();
+      expect(order).toEqual(['first']);
+    });
 
-    expect(order).toEqual(['first', 'second']);
-    expect(service.value).toBe('done');
+    test('#02 => flush', async () => {
+      await flush();
+    });
+
+    test('#03 => order is first then second', () =>
+      expect(order).toEqual(['first', 'second']));
+
+    test('#04 => value is done', () => expect(service.value).toBe('done'));
   });
 
-  test('#24 => a nested state promise starts on child entry and aborts on exit', async () => {
+  describe('#24 => a nested state promise starts on child entry and aborts on exit', () => {
     const resolvers: ((value: number) => void)[] = [];
     const source = vi.fn(
       () =>
@@ -982,30 +1142,64 @@ describe('#01 => promise actors', () => {
     ).provideOptions(() => ({ actors: { promises: { load: source } } }));
 
     const service = interpret(machine);
-    service.start();
-    expect(service.value).toBe('idle');
-    expect(source).not.toHaveBeenCalled();
 
-    service.send('GO');
-    expect(service.value).toEqual({ parent: 'idle' });
-    expect(source).not.toHaveBeenCalled();
+    test('#01 => start', service.start);
+    test('#02 => value is idle', () => expect(service.value).toBe('idle'));
+    test('#03 => source is not called', () => expect(source).not.toHaveBeenCalled());
 
-    service.send('NEXT');
-    expect(service.value).toEqual({ parent: 'loading' });
-    expect(source).toHaveBeenCalledOnce();
+    test('#04 => send GO', () => {
+      service.send('GO');
+    });
 
-    service.send('BACK');
-    expect(service.value).toEqual({ parent: 'idle' });
+    test('#05 => value is parent idle', () =>
+      expect(service.value).toEqual({ parent: 'idle' }));
 
-    resolvers[0](1);
-    await flush();
-    expect(service.value).toEqual({ parent: 'idle' });
+    test('#06 => source is still not called', () =>
+      expect(source).not.toHaveBeenCalled());
 
-    service.send('NEXT');
-    expect(source).toHaveBeenCalledTimes(2);
+    test('#07 => send NEXT', () => {
+      service.send('NEXT');
+    });
 
-    resolvers[1](2);
-    await flush();
-    expect(service.value).toBe('done');
+    test('#08 => value is parent loading', () =>
+      expect(service.value).toEqual({ parent: 'loading' }));
+
+    test('#09 => source is called once', () =>
+      expect(source).toHaveBeenCalledOnce());
+
+    test('#10 => send BACK', () => {
+      service.send('BACK');
+    });
+
+    test('#11 => value is parent idle', () =>
+      expect(service.value).toEqual({ parent: 'idle' }));
+
+    test('#12 => resolve the first source', () => {
+      resolvers[0](1);
+    });
+
+    test('#13 => flush', async () => {
+      await flush();
+    });
+
+    test('#14 => value stays parent idle', () =>
+      expect(service.value).toEqual({ parent: 'idle' }));
+
+    test('#15 => send NEXT again', () => {
+      service.send('NEXT');
+    });
+
+    test('#16 => source is called twice', () =>
+      expect(source).toHaveBeenCalledTimes(2));
+
+    test('#17 => resolve the second source', () => {
+      resolvers[1](2);
+    });
+
+    test('#18 => flush', async () => {
+      await flush();
+    });
+
+    test('#19 => value is done', () => expect(service.value).toBe('done'));
   });
 });
