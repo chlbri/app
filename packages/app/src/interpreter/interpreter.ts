@@ -2960,7 +2960,6 @@ export class Interpreter<
     );
     if (!current) return;
     if (!this.__isInsideValue(from)) return;
-    if (this.__cannotPerform(from)) return;
 
     try {
       const event = _any({ type: `${promise.id}::${kind}`, payload }) as EventObject;
