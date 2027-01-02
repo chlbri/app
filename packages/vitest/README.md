@@ -9,43 +9,12 @@ await-tick-assert cycles.
 
 <br/>
 
-## 5.0.0 — Upcoming breaking changes
+## Breaking changes (5.0.0 & 4.0.0)
 
-> **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
-> following breaking changes. They are **not** part of the 4.5.x line.
-
-- **Async actions become promise actors**: asynchronous actions, guards and child
-  factories are replaced by **promise actors** that start when the state is
-  **entered**, after all `entry` actions. Async actions, `AsyncOptions` and async
-  predicates no longer exist.
-- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
-  `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
-  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
-- **`register` registers the whole machine type**: the `Register` entry now carries
-  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
-  `options`, so named `createContract('name', config)` /
-  `createMachine('name', config)` calls are fully typed without a third argument.
-- **Simplified typings**: the typing surface is simplified, so fewer generic
-  parameters have to be named explicitly.
-
----
-
-## 4.0.0 — Previous breaking changes
-
-> **BREAKING CHANGE**: version **4.0.0** of the `@bemedev/app` family removed
-> descriptions from machine configs.
-
-| Surface     | 3.x                                                          | 4.0.0         |
-| ----------- | ------------------------------------------------------------ | ------------- |
-| Actions     | `'fetchUser'` or `{ name: 'fetchUser', description: '...' }` | `'fetchUser'` |
-| States      | `description?: string`                                       | removed       |
-| Actors      | `description?: string`                                       | removed       |
-| Activities  | `description?: string`                                       | removed       |
-| Transitions | `description?: string`                                       | removed       |
-
-No token accepts `description` anymore — **including actions** — and the
-`{ name, description }` (`Describer`) form is removed. Metadata is attached through
-`describe` on contracts and machines, which returns the machine for chaining.
+- **5.0.0**: async actions, guards and child factories become promise actors.
+- **5.0.0**: `Machine`/`Interpreter` replace sync/async pairs; `sync` removed.
+- **5.0.0**: `Register` carries the whole type; `Async*`/`Sync*` aliases removed.
+- **4.0.0**: `description` removed from config tokens in favour of `describe`.
 
 ---
 

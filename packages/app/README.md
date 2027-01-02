@@ -98,25 +98,12 @@ events from the machine. A **child** is a nested interpreter the parent can _tal
 to_. A **promise actor** performs asynchronous work started when a state is entered;
 its settlement applies a `then` or `catch` transition without blocking the machine.
 
-## 5.0.0 — Upcoming breaking changes
+## Breaking changes (5.0.0 & 4.0.0)
 
-> **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
-> following breaking changes. They are **not** part of the 4.5.x line.
-
-- **Async actions become promise actors**: asynchronous actions, guards and child
-  factories are replaced by **promise actors** that start when the state is
-  **entered**, after all `entry` actions. Async actions, `AsyncOptions` and async
-  predicates no longer exist.
-- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
-  `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
-  `Interpreter` with a synchronous transition engine plus async actors. `sync: true`
-  is removed; `send` is always synchronous and returns `void`.
-- **`register` registers the whole machine type**: the `Register` entry now carries
-  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
-  `options`, so named `createContract('name', config)` /
-  `createMachine('name', config)` calls are fully typed without a third argument.
-- **Simplified typings**: the typing surface is simplified, so fewer generic
-  parameters have to be named explicitly.
+- **5.0.0**: async actions, guards and child factories become promise actors.
+- **5.0.0**: `Machine`/`Interpreter` replace sync/async pairs; `sync` removed.
+- **5.0.0**: `Register` carries the whole type; `Async*`/`Sync*` aliases removed.
+- **4.0.0**: `description` removed from config tokens in favour of `describe`.
 
 ---
 
@@ -134,50 +121,6 @@ pnpm add @bemedev/app
 > dependency. Import the shared helpers from `@bemedev/app-contract/bemedev`
 > (re-exported by `@bemedev/app/bemedev`) and remove the old package from your
 > install.
-
-<br/>
-
-## 4.0.0
-
-Version **4.0.0** of the `@bemedev/app` family is a **breaking** release that focuses
-the API on **AI agents** as first-class consumers of machine definitions.
-Agent-facing configs are pure data, so human-oriented prose leaves the model
-entirely:
-
-| Surface     | 3.x                                                          | 4.0.0         |
-| ----------- | ------------------------------------------------------------ | ------------- |
-| Actions     | `'fetchUser'` or `{ name: 'fetchUser', description: '...' }` | `'fetchUser'` |
-| States      | `description?: string`                                       | removed       |
-| Actors      | `description?: string`                                       | removed       |
-| Activities  | `description?: string`                                       | removed       |
-| Transitions | `description?: string`                                       | removed       |
-
-No token accepts `description` anymore — **including actions** — and the
-`{ name, description }` object form of `Describer` is removed. Actions and guards are
-referenced by their plain string name; states, actors, activities and transitions
-keep their shape minus the field.
-
-Contracts are affected too: `@bemedev/app-contract` carries the same config, so every
-`description` disappears there as well. Contract-level and machine-level descriptions
-move out of the config and into the new `describe` method.
-
-Descriptions are not lost: `describe` — available on both contracts and machines —
-becomes the single way to add a description to any token, keeping the machine
-definition pure data while tooling and agents can still read the metadata on demand.
-
-The 3.3.1 release changed no runtime behaviour: it announced the 4.0.0 breaking
-changes so the migration could start.
-
-The removal is released in 4.0.0: no token accepts `description`, and `describe`
-forwards a typed description hierarchy to the contract and returns the machine for
-chaining:
-
-```typescript
-const machine = createMachine(contract).describe({
-  general: ['Handles authentication'],
-  actions: { login: ['Calls the auth API'] },
-});
-```
 
 <br/>
 
@@ -221,8 +164,8 @@ await service[Symbol.asyncDispose]();
   - [The machine defines _what can happen_. The interpreter _makes it happen_.](#the-machine-defines-what-can-happen-the-interpreter-makes-it-happen)
   - [Names, not references](#names-not-references)
   - [Actors — two kinds of external work](#actors--two-kinds-of-external-work)
+- [Breaking changes](#breaking-changes-500--400)
 - [Installation](#installation)
-- [4.0.0](#400)
 - [Quick Start](#quick-start)
 - [1. Machine Configuration](#1-machine-configuration)
   - [`createConfig(config)`](#createconfigconfig)
