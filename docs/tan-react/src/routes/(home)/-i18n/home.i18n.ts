@@ -27,7 +27,7 @@ export const machine = create(
       esmOnly: 'ESM-only',
       primaryCta: 'From contract to app',
       repository: 'Repository',
-      moreLibraries: '+ 7 more libraries',
+      moreLibraries: '+ 6 more libraries',
       visualAria:
         'Diagram: a contract describes a state machine, and an interpreter runs it',
     },
@@ -279,7 +279,7 @@ export const machine = create(
       esmOnly: 'ESM uniquement',
       primaryCta: 'Du contrat à l’application',
       repository: 'Dépôt',
-      moreLibraries: '+ 7 bibliothèques',
+      moreLibraries: '+ 6 bibliothèques',
       visualAria:
         'Diagramme : un contrat décrit une machine à états et un interpréteur l’exécute',
     },
@@ -532,7 +532,7 @@ export const machine = create(
       esmOnly: 'solo ESM',
       primaryCta: 'Del contrato a la aplicación',
       repository: 'Repositorio',
-      moreLibraries: '+ 7 bibliotecas',
+      moreLibraries: '+ 6 bibliotecas',
       visualAria:
         'Diagrama: un contrato describe una máquina de estados y un intérprete la ejecuta',
     },

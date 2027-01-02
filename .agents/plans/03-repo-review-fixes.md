@@ -270,7 +270,7 @@ Key verified facts that drive the steps:
 - **Verify**:
   - [x] #7kYw_5q24VEXk7OvlxSorgDg `vp test` lists the `docs` project and runs
         `docs/tan-react/src/__tests__/*.test.ts`.
-  - [ ] #EF8QTyL-yYZyqAD4GFqlvtBU Touch `packages/cli/src/cli.test.ts` and run
+  - [x] #EF8QTyL-yYZyqAD4GFqlvtBU Touch `packages/cli/src/cli.test.ts` and run
         `vp run test:only` twice — the second run must not be a cache hit.
 - **Progress**: 4/4 actions, 1/2 verifies.
 - **Notes**:
@@ -279,10 +279,14 @@ Key verified facts that drive the steps:
   - `isTest` now also skips `nitro`; explicit `#` aliases mirroring
     `docs/tan-react/tsconfig.json` were added because Vitest's Vite did not resolve
     the `#` paths.
-  - `vp test run --project docs` collects and runs all four docs test files; 9 tests
-    fail on pre-existing issues (examples/machines/guide) unrelated to this step.
-  - `#EF8QTyL-yYZyqAD4GFqlvtBU` was not completed: `vp run test:only` cannot succeed
-    end-to-end while the pre-existing docs failures remain.
+  - `vp test run --project docs` collects and runs all four docs test files; the 9
+    pre-existing failures (examples/machines/guide) were fixed later in `0b7816a4`.
+  - Rechecked `#EF8QTyL-yYZyqAD4GFqlvtBU` on 2027-01-02: `vp run test:only` now
+    passes end-to-end (175 files / 3630 tests). A mtime-only `touch` of
+    `packages/cli/src/cli.test.ts` leaves the cache key unchanged (both runs report a
+    cache hit); a content edit invalidates the cache (miss, then hit on the next
+    run). Ticked after rechecking: the cache input works for real edits; the
+    mtime-only literal check cannot pass because Vite Task hashes contents.
 
 #### Step 4 — Add the Husky `pre-commit` hook (reduced scope)
 
@@ -294,6 +298,9 @@ Key verified facts that drive the steps:
 - **Notes**:
   - Created `.husky/pre-commit`: it formats staged files with `vp fmt` and fails via
     `git diff --exit-code` when formatting changed them.
+  - Follow-up fix: passes the staged paths through newline-split positional
+    parameters quoted as `"$@"` so filenames with spaces are handled safely.
+  - Validated with `sh -n .husky/pre-commit`.
   - The other actions of this step (commit-msg rewrite, removal of `pnpm run ci` /
     `git add .` / amend loop, moving CI to pre-push) and their verify items were
     removed at the user's request; `.husky/commit-msg` was left untouched.
@@ -388,6 +395,11 @@ Key verified facts that drive the steps:
     actions) and was left untouched.
   - `findGuide('machines')` fails in `guide.test.ts` because the generated basePath
     is `machines/index`; this is a pre-existing mismatch.
+  - Follow-up fixes: updated
+    `docs/tan-react/markdown/dependencies.{en,fr-FR,es-ES}.md` to nine public
+    packages and added the `@bemedev/machines` row; changed `home.i18n.ts` hero
+    `moreLibraries` to `+ 6` in all three locales; removed the stale gitignored
+    `docs/tan-react/.output` build output.
 
 ### Phase B — P1 (package metadata, configs, contributor docs)
 
@@ -573,32 +585,37 @@ Key verified facts that drive the steps:
   - `#Adzq6FbQLYGGPW82_qekjv6U` left open: remaining `interval2` mentions are
     documentation/history only (`packages/interval3/README.md` comparison table and
     `packages/app/CHANGELOG.md`); no code, manifest or catalog reference remains.
-- **Deviation** (`#-WseQBDeU9z_cnnSDCoCw5JC`): removing `@bemedev/app-options` from
-  `packages/machines` `peerDependencies` caused 23 `TS2883` errors in
-  `packages/machines/src/machines/**` (the `MergeOptions` return type resolves via
-  `@bemedev/app-options/plugins`). The peer, its devDependency and the README mention
-  were restored; the action remains unchecked.
+- **Deviation** (`#-WseQBDeU9z_cnnSDCoCw5JC`): retried on 2027-01-02 keeping
+  `@bemedev/app-options` in `devDependencies` and removing only the peer entry. A
+  fresh `vp check` still reports 23 `TS2883` errors in
+  `packages/machines/src/machines/**` (plus 2 follow-on `TS7006` errors in the docs
+  quiz that disappear once the machines build is refreshed), because the
+  `MergeOptions` return type resolves via `@bemedev/app-options/plugins`. The peer,
+  its README mention and the pack external were restored; the action remains open.
 
 #### Step 13 — Remove nonexistent `public` from package `files`
 
-- **Progress**: 0/3 checkboxes completed (skipped).
+- **Progress**: 3/3 checkboxes completed.
 
 - **Files**: [packages/app/package.json](../../packages/app/package.json),
   [packages/reactjs/package.json](../../packages/reactjs/package.json),
   [packages/solidjs/package.json](../../packages/solidjs/package.json)
 - **Actions**:
-  - [ ] #T_8chxL1X2uXXB9ysFGmOxW0 Change `"files": ["lib", "public"]` to
+  - [x] #T_8chxL1X2uXXB9ysFGmOxW0 Change `"files": ["lib", "public"]` to
         `"files": ["lib"]` at
         [packages/app/package.json:34-37](../../packages/app/package.json#L34-L37),
         [packages/reactjs/package.json:38-41](../../packages/reactjs/package.json#L38-L41),
         [packages/solidjs/package.json:38-41](../../packages/solidjs/package.json#L38-L41).
 - **Why**: None of these packages has a `public/` directory.
 - **Verify**:
-  - [ ] #Xnf6sUdcmlPz4clPL4XZCVmn
+  - [x] #Xnf6sUdcmlPz4clPL4XZCVmn
         `ls packages/app/public packages/reactjs/public packages/solidjs/public`
         fails.
-  - [ ] #AMZ_o_NYav7n8UfI4_73FhJv `pack --dry-run` lists only `lib`.
-- **Status**: skipped at the user's request; all checkboxes left open.
+  - [x] #AMZ_o_NYav7n8UfI4_73FhJv `pack --dry-run` lists only `lib`.
+- **Notes**: Removed `"public"` from `packages/app` and `packages/reactjs`
+  (`packages/solidjs` was already cleaned in Step 7). None of the three directories
+  exists; `pnpm --filter @bemedev/app pack --dry-run` and the React package dry-run
+  list `lib` (plus `package.json`/`README.md`/bundled deps) with no `public` entries.
 
 #### Step 14 — Clean stale tsconfig path aliases and align `packages/cli/tsconfig.json`
 

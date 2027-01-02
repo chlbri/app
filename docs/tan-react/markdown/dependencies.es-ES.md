@@ -37,23 +37,24 @@ El workspace contiene cuatro tipos de proyectos:
 
 |              Tipo              | Cantidad |                                    Propósito                                     |
 | :----------------------------: | :------: | :------------------------------------------------------------------------------: |
-|       Paquetes públicos        |    8     |                      La familia publicada `@bemedev/app*`.                       |
+|       Paquetes públicos        |    9     |                      La familia publicada `@bemedev/app*`.                       |
 |        Soporte interno         |    2     |     Paquetes incluidos en un paquete público, nunca importados directamente.     |
 |       Productos internos       |    4     | La aplicación de grafo, las demos de React y Solid, y el sitio de documentación. |
 | Paquetes de fixtures de prueba |    7     |  Workspaces aislados que ejercitan los paquetes públicos de extremo a extremo.   |
 
-### Los ocho paquetes públicos
+### Los nueve paquetes públicos
 
-|         Paquete         |        Ruta         |                                     Rol                                     |
-| :---------------------: | :-----------------: | :-------------------------------------------------------------------------: |
-|     `@bemedev/app`      |   `packages/app`    |   Runtime principal: máquinas, intérpretes, actores, acciones y emisores.   |
-| `@bemedev/app-contract` | `packages/contract` | Configuración de máquina más la superficie de tipado derivada, sin runtime. |
-| `@bemedev/app-options`  | `packages/options`  |         `createOptions(contract)` y los helpers de implementación.          |
-|   `@bemedev/app-cli`    |   `packages/cli`    | CLI y parser AST que genera los tipos ambientales de máquina y de contrato. |
-| `@bemedev/app-reactjs`  | `packages/reactjs`  |     Hooks de React: `useService`, `useState`, `useCan`, `useIsInside`.      |
-| `@bemedev/app-solidjs`  | `packages/solidjs`  |            Primitivas de Solid que replican los hooks de React.             |
-| `@bemedev/app-valibot`  | `packages/valibot`  |         Esquemas de Valibot que validan configuraciones de máquina.         |
-|  `@bemedev/app-vitest`  |  `packages/vitest`  |     Secuencias de prueba declarativas construidas con `constructTests`.     |
+|         Paquete         |        Ruta         |                                                Rol                                                |
+| :---------------------: | :-----------------: | :-----------------------------------------------------------------------------------------------: |
+|     `@bemedev/app`      |   `packages/app`    |              Runtime principal: máquinas, intérpretes, actores, acciones y emisores.              |
+| `@bemedev/app-contract` | `packages/contract` |            Configuración de máquina más la superficie de tipado derivada, sin runtime.            |
+| `@bemedev/app-options`  | `packages/options`  |                    `createOptions(contract)` y los helpers de implementación.                     |
+|   `@bemedev/app-cli`    |   `packages/cli`    |            CLI y parser AST que genera los tipos ambientales de máquina y de contrato.            |
+| `@bemedev/app-reactjs`  | `packages/reactjs`  |                Hooks de React: `useService`, `useState`, `useCan`, `useIsInside`.                 |
+| `@bemedev/app-solidjs`  | `packages/solidjs`  |                       Primitivas de Solid que replican los hooks de React.                        |
+| `@bemedev/app-valibot`  | `packages/valibot`  |                    Esquemas de Valibot que validan configuraciones de máquina.                    |
+|  `@bemedev/app-vitest`  |  `packages/vitest`  |                Secuencias de prueba declarativas construidas con `constructTests`.                |
+|   `@bemedev/machines`   | `packages/machines` | Catálogo de máquinas de ejemplo: veinte máquinas, 21 subrutas exportadas y un binario `machines`. |
 
 Las capas de dependencias entre ellos se describen en
 [`how-it-works.md`](./how-it-works.md).

@@ -32,8 +32,7 @@
     "url": "https://github.com/chlbri/app"
   },
   "files": [
-    "lib",
-    "public"
+    "lib"
   ],
   "type": "module",
   "main": "lib/index.js",
