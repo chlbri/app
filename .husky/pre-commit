@@ -1,0 +1,15 @@
+# Format the staged files and fail when formatting changes them.
+files=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if [ -z "$files" ]; then
+  exit 0
+fi
+
+# shellcheck disable=SC2086
+vp fmt $files
+
+# shellcheck disable=SC2086
+if ! git diff --exit-code -- $files; then
+  echo "husky - formatting changed staged files. Re-stage them and commit again."
+  exit 1
+fi

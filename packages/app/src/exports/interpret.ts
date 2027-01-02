@@ -1,7 +1,7 @@
 import { interpret as run } from '../interpreter';
 import type { CreateInterpreter_F } from './types.types';
 
-export type { CreateInterpreter_F, OutInterpreter } from './types.types';
+export type { CreateInterpreter_F } from './types.types';
 
 /**
  * Creates and starts an interpreter instance for a given machine.

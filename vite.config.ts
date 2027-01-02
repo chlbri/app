@@ -175,8 +175,10 @@ export default defineConfig({
             '**/vitest.setup.ts',
             '**/vite.config.ts',
             'packages/__tests__/*/src/**/*.ts',
+            'packages/*/src/**',
             'apps/*/src/**/*.ts',
             'apps/*/vite.config.ts',
+            'docs/tan-react/src/**',
             'packages/*/lib/**',
             'packages/utils/*/lib/**',
             '!**/.DS_Store',
@@ -276,6 +278,7 @@ export default defineConfig({
       'packages/options/vite.config.ts',
       'apps/reactjs/vite.config.ts',
       'apps/solidjs/vite.config.ts',
+      'docs/tan-react/vite.config.ts',
     ],
   },
 });

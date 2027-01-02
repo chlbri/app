@@ -29,7 +29,7 @@ the same content dynamically, with live machines running on the page.
 | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | [`glossary.md`](./glossary.md)         | Every term of the family, from `action` to `useService`, alphabetically.                                                      |
 | [`statechart.md`](./statechart.md)     | The statechart concept: states, transitions, guards, actors, and how the library maps each idea to a token.                   |
-| [`how-it-works.md`](./how-it-works.md) | The pipeline from contract to app: the 10 libraries, the 3 layers, the CLI code generation and the interpreter lifecycle.     |
+| [`how-it-works.md`](./how-it-works.md) | The pipeline from contract to app: the nine libraries, the 3 layers, the CLI code generation and the interpreter lifecycle.   |
 | [`dependencies.md`](./dependencies.md) | The workspace inventory: public packages, bundled internals, apps, test fixtures, and every external peer or prod dependency. |
 | [`faq.md`](./faq.md)                   | Questions and answers: installation, concepts, typing, tooling, migration to 4.0.0.                                           |
 

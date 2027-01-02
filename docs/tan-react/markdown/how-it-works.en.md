@@ -1,7 +1,7 @@
 ---
 title: 'How the library works'
 summary:
-  'The pipeline from contract to app: the 10 libraries, the 3 layers, the CLI code
+  'The pipeline from contract to app: the nine libraries, the 3 layers, the CLI code
   generation and the interpreter lifecycle.'
 kind: guide
 level: intermediate
@@ -21,7 +21,7 @@ One idea drives the whole `@bemedev/app*` family:
 > automatically.**
 
 This document walks that pipeline end to end — from a contract file to a running
-React app — and explains how the ten libraries fit together.
+React app — and explains how the nine libraries fit together.
 
 ---
 
@@ -81,7 +81,7 @@ the options never hard-code the machine; the bindings never touch the config.
 
 ---
 
-## 2. The eight published libraries
+## 2. The nine published libraries
 
 | Package                 | Role                                                                                                                               |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -93,6 +93,7 @@ the options never hard-code the machine; the bindings never touch the config.
 | `@bemedev/app-solidjs`  | Solid primitives: `createService`, `createState`, `createCan`, `createIsInside`.                                                   |
 | `@bemedev/app-valibot`  | Valibot schemas validating machine configs before instantiation.                                                                   |
 | `@bemedev/app-vitest`   | Declarative test-sequence generator (`constructTests`).                                                                            |
+| `@bemedev/machines`     | Example machine catalog: twenty ready-made machines, 21 subpath exports and a `machines` bin.                                      |
 
 Two workspace packages support them without being published on their own:
 

@@ -962,9 +962,9 @@ export const machine = create(
       },
       q100: {
         prompt: 'How many libraries are published in the `@bemedev/app*` family?',
-        answer: 'Eight',
-        distractors: ['Three', 'Seven', 'Twenty'],
-        why: 'The family ships ten published libraries: core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 and shared helpers.',
+        answer: 'Nine',
+        distractors: ['Seven', 'Eight', 'Ten'],
+        why: 'The family ships nine published libraries: core, contract, options, CLI, React, Solid, Valibot, Vitest and `@bemedev/machines`. `@bemedev/interval3` and `@bemedev/app-utils-bemedev` stay internal.',
       },
     },
   }),
@@ -1951,9 +1951,9 @@ export const machine = create(
       q100: {
         prompt:
           'Combien de bibliothèques sont publiées dans la famille `@bemedev/app*` ?',
-        answer: 'Huit',
-        distractors: ['Trois', 'Sept', 'Vingt'],
-        why: 'La famille fournit dix bibliothèques publiées : core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 et les assistants partagés.',
+        answer: 'Neuf',
+        distractors: ['Sept', 'Huit', 'Dix'],
+        why: 'La famille fournit neuf bibliothèques publiées : core, contract, options, CLI, React, Solid, Valibot, Vitest et `@bemedev/machines`. `@bemedev/interval3` et `@bemedev/app-utils-bemedev` restent internes.',
       },
     },
   }))
@@ -2933,9 +2933,9 @@ export const machine = create(
       },
       q100: {
         prompt: '¿Cuántas bibliotecas se publican en la familia `@bemedev/app*`?',
-        answer: 'Ocho',
-        distractors: ['Tres', 'Siete', 'Veinte'],
-        why: 'La familia incluye diez bibliotecas publicadas: core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 y los ayudantes compartidos.',
+        answer: 'Nueve',
+        distractors: ['Siete', 'Ocho', 'Diez'],
+        why: 'La familia incluye nueve bibliotecas publicadas: core, contract, options, CLI, React, Solid, Valibot, Vitest y `@bemedev/machines`. `@bemedev/interval3` y `@bemedev/app-utils-bemedev` siguen siendo internos.',
       },
     },
   }));

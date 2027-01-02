@@ -76,7 +76,7 @@ export const machine = create(
 
     family: {
       kicker: '// 03 — the family',
-      title: 'Eight published libraries, three layers',
+      title: 'Nine published libraries, three layers',
       internal: 'internal',
       layers: {
         foundation: 'Foundation',
@@ -186,7 +186,7 @@ export const machine = create(
       },
       layers: {
         kicker: '// the structure, read bottom-up',
-        title: 'Three layers, eight published libraries',
+        title: 'Three layers, nine published libraries',
         roles: {
           foundation: [
             'the config and every derived type',
@@ -326,7 +326,7 @@ export const machine = create(
 
     family: {
       kicker: '// 03 — la famille',
-      title: 'Huit bibliothèques publiées, trois couches',
+      title: 'Neuf bibliothèques publiées, trois couches',
       internal: 'interne',
       layers: {
         foundation: 'Fondation',
@@ -439,7 +439,7 @@ export const machine = create(
       },
       layers: {
         kicker: '// la structure, lue de bas en haut',
-        title: 'Trois couches, huit bibliothèques publiées',
+        title: 'Trois couches, neuf bibliothèques publiées',
         roles: {
           foundation: [
             'la configuration et chaque type dérivé',
@@ -578,7 +578,7 @@ export const machine = create(
 
     family: {
       kicker: '// 03 — la familia',
-      title: 'Ocho bibliotecas publicadas, tres capas',
+      title: 'Nueve bibliotecas publicadas, tres capas',
       internal: 'interno',
       layers: {
         foundation: 'Fundación',
@@ -691,7 +691,7 @@ export const machine = create(
       },
       layers: {
         kicker: '// la estructura, leída de abajo hacia arriba',
-        title: 'Tres capas, ocho bibliotecas publicadas',
+        title: 'Tres capas, nueve bibliotecas publicadas',
         roles: {
           foundation: [
             'la configuración y cada tipo derivado',

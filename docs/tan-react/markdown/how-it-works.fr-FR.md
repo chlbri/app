@@ -1,7 +1,7 @@
 ---
 title: 'Comment fonctionne la bibliothèque'
 summary:
-  "Le pipeline du contrat à l'application : les 10 bibliothèques, les 3 couches, la
+  "Le pipeline du contrat à l'application : les neuf bibliothèques, les 3 couches, la
   génération de code par la CLI et le cycle de vie de l'interpréteur."
 kind: guide
 level: intermediate
@@ -21,7 +21,7 @@ Une idée sous-tend toute la famille `@bemedev/app*` :
 > séparément, générer automatiquement les types.**
 
 Ce document déroule ce pipeline de bout en bout — d'un fichier de contrat jusqu'à une
-application React en fonctionnement — et explique comment les dix bibliothèques
+application React en fonctionnement — et explique comment les neuf bibliothèques
 s'articulent.
 
 ---
@@ -83,7 +83,7 @@ jamais la config.
 
 ---
 
-## 2. Les huit bibliothèques publiées
+## 2. Les neuf bibliothèques publiées
 
 | Paquet                  | Rôle                                                                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -95,6 +95,7 @@ jamais la config.
 | `@bemedev/app-solidjs`  | Primitives Solid : `createService`, `createState`, `createCan`, `createIsInside`.                                                          |
 | `@bemedev/app-valibot`  | Schémas Valibot validant les configs de machine avant l'instanciation.                                                                     |
 | `@bemedev/app-vitest`   | Générateur de séquences de test déclaratives (`constructTests`).                                                                           |
+| `@bemedev/machines`     | Catalogue de machines d’exemple : vingt machines prêtes à l’emploi, 21 sous-chemins exportés et un binaire `machines`.                     |
 
 Deux paquets du workspace les prennent en charge sans être publiés séparément :
 

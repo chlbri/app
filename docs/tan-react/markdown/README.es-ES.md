@@ -31,7 +31,7 @@ mismo contenido de forma dinámica, con máquinas reales ejecutándose en la pá
 | :------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`glossary.md`](./glossary.md)         | Todos los términos de la familia, de `action` a `useService`, por orden alfabético.                                                                                |
 | [`statechart.md`](./statechart.md)     | El concepto de statechart: estados, transiciones, guards, actores, y cómo la biblioteca asocia cada idea a un token.                                               |
-| [`how-it-works.md`](./how-it-works.md) | El pipeline del contrato a la aplicación: las 10 bibliotecas, las 3 capas, la generación de código de la CLI y el ciclo de vida del intérprete.                    |
+| [`how-it-works.md`](./how-it-works.md) | El pipeline del contrato a la aplicación: las nueve bibliotecas, las 3 capas, la generación de código de la CLI y el ciclo de vida del intérprete.                 |
 | [`dependencies.md`](./dependencies.md) | El inventario del workspace: paquetes públicos, internos incluidos en el bundle, aplicaciones, fixtures de prueba y cada dependencia externa peer o de producción. |
 | [`faq.md`](./faq.md)                   | Preguntas y respuestas: instalación, conceptos, tipado, herramientas, migración a 4.0.0.                                                                           |
 
