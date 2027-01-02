@@ -3017,7 +3017,8 @@ export class Interpreter<
    */
   private __promiseSource = (source: PromiseFunction<Ct, any>, id: string) => {
     const timeouts = this.longRuns ? [] : [DEFAULT_MAX_TIME_PROMISE];
-    const out = withTimeout(() => source(this.__cloneState), id, ...timeouts);
+    const guarded = asyncfy(() => source(this.__cloneState));
+    const out = withTimeout(guarded, id, ...timeouts);
     return { run: out, abort: out.abort };
   };
 

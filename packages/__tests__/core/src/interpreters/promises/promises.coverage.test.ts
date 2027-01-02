@@ -205,4 +205,42 @@ describe('Coverage => promise actors', () => {
       expect(service.value).toBe('done');
     });
   });
+
+  describe('#06 => a failing finally guard', () => {
+    const onFinally = vi.fn(() => ({}));
+
+    const machine = createMachine(
+      {
+        initial: 'loading',
+        states: {
+          loading: {
+            actors: {
+              load: {
+                then: '/done',
+                finally: { guards: 'neverTrue', actions: 'onFinally' },
+              },
+            },
+          },
+          done: {},
+        },
+      },
+      { actorsMap: type({ promises: { load: { then: 'number' } } }) },
+    ).provideOptions(() => ({
+      actions: { onFinally },
+      guards: { neverTrue: () => false },
+      actors: { promises: { load: async () => 1 } },
+    }));
+
+    const service = interpret(machine);
+
+    test('#01 => the then transition is still applied', async () => {
+      service.start();
+      await flush();
+      expect(service.value).toBe('done');
+    });
+
+    test('#02 => the finally action is skipped when its guard fails', () => {
+      expect(onFinally).not.toHaveBeenCalled();
+    });
+  });
 });
