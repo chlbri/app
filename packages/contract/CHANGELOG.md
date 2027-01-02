@@ -5,6 +5,49 @@
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Breaking changes
+
+- **`PromiseConfig` requires a handler**: a promise actor must declare at least one
+  of `then`, `catch` or `finally`.
+
+### Features
+
+- **Promise type helpers**: add `PromiseReturn` and `PromiseError` to read the
+  resolved and rejected types of a promise actor, plus `EventListOf` for the runtime
+  event-name union excluding internal lifecycle events.
+- **Typed promise sources**: add `PromiseSourcesMap` and use it for `PromisesMap` so
+  promise sources correlate with the promise definitions in the contract actors map.
+- **`catch` events when declared**: only generate the `::catch` event when the
+  promise config declares a `catch` transition.
+
+### Docs
+
+- **JSDoc**: restore the `ContractTypesFromRegister` doc block and document the
+  registry helper types.
+
+### Refactor
+
+- **Bundled utility dependency**: move `@bemedev/app-utils-bemedev` to runtime
+  dependencies and bundle it into the package.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[5.0.0-beta] - 02/01/2027** => _02:24_
 
 </summary>

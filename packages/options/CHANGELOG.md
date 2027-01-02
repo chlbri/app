@@ -8,6 +8,40 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Breaking changes
+
+- **Sync/async aliases removed**: `AsyncAddons`, `SyncAddons`, `AsyncGuardUnion`,
+  `SyncGuardUnion`, `AsyncOptionsHelpers` and `SyncOptionsHelpers` are removed;
+  `Addons`, `GuardUnion` and `OptionsHelpers` are the single surfaces.
+
+### Fixes
+
+- **Event list deduplication**: `constructEventsMap` removes duplicate event names
+  while preserving first-seen order across nested states.
+
+### Refactor
+
+- **Single options engine**: rename `createSyncUtilities` to `createUtilities` and
+  drop the remaining async/sync helpers.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[5.0.0-beta] - 02/01/2027** => _02:24_
 
 </summary>

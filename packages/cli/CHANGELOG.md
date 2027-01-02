@@ -5,6 +5,43 @@
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Features
+
+- **Preserve previous register entries**: when a machine or contract call omits the
+  third `types` argument, the generator reuses the matching entry from the existing
+  `app.gen.ts` instead of falling back to default types.
+- **Richer config evaluation**: evaluate `satisfies` and parenthesized expressions
+  and resolve identifiers imported from other modules.
+- **Tags union preserved**: keep the `tags` union from a previous register entry when
+  regenerating.
+
+### Fixes
+
+- **Unresolved types fallback**: warn and fall back to the default types when the
+  types argument cannot be resolved.
+
+### Refactor
+
+- **Dead helper removed**: remove the unused `pContext.ts` helper.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[5.0.0-beta] - 02/01/2027** => _02:24_
 
 </summary>

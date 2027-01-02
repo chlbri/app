@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/machines",
-  "version": "5.0.0-beta",
+  "version": "5.0.0-beta-02",
   "description": "A store of custom state machines built with @bemedev/app",
   "keywords": [
     "state machines",

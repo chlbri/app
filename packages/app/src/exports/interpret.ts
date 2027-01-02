@@ -17,4 +17,12 @@ const interpretImpl = (machine: any, config?: any) => {
   return run(machine, config ?? {}) as any;
 };
 
+/**
+ * Creates and starts an interpreter instance for a given machine.
+ *
+ * Typed entry point aliasing the internal implementation to the
+ * {@linkcode CreateInterpreter_F} signature.
+ *
+ * @see -- type {@linkcode CreateInterpreter_F}
+ */
 export const interpret = interpretImpl as CreateInterpreter_F;
