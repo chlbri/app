@@ -18,8 +18,6 @@ export default createMachine(
   },
   {
     context: type('number'),
-    actorsMap: type({
-      emitters: { interval: { next: 'number', error: 'never' } },
-    }),
+    actorsMap: type({ emitters: { interval: { next: 'number', error: 'never' } } }),
   },
 );

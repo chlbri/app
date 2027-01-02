@@ -7,8 +7,5 @@ export default createMachine(
     initial: 'idle',
     states: { idle: { on: { INCREMENT: { actions: 'increment' } } } },
   },
-  {
-    context: type('number'),
-    eventsMap: type({ INCREMENT: 'never' }),
-  },
+  { context: type('number'), eventsMap: type({ INCREMENT: 'never' }) },
 );

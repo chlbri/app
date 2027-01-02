@@ -6,13 +6,8 @@ export default createMachine(
   {
     initial: 'idle',
     states: {
-      idle: {
-        on: { FIRST: { actions: 'first' }, SECOND: { actions: 'second' } },
-      },
+      idle: { on: { FIRST: { actions: 'first' }, SECOND: { actions: 'second' } } },
     },
   },
-  {
-    context: type('number'),
-    eventsMap: type({ FIRST: 'never', SECOND: 'never' }),
-  },
+  { context: type('number'), eventsMap: type({ FIRST: 'never', SECOND: 'never' }) },
 );

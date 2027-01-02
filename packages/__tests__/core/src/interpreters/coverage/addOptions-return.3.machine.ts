@@ -6,14 +6,9 @@ export default createMachine(
   {
     initial: 'idle',
     states: {
-      idle: {
-        on: { CHECK: [{ guards: 'isPositive', target: '/positive' }] },
-      },
+      idle: { on: { CHECK: [{ guards: 'isPositive', target: '/positive' }] } },
       positive: {},
     },
   },
-  {
-    context: type('number'),
-    eventsMap: type({ CHECK: 'never' }),
-  },
+  { context: type('number'), eventsMap: type({ CHECK: 'never' }) },
 );

@@ -79,7 +79,7 @@ describe('Coverage => Unsupported async values', () => {
       },
     }));
 
-    const service = interpret(machine, { mode: 'normal' });
+    const service = interpret(machine, { mode: 'normal', pContext: 0 });
 
     test('#01 => start leaves the service in its initial state', () => {
       service.start();

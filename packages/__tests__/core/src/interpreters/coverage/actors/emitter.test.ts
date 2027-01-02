@@ -1,10 +1,11 @@
-import { constructTests } from '@bemedev/app-vitest';
 import { interpret } from '@bemedev/app';
+import { constructTests } from '@bemedev/app-vitest';
 import { notU } from '@bemedev/app/utils';
 import { createPausable } from '@bemedev/rx-pausable';
 import { interval } from 'rxjs/internal/observable/interval';
 import { map } from 'rxjs/internal/operators/map';
 import { take } from 'rxjs/internal/operators/take';
+
 import _machine from './emitter.machine';
 
 vi.useFakeTimers();
@@ -16,10 +17,8 @@ describe('Coverage actors', () => {
     const machine = _machine.provideOptions(({ assign }) => ({
       actions: {
         assignN: assign({
-          'interval::next': ({ payload, context }) =>
-            notU(context) + payload,
+          'interval::next': ({ payload, context }) => notU(context) + payload,
         }),
-
       },
       actors: {
         emitters: {
