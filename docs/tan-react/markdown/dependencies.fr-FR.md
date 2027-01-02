@@ -37,23 +37,24 @@ Le workspace contient quatre types de projets :
 
 |            Type             | Nombre |                                    Objectif                                     |
 | :-------------------------: | :----: | :-----------------------------------------------------------------------------: |
-|       Paquets publics       |   8    |                       La famille publiée `@bemedev/app*`.                       |
+|       Paquets publics       |   9    |                       La famille publiée `@bemedev/app*`.                       |
 |       Support interne       |   2    |      Paquets embarqués dans un paquet public, jamais importés directement.      |
 |      Produits internes      |   4    | L'application de graphe, les démos React et Solid, et le site de documentation. |
 | Paquets de fixtures de test |   7    |       Workspaces isolés qui exercent les paquets publics de bout en bout.       |
 
-### Les huit paquets publics
+### Les neuf paquets publics
 
-|         Paquet          |       Chemin        |                                    Rôle                                     |
-| :---------------------: | :-----------------: | :-------------------------------------------------------------------------: |
-|     `@bemedev/app`      |   `packages/app`    | Runtime principal : machines, interpréteurs, acteurs, actions et émetteurs. |
-| `@bemedev/app-contract` | `packages/contract` |  Configuration de machine plus la surface de typage dérivée, sans runtime.  |
-| `@bemedev/app-options`  | `packages/options`  |         `createOptions(contract)` et les helpers d'implémentation.          |
-|   `@bemedev/app-cli`    |   `packages/cli`    |  CLI et parseur AST générant les types ambiants de machine et de contrat.   |
-| `@bemedev/app-reactjs`  | `packages/reactjs`  |      Hooks React : `useService`, `useState`, `useCan`, `useIsInside`.       |
-| `@bemedev/app-solidjs`  | `packages/solidjs`  |               Primitives Solid reproduisant les hooks React.                |
-| `@bemedev/app-valibot`  | `packages/valibot`  |           Schémas Valibot validant les configurations de machine.           |
-|  `@bemedev/app-vitest`  |  `packages/vitest`  |      Séquences de test déclaratives construites avec `constructTests`.      |
+|         Paquet          |       Chemin        |                                                 Rôle                                                 |
+| :---------------------: | :-----------------: | :--------------------------------------------------------------------------------------------------: |
+|     `@bemedev/app`      |   `packages/app`    |             Runtime principal : machines, interpréteurs, acteurs, actions et émetteurs.              |
+| `@bemedev/app-contract` | `packages/contract` |              Configuration de machine plus la surface de typage dérivée, sans runtime.               |
+| `@bemedev/app-options`  | `packages/options`  |                      `createOptions(contract)` et les helpers d'implémentation.                      |
+|   `@bemedev/app-cli`    |   `packages/cli`    |               CLI et parseur AST générant les types ambiants de machine et de contrat.               |
+| `@bemedev/app-reactjs`  | `packages/reactjs`  |                   Hooks React : `useService`, `useState`, `useCan`, `useIsInside`.                   |
+| `@bemedev/app-solidjs`  | `packages/solidjs`  |                            Primitives Solid reproduisant les hooks React.                            |
+| `@bemedev/app-valibot`  | `packages/valibot`  |                       Schémas Valibot validant les configurations de machine.                        |
+|  `@bemedev/app-vitest`  |  `packages/vitest`  |                  Séquences de test déclaratives construites avec `constructTests`.                   |
+|   `@bemedev/machines`   | `packages/machines` | Catalogue de machines d'exemple : vingt machines, 21 sous-chemins exportés et un binaire `machines`. |
 
 Les couches de dépendances entre eux sont décrites dans
 [`how-it-works.md`](./how-it-works.md).

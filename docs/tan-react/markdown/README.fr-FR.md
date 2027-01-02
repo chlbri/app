@@ -26,13 +26,13 @@ page.
 
 ## Carte des fichiers
 
-| Fichier                                | Contenu                                                                                                                                              |
-| :------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`glossary.md`](./glossary.md)         | Tous les termes de la famille, de `action` à `useService`, par ordre alphabétique.                                                                   |
-| [`statechart.md`](./statechart.md)     | Le concept de statechart : états, transitions, guards, acteurs, et la façon dont la bibliothèque associe chaque idée à un token.                     |
-| [`how-it-works.md`](./how-it-works.md) | Le pipeline du contrat à l'application : les 10 bibliothèques, les 3 couches, la génération de code par la CLI et le cycle de vie de l'interpréteur. |
-| [`dependencies.md`](./dependencies.md) | L'inventaire du workspace : paquets publics, internes embarqués, applications, fixtures de test, et chaque dépendance externe peer ou de production. |
-| [`faq.md`](./faq.md)                   | Questions et réponses : installation, concepts, typage, outillage, migration vers 4.0.0.                                                             |
+| Fichier                                | Contenu                                                                                                                                                |
+| :------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`glossary.md`](./glossary.md)         | Tous les termes de la famille, de `action` à `useService`, par ordre alphabétique.                                                                     |
+| [`statechart.md`](./statechart.md)     | Le concept de statechart : états, transitions, guards, acteurs, et la façon dont la bibliothèque associe chaque idée à un token.                       |
+| [`how-it-works.md`](./how-it-works.md) | Le pipeline du contrat à l'application : les neuf bibliothèques, les 3 couches, la génération de code par la CLI et le cycle de vie de l'interpréteur. |
+| [`dependencies.md`](./dependencies.md) | L'inventaire du workspace : paquets publics, internes embarqués, applications, fixtures de test, et chaque dépendance externe peer ou de production.   |
+| [`faq.md`](./faq.md)                   | Questions et réponses : installation, concepts, typage, outillage, migration vers 4.0.0.                                                               |
 
 ## Comment lire
 

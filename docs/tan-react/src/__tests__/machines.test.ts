@@ -97,7 +97,7 @@ describe('#01 => docsMachine — the home page playground', () => {
     act(() => service.send('FETCH'));
 
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise(resolve => setTimeout(resolve, 5_200));
     });
 
     expect(result.current.value).toBe('success');

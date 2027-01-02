@@ -64,8 +64,7 @@ catalog:
   '@bemedev/dev-utils': '^1.6.2'
   '@bemedev/hook-wrapper': ^1.2.0
   '@bemedev/i18n': ^1.4.0
-  '@bemedev/i18n-cli': ^1.4.0
-  '@bemedev/interval2': '^1.2.1'
+  '@bemedev/i18n-cli': '^1.4.0'
   '@bemedev/pipe': '^1.6.1'
   '@bemedev/react-sync': ^1.0.2
   '@bemedev/rx-pausable': '^1.2.0'
@@ -98,14 +97,12 @@ catalog:
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vite-plus: 1.12.0
   vitest: 5.1.2
-  zx: '^8.8.5'
 
   # Source dependencies
   add: '^2.0.9'
   cmd-ts: '^0.15.0'
   fast-deep-equal: ^3.1.5
   fast-glob: '^3.3.3'
-  is-online: '^12.0.2'
   node-watch: '^0.7.4'
   rxjs: '^7.8.2'
   ts-morph: ^29.1.1
@@ -140,7 +137,7 @@ catalog:
   react: '^19.3.1'
   react-dom: '^19.3.1'
   react-virtuoso: ^4.18.28
-  react-window: ^2.5.8
+  react-window: ^2.5.9
   reactflow: 11.11.4
   rehype-slug: '^6.0.0'
   remark-gfm: '^4.0.1'

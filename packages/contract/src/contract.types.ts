@@ -85,12 +85,9 @@ export type ContractTypesFromSchemas<
 };
 
 /**
- * Full {@linkcode ContractTypes} surface resolved from a `Register` entry,
- * optionally overridden field by field by a `types` argument.
+ * Extracts the keys of an object type `V`, or `never` when `V` is undefined.
  *
- * @template | {@linkcode RegisterType} `Current` - Registry entry of the contract.
- * @template | {@linkcode CommonConfig3} `Config` - Machine configuration type.
- * @template | {@linkcode ContractSchemas} `Overrides` - Optional schema overrides.
+ * @template `V` - Value type to inspect.
  */
 type ActorKeys<V> = [V] extends [undefined]
   ? never
@@ -98,9 +95,21 @@ type ActorKeys<V> = [V] extends [undefined]
     ? keyof V
     : never;
 
+/**
+ * Extracts the event map of a registry entry, mapping any declared events that
+ * are missing from the map to `never`.
+ *
+ * @template | {@linkcode RegisterType} `Current` - Registry entry of the contract.
+ */
 type RegisterEventMap<Current extends RegisterType[string]> = Current['eventMap'] &
   Record<Exclude<Current['events'], keyof Current['eventMap']>, never>;
 
+/**
+ * Extracts the actors map of a registry entry, completing each actor kind
+ * (`children`, `emitters`, `promises`) with the options declared on the entry.
+ *
+ * @template | {@linkcode RegisterType} `Current` - Registry entry of the contract.
+ */
 type RegisterActorsMap<Current extends RegisterType[string]> =
   Current['actorsMap'] & {
     children?: Record<
@@ -126,6 +135,14 @@ type RegisterActorsMap<Current extends RegisterType[string]> =
     >;
   };
 
+/**
+ * Full {@linkcode ContractTypes} surface resolved from a `Register` entry,
+ * optionally overridden field by field by a `types` argument.
+ *
+ * @template | {@linkcode RegisterType} `Current` - Registry entry of the contract.
+ * @template | {@linkcode CommonConfig3} `Config` - Machine configuration type.
+ * @template | {@linkcode ContractSchemas} `Overrides` - Optional schema overrides.
+ */
 export type ContractTypesFromRegister<
   Current extends RegisterType[string],
   Config extends CommonConfig3 = CommonConfig3,

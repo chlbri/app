@@ -9,7 +9,6 @@ import {
 } from 'fs';
 import { dirname, resolve } from 'path';
 
-import {} from '@bemedev/dev-utils/utils';
 import { sleep } from '@bemedev/sleep';
 import { run } from 'cmd-ts';
 import type { Watcher } from 'node-watch';
@@ -93,6 +92,17 @@ export default createMachine(
   const fsmPath = `${DIR}/actions.fsm.ts`;
   const spy = vi.spyOn(process, 'cwd');
   const WAITER = 500;
+  const TIMEOUT = 5000;
+
+  const waitFor = async (predicate: () => boolean) => {
+    const start = Date.now();
+    while (!predicate()) {
+      if (Date.now() - start > TIMEOUT) {
+        throw new Error('Timed out while waiting for the watcher to generate.');
+      }
+      await sleep(50);
+    }
+  };
 
   beforeAll(() => {
     const END = 'packages/cli';
@@ -123,7 +133,13 @@ export default createMachine(
   });
 
   test('#03 => close watcher', async ({ onTestFinished }) => {
-    await sleep(WAITER).then(() => watcher.close());
+    const generatedPath = resolve(process.cwd(), `${DIR}/app.gen.ts`);
+    await waitFor(
+      () =>
+        existsSync(generatedPath) &&
+        readFileSync(generatedPath, 'utf-8').trim() === OUPUT,
+    );
+    watcher.close();
     onTestFinished(() => console.warn('watcher closed'));
   });
 

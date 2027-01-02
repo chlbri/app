@@ -5,6 +5,30 @@
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Features
+
+- **Subpath exports**: add a full `exports` map exposing `createCan`,
+  `createIsInside`, `createService`, `createState` and `types`, plus
+  `sideEffects: false` for tree shaking.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[5.0.0-beta] - 02/01/2027** => _02:24_
 
 </summary>

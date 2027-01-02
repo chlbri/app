@@ -85,7 +85,9 @@ files in the workspace.
 2. **Extraction & AST Analysis**: Uses `ts-morph` and the internal `parseTree`
    utility to extract machine names, initial states, target paths, events, options,
    and context types (`pContext`). Both `createMachine` and `createContract`
-   factories are supported.
+   factories are supported. Imported configurations, `satisfies` expressions and
+   parenthesized expressions are evaluated, and when a call omits its third `types`
+   argument the matching entry from the existing `app.gen.ts` is preserved.
 3. **Type Emission**: Generates a strongly typed module declaration in `app.gen.ts`
    augmenting `@bemedev/app-contract`'s `Register` interface.
 4. **Cleanup**: Automatically removes the generated file (`app.gen.ts`) if all

@@ -191,7 +191,7 @@ const options = createOptions(authContract)(({ assign }) => ({
 }));
 
 const authMachine = createMachine(authContract);
-authMachine.addOptions(() => options);
+authMachine.provideOptions(() => options);
 ```
 
 ---
@@ -255,6 +255,11 @@ regenerate types on change.
 | `ContractTagsOf`         | Type | Union of tags declared by the contract.                           |
 | `ContractPathsOf`        | Type | Union of state paths.                                             |
 | `ContractSyncOf`         | Type | Sync execution flag.                                              |
+| `EventListOf`            | Type | Runtime event-name union excluding internal lifecycle events.     |
+| `PromisesMap`            | Type | Map of promise names to promise factories.                        |
+| `PromiseSourcesMap`      | Type | Promise sources correlated with the promise actor definitions.    |
+| `PromiseReturn`          | Type | Resolved value type of a promise actor.                           |
+| `PromiseError`           | Type | Rejected value type of a promise actor.                           |
 | `SimpleCommonState`      | Type | Contract-agnostic common state fields.                            |
 | `SimpleState`            | Type | Contract-agnostic state carrying the current event.               |
 | `ExtendedRecord`         | Type | Record accepting registered keys plus arbitrary string keys.      |

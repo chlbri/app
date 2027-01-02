@@ -7,7 +7,6 @@ export default defineConfig({
     bail: 100,
     maxConcurrency: 100,
     typecheck: { enabled: true, ignoreSourceErrors: true },
-    allowOnly: true,
     environment: 'node',
     env: { NODE_ENV: 'test' },
     globals: true,
@@ -15,6 +14,7 @@ export default defineConfig({
     testTimeout: 30000,
     setupFiles: ['./vitest.setup.ts'],
     clearMocks: false,
+    name: 'helpers',
     // Inline dev-utils: it nests its own vitest copy, breaking test collection
     server: { deps: { inline: ['@bemedev/dev-utils'] } },
   },

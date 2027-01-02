@@ -1,7 +1,10 @@
-import { type AnyMachine, type OutInterpreter } from '@bemedev/app';
-import { createMachine, interpret } from '@bemedev/app';
+import {
+  createMachine,
+  interpret,
+  type AnyMachine,
+  type InterpreterFrom,
+} from '@bemedev/app';
 import type { Contract } from '@bemedev/app-contract';
-
 /**
  * Creates a machine from a contract and attaches options built by
  * `@bemedev/app-options`.
@@ -32,7 +35,7 @@ export const machineWithOptions = <C extends Contract>(
  * @param machine - Machine created with `machineWithOptions`.
  * @param config - Interpreter options (context, pContext, ...).
  *
- * @returns The running interpreter of type {@linkcode OutInterpreter}.
+ * @returns The running interpreter of type {@linkcode InterpreterFrom}.
  */
 export const interpretContract = <M extends AnyMachine>(machine: M, config?: any) =>
-  interpret(machine as any, config) as unknown as OutInterpreter<M>;
+  interpret(machine as any, config) as unknown as InterpreterFrom<M>;

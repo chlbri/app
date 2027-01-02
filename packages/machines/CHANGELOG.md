@@ -3,6 +3,29 @@
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Refactor
+
+- **Codegen wiring**: use `app-cli` for the generate script and make codegen depend
+  on `@bemedev/app-cli#pretest`.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[5.0.0-beta] - 02/01/2027** => _02:24_
 
 </summary>

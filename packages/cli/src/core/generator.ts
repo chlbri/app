@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, unlinkSync } from 'fs';
-import { writeFile } from 'fs/promises';
+import { rename, writeFile } from 'fs/promises';
 import { relative, resolve } from 'node:path';
 
 import fg from 'fast-glob';
@@ -191,10 +191,13 @@ export const generator = async (options: {
   }
 
   /* v8 ignore start -- @preserve */
-  return writeFile(outputPath, content, 'utf-8').then(() => {
-    console.log(
-      `[app] Written: ${relative(cwd, outputPath)} (${entries.length} machines)`,
-    );
-  });
+  const temporaryPath = `${outputPath}.${process.pid}.tmp`;
+  return writeFile(temporaryPath, content, 'utf-8')
+    .then(() => rename(temporaryPath, outputPath))
+    .then(() => {
+      console.log(
+        `[app] Written: ${relative(cwd, outputPath)} (${entries.length} machines)`,
+      );
+    });
   /* v8 ignore stop -- @preserve */
 };

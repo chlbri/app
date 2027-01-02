@@ -123,20 +123,24 @@ declare module '@bemedev/i18n' {
         'sidebar.subtitle': string;
       };
       translation: Partial<{
-        nav: { label: _I18nMessage; menu: _I18nMessage };
-        sidebar: { subtitle: _I18nMessage };
-        outline: { title: _I18nMessage; top: _I18nMessage; scrollTop: _I18nMessage };
-        groups: {
-          start: { label: _I18nMessage; kicker: _I18nMessage };
-          concepts: { label: _I18nMessage; kicker: _I18nMessage };
-          actionHelpers: { label: _I18nMessage; kicker: _I18nMessage };
-          guardHelpers: { label: _I18nMessage; kicker: _I18nMessage };
-          flows: { label: _I18nMessage; kicker: _I18nMessage };
-          machines: { label: _I18nMessage; kicker: _I18nMessage };
+        nav: Partial<{ label: _I18nMessage; menu: _I18nMessage }>;
+        sidebar: Partial<{ subtitle: _I18nMessage }>;
+        outline: Partial<{
+          title: _I18nMessage;
+          top: _I18nMessage;
+          scrollTop: _I18nMessage;
+        }>;
+        groups: Partial<{
+          start: Partial<{ label: _I18nMessage; kicker: _I18nMessage }>;
+          concepts: Partial<{ label: _I18nMessage; kicker: _I18nMessage }>;
+          actionHelpers: Partial<{ label: _I18nMessage; kicker: _I18nMessage }>;
+          guardHelpers: Partial<{ label: _I18nMessage; kicker: _I18nMessage }>;
+          flows: Partial<{ label: _I18nMessage; kicker: _I18nMessage }>;
+          machines: Partial<{ label: _I18nMessage; kicker: _I18nMessage }>;
           helpers: _I18nMessage;
-        };
+        }>;
         gallery: _I18nMessage;
-        article: {
+        article: Partial<{
           breadcrumb: _I18nMessage;
           readTime: _I18nMessage;
           sections: _I18nMessage;
@@ -146,12 +150,12 @@ declare module '@bemedev/i18n' {
           pagination: _I18nMessage;
           previous: _I18nMessage;
           next: _I18nMessage;
-        };
-        notFound: {
+        }>;
+        notFound: Partial<{
           title: _I18nMessage;
           description: _I18nMessage;
           back: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -182,6 +186,7 @@ declare module '@bemedev/i18n' {
         | 'family.roles.cli'
         | 'family.roles.contract'
         | 'family.roles.interval3'
+        | 'family.roles.machines'
         | 'family.roles.options'
         | 'family.roles.reactjs'
         | 'family.roles.solidjs'
@@ -378,6 +383,7 @@ declare module '@bemedev/i18n' {
             solidjs: string;
             valibot: string;
             vitest: string;
+            machines: string;
             utils: string;
             interval3: string;
           };
@@ -424,6 +430,7 @@ declare module '@bemedev/i18n' {
           solidjs: string;
           valibot: string;
           vitest: string;
+          machines: string;
           utils: string;
           interval3: string;
         };
@@ -431,6 +438,7 @@ declare module '@bemedev/i18n' {
         'family.roles.cli': string;
         'family.roles.contract': string;
         'family.roles.interval3': string;
+        'family.roles.machines': string;
         'family.roles.options': string;
         'family.roles.reactjs': string;
         'family.roles.solidjs': string;
@@ -767,7 +775,7 @@ declare module '@bemedev/i18n' {
         'roadmap.stages.service.title': string;
       };
       translation: Partial<{
-        hero: {
+        hero: Partial<{
           titleLead: _I18nMessage;
           titleData: _I18nMessage;
           titleJoin: _I18nMessage;
@@ -784,42 +792,50 @@ declare module '@bemedev/i18n' {
           repository: _I18nMessage;
           moreLibraries: _I18nMessage;
           visualAria: _I18nMessage;
-        };
-        philosophy: {
+        }>;
+        philosophy: Partial<{
           kicker: _I18nMessage;
           title: _I18nMessage;
-          items: {
-            defines: { title: _I18nMessage; lead: _I18nMessage; body: _I18nMessage };
-            names: { title: _I18nMessage; lead: _I18nMessage; body: _I18nMessage };
-            contract: {
+          items: Partial<{
+            defines: Partial<{
               title: _I18nMessage;
               lead: _I18nMessage;
               body: _I18nMessage;
-            };
-          };
-        };
-        quickStart: {
+            }>;
+            names: Partial<{
+              title: _I18nMessage;
+              lead: _I18nMessage;
+              body: _I18nMessage;
+            }>;
+            contract: Partial<{
+              title: _I18nMessage;
+              lead: _I18nMessage;
+              body: _I18nMessage;
+            }>;
+          }>;
+        }>;
+        quickStart: Partial<{
           kicker: _I18nMessage;
           title: _I18nMessage;
           installReact: _I18nMessage;
           installSolid: _I18nMessage;
-          steps: Array<_I18nMessage>;
+          steps: Array<_I18nMessage | undefined>;
           eventsOnly: _I18nMessage;
           footerLead: _I18nMessage;
           handbook: _I18nMessage;
           footerTail: _I18nMessage;
           visualAria: _I18nMessage;
-        };
-        family: {
+        }>;
+        family: Partial<{
           kicker: _I18nMessage;
           title: _I18nMessage;
           internal: _I18nMessage;
-          layers: {
+          layers: Partial<{
             foundation: _I18nMessage;
             core: _I18nMessage;
             tooling: _I18nMessage;
-          };
-          relations: {
+          }>;
+          relations: Partial<{
             bundled: _I18nMessage;
             types: _I18nMessage;
             options: _I18nMessage;
@@ -827,8 +843,8 @@ declare module '@bemedev/i18n' {
             interval: _I18nMessage;
             contract: _I18nMessage;
             runtime: _I18nMessage;
-          };
-          roles: {
+          }>;
+          roles: Partial<{
             app: _I18nMessage;
             contract: _I18nMessage;
             options: _I18nMessage;
@@ -837,17 +853,18 @@ declare module '@bemedev/i18n' {
             solidjs: _I18nMessage;
             valibot: _I18nMessage;
             vitest: _I18nMessage;
+            machines: _I18nMessage;
             utils: _I18nMessage;
             interval3: _I18nMessage;
-          };
+          }>;
           footerLead: _I18nMessage;
           qa: _I18nMessage;
           footerMiddle: _I18nMessage;
           gallery: _I18nMessage;
           footerTail: _I18nMessage;
           visualAria: _I18nMessage;
-        };
-        playground: {
+        }>;
+        playground: Partial<{
           kicker: _I18nMessage;
           title: _I18nMessage;
           badge: _I18nMessage;
@@ -855,12 +872,12 @@ declare module '@bemedev/i18n' {
           contextAria: _I18nMessage;
           loadingHint: _I18nMessage;
           panelNote: _I18nMessage;
-          learn: {
-            impossible: { title: _I18nMessage; body: _I18nMessage };
-            guards: { title: _I18nMessage; body: _I18nMessage };
-            delays: { title: _I18nMessage; body: _I18nMessage };
-            context: { title: _I18nMessage; body: _I18nMessage };
-          };
+          learn: Partial<{
+            impossible: Partial<{ title: _I18nMessage; body: _I18nMessage }>;
+            guards: Partial<{ title: _I18nMessage; body: _I18nMessage }>;
+            delays: Partial<{ title: _I18nMessage; body: _I18nMessage }>;
+            context: Partial<{ title: _I18nMessage; body: _I18nMessage }>;
+          }>;
           serviceStatus: _I18nMessage;
           retryGuarded: _I18nMessage;
           currentState: _I18nMessage;
@@ -869,10 +886,10 @@ declare module '@bemedev/i18n' {
           transitionsObserved: _I18nMessage;
           waiting: _I18nMessage;
           logEntry: _I18nMessage;
-        };
-        roadmap: {
+        }>;
+        roadmap: Partial<{
           kicker: _I18nMessage;
-          hero: {
+          hero: Partial<{
             livePipeline: _I18nMessage;
             autoAdvancing: _I18nMessage;
             liveMachine: _I18nMessage;
@@ -881,23 +898,23 @@ declare module '@bemedev/i18n' {
             titleTo: _I18nMessage;
             titleApp: _I18nMessage;
             titleTail: _I18nMessage;
-            explanations: Array<_I18nMessage>;
+            explanations: Array<_I18nMessage | undefined>;
             visualAria: _I18nMessage;
-          };
-          layers: {
+          }>;
+          layers: Partial<{
             kicker: _I18nMessage;
             title: _I18nMessage;
-            roles: {
-              foundation: Array<_I18nMessage>;
-              core: Array<_I18nMessage>;
-              tooling: Array<_I18nMessage>;
-            };
+            roles: Partial<{
+              foundation: Array<_I18nMessage | undefined>;
+              core: Array<_I18nMessage | undefined>;
+              tooling: Array<_I18nMessage | undefined>;
+            }>;
             singleDependency: _I18nMessage;
             footerLead: _I18nMessage;
             quiz: _I18nMessage;
             footerTail: _I18nMessage;
-          };
-          pipeline: {
+          }>;
+          pipeline: Partial<{
             stageCounter: _I18nMessage;
             afterAuto: _I18nMessage;
             ticks: _I18nMessage;
@@ -914,16 +931,16 @@ declare module '@bemedev/i18n' {
             tick: _I18nMessage;
             noteTail: _I18nMessage;
             hoverHint: _I18nMessage;
-          };
-          stages: {
-            contract: { title: _I18nMessage; lead: _I18nMessage };
-            generate: { title: _I18nMessage; lead: _I18nMessage };
-            options: { title: _I18nMessage; lead: _I18nMessage };
-            machine: { title: _I18nMessage; lead: _I18nMessage };
-            service: { title: _I18nMessage; lead: _I18nMessage };
-            app: { title: _I18nMessage; lead: _I18nMessage };
-          };
-        };
+          }>;
+          stages: Partial<{
+            contract: Partial<{ title: _I18nMessage; lead: _I18nMessage }>;
+            generate: Partial<{ title: _I18nMessage; lead: _I18nMessage }>;
+            options: Partial<{ title: _I18nMessage; lead: _I18nMessage }>;
+            machine: Partial<{ title: _I18nMessage; lead: _I18nMessage }>;
+            service: Partial<{ title: _I18nMessage; lead: _I18nMessage }>;
+            app: Partial<{ title: _I18nMessage; lead: _I18nMessage }>;
+          }>;
+        }>;
       }>;
     };
 
@@ -1031,8 +1048,8 @@ declare module '@bemedev/i18n' {
         'terminal.welcome': string;
       };
       translation: Partial<{
-        nav: { allMachines: _I18nMessage };
-        hero: {
+        nav: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           badge: _I18nMessage;
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
@@ -1040,8 +1057,8 @@ declare module '@bemedev/i18n' {
           bodyLead: _I18nMessage;
           bodyLocked: _I18nMessage;
           bodyTail: _I18nMessage;
-        };
-        terminal: {
+        }>;
+        terminal: Partial<{
           cardRetained: _I18nMessage;
           welcome: _I18nMessage;
           attempts: _I18nMessage;
@@ -1053,20 +1070,24 @@ declare module '@bemedev/i18n' {
           keypad: _I18nMessage;
           cash: _I18nMessage;
           ejectCard: _I18nMessage;
-        };
-        guards: {
+        }>;
+        guards: Partial<{
           title: _I18nMessage;
           demoLead: _I18nMessage;
           demoTail: _I18nMessage;
-        };
-        delay: {
+        }>;
+        delay: Partial<{
           title: _I18nMessage;
           bodyLead: _I18nMessage;
           bodyState: _I18nMessage;
           bodyTail: _I18nMessage;
           cancel: _I18nMessage;
-        };
-        locked: { title: _I18nMessage; body: _I18nMessage; reset: _I18nMessage };
+        }>;
+        locked: Partial<{
+          title: _I18nMessage;
+          body: _I18nMessage;
+          reset: _I18nMessage;
+        }>;
       }>;
     };
 
@@ -1148,8 +1169,8 @@ declare module '@bemedev/i18n' {
         'session.tokenExpiry': string;
       };
       translation: Partial<{
-        nav: { allMachines: _I18nMessage };
-        hero: {
+        nav: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           badge: _I18nMessage;
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
@@ -1161,16 +1182,20 @@ declare module '@bemedev/i18n' {
           bodyTail: _I18nMessage;
           emailLabel: _I18nMessage;
           startLogin: _I18nMessage;
-        };
-        session: { tokenExpiry: _I18nMessage; attempt: _I18nMessage };
-        actions: {
+        }>;
+        session: Partial<{ tokenExpiry: _I18nMessage; attempt: _I18nMessage }>;
+        actions: Partial<{
           success: _I18nMessage;
           failure: _I18nMessage;
           retry: _I18nMessage;
           logout: _I18nMessage;
           cancel: _I18nMessage;
-        };
-        note: { lead: _I18nMessage; middle: _I18nMessage; tail: _I18nMessage };
+        }>;
+        note: Partial<{
+          lead: _I18nMessage;
+          middle: _I18nMessage;
+          tail: _I18nMessage;
+        }>;
       }>;
     };
 
@@ -1249,21 +1274,21 @@ declare module '@bemedev/i18n' {
         'stats.xp': string;
       };
       translation: Partial<{
-        nav: { allMachines: _I18nMessage };
-        hero: {
+        nav: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           badge: _I18nMessage;
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleTail: _I18nMessage;
           level: _I18nMessage;
-        };
-        stats: {
+        }>;
+        stats: Partial<{
           hp: _I18nMessage;
           health: _I18nMessage;
           stamina: _I18nMessage;
           xp: _I18nMessage;
-        };
-        actions: {
+        }>;
+        actions: Partial<{
           title: _I18nMessage;
           move: _I18nMessage;
           return: _I18nMessage;
@@ -1274,8 +1299,8 @@ declare module '@bemedev/i18n' {
           takeHit: _I18nMessage;
           heal: _I18nMessage;
           revive: _I18nMessage;
-        };
-        log: { title: _I18nMessage };
+        }>;
+        log: Partial<{ title: _I18nMessage }>;
       }>;
     };
 
@@ -1399,32 +1424,32 @@ declare module '@bemedev/i18n' {
         'tracker.labels.success': string;
       };
       translation: Partial<{
-        nav: { allMachines: _I18nMessage };
-        hero: {
+        nav: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           badge: _I18nMessage;
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleTail: _I18nMessage;
           body: _I18nMessage;
-        };
-        summary: { total: _I18nMessage; items: _I18nMessage };
-        tracker: {
-          labels: {
+        }>;
+        summary: Partial<{ total: _I18nMessage; items: _I18nMessage }>;
+        tracker: Partial<{
+          labels: Partial<{
             cart: _I18nMessage;
             shipping: _I18nMessage;
             payment: _I18nMessage;
             processing: _I18nMessage;
             success: _I18nMessage;
             failed: _I18nMessage;
-          };
-        };
-        shelf: {
+          }>;
+        }>;
+        shelf: Partial<{
           title: _I18nMessage;
-          products: {
+          products: Partial<{
             notebook: _I18nMessage;
             pencil: _I18nMessage;
             lamp: _I18nMessage;
-          };
+          }>;
           addToBasket: _I18nMessage;
           back: _I18nMessage;
           next: _I18nMessage;
@@ -1432,14 +1457,14 @@ declare module '@bemedev/i18n' {
           retry: _I18nMessage;
           fail: _I18nMessage;
           newBasket: _I18nMessage;
-        };
-        receipt: {
+        }>;
+        receipt: Partial<{
           items: _I18nMessage;
           shipping: _I18nMessage;
           status: _I18nMessage;
           free: _I18nMessage;
           thanks: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -1550,41 +1575,49 @@ declare module '@bemedev/i18n' {
         'tanks.water': string;
       };
       translation: Partial<{
-        nav: { allMachines: _I18nMessage };
-        hero: {
+        nav: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           badge: _I18nMessage;
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleAccent: _I18nMessage;
           titleTail: _I18nMessage;
           description: _I18nMessage;
-        };
-        stats: { cupsPulled: _I18nMessage };
-        status: {
+        }>;
+        stats: Partial<{ cupsPulled: _I18nMessage }>;
+        status: Partial<{
           off: _I18nMessage;
           descaling: _I18nMessage;
           needsStock: _I18nMessage;
           sipping: _I18nMessage;
           brewing: _I18nMessage;
           ready: _I18nMessage;
-        };
-        machine: { groupHead: _I18nMessage };
-        recipe: {
+        }>;
+        machine: Partial<{ groupHead: _I18nMessage }>;
+        recipe: Partial<{
           label: _I18nMessage;
           empty: _I18nMessage;
           espresso: _I18nMessage;
           latte: _I18nMessage;
-        };
-        pipeline: { grind: _I18nMessage; extract: _I18nMessage; pour: _I18nMessage };
-        controls: {
+        }>;
+        pipeline: Partial<{
+          grind: _I18nMessage;
+          extract: _I18nMessage;
+          pour: _I18nMessage;
+        }>;
+        controls: Partial<{
           cancelBrew: _I18nMessage;
           clean: _I18nMessage;
           sipping: _I18nMessage;
           drink: _I18nMessage;
           drinkDisabled: _I18nMessage;
           togglePowerAria: _I18nMessage;
-        };
-        tanks: { water: _I18nMessage; beans: _I18nMessage; restock: _I18nMessage };
+        }>;
+        tanks: Partial<{
+          water: _I18nMessage;
+          beans: _I18nMessage;
+          restock: _I18nMessage;
+        }>;
       }>;
     };
 
@@ -1666,30 +1699,34 @@ declare module '@bemedev/i18n' {
         'why.title': string;
       };
       translation: Partial<{
-        nav: { allMachines: _I18nMessage };
-        header: { stateLead: _I18nMessage };
-        hero: {
+        nav: Partial<{ allMachines: _I18nMessage }>;
+        header: Partial<{ stateLead: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleAccent: _I18nMessage;
           description: _I18nMessage;
-        };
-        stats: { switches: _I18nMessage };
-        meter: {
+        }>;
+        stats: Partial<{ switches: _I18nMessage }>;
+        meter: Partial<{
           off: _I18nMessage;
           low: _I18nMessage;
           medium: _I18nMessage;
           high: _I18nMessage;
           max: _I18nMessage;
-        };
-        controls: {
+        }>;
+        controls: Partial<{
           title: _I18nMessage;
           turnOn: _I18nMessage;
           turnOff: _I18nMessage;
           brighter: _I18nMessage;
-        };
-        message: { label: _I18nMessage };
-        why: { title: _I18nMessage; bodyLead: _I18nMessage; bodyTail: _I18nMessage };
+        }>;
+        message: Partial<{ label: _I18nMessage }>;
+        why: Partial<{
+          title: _I18nMessage;
+          bodyLead: _I18nMessage;
+          bodyTail: _I18nMessage;
+        }>;
       }>;
     };
 
@@ -1766,29 +1803,37 @@ declare module '@bemedev/i18n' {
         'nav.allMachines': string;
       };
       translation: Partial<{
-        nav: { allMachines: _I18nMessage };
-        header: { badge: _I18nMessage; demoCode: _I18nMessage };
-        hero: {
+        nav: Partial<{ allMachines: _I18nMessage }>;
+        header: Partial<{ badge: _I18nMessage; demoCode: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleTailLead: _I18nMessage;
           titleAccent: _I18nMessage;
           description: _I18nMessage;
-        };
-        door: {
+        }>;
+        door: Partial<{
           open: _I18nMessage;
           alarm: _I18nMessage;
           unlocked: _I18nMessage;
           locked: _I18nMessage;
-        };
-        keypad: { title: _I18nMessage; attempts: _I18nMessage; last: _I18nMessage };
-        controls: {
+        }>;
+        keypad: Partial<{
+          title: _I18nMessage;
+          attempts: _I18nMessage;
+          last: _I18nMessage;
+        }>;
+        controls: Partial<{
           open: _I18nMessage;
           close: _I18nMessage;
           lock: _I18nMessage;
           reset: _I18nMessage;
-        };
-        log: { title: _I18nMessage; unlocked: _I18nMessage; alarm: _I18nMessage };
+        }>;
+        log: Partial<{
+          title: _I18nMessage;
+          unlocked: _I18nMessage;
+          alarm: _I18nMessage;
+        }>;
       }>;
     };
 
@@ -1868,29 +1913,37 @@ declare module '@bemedev/i18n' {
         'why.title': string;
       };
       translation: Partial<{
-        nav: { allMachines: _I18nMessage };
-        header: { badge: _I18nMessage };
-        hero: {
+        nav: Partial<{ allMachines: _I18nMessage }>;
+        header: Partial<{ badge: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleAccent: _I18nMessage;
           description: _I18nMessage;
-        };
-        stats: { floor: _I18nMessage; target: _I18nMessage; trips: _I18nMessage };
-        shaft: {
+        }>;
+        stats: Partial<{
+          floor: _I18nMessage;
+          target: _I18nMessage;
+          trips: _I18nMessage;
+        }>;
+        shaft: Partial<{
           floorShort: _I18nMessage;
           open: _I18nMessage;
           cabin: _I18nMessage;
           doorsOpen: _I18nMessage;
-        };
-        direction: { up: _I18nMessage; down: _I18nMessage; still: _I18nMessage };
-        panel: {
+        }>;
+        direction: Partial<{
+          up: _I18nMessage;
+          down: _I18nMessage;
+          still: _I18nMessage;
+        }>;
+        panel: Partial<{
           title: _I18nMessage;
           closeDoors: _I18nMessage;
           stop: _I18nMessage;
           reset: _I18nMessage;
-        };
-        why: { title: _I18nMessage; body: _I18nMessage };
+        }>;
+        why: Partial<{ title: _I18nMessage; body: _I18nMessage }>;
       }>;
     };
 
@@ -1973,31 +2026,31 @@ declare module '@bemedev/i18n' {
         'why.title': string;
       };
       translation: Partial<{
-        common: { allMachines: _I18nMessage };
-        header: { door: _I18nMessage };
-        hero: {
+        common: Partial<{ allMachines: _I18nMessage }>;
+        header: Partial<{ door: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleUp: _I18nMessage;
           titleDown: _I18nMessage;
           description: _I18nMessage;
-        };
-        stats: { openings: _I18nMessage };
-        panel: {
+        }>;
+        stats: Partial<{ openings: _I18nMessage }>;
+        panel: Partial<{
           closed: _I18nMessage;
           opening: _I18nMessage;
           open: _I18nMessage;
           closing: _I18nMessage;
           note: _I18nMessage;
-        };
-        remote: { title: _I18nMessage; note: _I18nMessage };
-        message: { title: _I18nMessage };
-        why: {
+        }>;
+        remote: Partial<{ title: _I18nMessage; note: _I18nMessage }>;
+        message: Partial<{ title: _I18nMessage }>;
+        why: Partial<{
           title: _I18nMessage;
           lead: _I18nMessage;
           separator: _I18nMessage;
           disjunction: _I18nMessage;
           tail: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -2073,27 +2126,31 @@ declare module '@bemedev/i18n' {
         'stats.moves': string;
       };
       translation: Partial<{
-        common: { allMachines: _I18nMessage };
-        hero: {
+        common: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           badge: _I18nMessage;
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleArticle: _I18nMessage;
           titleAccent: _I18nMessage;
           description: _I18nMessage;
-        };
-        stats: { moves: _I18nMessage };
-        columns: {
+        }>;
+        stats: Partial<{ moves: _I18nMessage }>;
+        columns: Partial<{
           backlog: _I18nMessage;
           inProgress: _I18nMessage;
           blocked: _I18nMessage;
           inReview: _I18nMessage;
           done: _I18nMessage;
           position: _I18nMessage;
-        };
-        card: { assigned: _I18nMessage; moved: _I18nMessage; empty: _I18nMessage };
-        actions: { title: _I18nMessage };
-        log: { title: _I18nMessage };
+        }>;
+        card: Partial<{
+          assigned: _I18nMessage;
+          moved: _I18nMessage;
+          empty: _I18nMessage;
+        }>;
+        actions: Partial<{ title: _I18nMessage }>;
+        log: Partial<{ title: _I18nMessage }>;
       }>;
     };
 
@@ -2161,20 +2218,20 @@ declare module '@bemedev/i18n' {
         'stats.plays': string;
       };
       translation: Partial<{
-        common: { allMachines: _I18nMessage };
-        header: { transport: _I18nMessage };
-        hero: {
+        common: Partial<{ allMachines: _I18nMessage }>;
+        header: Partial<{ transport: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleAccent: _I18nMessage;
-        };
-        art: { side: _I18nMessage };
-        progress: {
+        }>;
+        art: Partial<{ side: _I18nMessage }>;
+        progress: Partial<{
           rolling: _I18nMessage;
           held: _I18nMessage;
           stopped: _I18nMessage;
-        };
-        controls: {
+        }>;
+        controls: Partial<{
           previous: _I18nMessage;
           play: _I18nMessage;
           pause: _I18nMessage;
@@ -2182,8 +2239,8 @@ declare module '@bemedev/i18n' {
           next: _I18nMessage;
           volumeDown: _I18nMessage;
           volumeUp: _I18nMessage;
-        };
-        stats: { plays: _I18nMessage; lastEvent: _I18nMessage };
+        }>;
+        stats: Partial<{ plays: _I18nMessage; lastEvent: _I18nMessage }>;
       }>;
     };
 
@@ -2279,41 +2336,41 @@ declare module '@bemedev/i18n' {
         'stats.packets': string;
       };
       translation: Partial<{
-        common: { allMachines: _I18nMessage };
-        header: { handshake: _I18nMessage };
-        hero: {
+        common: Partial<{ allMachines: _I18nMessage }>;
+        header: Partial<{ handshake: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleArticle: _I18nMessage;
           titleAccent: _I18nMessage;
           description: _I18nMessage;
-        };
-        signal: {
+        }>;
+        signal: Partial<{
           excellent: _I18nMessage;
           searching: _I18nMessage;
           none: _I18nMessage;
-        };
-        nodes: {
+        }>;
+        nodes: Partial<{
           laptop: _I18nMessage;
           router: _I18nMessage;
           edge: _I18nMessage;
           dns: _I18nMessage;
           cdn: _I18nMessage;
-        };
-        diagram: { error: _I18nMessage };
-        controls: { title: _I18nMessage };
-        stats: {
+        }>;
+        diagram: Partial<{ error: _I18nMessage }>;
+        controls: Partial<{ title: _I18nMessage }>;
+        stats: Partial<{
           attempts: _I18nMessage;
           packets: _I18nMessage;
           latency: _I18nMessage;
-        };
-        log: {
+        }>;
+        log: Partial<{
           title: _I18nMessage;
           online: _I18nMessage;
           connecting: _I18nMessage;
           error: _I18nMessage;
           offline: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -2397,27 +2454,27 @@ declare module '@bemedev/i18n' {
         'steps.shipped': string;
       };
       translation: Partial<{
-        header: {
+        header: Partial<{
           allMachines: _I18nMessage;
           tracking: _I18nMessage;
           kicker: _I18nMessage;
-        };
-        hero: {
+        }>;
+        hero: Partial<{
           titleLine1: _I18nMessage;
           titleLead: _I18nMessage;
           titleState: _I18nMessage;
           titleTail: _I18nMessage;
           description: _I18nMessage;
           observedMoves: _I18nMessage;
-        };
-        steps: {
+        }>;
+        steps: Partial<{
           placed: _I18nMessage;
           picking: _I18nMessage;
           packed: _I18nMessage;
           shipped: _I18nMessage;
           delivered: _I18nMessage;
-        };
-        log: {
+        }>;
+        log: Partial<{
           title: _I18nMessage;
           currentState: _I18nMessage;
           afterPick: _I18nMessage;
@@ -2426,7 +2483,7 @@ declare module '@bemedev/i18n' {
           afterDeliver: _I18nMessage;
           fired: _I18nMessage;
           armed: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -2486,18 +2543,26 @@ declare module '@bemedev/i18n' {
         'timer.ticksRemaining': string;
       };
       translation: Partial<{
-        header: { allMachines: _I18nMessage; pausedNote: _I18nMessage };
-        hero: {
+        header: Partial<{ allMachines: _I18nMessage; pausedNote: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleAccent: _I18nMessage;
           titleTail: _I18nMessage;
           description: _I18nMessage;
-        };
-        timer: { ticksRemaining: _I18nMessage };
-        controls: { start: _I18nMessage; resume: _I18nMessage; pause: _I18nMessage };
-        stats: { sessions: _I18nMessage; focusedTicks: _I18nMessage };
-        explain: { title: _I18nMessage; lead: _I18nMessage; tail: _I18nMessage };
+        }>;
+        timer: Partial<{ ticksRemaining: _I18nMessage }>;
+        controls: Partial<{
+          start: _I18nMessage;
+          resume: _I18nMessage;
+          pause: _I18nMessage;
+        }>;
+        stats: Partial<{ sessions: _I18nMessage; focusedTicks: _I18nMessage }>;
+        explain: Partial<{
+          title: _I18nMessage;
+          lead: _I18nMessage;
+          tail: _I18nMessage;
+        }>;
       }>;
     };
 
@@ -2571,30 +2636,30 @@ declare module '@bemedev/i18n' {
         'vehicle.standingBy': string;
       };
       translation: Partial<{
-        header: { allMachines: _I18nMessage; sequence: _I18nMessage };
-        hero: {
+        header: Partial<{ allMachines: _I18nMessage; sequence: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleState: _I18nMessage;
           descriptionLead: _I18nMessage;
           descriptionTail: _I18nMessage;
           seconds: _I18nMessage;
-        };
-        fuel: { label: _I18nMessage };
-        controls: { preflight: _I18nMessage };
-        vehicle: {
+        }>;
+        fuel: Partial<{ label: _I18nMessage }>;
+        controls: Partial<{ preflight: _I18nMessage }>;
+        vehicle: Partial<{
           orbitAchieved: _I18nMessage;
           ascent: _I18nMessage;
           standingBy: _I18nMessage;
-        };
-        telemetry: {
+        }>;
+        telemetry: Partial<{
           countdown: _I18nMessage;
           active: _I18nMessage;
           idle: _I18nMessage;
           channel: _I18nMessage;
           live: _I18nMessage;
           standby: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -2655,22 +2720,26 @@ declare module '@bemedev/i18n' {
         'stats.cyclesSettled': string;
       };
       translation: Partial<{
-        header: { allMachines: _I18nMessage; mode: _I18nMessage };
-        hero: {
+        header: Partial<{ allMachines: _I18nMessage; mode: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleState: _I18nMessage;
           titleTail: _I18nMessage;
           description: _I18nMessage;
-        };
-        dial: {
+        }>;
+        dial: Partial<{
           target: _I18nMessage;
           room: _I18nMessage;
           lowerTarget: _I18nMessage;
           raiseTarget: _I18nMessage;
-        };
-        modes: { heat: _I18nMessage; cool: _I18nMessage; toTarget: _I18nMessage };
-        stats: { cyclesSettled: _I18nMessage };
+        }>;
+        modes: Partial<{
+          heat: _I18nMessage;
+          cool: _I18nMessage;
+          toTarget: _I18nMessage;
+        }>;
+        stats: Partial<{ cyclesSettled: _I18nMessage }>;
       }>;
     };
 
@@ -2760,35 +2829,35 @@ declare module '@bemedev/i18n' {
         'sequence.normal': string;
       };
       translation: Partial<{
-        common: { allMachines: _I18nMessage };
-        hero: {
+        common: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleTail: _I18nMessage;
           description: _I18nMessage;
           badge: _I18nMessage;
-        };
-        instructions: {
+        }>;
+        instructions: Partial<{
           stop: _I18nMessage;
           prepare: _I18nMessage;
           go: _I18nMessage;
           clear: _I18nMessage;
           emergency: _I18nMessage;
-        };
-        counters: {
+        }>;
+        counters: Partial<{
           currentInstruction: _I18nMessage;
           switches: _I18nMessage;
           emergencies: _I18nMessage;
-        };
-        controls: { nextPhase: _I18nMessage };
-        sequence: { flashing: _I18nMessage; normal: _I18nMessage };
-        explainer: {
+        }>;
+        controls: Partial<{ nextPhase: _I18nMessage }>;
+        sequence: Partial<{ flashing: _I18nMessage; normal: _I18nMessage }>;
+        explainer: Partial<{
           title: _I18nMessage;
           bodyLead: _I18nMessage;
           bodyMiddle: _I18nMessage;
           bodyTail: _I18nMessage;
           guardedBranch: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -2850,23 +2919,27 @@ declare module '@bemedev/i18n' {
         'transaction.purchases': string;
       };
       translation: Partial<{
-        common: { allMachines: _I18nMessage };
-        hero: {
+        common: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleTail: _I18nMessage;
           description: _I18nMessage;
           badge: _I18nMessage;
-        };
-        credit: { label: _I18nMessage };
-        selection: { label: _I18nMessage };
-        transaction: { label: _I18nMessage; purchases: _I18nMessage };
-        controls: { label: _I18nMessage; ack: _I18nMessage; cancel: _I18nMessage };
-        guard: {
+        }>;
+        credit: Partial<{ label: _I18nMessage }>;
+        selection: Partial<{ label: _I18nMessage }>;
+        transaction: Partial<{ label: _I18nMessage; purchases: _I18nMessage }>;
+        controls: Partial<{
+          label: _I18nMessage;
+          ack: _I18nMessage;
+          cancel: _I18nMessage;
+        }>;
+        guard: Partial<{
           title: _I18nMessage;
           bodyMiddle: _I18nMessage;
           bodyTail: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -2936,28 +3009,36 @@ declare module '@bemedev/i18n' {
         'stats.completedCycles': string;
       };
       translation: Partial<{
-        common: { allMachines: _I18nMessage };
-        hero: {
+        common: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleFirst: _I18nMessage;
           titleLast: _I18nMessage;
           description: _I18nMessage;
           badge: _I18nMessage;
-        };
-        stats: { completedCycles: _I18nMessage };
+        }>;
+        stats: Partial<{ completedCycles: _I18nMessage }>;
         machineName: _I18nMessage;
-        phases: { wash: _I18nMessage; rinse: _I18nMessage; spin: _I18nMessage };
-        controls: {
+        phases: Partial<{
+          wash: _I18nMessage;
+          rinse: _I18nMessage;
+          spin: _I18nMessage;
+        }>;
+        controls: Partial<{
           title: _I18nMessage;
           closeDoor: _I18nMessage;
           openDoor: _I18nMessage;
-        };
-        door: { label: _I18nMessage; open: _I18nMessage; closed: _I18nMessage };
-        sequence: {
+        }>;
+        door: Partial<{
+          label: _I18nMessage;
+          open: _I18nMessage;
+          closed: _I18nMessage;
+        }>;
+        sequence: Partial<{
           label: _I18nMessage;
           arrowNoteLead: _I18nMessage;
           arrowNoteTail: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -3068,43 +3149,51 @@ declare module '@bemedev/i18n' {
         'steps.role': string;
       };
       translation: Partial<{
-        common: { allMachines: _I18nMessage };
-        hero: {
+        common: Partial<{ allMachines: _I18nMessage }>;
+        hero: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleEmphasis: _I18nMessage;
           titleTail: _I18nMessage;
           description: _I18nMessage;
           badge: _I18nMessage;
-        };
-        progress: { title: _I18nMessage; current: _I18nMessage };
-        steps: {
+        }>;
+        progress: Partial<{ title: _I18nMessage; current: _I18nMessage }>;
+        steps: Partial<{
           identity: _I18nMessage;
           contact: _I18nMessage;
           role: _I18nMessage;
           review: _I18nMessage;
-        };
-        guards: { title: _I18nMessage; pass: _I18nMessage; block: _I18nMessage };
-        form: {
+        }>;
+        guards: Partial<{
+          title: _I18nMessage;
+          pass: _I18nMessage;
+          block: _I18nMessage;
+        }>;
+        form: Partial<{
           title: _I18nMessage;
           submittedTitle: _I18nMessage;
           submittedBody: _I18nMessage;
           startOver: _I18nMessage;
           reset: _I18nMessage;
-        };
-        fields: {
+        }>;
+        fields: Partial<{
           name: _I18nMessage;
           email: _I18nMessage;
           role: _I18nMessage;
           nameHint: _I18nMessage;
           emailHint: _I18nMessage;
-        };
-        review: { name: _I18nMessage; email: _I18nMessage; role: _I18nMessage };
-        roles: {
+        }>;
+        review: Partial<{
+          name: _I18nMessage;
+          email: _I18nMessage;
+          role: _I18nMessage;
+        }>;
+        roles: Partial<{
           architect: _I18nMessage;
           developer: _I18nMessage;
           curious: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -3656,7 +3745,7 @@ declare module '@bemedev/i18n' {
         'titles.wizard': string;
       };
       translation: Partial<{
-        gallery: {
+        gallery: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleAccent: _I18nMessage;
@@ -3667,20 +3756,20 @@ declare module '@bemedev/i18n' {
           theoryMiddle: _I18nMessage;
           overview: _I18nMessage;
           theoryTail: _I18nMessage;
-        };
-        stats: {
+        }>;
+        stats: Partial<{
           machines: _I18nMessage;
           events: _I18nMessage;
           routeOwned: _I18nMessage;
-        };
-        filters: { all: _I18nMessage };
-        card: {
+        }>;
+        filters: Partial<{ all: _I18nMessage }>;
+        card: Partial<{
           open: _I18nMessage;
           explanation: _I18nMessage;
           states: _I18nMessage;
           events: _I18nMessage;
-        };
-        aside: {
+        }>;
+        aside: Partial<{
           kicker: _I18nMessage;
           title: _I18nMessage;
           bodyApiLead: _I18nMessage;
@@ -3691,35 +3780,35 @@ declare module '@bemedev/i18n' {
           quizMiddle: _I18nMessage;
           quiz: _I18nMessage;
           quizTail: _I18nMessage;
-        };
-        families: {
-          motion: {
+        }>;
+        families: Partial<{
+          motion: Partial<{
             label: _I18nMessage;
             kicker: _I18nMessage;
             description: _I18nMessage;
-          };
-          commerce: {
+          }>;
+          commerce: Partial<{
             label: _I18nMessage;
             kicker: _I18nMessage;
             description: _I18nMessage;
-          };
-          domestic: {
+          }>;
+          domestic: Partial<{
             label: _I18nMessage;
             kicker: _I18nMessage;
             description: _I18nMessage;
-          };
-          software: {
+          }>;
+          software: Partial<{
             label: _I18nMessage;
             kicker: _I18nMessage;
             description: _I18nMessage;
-          };
-          play: {
+          }>;
+          play: Partial<{
             label: _I18nMessage;
             kicker: _I18nMessage;
             description: _I18nMessage;
-          };
-        };
-        titles: {
+          }>;
+        }>;
+        titles: Partial<{
           'traffic-light': _I18nMessage;
           vending: _I18nMessage;
           coffee: _I18nMessage;
@@ -3740,8 +3829,8 @@ declare module '@bemedev/i18n' {
           wizard: _I18nMessage;
           'desk-lamp': _I18nMessage;
           kanban: _I18nMessage;
-        };
-        taglines: {
+        }>;
+        taglines: Partial<{
           'traffic-light': _I18nMessage;
           vending: _I18nMessage;
           coffee: _I18nMessage;
@@ -3762,8 +3851,8 @@ declare module '@bemedev/i18n' {
           wizard: _I18nMessage;
           'desk-lamp': _I18nMessage;
           kanban: _I18nMessage;
-        };
-        descriptions: {
+        }>;
+        descriptions: Partial<{
           'traffic-light': _I18nMessage;
           vending: _I18nMessage;
           coffee: _I18nMessage;
@@ -3784,37 +3873,41 @@ declare module '@bemedev/i18n' {
           wizard: _I18nMessage;
           'desk-lamp': _I18nMessage;
           kanban: _I18nMessage;
-        };
-        concepts: {
-          'traffic-light': Array<_I18nMessage>;
-          vending: Array<_I18nMessage>;
-          coffee: Array<_I18nMessage>;
-          atm: Array<_I18nMessage>;
-          elevator: Array<_I18nMessage>;
-          thermostat: Array<_I18nMessage>;
-          'garage-door': Array<_I18nMessage>;
-          auth: Array<_I18nMessage>;
-          checkout: Array<_I18nMessage>;
-          'media-player': Array<_I18nMessage>;
-          rocket: Array<_I18nMessage>;
-          character: Array<_I18nMessage>;
-          order: Array<_I18nMessage>;
-          pomodoro: Array<_I18nMessage>;
-          'door-lock': Array<_I18nMessage>;
-          network: Array<_I18nMessage>;
-          washing: Array<_I18nMessage>;
-          wizard: Array<_I18nMessage>;
-          'desk-lamp': Array<_I18nMessage>;
-          kanban: Array<_I18nMessage>;
-        };
-        config: { aria: _I18nMessage; label: _I18nMessage; jsonAria: _I18nMessage };
-        footer: {
+        }>;
+        concepts: Partial<{
+          'traffic-light': Array<_I18nMessage | undefined>;
+          vending: Array<_I18nMessage | undefined>;
+          coffee: Array<_I18nMessage | undefined>;
+          atm: Array<_I18nMessage | undefined>;
+          elevator: Array<_I18nMessage | undefined>;
+          thermostat: Array<_I18nMessage | undefined>;
+          'garage-door': Array<_I18nMessage | undefined>;
+          auth: Array<_I18nMessage | undefined>;
+          checkout: Array<_I18nMessage | undefined>;
+          'media-player': Array<_I18nMessage | undefined>;
+          rocket: Array<_I18nMessage | undefined>;
+          character: Array<_I18nMessage | undefined>;
+          order: Array<_I18nMessage | undefined>;
+          pomodoro: Array<_I18nMessage | undefined>;
+          'door-lock': Array<_I18nMessage | undefined>;
+          network: Array<_I18nMessage | undefined>;
+          washing: Array<_I18nMessage | undefined>;
+          wizard: Array<_I18nMessage | undefined>;
+          'desk-lamp': Array<_I18nMessage | undefined>;
+          kanban: Array<_I18nMessage | undefined>;
+        }>;
+        config: Partial<{
+          aria: _I18nMessage;
+          label: _I18nMessage;
+          jsonAria: _I18nMessage;
+        }>;
+        footer: Partial<{
           navAria: _I18nMessage;
           how: _I18nMessage;
           previous: _I18nMessage;
           next: _I18nMessage;
           all: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -3925,7 +4018,7 @@ declare module '@bemedev/i18n' {
         'promo.title': string;
       };
       translation: Partial<{
-        hero: {
+        hero: Partial<{
           kicker: _I18nMessage;
           markdownBacked: _I18nMessage;
           answers: _I18nMessage;
@@ -3941,18 +4034,22 @@ declare module '@bemedev/i18n' {
           moreTail: _I18nMessage;
           documents: _I18nMessage;
           pipeline: _I18nMessage;
-        };
-        grid: {
+        }>;
+        grid: Partial<{
           kicker: _I18nMessage;
           title: _I18nMessage;
           description: _I18nMessage;
-        };
-        card: {
+        }>;
+        card: Partial<{
           readTime: _I18nMessage;
           open: _I18nMessage;
-          kinds: { qa: _I18nMessage; guide: _I18nMessage; example: _I18nMessage };
-        };
-        promo: {
+          kinds: Partial<{
+            qa: _I18nMessage;
+            guide: _I18nMessage;
+            example: _I18nMessage;
+          }>;
+        }>;
+        promo: Partial<{
           kicker: _I18nMessage;
           title: _I18nMessage;
           bodyLead: _I18nMessage;
@@ -3960,7 +4057,7 @@ declare module '@bemedev/i18n' {
           bodyMiddle: _I18nMessage;
           quiz: _I18nMessage;
           bodyTail: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -4000,19 +4097,23 @@ declare module '@bemedev/i18n' {
         'notFound.title': string;
       };
       translation: Partial<{
-        nav: {
+        nav: Partial<{
           previous: _I18nMessage;
           next: _I18nMessage;
           back: _I18nMessage;
           pagination: _I18nMessage;
-        };
-        meta: { readTime: _I18nMessage };
-        kinds: { qa: _I18nMessage; guide: _I18nMessage; example: _I18nMessage };
-        notFound: {
+        }>;
+        meta: Partial<{ readTime: _I18nMessage }>;
+        kinds: Partial<{
+          qa: _I18nMessage;
+          guide: _I18nMessage;
+          example: _I18nMessage;
+        }>;
+        notFound: Partial<{
           title: _I18nMessage;
           description: _I18nMessage;
           back: _I18nMessage;
-        };
+        }>;
       }>;
     };
 
@@ -4273,8 +4374,12 @@ declare module '@bemedev/i18n' {
         'tiers.refugee.tip': string;
       };
       translation: Partial<{
-        meta: { title: _I18nMessage; question: _I18nMessage; result: _I18nMessage };
-        intro: {
+        meta: Partial<{
+          title: _I18nMessage;
+          question: _I18nMessage;
+          result: _I18nMessage;
+        }>;
+        intro: Partial<{
           kicker: _I18nMessage;
           titleLead: _I18nMessage;
           titleAccent: _I18nMessage;
@@ -4290,15 +4395,19 @@ declare module '@bemedev/i18n' {
           builtMiddle: _I18nMessage;
           handbook: _I18nMessage;
           builtTail: _I18nMessage;
-        };
-        diagram: {
+        }>;
+        diagram: Partial<{
           aria: _I18nMessage;
           captionLead: _I18nMessage;
           gallery: _I18nMessage;
           captionTail: _I18nMessage;
-        };
-        progress: { label: _I18nMessage; short: _I18nMessage; brand: _I18nMessage };
-        question: {
+        }>;
+        progress: Partial<{
+          label: _I18nMessage;
+          short: _I18nMessage;
+          brand: _I18nMessage;
+        }>;
+        question: Partial<{
           legend: _I18nMessage;
           correct: _I18nMessage;
           yourAnswer: _I18nMessage;
@@ -4308,29 +4417,29 @@ declare module '@bemedev/i18n' {
           next: _I18nMessage;
           seeScore: _I18nMessage;
           lock: _I18nMessage;
-        };
-        result: {
+        }>;
+        result: Partial<{
           kicker: _I18nMessage;
           srScore: _I18nMessage;
           nextStep: _I18nMessage;
           share: _I18nMessage;
           copy: _I18nMessage;
           retry: _I18nMessage;
-        };
-        status: { copied: _I18nMessage; copyFailed: _I18nMessage };
-        share: {
+        }>;
+        status: Partial<{ copied: _I18nMessage; copyFailed: _I18nMessage }>;
+        share: Partial<{
           headline: _I18nMessage;
           challenge: _I18nMessage;
           tagline: _I18nMessage;
-        };
-        review: {
+        }>;
+        review: Partial<{
           summary: _I18nMessage;
           yourAnswer: _I18nMessage;
           correctLabel: _I18nMessage;
           incorrect: _I18nMessage;
           correctAnswer: _I18nMessage;
-        };
-        links: {
+        }>;
+        links: Partial<{
           closingLead: _I18nMessage;
           qa: _I18nMessage;
           closingMiddle: _I18nMessage;
@@ -4340,15 +4449,31 @@ declare module '@bemedev/i18n' {
           docs: _I18nMessage;
           repo: _I18nMessage;
           install: _I18nMessage;
-        };
-        noscript: { lead: _I18nMessage; tail: _I18nMessage };
-        errors: { pick: _I18nMessage };
-        tiers: {
-          architect: { name: _I18nMessage; blurb: _I18nMessage; tip: _I18nMessage };
-          engineer: { name: _I18nMessage; blurb: _I18nMessage; tip: _I18nMessage };
-          apprentice: { name: _I18nMessage; blurb: _I18nMessage; tip: _I18nMessage };
-          refugee: { name: _I18nMessage; blurb: _I18nMessage; tip: _I18nMessage };
-        };
+        }>;
+        noscript: Partial<{ lead: _I18nMessage; tail: _I18nMessage }>;
+        errors: Partial<{ pick: _I18nMessage }>;
+        tiers: Partial<{
+          architect: Partial<{
+            name: _I18nMessage;
+            blurb: _I18nMessage;
+            tip: _I18nMessage;
+          }>;
+          engineer: Partial<{
+            name: _I18nMessage;
+            blurb: _I18nMessage;
+            tip: _I18nMessage;
+          }>;
+          apprentice: Partial<{
+            name: _I18nMessage;
+            blurb: _I18nMessage;
+            tip: _I18nMessage;
+          }>;
+          refugee: Partial<{
+            name: _I18nMessage;
+            blurb: _I18nMessage;
+            tip: _I18nMessage;
+          }>;
+        }>;
       }>;
     };
 
@@ -7061,608 +7186,608 @@ declare module '@bemedev/i18n' {
         'questions.q100.why': string;
       };
       translation: Partial<{
-        questions: {
-          q001: {
+        questions: Partial<{
+          q001: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q002: {
+          }>;
+          q002: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q003: {
+          }>;
+          q003: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q004: {
+          }>;
+          q004: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q005: {
+          }>;
+          q005: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q006: {
+          }>;
+          q006: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q007: {
+          }>;
+          q007: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q008: {
+          }>;
+          q008: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q009: {
+          }>;
+          q009: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q010: {
+          }>;
+          q010: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q011: {
+          }>;
+          q011: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q012: {
+          }>;
+          q012: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q013: {
+          }>;
+          q013: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q014: {
+          }>;
+          q014: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q015: {
+          }>;
+          q015: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q016: {
+          }>;
+          q016: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q017: {
+          }>;
+          q017: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q018: {
+          }>;
+          q018: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q019: {
+          }>;
+          q019: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q020: {
+          }>;
+          q020: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q021: {
+          }>;
+          q021: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q022: {
+          }>;
+          q022: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q023: {
+          }>;
+          q023: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q024: {
+          }>;
+          q024: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q025: {
+          }>;
+          q025: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q026: {
+          }>;
+          q026: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q027: {
+          }>;
+          q027: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q028: {
+          }>;
+          q028: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q029: {
+          }>;
+          q029: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q030: {
+          }>;
+          q030: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q031: {
+          }>;
+          q031: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q032: {
+          }>;
+          q032: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q033: {
+          }>;
+          q033: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q034: {
+          }>;
+          q034: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q035: {
+          }>;
+          q035: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q036: {
+          }>;
+          q036: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q037: {
+          }>;
+          q037: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q038: {
+          }>;
+          q038: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q039: {
+          }>;
+          q039: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q040: {
+          }>;
+          q040: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q041: {
+          }>;
+          q041: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q042: {
+          }>;
+          q042: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q043: {
+          }>;
+          q043: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q044: {
+          }>;
+          q044: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q045: {
+          }>;
+          q045: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q046: {
+          }>;
+          q046: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q047: {
+          }>;
+          q047: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q048: {
+          }>;
+          q048: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q049: {
+          }>;
+          q049: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q050: {
+          }>;
+          q050: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q051: {
+          }>;
+          q051: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q052: {
+          }>;
+          q052: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q053: {
+          }>;
+          q053: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q054: {
+          }>;
+          q054: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q055: {
+          }>;
+          q055: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q056: {
+          }>;
+          q056: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q057: {
+          }>;
+          q057: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q058: {
+          }>;
+          q058: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q059: {
+          }>;
+          q059: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q060: {
+          }>;
+          q060: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q061: {
+          }>;
+          q061: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q062: {
+          }>;
+          q062: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q063: {
+          }>;
+          q063: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q064: {
+          }>;
+          q064: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q065: {
+          }>;
+          q065: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q066: {
+          }>;
+          q066: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q067: {
+          }>;
+          q067: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q068: {
+          }>;
+          q068: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q069: {
+          }>;
+          q069: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q070: {
+          }>;
+          q070: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q071: {
+          }>;
+          q071: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q072: {
+          }>;
+          q072: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q073: {
+          }>;
+          q073: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q074: {
+          }>;
+          q074: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q075: {
+          }>;
+          q075: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q076: {
+          }>;
+          q076: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q077: {
+          }>;
+          q077: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q078: {
+          }>;
+          q078: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q079: {
+          }>;
+          q079: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q080: {
+          }>;
+          q080: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q081: {
+          }>;
+          q081: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q082: {
+          }>;
+          q082: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q083: {
+          }>;
+          q083: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q084: {
+          }>;
+          q084: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q085: {
+          }>;
+          q085: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q086: {
+          }>;
+          q086: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q087: {
+          }>;
+          q087: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q088: {
+          }>;
+          q088: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q089: {
+          }>;
+          q089: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q090: {
+          }>;
+          q090: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q091: {
+          }>;
+          q091: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q092: {
+          }>;
+          q092: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q093: {
+          }>;
+          q093: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q094: {
+          }>;
+          q094: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q095: {
+          }>;
+          q095: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q096: {
+          }>;
+          q096: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q097: {
+          }>;
+          q097: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q098: {
+          }>;
+          q098: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q099: {
+          }>;
+          q099: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-          q100: {
+          }>;
+          q100: Partial<{
             prompt: _I18nMessage;
             answer: _I18nMessage;
-            distractors: Array<_I18nMessage>;
+            distractors: Array<_I18nMessage | undefined>;
             why: _I18nMessage;
-          };
-        };
+          }>;
+        }>;
       }>;
     };
 
@@ -7738,28 +7863,28 @@ declare module '@bemedev/i18n' {
         'language.label': string;
       };
       translation: Partial<{
-        header: {
+        header: Partial<{
           navAria: _I18nMessage;
           tagline: _I18nMessage;
-          nav: {
+          nav: Partial<{
             home: _I18nMessage;
             machines: _I18nMessage;
             docs: _I18nMessage;
             quiz: _I18nMessage;
             qa: _I18nMessage;
-          };
+          }>;
           repository: _I18nMessage;
-        };
-        footer: {
+        }>;
+        footer: Partial<{
           copyrightLead: _I18nMessage;
           copyrightTail: _I18nMessage;
           reactDemo: _I18nMessage;
           solidDemo: _I18nMessage;
           repository: _I18nMessage;
           builtWith: _I18nMessage;
-        };
-        install: { packageManager: _I18nMessage };
-        language: { label: _I18nMessage };
+        }>;
+        install: Partial<{ packageManager: _I18nMessage }>;
+        language: Partial<{ label: _I18nMessage }>;
       }>;
     };
   }

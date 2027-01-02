@@ -1,7 +1,7 @@
 {
   "name": "@bemedev/app-utils-bemedev",
   "version": "0.2.0",
-  "private": false,
+  "private": true,
   "keywords": [],
   "license": "MIT",
   "author": {

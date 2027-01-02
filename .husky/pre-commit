@@ -1,0 +1,17 @@
+# Format the staged files and fail when formatting changes them.
+oldIFS=$IFS
+IFS='
+'
+set -- $(git diff --cached --name-only --diff-filter=ACMR)
+IFS=$oldIFS
+
+if [ "$#" -eq 0 ]; then
+  exit 0
+fi
+
+vp fmt "$@"
+
+if ! git diff --exit-code -- "$@"; then
+  echo "husky - formatting changed staged files. Re-stage them and commit again."
+  exit 1
+fi

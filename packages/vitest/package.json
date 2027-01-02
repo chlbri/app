@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-vitest",
-  "version": "5.0.0-beta",
+  "version": "5.0.0-beta-02",
   "private": false,
   "description": "Test helpers for @bemedev/app",
   "keywords": [
@@ -29,7 +29,6 @@
   "exports": {
     ".": {
       "import": "./lib/index.js",
-      "require": "./lib/index.js",
       "types": "./lib/index.d.ts"
     }
   },

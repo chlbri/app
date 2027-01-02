@@ -1040,7 +1040,7 @@ export class Interpreter<
       const check1 = this.__warningsCollector.size > 0;
       if (check1) {
         const warnings = this.__displayConsole(this.__warningsCollector);
-        console.log(warnings);
+        console.warn(warnings);
       }
 
       const check2 = this.__errorsCollector.size > 0;
@@ -1058,7 +1058,7 @@ export class Interpreter<
       const check4 = this.__warningsCollector.size > 0;
       if (check4) {
         const warnings = this.__displayConsole(this.__warningsCollector);
-        console.log(warnings);
+        console.warn(warnings);
       }
     }
   };

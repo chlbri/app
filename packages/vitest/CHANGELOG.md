@@ -5,6 +5,31 @@
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Fixes
+
+- **Packaging**: drop the ESM-pointing `require` condition from the `exports` map so
+  CommonJS resolution no longer targets the ESM entry.
+- **Construct test types**: update the service parameter documentation to the unified
+  `Interpreter` type.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[5.0.0-beta] - 02/01/2027** => _02:24_
 
 </summary>

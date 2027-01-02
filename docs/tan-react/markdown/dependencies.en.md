@@ -36,23 +36,24 @@ The workspace contains four kinds of projects:
 
 | Kind                  | Count | Purpose                                                               |
 | --------------------- | ----: | --------------------------------------------------------------------- |
-| Public packages       |     8 | The published `@bemedev/app*` family.                                 |
+| Public packages       |     9 | The published `@bemedev/app*` family.                                 |
 | Internal support      |     2 | Packages bundled into a public package, never imported directly.      |
 | Internal products     |     4 | The graph app, the React and Solid demos, and the documentation site. |
 | Test fixture packages |     7 | Isolated workspaces exercising the public packages end to end.        |
 
-### The eight public packages
+### The nine public packages
 
-| Package                 | Path                | Role                                                                |
-| ----------------------- | ------------------- | ------------------------------------------------------------------- |
-| `@bemedev/app`          | `packages/app`      | Core runtime: machines, interpreters, actors, actions and emitters. |
-| `@bemedev/app-contract` | `packages/contract` | Machine config plus the derived typing surface, with no runtime.    |
-| `@bemedev/app-options`  | `packages/options`  | `createOptions(contract)` and the implementation helpers.           |
-| `@bemedev/app-cli`      | `packages/cli`      | CLI and AST parser generating ambient machine and contract types.   |
-| `@bemedev/app-reactjs`  | `packages/reactjs`  | React hooks: `useService`, `useState`, `useCan`, `useIsInside`.     |
-| `@bemedev/app-solidjs`  | `packages/solidjs`  | Solid primitives mirroring the React hooks.                         |
-| `@bemedev/app-valibot`  | `packages/valibot`  | Valibot schemas validating machine configs.                         |
-| `@bemedev/app-vitest`   | `packages/vitest`   | Declarative test sequences built with `constructTests`.             |
+| Package                 | Path                | Role                                                                               |
+| ----------------------- | ------------------- | ---------------------------------------------------------------------------------- |
+| `@bemedev/app`          | `packages/app`      | Core runtime: machines, interpreters, actors, actions and emitters.                |
+| `@bemedev/app-contract` | `packages/contract` | Machine config plus the derived typing surface, with no runtime.                   |
+| `@bemedev/app-options`  | `packages/options`  | `createOptions(contract)` and the implementation helpers.                          |
+| `@bemedev/app-cli`      | `packages/cli`      | CLI and AST parser generating ambient machine and contract types.                  |
+| `@bemedev/app-reactjs`  | `packages/reactjs`  | React hooks: `useService`, `useState`, `useCan`, `useIsInside`.                    |
+| `@bemedev/app-solidjs`  | `packages/solidjs`  | Solid primitives mirroring the React hooks.                                        |
+| `@bemedev/app-valibot`  | `packages/valibot`  | Valibot schemas validating machine configs.                                        |
+| `@bemedev/app-vitest`   | `packages/vitest`   | Declarative test sequences built with `constructTests`.                            |
+| `@bemedev/machines`     | `packages/machines` | Example machine catalog: twenty machines, 21 subpath exports and a `machines` bin. |
 
 The dependency layers between them are described in
 [`how-it-works.md`](./how-it-works.md).

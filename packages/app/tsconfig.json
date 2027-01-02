@@ -5,12 +5,10 @@
     "rootDir": "./src",
     "paths": {
       "~types": ["./src/types/index.ts"],
-      "#fixtures": ["./src/fixtures/index.ts"],
       "#exports/*": ["./src/exports/*"],
       "#utils": ["./src/utils/index.ts"],
       "#utils/*": ["./src/utils/*"],
       "#constants": ["./src/constants/index.ts"],
-      "#children": ["./src/children/index.ts"],
       "#delays": ["./src/delays/index.ts"],
       "#actor": ["./src/actors/types.ts"],
       "#actors": ["./src/actors/index.ts"],
@@ -24,8 +22,7 @@
       "#machine": ["./src/machine/index.ts"],
       "#machine/*": ["./src/machine/*"],
       "#interpreter": ["./src/interpreter/index.ts"],
-      "#interpreter/*": ["./src/interpreter/*"],
-      "#config": ["./src/config/index.ts"]
+      "#interpreter/*": ["./src/interpreter/*"]
     }
   }
 }

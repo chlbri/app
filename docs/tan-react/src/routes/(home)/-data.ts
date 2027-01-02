@@ -95,6 +95,12 @@ export const FAMILY = [
     href: 'https://github.com/chlbri/app/tree/main/packages/vitest',
   },
   {
+    id: 'machines',
+    name: '@bemedev/machines',
+    layer: 'tooling',
+    href: 'https://github.com/chlbri/app/tree/main/packages/machines',
+  },
+  {
     id: 'utils',
     name: '@bemedev/app-utils-bemedev',
     layer: 'foundation',

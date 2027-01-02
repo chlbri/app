@@ -19,6 +19,7 @@
   "dependencies": {
     "@bemedev/app": "workspace:^",
     "@bemedev/app-reactjs": "workspace:^",
+    "@bemedev/interval3": "workspace:^",
     "@bemedev/hook-wrapper": "catalog:",
     "@faker-js/faker": "catalog:",
     "@tailwindcss/vite": "catalog:",
@@ -43,7 +44,6 @@
   },
   "devDependencies": {
     "@bemedev/dev-utils": "catalog:",
-    "@bemedev/interval2": "catalog:",
     "@tailwindcss/typography": "catalog:",
     "@tanstack/devtools-vite": "catalog:",
     "@tanstack/router-cli": "catalog:",

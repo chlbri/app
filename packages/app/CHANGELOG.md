@@ -8,6 +8,64 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Breaking changes
+
+- **Sync/async aliases removed**: the remaining `Async*`/`Sync*` type aliases
+  (`AsyncAction`, `SyncAction`, `AsyncActionMap`, `SyncActionMap`, `AsyncEmitter`,
+  `SyncEmitter`, `AsyncTransition`, `SyncTransition`, `AsyncPromise`, `SyncPromise`,
+  `AsyncChild`, `SyncChild`, `AsyncConfig`, `SyncConfig`) are removed in favour of
+  the unified `Action`, `ActionMap`, `Emitter`, `Transition`, `Transitions`,
+  `PromiseActor` and `CommonConfig` types.
+- **`PromiseConfig` requires a handler**: a promise actor must declare at least one
+  of `then`, `catch` or `finally`.
+- **Async functions rejected**: an action, guard or child factory returning a promise
+  is ignored and reported as a warning in `'normal'` mode or an error in `'strict'`
+  mode; asynchronous work belongs to promise actors.
+
+### Features
+
+- **Activity constraints**: add `NoExtraKeysActivityMap` and
+  `NoExtraKeysActivityArray` to constrain the `finally` activities of a promise
+  actor.
+
+### Fixes
+
+- **Promise source sync throws**: the source invocation is wrapped so a synchronous
+  throw becomes a rejection handled by the `catch` transition instead of escaping the
+  actor start.
+- **Guard short-circuit**: predicates are evaluated sequentially and stop after the
+  first `false`.
+- **Actor targets applied**: emitter, child and promise transitions now apply their
+  targets correctly.
+
+### Docs
+
+- **JSDoc**: document the `interpret` export and align action, emitter and promise
+  type docs with the unified runtime.
+
+### Refactor
+
+- **Unified runtime**: collapse the dual sync/async machine layers into a single
+  runtime; remove the `sync` runtime option and the leftover sync-only helpers.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[5.0.0-beta] - 02/01/2027** => _02:24_
 
 </summary>

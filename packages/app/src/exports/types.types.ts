@@ -148,23 +148,16 @@ export type CreateMachine_F = CreateMachineNamed_F &
   CreateMachineContract_F;
 
 /**
- * Interpreter type resolved from a machine type.
- *
- * @template | {@linkcode AnyMachine} `M` - Target state machine type.
- */
-export type OutInterpreter<M extends AnyMachine> = InterpreterFrom<M>;
-
-/**
  * Function signature for instantiating an interpreter for a machine instance.
  *
  * @template | {@linkcode AnyMachine} `M` - Target machine type.
  *
  * @param args - Arguments matching type {@linkcode InterpretArgs} for the target machine.
  *
- * @returns Interpreter of type {@linkcode OutInterpreter}.
+ * @returns Interpreter of type {@linkcode InterpreterFrom}.
  */
 export type CreateInterpreter_F = <M extends AnyMachine>(
   ...args: InterpretArgs<M>
-) => OutInterpreter<M>;
+) => InterpreterFrom<M>;
 
 export type { RegisterOptions };
