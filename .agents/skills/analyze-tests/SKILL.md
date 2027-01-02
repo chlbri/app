@@ -40,7 +40,8 @@ the test string:
 | `SINGLE` | `test('...', () => expect(...));` on one line — no blank line with an adjacent `SINGLE` |
 | `MULTI`  | `() => {` block form — exactly one blank line before **and** after                      |
 
-A test is `SINGLE` when `len(indent + inline_form) <= 85`.
+A test is `SINGLE` when `len(indent + inline_form) <= printWidth`, where `printWidth`
+is read from the root `vite.config.ts` (`fmt.printWidth`).
 
 ## When to use
 

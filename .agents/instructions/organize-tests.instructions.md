@@ -128,28 +128,30 @@ describe('#02 => start', () => {
 
 ## 3. Blank-line rules between tests
 
-The project uses the formatter configured in `vite.config.ts` (`fmt` section,
-`printWidth: 85`).
+The single-line threshold is the formatter's configured line width, read from the
+root `vite.config.ts` (`fmt.printWidth`). Do not hardcode a number — use whatever
+value that config declares.
 
 A test is considered **single-line** only when the entire `test(…)` call — including
-the inline arrow body — fits within **85 characters**, i.e. the formatter keeps it on
-one line. If the total length exceeds 85 chars, the formatter breaks the arrow onto
-the next line, making it a multi-line test.
+the inline arrow body and leading indentation — fits within `printWidth` characters,
+i.e. the formatter keeps it on one line. If the total length exceeds `printWidth`
+chars, the formatter breaks the arrow onto the next line, making it a multi-line
+test.
 
 Rules:
 
-- **Two consecutive tests that are both single-line (≤ 85 chars) → no blank line
-  between them.**
+- **Two consecutive tests that are both single-line (≤ `printWidth` chars) → no blank
+  line between them.**
 - **In all other cases → exactly one blank line between tests.**
 
 ### How to check
 
-Count the characters of the whole `test(…)` call on one line. If it is ≤ 85 →
-single-line, no blank line needed between it and its neighbour (when that neighbour
-is also single-line). If it is > 85 → multi-line; always put a blank line before and
-after it.
+Count the characters of the whole `test(…)` call on one line (including leading
+indentation). If it is ≤ `printWidth` → single-line, no blank line needed between it
+and its neighbour (when that neighbour is also single-line). If it is > `printWidth`
+→ multi-line; always put a blank line before and after it.
 
-### ✅ Short tests (≤ 85 chars) — no blank line
+### ✅ Short tests (≤ printWidth chars) — no blank line
 
 ```ts
 // 56 chars — single-line ✓
@@ -158,10 +160,10 @@ test('#01 => is defined', () => expect(scheduler).toBeDefined());
 test('#02 => performeds is 0', () => expect(scheduler.performeds).toBe(0));
 ```
 
-### ✅ Tests that exceed 85 chars — Prettier wraps, treat as multi-line
+### ✅ Tests that exceed printWidth chars — the formatter wraps, treat as multi-line
 
 ```ts
-// > 85 chars on one line → formatter wraps → blank line required
+// > printWidth chars on one line → formatter wraps → blank line required
 test('#01 => status is "available"', () => {
   // And no need direct return, make it multi-line for readability
   expect(scheduler.status).toBe('available');
@@ -189,7 +191,7 @@ test('#02 => performeds is 0 after start', () => {
 ### ✅ Mixed — apply the rule per consecutive pair
 
 ```ts
-// Both ≤ 85 chars → no blank line between them
+// Both ≤ printWidth chars → no blank line between them
 test('#01 => is an object', () => expect(typeof scheduler).toBe('object'));
 test('#02 => is defined', () => expect(scheduler).toBeDefined());
 
