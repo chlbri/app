@@ -933,23 +933,52 @@ Key verified facts that drive the steps:
 
 Run after implementing the steps (note: `vp check` / `vp fmt` rewrite files):
 
-- [ ] #1FhV23K10PJGFJT6YrsqG94v `vp install`
-- [ ] #ivAvIhrTx_1TJxwur942jqnw `vp check` — format, lint, typecheck (review the diff
+- [x] #1FhV23K10PJGFJT6YrsqG94v `vp install`
+- [x] #ivAvIhrTx_1TJxwur942jqnw `vp check` — format, lint, typecheck (review the diff
       afterwards).
-- [ ] #4-fxv6x9a6Jcd7uUDkXU2Fym `vp run pretest` — build all packages.
-- [ ] #idmyQMb8P_QXjpcw91TPuSp7 `vp test` — confirm the `docs` project is picked up
+- [x] #4-fxv6x9a6Jcd7uUDkXU2Fym `vp run pretest` — build all packages.
+- [x] #idmyQMb8P_QXjpcw91TPuSp7 `vp test` — confirm the `docs` project is picked up
       and runs `docs/tan-react/src/__tests__/*.test.ts` (including the updated
       `guide.test.ts` 21-machine assertion).
-- [ ] #IGDavcodf9fw6tgVpy2SDoOv `vp run test:only` twice, after touching
+- [x] #IGDavcodf9fw6tgVpy2SDoOv `vp run test:only` twice, after touching
       `packages/cli/src/cli.test.ts`, to confirm the cache invalidates.
-- [ ] #svRcyXgqY_S2EVw3aOnWApSi `vp run size` — verify no stale plugin globs.
-- [ ] #eoFHWK-le1ccUMOMBDlwLjbj `pnpm --filter @bemedev/app-solidjs pack --dry-run` —
+- [x] #svRcyXgqY_S2EVw3aOnWApSi `vp run size` — verify no stale plugin globs.
+- [x] #eoFHWK-le1ccUMOMBDlwLjbj `pnpm --filter @bemedev/app-solidjs pack --dry-run` —
       inspect tarball paths for the new `exports`.
-- [ ] #1Z1xDzqLh5sJiL8bBVSNH9BN `git status --porcelain` after a rebuild to confirm
+- [x] #1Z1xDzqLh5sJiL8bBVSNH9BN `git status --porcelain` after a rebuild to confirm
       `.codebase.json` is ignored. (Not applicable: the `.codebase.json` untrack
       action was removed at the user's request; the file stays tracked.)
 - [x] #UUiYjv8sYQc8mGXvzlmFqDMY `git ls-files .tmp-debug.mjs experimental` — expect
       empty (narrowed because `.codebase.json` stays tracked).
+
+- **Validation run on 2027-01-02**:
+  - `vp install` — passed (lockfile up to date, 1 script ran: `. prepare`).
+  - `vp check` — passed: 1571 files correctly formatted, no lint/type errors in 929
+    files; no files rewritten (`git status --porcelain` clean afterwards).
+  - `vp run pretest` — passed: 27/27 tasks successful (all packages built).
+  - `vp test` — 175 test files, 174 passed / 1 failed; 3629 tests passed, 1 failed, 5
+    expected fail; no type errors. The `docs` project is picked up and runs all 4
+    `docs/tan-react/src/__tests__/*.test.ts` files (including the `guide.test.ts`
+    21-machine assertion) — they pass. The single failure is unrelated to the docs
+    project: `core` `src/emitters/notDefined.test.ts > #02` still spies on
+    `console.log`, but Step 21 (action `#VTyVQ5Etvvq-OlYNgAGV3RIg`) changed the
+    interpreter warning emission from `console.log` to `console.warn`; the test needs
+    to spy on `console.warn` (not fixed here — validation-only run).
+  - `vp run test:only` — first run executed; after
+    `touch packages/cli/src/cli.test.ts` the second run re-executed (cache
+    invalidated, not a cache hit). One attempt hit a transient unhandled ENOENT on
+    `.coverage/.tmp/coverage-*.json`; a retry produced the normal result. Same single
+    core failure as `vp test` (exit 1).
+  - `vp run size` — passed (exit 0; cache miss rechecked `interpreter.js`).
+  - `pnpm --filter @bemedev/app-solidjs pack --dry-run` — passed (exit 0); the
+    tarball contains `lib/createCan.js`, `lib/createIsInside.js`,
+    `lib/createService.js`, `lib/createState.js`, `lib/index.js`, `lib/types.js`,
+    their `.d.ts`/`.map` files, `package.json`, `README.md`.
+  - `git status --porcelain` after the rebuilds — clean (no dirty or generated
+    artifacts); `.codebase.json` remains tracked as noted above.
+  - `git ls-files .tmp-debug.mjs experimental` — empty.
+  - Not fixed by this validation-only pass: the `console.log` → `console.warn`
+    assertion in `packages/__tests__/core/src/emitters/notDefined.test.ts:7`.
 
 - **Scoped validation actually run for this Phase A pass**:
   - `vp fmt` on the changed files — passed.
@@ -1006,17 +1035,3 @@ Run after implementing the steps (note: `vp check` / `vp fmt` rewrite files):
   (fixed) if `vp check` reports a missing module.
 - **Rollback**: every phase is independent; revert the commit(s) per phase.
   Documentation-only steps (1, 2, 5, 6, 17, 18, 20) carry no runtime risk.
-
-## 7. Out of scope
-
-- Removing or reorganizing the two `.agents/docs` planning notes
-  (`PLAN-editeur-canvas-machines.fr.md`, `TEMP-reactflow-basics.md`).
-- Adding the `quiz` machine to `apps/editor` or any app outside `docs/tan-react`.
-- Any change to the published package versions, the publish workflow logic itself
-  (only comments are updated), or the `chlbri/node-github-actions` reusable
-  workflows.
-- Adding tests for `packages/utils/bemedev` or `apps/editor` (no test suites exist).
-- Refactoring the interpreter logger into a fully configurable public logging API
-  (only `console.warn` replacement is planned).
-- (Removed from out-of-scope at the user's request on 2027-01-02: the now-unused `zx`
-  and `is-online` catalog entries were removed from `pnpm-workspace.yaml`.)
