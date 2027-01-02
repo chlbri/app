@@ -43,7 +43,7 @@
     "test": "vp test",
     "test:ui": "vp test watch --ui",
     "pretest": "vp run -r pretest",
-    "posttest": "vp fmt && vp run size",
+    "posttest": "vp run size",
     "rm": "pnpm clean --lockfile --yes",
     "up": "pnpm update -r !solid-js !@vitest/coverage-v8 !@vitest/ui --latest",
     "rm:lib": "pnpm run -r rm:lib",

@@ -697,17 +697,17 @@ export class Interpreter<
    * Resumes the cached `after` timeouts whose origin state is still active.
    */
   private __resumeAllTimeouts = () => {
-    this.__disposeInvalidTimeouts();
+    this.__pauseInvalidTimeouts();
     this.__cachedTimeouts
       .filter(({ state }) => state === 'paused')
       .forEach(this.__start);
   };
 
   /**
-   * Disposes the cached `after` timeouts whose origin state is no longer
-   * active.
+   * Pauses the cached `after` timeouts whose origin state is no longer active
+   * and drops them from the cache.
    */
-  private __disposeInvalidTimeouts = () => {
+  private __pauseInvalidTimeouts = () => {
     this.__cachedTimeouts = this.__cachedTimeouts.filter(timeout => {
       const from = this.__getFrom(timeout.id);
       const check = this.__isInsideValue(from);
@@ -1696,7 +1696,7 @@ export class Interpreter<
     this.__collectChildren();
     this.__collectPausables();
     this.__selfTransitionsCounter++;
-    this.__disposeInvalidTimeouts();
+    this.__pauseInvalidTimeouts();
     this.__pauseAllActivities();
     this.__performActivities();
     this.__stopPausables(filter);
@@ -1966,8 +1966,8 @@ export class Interpreter<
    * Registers and caches the one-shot timeout of an `after` transition.
    *
    * Every timeout is identified by `${from}::${delay}`. A still armed timeout
-   * is reused, while an idle, paused or disposed one is rebuilt, so context
-   * changes affecting the delay are taken into account.
+   * is reused, while an idle, paused or disposed one is rebuilt and disposed,
+   * so context changes affecting the delay are taken into account.
    *
    * @param from - The origin state path string.
    * @param delay - The delay name of the `after` transition.
@@ -1985,8 +1985,13 @@ export class Interpreter<
     callback: Fn,
   ) => {
     const id = `${from}::${delay}`;
-    // const _timeout = this.__cachedTimeouts.find(v => v.id === id);
-    // if (_timeout) return _timeout;
+    const cached = this.__cachedTimeouts.find(v => v.id === id);
+    if (cached?.state === 'active') return cached;
+
+    if (cached) {
+      cached.dispose();
+      this.__cachedTimeouts = this.__cachedTimeouts.filter(v => v !== cached);
+    }
 
     const out = this.createTimeout({
       callback,

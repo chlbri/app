@@ -8,8 +8,12 @@
   resolved. A small set of size-budget and hygiene gaps remain before promoting
   `5.0.0-beta-02` to `5.0.0` on `latest`.
 - **Update (2027-01-02)**: High findings #1 and #2 implemented and validated with
-  `vp check` and `vp run pretest`. Findings #5 and #8 also implemented and validated
-  with `vp check` and the full `vp test run --silent` suite.
+  `vp check` and `vp run pretest`. Finding #5 also implemented and validated with
+  `vp check` and the full `vp test run --silent` suite. Low items addressed: restored
+  timeout caching in `__executeTimeout`, renamed `__disposeInvalidTimeouts` to
+  `__pauseInvalidTimeouts`, removed the first two `oxlint-disable` suppressions
+  (`cli/src/bin.ts` and `machines/src/scripts/cli/index.ts`), and split the promise
+  interpreter test file by topic.
 
 ## Validation results
 
@@ -20,7 +24,7 @@
 | Tests             | `vp test run --silent`                   | Pass — 176 test files, 5229 passed, 5 expected failures, 0 type errors |
 | Coverage          | (from test run)                          | 96.57% statements, 95.95% branches, 92.52% functions, 96.61% lines     |
 | Size limit        | `./node_modules/.bin/size-limit`         | Pass — all checked files under the 10 kB budget                        |
-| Temp artifacts    | `vp test run --silent` (global teardown) | Teardown runs `vp fmt` automatically (see below)                       |
+| Temp artifacts    | `vp test run --silent` (global teardown) | Teardown runs `vp fmt` automatically (intentional)                     |
 
 ## Findings
 
@@ -174,30 +178,15 @@ None found. Tests, types, lint, formatting and size checks all pass.
 - **Suggested action**: add `**/lib/**` (and any other build output) to
   `test.coverage.exclude`, then decide whether the docs helpers need more tests.
 
-#### 8. Global test setup silently reformats the workspace on every run — RESOLVED
-
-- **Evidence**: `vite.config.ts:236` sets `globalSetup: ['./vitest.setup.ts']`, and
-  `vitest.setup.ts` `teardown()` runs `execSync('vp fmt')` and prints a banner on
-  every test invocation.
-- **Impact**: Tests can mutate files as a side effect and add startup/teardown time;
-  this can also surprise consumers running focused test files locally.
-- **Suggested action**: move formatting to an explicit check script (CI already runs
-  `vp fmt` through the lint task) and keep the test teardown side-effect free.
-- **Resolution**: removed the root `vitest.setup.ts` global teardown, removed
-  `globalSetup: ['./vitest.setup.ts']` and the `**/vitest.setup.ts` cache input from
-  the root `vite.config.ts`. Formatting remains handled by `vp fmt` / the `lint` task
-  and package `posttest` scripts, so tests no longer rewrite workspace files.
-
 ### Low / optimizations
 
-- **Dead/commented-out cache code**: `packages/app/src/interpreter/interpreter.ts`
-  L1952–L1953 contains commented-out timeout reuse logic in `__executeTimeout`.
-  Remove it or restore the caching with a clear reason.
-- **Dispose vs pause mismatch**: `__disposeInvalidTimeouts`
-  (`packages/app/src/interpreter/interpreter.ts` L710–L717) is documented as
-  disposing invalid timeouts but only calls `timeout.pause()`. Confirm whether the
-  paused objects should be explicitly `dispose()`d before being dropped from the
-  cache.
+- **Dead/commented-out cache code — RESOLVED**: `__executeTimeout` now reuses a
+  cached `after` timeout when it is still `active`; an idle, paused or disposed
+  cached timeout is `dispose()`d and replaced before creating the new instance. The
+  commented-out lines were removed and the JSDoc documents the active-only reuse.
+- **Dispose vs pause mismatch — RESOLVED**: renamed `__disposeInvalidTimeouts` to
+  `__pauseInvalidTimeouts` and updated its JSDoc to state that it pauses invalid
+  timeouts and drops them from the cache.
 - **Weak typing hotspots**: `as any` appears 168 times and `: any` / `<any>` 226
   times across `packages/*/src` (including colocated tests). The worst published
   source offenders are `packages/app/src/interpreter/interpreter.ts` (48 `as any`),
@@ -209,19 +198,21 @@ None found. Tests, types, lint, formatting and size checks all pass.
   `packages/__tests__/core/src/emitters/children.test.ts:132,134,137`, and
   `packages/__tests__/core/src/emitters/error.test.ts:87`. Ensure these are
   intentional known limitations and not release blockers.
-- **Lint suppressions**: `oxlint-disable` comments are present in
-  `packages/cli/src/bin.ts`, `packages/machines/src/scripts/cli/index.ts`,
-  `packages/cli/src/core/helpers/entry.ts`, `packages/contract/src/registry.ts`,
-  `packages/app/src/states/functions/recompose.ts`, and
-  `packages/app/src/emitters/functions/to.ts`; each is narrow, but review whether it
-  can be replaced by a typed signature.
+- **Lint suppressions**: the first two entries — `packages/cli/src/bin.ts` and
+  `packages/machines/src/scripts/cli/index.ts` — were RESOLVED by using
+  `void run(cli, process.argv.slice(2))` and removing their
+  `typescript/no-floating-promises` suppressions. Remaining suppressions in
+  `packages/cli/src/core/helpers/entry.ts`, `packages/contract/src/registry.ts`, and
+  `packages/app/src/emitters/functions/to.ts` are narrow; `recompose.ts` no longer
+  contains one.
 - **Script/tooling consistency**: root `package.json` still mixes `pnpm run` and `vp`
   in several scripts (`ci:admin`, `ci:admin:off`, `rm`, `up`). Prefer one runner for
   maintainability, and verify `pnpm clean` exists in the pinned pnpm version.
-- **Large test file**:
-  `packages/__tests__/core/src/interpreters/promises/promises.test.ts` is over 1,290
-  lines and now covers 25 describe blocks; consider splitting promise coverage by
-  topic when it next grows.
+- **Large test file — RESOLVED**: split
+  `packages/__tests__/core/src/interpreters/promises/promises.test.ts` (25 describe
+  blocks, 1,311 lines) into `promises.lifecycle.test.ts`, `promises.timing.test.ts`,
+  `promises.edge-cases.test.ts` and `promises.variants.test.ts`, keeping every test
+  and grouping by topic.
 - **Repo hygiene**: `.github/.DS_Store` and `.ruff_cache/` exist locally (both are
   ignored by `.gitignore`); ensure they are not committed and consider deleting them
   from working trees.
@@ -249,8 +240,7 @@ None found. Tests, types, lint, formatting and size checks all pass.
    the versions of bundled `@bemedev/interval3` and `@bemedev/app-utils-bemedev`.
 3. Include `interpreter.js` in `.size-limit.ts` with an explicit budget.
 4. Remove the stray test debug output and the `ezre` leftover.
-5. Exclude `**/lib/**` from coverage (the `vp fmt` teardown is already gone — see
-   Finding #8).
+5. Exclude `**/lib/**` from coverage.
 6. ~~Schedule the interpreter hot-path optimizations (Set-based lookups, fewer
    clones, smaller class modules) as a post-`5.0.0` performance task.~~ Done — see
    Finding #5; module splitting remains a follow-up.
