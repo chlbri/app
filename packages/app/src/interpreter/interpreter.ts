@@ -766,10 +766,14 @@ export class Interpreter<
   private __stopPausables = (
     filter: Parameters<Array<CollectedPausable>['filter']>[0] = () => true,
   ) => {
-    this.__collectedPausables.filter(filter).forEach(({ pausable, id }) => {
-      pausable.stop();
-      this.__collectedPausables = this.__collectedPausables.filter(f => f.id !== id);
-    });
+    const toStop = this.__collectedPausables.filter(filter);
+    const stoppedIds = new Set(toStop.map(({ id }) => id));
+
+    toStop.forEach(({ pausable }) => pausable.stop());
+
+    this.__collectedPausables = this.__collectedPausables.filter(
+      f => !stoppedIds.has(f.id),
+    );
   };
 
   /**
@@ -995,15 +999,23 @@ export class Interpreter<
   private __stopChildren = (
     filter: Parameters<Array<CommonCollectedService>['filter']>[0] = () => true,
   ) => {
-    this.__collectedChildren.filter(filter).forEach(({ service, id }) => {
+    const toStop = this.__collectedChildren.filter(filter);
+    const stoppedIds = new Set<string>();
+
+    toStop.forEach(({ service, id }) => {
       service.stop();
+
+      if (stoppedIds.has(id)) return;
+      stoppedIds.add(id);
 
       this.__collectedChildren
         .filter(f => f.id === id)
         .forEach(({ service }) => service.dispose());
-
-      this.__collectedChildren = this.__collectedChildren.filter(f => f.id !== id);
     });
+
+    this.__collectedChildren = this.__collectedChildren.filter(
+      f => !stoppedIds.has(f.id),
+    );
   };
 
   /**
@@ -1412,10 +1424,19 @@ export class Interpreter<
       }
     });
 
-    flat.forEach(([from, transitions], _, all) => {
-      const canTake = all.every(
-        ([from2]) => !from2.startsWith(`${from}${DEFAULT_DELIMITER}`),
-      );
+    const ancestorFroms = new Set<string>();
+    flat.forEach(([from]) => {
+      for (
+        let index = from.indexOf(DEFAULT_DELIMITER);
+        index !== -1;
+        index = from.indexOf(DEFAULT_DELIMITER, index + 1)
+      ) {
+        ancestorFroms.add(from.substring(0, index));
+      }
+    });
+
+    flat.forEach(([from, transitions]) => {
+      const canTake = !ancestorFroms.has(from);
       if (canTake) flat2.push([from, transitions]);
     });
 
@@ -1640,6 +1661,11 @@ export class Interpreter<
    * @returns Self-transition execution result.
    */
   protected __preNext = () => {
+    const fromsByIdCache = new WeakMap<
+      readonly { from: string; id: string }[],
+      Map<string, Set<string>>
+    >();
+
     const filter: Parameters<Array<{ from: string; id: string }>['filter']>[0] = (
       { from, id },
       _,
@@ -1647,10 +1673,20 @@ export class Interpreter<
     ) => {
       const isOutside = !this.__isInsideValue(from);
 
-      const hasSiblingsWithSameId = all
-        .filter(val => val.from !== from)
-        .map(({ id }) => id)
-        .includes(id);
+      let fromsById = fromsByIdCache.get(all);
+      if (!fromsById) {
+        fromsById = new Map<string, Set<string>>();
+        all.forEach(val => {
+          const froms = fromsById!.get(val.id) ?? new Set<string>();
+          froms.add(val.from);
+          fromsById!.set(val.id, froms);
+        });
+        fromsByIdCache.set(all, fromsById);
+      }
+
+      const froms = fromsById.get(id);
+      const hasSiblingsWithSameId =
+        !!froms && !(froms.size === 1 && froms.has(from));
 
       const check1 = isOutside && hasSiblingsWithSameId;
       if (check1) return false;
@@ -2713,12 +2749,10 @@ export class Interpreter<
    */
   protected __collectPausables = () => {
     type _Emitter = EmitterConfig & { emitterFn: EmitterFunction<Ct>; id: string };
+    const existingFroms = new Set(this.__collectedPausables.map(({ from }) => from));
+
     return this.__collectedEmitterConfigs
-      .filter(([from]) => this.__isInsideValue(from))
-      .filter(([from]) => {
-        const froms = this.__collectedPausables.map(({ from }) => from);
-        return !froms.includes(from);
-      })
+      .filter(([from]) => this.__isInsideValue(from) && !existingFroms.has(from))
       .map(([from, ..._emitters]) => {
         const emitters = _emitters
           .map(({ id, ...rest }) => {
@@ -2768,8 +2802,7 @@ export class Interpreter<
     this.__setStatus('busy');
     const previousState = structuredClone(this.__state);
     this.__collectedSelfTransitions?.();
-    const nextState = structuredClone(this.__state);
-    const check = !equal(previousState, nextState);
+    const check = !equal(previousState, this.__state);
     if (check) this.__flush();
     this.__setStatus('working');
   };

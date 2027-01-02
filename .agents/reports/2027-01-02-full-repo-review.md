@@ -8,7 +8,8 @@
   resolved. A small set of size-budget and hygiene gaps remain before promoting
   `5.0.0-beta-02` to `5.0.0` on `latest`.
 - **Update (2027-01-02)**: High findings #1 and #2 implemented and validated with
-  `vp check` and `vp run pretest`.
+  `vp check` and `vp run pretest`. Findings #5 and #8 also implemented and validated
+  with `vp check` and the full `vp test run --silent` suite.
 
 ## Validation results
 
@@ -105,7 +106,7 @@ None found. Tests, types, lint, formatting and size checks all pass.
 - **Suggested action**: measure `interpreter.js`, set a realistic explicit budget for
   it, and keep it in the size report.
 
-#### 5. Interpreter has several hot-path O(n²) patterns and repeated clones
+#### 5. Interpreter has several hot-path O(n²) patterns and repeated clones — RESOLVED
 
 - **Evidence** (`packages/app/src/interpreter/interpreter.ts`):
   - `__preNext` (L1642–L1658): for each entry, computes
@@ -125,6 +126,19 @@ None found. Tests, types, lint, formatting and size checks all pass.
   `Set` lookups for ids/from paths, single-pass scans, and shallow snapshotting or
   dirty flags instead of two `structuredClone` calls per pass. Consider splitting the
   3,190-line `Interpreter` class into focused modules when touching it.
+- **Resolution**: all five hot paths were optimized in
+  `packages/app/src/interpreter/interpreter.ts`:
+  - `__preNext` now memoizes a `Map<id, Set<from>>` per filtered array (WeakMap keyed
+    on the array) instead of rebuilding `all.filter().map().includes()` per item.
+  - `__collectPausables` precomputes a `Set` of already collected `from` paths once
+    instead of rebuilding `froms` inside the filter.
+  - `__extractTransitions` precomputes all ancestor prefixes of the candidate `from`
+    paths in a `Set` and checks membership in O(1).
+  - `__stopPausables` (and the same pattern in `__stopChildren`) collects stopped ids
+    and removes them in a single filter instead of re-filtering inside `forEach`.
+  - `__performSelfTransitions` no longer clones `__state` a second time; it compares
+    the single pre-transition snapshot with the current state.
+  - The 3,190-line class was left intact; module splitting remains a follow-up.
 
 #### 6. Test suite contains stray debug output and suspicious leftovers
 
@@ -160,7 +174,7 @@ None found. Tests, types, lint, formatting and size checks all pass.
 - **Suggested action**: add `**/lib/**` (and any other build output) to
   `test.coverage.exclude`, then decide whether the docs helpers need more tests.
 
-#### 8. Global test setup silently reformats the workspace on every run
+#### 8. Global test setup silently reformats the workspace on every run — RESOLVED
 
 - **Evidence**: `vite.config.ts:236` sets `globalSetup: ['./vitest.setup.ts']`, and
   `vitest.setup.ts` `teardown()` runs `execSync('vp fmt')` and prints a banner on
@@ -169,6 +183,10 @@ None found. Tests, types, lint, formatting and size checks all pass.
   this can also surprise consumers running focused test files locally.
 - **Suggested action**: move formatting to an explicit check script (CI already runs
   `vp fmt` through the lint task) and keep the test teardown side-effect free.
+- **Resolution**: removed the root `vitest.setup.ts` global teardown, removed
+  `globalSetup: ['./vitest.setup.ts']` and the `**/vitest.setup.ts` cache input from
+  the root `vite.config.ts`. Formatting remains handled by `vp fmt` / the `lint` task
+  and package `posttest` scripts, so tests no longer rewrite workspace files.
 
 ### Low / optimizations
 
@@ -231,7 +249,8 @@ None found. Tests, types, lint, formatting and size checks all pass.
    the versions of bundled `@bemedev/interval3` and `@bemedev/app-utils-bemedev`.
 3. Include `interpreter.js` in `.size-limit.ts` with an explicit budget.
 4. Remove the stray test debug output and the `ezre` leftover.
-5. Exclude `**/lib/**` from coverage and move the `vp fmt` teardown out of the
-   default test setup.
-6. Schedule the interpreter hot-path optimizations (Set-based lookups, fewer clones,
-   smaller class modules) as a post-`5.0.0` performance task.
+5. Exclude `**/lib/**` from coverage (the `vp fmt` teardown is already gone — see
+   Finding #8).
+6. ~~Schedule the interpreter hot-path optimizations (Set-based lookups, fewer
+   clones, smaller class modules) as a post-`5.0.0` performance task.~~ Done — see
+   Finding #5; module splitting remains a follow-up.
