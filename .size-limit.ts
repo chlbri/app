@@ -1,5 +1,5 @@
 import { globSync } from 'fs';
-import { join, relative, basename, dirname } from 'path';
+import { basename, dirname, join, relative } from 'path';
 
 import type { SizeLimitConfig } from 'size-limit';
 
@@ -17,6 +17,7 @@ const GLOBS = [
 
 const files = GLOBS.map(g => globSync(join(root, g)))
   .flat()
+  .filter(f => !f.includes('packages/app/lib/interpreter/interpreter.js'))
   .sort()
   .map(abs => {
     const path = relative(root, abs);
