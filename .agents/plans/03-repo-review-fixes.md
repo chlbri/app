@@ -362,9 +362,9 @@ Key verified facts that drive the steps:
   - [x] #dQNOGHq7dxUr8WDZ6ivKpADI
         `grep -rn "eight published\|ten published\|10 libraries\|huit bibliothèques publiées\|ocho bibliotecas publicadas" docs/tan-react`
         returns no stale counts.
-  - [ ] #Lm2vW_farvjubLkqIFTVwG1v The `docs` test project passes for the changed
+  - [x] #Lm2vW_farvjubLkqIFTVwG1v The `docs` test project passes for the changed
         copy.
-- **Progress**: 6/6 actions completed; 1/2 verifies.
+- **Progress**: 6/6 actions completed; 2/2 verifies.
 - **Deviation** (`#3ECtlIc7dprwJbIgZVJQcFrs`): the `@bemedev/app-options` row was
   already present in all three `how-it-works.*.md` tables; only the
   `@bemedev/machines` row was added.
@@ -379,9 +379,11 @@ Key verified facts that drive the steps:
     `vp run i18n:generate` so the new key is typed.
   - `LAYERS_CONTENT` and the hard-coded `FamilyDiagram.tsx` nodes were left unchanged
     (outside the action's scope).
-  - The `docs` test project still has 9 pre-existing failures (examples, machines,
-    guide) unrelated to this copy; `content-collections build` succeeds and the
-    project reports `Type Errors no errors`.
+  - At implementation time the `docs` test project had 9 pre-existing failures
+    (examples, machines, guide) unrelated to this copy; they were fixed later in
+    `0b7816a4`. `#Lm2vW_farvjubLkqIFTVwG1v` now passes:
+    `vp test run --project docs --coverage.enabled=false` reports 4 test files and 64
+    tests passed, with `Type Errors no errors`.
   - `dependencies.*.md` still says "eight public packages" (outside this step's
     actions) and was left untouched.
   - `findGuide('machines')` fails in `guide.test.ts` because the generated basePath
