@@ -181,4 +181,50 @@ describe('#02 => cached timeout reuse', () => {
     test('#06 => value is done', () => expect(service.state.value).toBe('done'));
     test('#07 => stop', service.stop);
   });
+
+  describe('#03 => re-entering a paused parent rebuilds its cached timeout', () => {
+    const pausedConfig = createConfig({
+      initial: 'parent',
+      states: {
+        parent: {
+          initial: 'a',
+          after: { DELAY: '/done' },
+          states: { a: { on: { NEXT: '/parent/b' } }, b: {} },
+        },
+        done: {},
+      },
+    });
+
+    const pausedMachine = createMachine(pausedConfig) as any;
+
+    const service = interpret(
+      pausedMachine.provideOptions(() => ({ delays: { DELAY } })),
+    );
+
+    let sent: ReturnType<typeof service.send>;
+
+    test('#01 => start', service.start);
+
+    test('#02 => pause', service.pause);
+
+    test('#03 => send NEXT while paused', () => {
+      sent = service.send('NEXT');
+    });
+
+    test('#04 => value is parent b', () =>
+      expect(service.state.value).toStrictEqual({ parent: 'b' }));
+
+    test('#05 => resume', service.resume);
+
+    test('#06 => advance timers by DELAY', async () => {
+      await vi.advanceTimersByTimeAsync(DELAY);
+    });
+
+    test('#07 => await the NEXT event', async () => {
+      await sent;
+    });
+
+    test('#08 => value is done', () => expect(service.state.value).toBe('done'));
+    test('#09 => stop', service.stop);
+  });
 });

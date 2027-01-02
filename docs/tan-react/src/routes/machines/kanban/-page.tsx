@@ -1,4 +1,4 @@
-import { useService } from '@bemedev/app-reactjs';
+import { useService, useStartMachine } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import {
   AlertOctagon,
@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 
 import { translate } from '#/routes/machines/-i18n/machine-kanban.i18n';
-import { useStartMachine } from '#/ui/helpers';
 import { useLocale } from '#locale';
 import type { FC } from '#types';
 

@@ -3,7 +3,7 @@ import { Boxes, CheckCircle2, Play, RotateCcw, Timer, XCircle } from 'lucide-rea
 
 import { translate } from '#/routes/(home)/-i18n/home.i18n';
 import { CodeBlock } from '#/ui/components/CodeBlock';
-import { useStartMachine } from '#/ui/helpers';
+import { useStartMachine } from '@bemedev/app-reactjs';
 import { useLocale } from '#locale';
 import type { FC } from '#types';
 

@@ -1,4 +1,4 @@
-import { useService } from '@bemedev/app-reactjs';
+import { useService, useStartMachine } from '@bemedev/app-reactjs';
 import { trackAt } from '@bemedev/machines/media-player';
 import { Link } from '@tanstack/react-router';
 import {
@@ -14,7 +14,6 @@ import {
 import { useEffect, useRef, useState } from 'react';
 
 import { translate } from '#/routes/machines/-i18n/machine-media-player.i18n';
-import { useStartMachine } from '#/ui/helpers';
 import { useLocale } from '#locale';
 import type { FC } from '#types';
 

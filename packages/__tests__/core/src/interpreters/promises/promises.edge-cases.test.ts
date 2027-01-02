@@ -252,4 +252,92 @@ describe('#01 => promise actors edge cases', () => {
     test('#03 => value is failed', () => expect(service.value).toBe('failed'));
     test('#04 => received is nope', () => expect(received).toBe('nope'));
   });
+
+  describe('#20 => an aborted sibling entry is skipped when a later entry settles', () => {
+    const resolvers: Record<string, (value: number) => void> = {};
+    const source = (id: string) => () =>
+      new Promise<number>(resolve => {
+        resolvers[id] = resolve;
+      });
+
+    const machine = createMachine(
+      {
+        initial: 'parent',
+        states: {
+          parent: {
+            initial: 'a',
+            actors: {
+              first: { then: '/parent/b' },
+              second: { then: '/done' },
+              third: { then: '/done' },
+            },
+            states: {
+              a: { on: { SWAP: '/parent/b' } },
+              b: { on: { SWAP: '/parent/a' } },
+            },
+          },
+          done: {},
+        },
+      },
+      {
+        eventsMap: type({ SWAP: 'never' }),
+        actorsMap: type({
+          promises: {
+            first: { then: 'number' },
+            second: { then: 'number' },
+            third: { then: 'number' },
+          },
+        }),
+      },
+    ).provideOptions(() => ({
+      actors: { promises: { first: source('first'), second: source('second') } },
+    }));
+
+    const service = interpret(machine);
+
+    test('#01 => start', service.start);
+
+    test('#02 => value is parent a', () =>
+      expect(service.value).toStrictEqual({ parent: 'a' }));
+
+    test('#03 => first and second started', () =>
+      expect(Object.keys(resolvers).sort()).toStrictEqual(['first', 'second']));
+
+    test('#04 => resolve first', () => {
+      resolvers.first(1);
+    });
+
+    test('#05 => flush', async () => {
+      await flush();
+    });
+
+    test('#06 => value is parent b', () =>
+      expect(service.value).toStrictEqual({ parent: 'b' }));
+
+    test('#07 => provide third promise source', () => {
+      service.provideOptions(() => ({
+        actors: { promises: { third: source('third') } },
+      }));
+    });
+
+    test('#08 => send SWAP', () => {
+      service.send('SWAP');
+    });
+
+    test('#09 => value is parent a', () =>
+      expect(service.value).toStrictEqual({ parent: 'a' }));
+
+    test('#10 => third started', () =>
+      expect(typeof resolvers.third).toBe('function'));
+
+    test('#11 => resolve third', () => {
+      resolvers.third(3);
+    });
+
+    test('#12 => flush', async () => {
+      await flush();
+    });
+
+    test('#13 => value is done', () => expect(service.value).toBe('done'));
+  });
 });

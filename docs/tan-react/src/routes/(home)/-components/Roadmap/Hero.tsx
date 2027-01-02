@@ -1,11 +1,10 @@
-import { useService } from '@bemedev/app-reactjs';
+import { useService, useStartMachine } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { Cpu, Repeat, Workflow } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { translate } from '#/routes/(home)/-i18n/home.i18n';
 import { Badge } from '#/ui/components/badge';
-import { useStartMachine } from '#/ui/helpers';
 import { useLocale } from '#locale';
 import type { FC } from '#types';
 

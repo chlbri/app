@@ -1,9 +1,8 @@
-import { useService } from '@bemedev/app-reactjs';
+import { useService, useStartMachine } from '@bemedev/app-reactjs';
 import { Link } from '@tanstack/react-router';
 import { ArrowLeft, Banknote, Coins, PackageCheck, RotateCcw } from 'lucide-react';
 
 import { translate } from '#/routes/machines/-i18n/machine-vending.i18n';
-import { useStartMachine } from '#/ui/helpers';
 import { useLocale } from '#locale';
 import type { FC } from '#types';
 

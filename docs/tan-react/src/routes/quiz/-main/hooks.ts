@@ -1,9 +1,8 @@
 import { identify } from '@bemedev/app';
-import { useService } from '@bemedev/app-reactjs';
+import { useService, useStartMachine } from '@bemedev/app-reactjs';
 import { useRouteContext, useSearch } from '@tanstack/react-router';
 import { useCallback, useRef } from 'react';
 
-import { useStartMachine } from '#/ui/helpers';
 import { type Locale, useLocale } from '#locale';
 
 import { translate as translateQuestions } from '../-i18n/quiz-questions.i18n';

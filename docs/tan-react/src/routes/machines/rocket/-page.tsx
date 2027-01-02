@@ -1,4 +1,4 @@
-import { useService } from '@bemedev/app-reactjs';
+import { useService, useStartMachine } from '@bemedev/app-reactjs';
 import { CONSO } from '@bemedev/machines/rocket';
 import { Link } from '@tanstack/react-router';
 import { cn } from 'cn';
@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 
 import { translate } from '#/routes/machines/-i18n/machine-rocket.i18n';
-import { useStartMachine } from '#/ui/helpers';
 import { useLocale } from '#locale';
 import type { FC } from '#types';
 

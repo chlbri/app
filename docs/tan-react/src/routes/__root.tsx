@@ -10,7 +10,7 @@ import {
   createRoadmapService,
   type RootRouterContext,
 } from '#/docs.services';
-import { useStartMachine } from '#/ui/helpers';
+import { useStartMachine } from '@bemedev/app-reactjs';
 import { readLocaleCookie } from '#locale';
 
 import Footer from '../ui/components/Footer';

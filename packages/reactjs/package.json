@@ -72,6 +72,10 @@
       "import": "./lib/useService.js",
       "types": "./lib/useService.d.ts"
     },
+    "./useStartMachine": {
+      "import": "./lib/useStartMachine.js",
+      "types": "./lib/useStartMachine.d.ts"
+    },
     "./useState": {
       "import": "./lib/useState.js",
       "types": "./lib/useState.d.ts"
