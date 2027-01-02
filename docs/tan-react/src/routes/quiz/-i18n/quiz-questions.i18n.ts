@@ -635,7 +635,7 @@ export const machine = create(
       q064: {
         prompt: 'How do you declare asynchronous work in a state?',
         answer:
-          '`actors: { load: { then, catch, finally } }` with source in `actors.promises`',
+          '`actors` with a `load` entry holding `then`, `catch` and `finally`, with the source in `actors.promises`',
         distractors: [
           '`AsyncOptions` on `assign`/`action`/`sendTo`',
           '`sync: true` in the types',
@@ -1614,7 +1614,7 @@ export const machine = create(
       q064: {
         prompt: 'Comment déclarer un travail asynchrone dans un état ?',
         answer:
-          '`actors: { load: { then, catch, finally } }` avec la source dans `actors.promises`',
+          '`actors` avec une entrée `load` contenant `then`, `catch` et `finally`, avec la source dans `actors.promises`',
         distractors: [
           '`AsyncOptions` sur `assign`/`action`/`sendTo`',
           '`sync: true` dans les types',
@@ -2597,7 +2597,7 @@ export const machine = create(
       q064: {
         prompt: '¿Cómo declarar trabajo asíncrono en un estado?',
         answer:
-          '`actors: { load: { then, catch, finally } }` con la fuente en `actors.promises`',
+          '`actors` con una entrada `load` que contiene `then`, `catch` y `finally`, con la fuente en `actors.promises`',
         distractors: [
           '`AsyncOptions` en `assign`/`action`/`sendTo`',
           '`sync: true` en los tipos',

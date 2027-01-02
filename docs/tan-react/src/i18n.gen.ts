@@ -5280,7 +5280,7 @@ declare module '@bemedev/i18n' {
         | 'questions.q100.distractors.[2]'
         | 'questions.q100.prompt'
         | 'questions.q100.why';
-      params: { 'questions.q064.answer': { ' then, catch, finally ': string } };
+      params: {};
       values: {
         questions: {
           q001: {
