@@ -243,4 +243,51 @@ describe('Coverage => promise actors', () => {
       expect(onFinally).not.toHaveBeenCalled();
     });
   });
+
+  describe('#07 => a promise settling after an aborted step', () => {
+    let resolveSource!: (value: number) => void;
+    const source = vi.fn(
+      () =>
+        new Promise<number>(resolve => {
+          resolveSource = resolve;
+        }),
+    );
+
+    const machine = createMachine(
+      {
+        initial: 'loading',
+        states: {
+          loading: {
+            actors: { load: { then: '/done' } },
+            on: { CANCEL: { target: '/cancelled', actions: 'asyncAction' } },
+          },
+          done: {},
+          cancelled: {},
+        },
+      },
+      {
+        eventsMap: type({ CANCEL: 'never' }),
+        actorsMap: type({ promises: { load: { then: 'number' } } }),
+      },
+    ).provideOptions(() => ({
+      actions: { asyncAction: (() => Promise.resolve()) as any },
+      actors: { promises: { load: source } },
+    }));
+
+    const service = interpret(machine, { mode: 'strict' });
+
+    test('#01 => the strict error aborts the step after the state changed', () => {
+      service.start();
+      expect(() => service.send('CANCEL')).toThrow(
+        'Async actions are not supported',
+      );
+      expect(service.value).toBe('cancelled');
+    });
+
+    test('#02 => the stale settlement is ignored', async () => {
+      resolveSource(1);
+      await flush();
+      expect(service.value).toBe('cancelled');
+    });
+  });
 });
