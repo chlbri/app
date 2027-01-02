@@ -1,6 +1,6 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 
 /**
  * The playground machine of the documentation home page.
@@ -87,4 +87,4 @@ export const docsMachine = createMachine(
   delays: { RESOLVE: 5_000 },
 }));
 
-export type DocsService = SyncInterpreterFrom<typeof docsMachine>;
+export type DocsService = InterpreterFrom<typeof docsMachine>;

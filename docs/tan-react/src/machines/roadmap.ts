@@ -1,6 +1,6 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 
 /**
  * The six stages of the "contract → app" pipeline, one machine state each.
@@ -104,4 +104,4 @@ export const roadmapMachine = createMachine(
   delays: { AUTO: 10_000 },
 }));
 
-export type RoadmapService = SyncInterpreterFrom<typeof roadmapMachine>;
+export type RoadmapService = InterpreterFrom<typeof roadmapMachine>;

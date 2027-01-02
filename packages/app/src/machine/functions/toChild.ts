@@ -1,10 +1,10 @@
 import type { Contract, ContractOptionsOf } from '@bemedev/app-contract';
 import { _any, identify } from '@bemedev/app-contract/bemedev';
 
-import type { CommonChild } from '#common/machine';
 import { toTransition } from '#transitions';
 
 import type { ChildConfig } from '../../actors/types';
+import type { CommonChild } from '../types';
 import { toChildSrc } from './toChildSrc';
 
 /**

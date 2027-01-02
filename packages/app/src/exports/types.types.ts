@@ -14,16 +14,16 @@ import type {
 import type { AnyMachine } from '@bemedev/app-options/plugins';
 import type { EmptyObject } from '@bemedev/typings';
 
-import type { InterpretArgs } from '#common/interpreter';
+import type { InterpretArgs } from '#interpreter/types';
 import type {
   CommonConfig,
   CommonConfig2,
   CommonConfig3,
   NoExtraKeysConfig,
-} from '#common/machine';
+} from '#machine';
 
-import type { InterpreterFrom } from '../sync/interpreter';
-import type { Machine } from '../sync/machine';
+import type { InterpreterFrom } from '../interpreter';
+import type { Machine } from '../machine';
 
 /**
  * Assembles the contract typing surface produced by `createMachine`.

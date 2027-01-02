@@ -1,15 +1,15 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { CharacterMachine } from '@bemedev/machines/character';
 
 /**
  * Interpreter handle for the character machine, carrying its full state and
  * context typing.
  *
- * Derived with type {@linkcode SyncInterpreterFrom} from
+ * Derived with type {@linkcode InterpreterFrom} from
  * {@linkcode CharacterMachine}.
  */
-export type CharacterService = SyncInterpreterFrom<typeof CharacterMachine>;
+export type CharacterService = InterpreterFrom<typeof CharacterMachine>;
 
 /**
  * Creates a fresh character interpreter at full HP with some stamina.

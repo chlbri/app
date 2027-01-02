@@ -1,7 +1,7 @@
 import type { Contract } from '@bemedev/app-contract';
 import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 
-import type { ChildrenMap, CommonChildFunction2 } from '#common/machine';
+import type { ChildrenMap, CommonChildFunction2 } from '../types';
 
 /**
  * Function signature for converting child identifier into child machine function.

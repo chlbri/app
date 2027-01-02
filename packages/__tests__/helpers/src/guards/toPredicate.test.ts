@@ -174,6 +174,27 @@ describe('toPredicate - coverage', () => {
       expect(errors).toHaveLength(0);
       expect(await predicate!({} as any)).toBe(true);
     });
+
+    test('#08 => a sync boolean guard resolves to a constant predicate', () => {
+      const { func, errors } = _toPredicate('flag', { flag: true } as any);
+
+      expect(errors).toHaveLength(0);
+      expect((func as Fn)()).toBe(true);
+    });
+
+    test('#09 => async empty and returns only errors', () => {
+      expect(_toPredicate.async({ and: [] }, {})).toStrictEqual({ errors: [] });
+    });
+
+    test('#10 => async and resolves when a guard exists', async () => {
+      const { predicate, errors } = toPredicate.async(
+        { and: ['yes'] },
+        { yes: () => true },
+      );
+
+      expect(errors).toHaveLength(0);
+      expect(await predicate!({} as any)).toBe(true);
+    });
   });
 
   describe('#04 => _toPredicate & _toPredicate.async', () => {

@@ -1,4 +1,4 @@
-export * from '#common/functions';
+export * from '#machine/functions';
 export * from '#constants';
 export * from '#events';
 export * from '#exports/createMachine';

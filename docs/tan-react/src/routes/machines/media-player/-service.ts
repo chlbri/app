@@ -1,11 +1,11 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { MediaPlayerMachine } from '@bemedev/machines/media-player';
 
 /**
  * Interpreter service type for the {@linkcode MediaPlayerMachine} transport.
  */
-export type MediaPlayerService = SyncInterpreterFrom<typeof MediaPlayerMachine>;
+export type MediaPlayerService = InterpreterFrom<typeof MediaPlayerMachine>;
 
 /**
  * Creates a fresh media player interpreter seeded with the first track and

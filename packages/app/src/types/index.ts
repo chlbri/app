@@ -1,14 +1,13 @@
-export type * from '#async/types.types';
-export type * from '#common/functions/types';
-export type * from '#common/types.types';
 export type * from '#exports/types.types';
-export type * from '#sync/types.types';
+export type * from '#machine/functions/types';
+export type * from '#machine/types.types';
+export type * from './actions.types';
 export * from './primitives';
 export type * from './standard';
 export type { Register } from '@bemedev/app-contract';
 export type * from '@bemedev/app-contract/internal';
 
-export type { SubscriberOptionsRenderers } from '#common/subscriber';
+export type { SubscriberOptionsRenderers } from '#interpreter/subscriber';
 
 export type { EventToType_F, ExtractSender } from '#events';
 
@@ -146,25 +145,15 @@ export type {
   GetEventsFromConfig,
   GetEventsFromFlat,
   GetIO_F,
-  MachineActorsOf,
-  MachineConfigOf,
-  MachineContextOf,
-  MachineEventsMapOf,
-  MachineEventsOf,
-  MachineOptionsOf,
-  MachinePContextOf,
-  MachinePathsOf,
-  MachineStateOf,
-  MachineTagsOf,
   NoExtraKeysTargetDef,
   TransformTargetDef,
-} from '#common/machine';
+} from '#machine';
 
 export type {
   CreateSubscriber_F,
   Subscriber as SubscriberClass,
   SubscriberOptions,
-} from '#common/subscriber';
+} from '#interpreter/subscriber';
 
 export type {
   ActionFnFrom,
@@ -205,8 +194,6 @@ export type {
   AnyInterpreter,
   CollectedPausable,
   CommonCollectedService,
-  CommonInterpreter,
-  CommonInterpreterFrom,
   Contexts,
   CreateInterval2_F,
   DiffNext,
@@ -222,22 +209,18 @@ export type {
   Selector_F,
   SendToEvent,
   SimpleScheduler,
-} from '#common/interpreter';
+} from '#interpreter/types';
 
-export type {
-  AsyncAddons,
-  AsyncMachine,
-  AsyncProvideOptions_F,
-} from '#async/machine';
+export type { AsyncAddons, AsyncMachine, AsyncProvideOptions_F } from '#machine';
 
 export type {
   Interpreter,
   InterpreterFrom,
   Interpreter_F,
+} from '#interpreter/interpreter';
+
+export type {
   SyncCollectedService,
-  SyncInterpreter,
-  SyncInterpreterFrom,
-  SyncInterpreter_F,
   SyncPerformAction_F,
   SyncPerformAlway_F,
   SyncPerformPredicate_F,
@@ -245,7 +228,7 @@ export type {
   SyncPerformTransitions_F,
   SyncProvideMachineOptions_F,
   SyncToPredicate_F,
-} from '#sync/interpreter';
+} from '#interpreter/options.types';
 
 export type {
   ChildFunction2,
@@ -254,14 +237,9 @@ export type {
   SimpleMachineOptions,
   SyncMachine,
   SyncProvideOptions_F,
-} from '#sync/machine';
+} from '#machine';
 
-export type {
-  AsyncInterpreter,
-  AsyncInterpreterFrom,
-  AsyncInterpreter_F,
-  AsyncProvideMachineOptions_F,
-} from '#async/interpreter';
+export type { AsyncProvideMachineOptions_F } from '#interpreter/options.types';
 
 export type {
   AsyncPromise,

@@ -6,8 +6,8 @@ import type {
 import { _any, identify, toArray } from '@bemedev/app-contract/bemedev';
 
 import { toAction } from '#actions';
-import { toChild } from '#common/functions';
 import { toEmitter } from '#emitters';
+import { toChild } from '#machine/functions';
 import { toPromise } from '#promises';
 import { toTransition } from '#transitions';
 

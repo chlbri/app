@@ -1,11 +1,11 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { KanbanMachine } from '@bemedev/machines/kanban';
 
 /**
  * Interpreter service type for the {@linkcode KanbanMachine} board.
  */
-export type KanbanService = SyncInterpreterFrom<typeof KanbanMachine>;
+export type KanbanService = InterpreterFrom<typeof KanbanMachine>;
 
 /**
  * Creates a fresh kanban interpreter seeded with a parked ticket.

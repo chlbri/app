@@ -1,11 +1,11 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { OrderMachine } from '@bemedev/machines/order';
 
 /**
  * Interpreter service type for the {@linkcode OrderMachine} pipeline.
  */
-export type OrderService = SyncInterpreterFrom<typeof OrderMachine>;
+export type OrderService = InterpreterFrom<typeof OrderMachine>;
 
 /**
  * Creates a fresh order interpreter seeded with a newly placed order.

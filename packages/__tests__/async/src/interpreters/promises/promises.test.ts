@@ -1,5 +1,6 @@
 import { createMachine, interpret } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
+import { DEFAULT_MAX_TIME_PROMISE } from '@bemedev/app/constants';
 import { describe, expect, test, vi } from 'vite-plus/test';
 
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
@@ -40,28 +41,26 @@ describe('#01 => promise actors', () => {
           promises: { fetch: { then: 'number', catch: 'string' } },
         }),
       },
-    ).provideOptions(() => ({
+    ).provideOptions(({ action }) => ({
       actions: {
-        onEnter: () => {
+        onEnter: action(() => {
           order.push('entry');
-          return {};
-        },
-        onThen: {
+        }),
+        onThen: action({
           'fetch::then': ({ payload }) => {
             order.push(`then:${payload}`);
-            return {};
           },
-        },
-        onCatch: {
+        }),
+        onCatch: action({
           'fetch::catch': ({ payload }) => {
             order.push(`catch:${payload}`);
             return {};
           },
-        },
-        onFinally: () => {
+        }),
+        onFinally: action(() => {
           order.push('finally');
           return {};
-        },
+        }),
       },
       actors: {
         promises: {
@@ -296,5 +295,127 @@ describe('#01 => promise actors', () => {
     resolvers[1](2);
     await flush();
     expect(service.value).toBe('done');
+  });
+
+  test('#07 => a state left immediately by always does not start its source', async () => {
+    const skipped = vi.fn(async () => 0);
+    const started = vi.fn(async () => 1);
+
+    const machine = createMachine(
+      {
+        initial: 'idle',
+        states: {
+          idle: { on: { GO: '/loading' } },
+          loading: { actors: { skipped: { then: '/failed' } }, always: '/ready' },
+          ready: { actors: { started: { then: '/done' } } },
+          done: {},
+          failed: {},
+        },
+      },
+      {
+        eventsMap: type({ GO: 'never' }),
+        actorsMap: type({
+          promises: { skipped: { then: 'number' }, started: { then: 'number' } },
+        }),
+      },
+    ).provideOptions(() => ({ actors: { promises: { skipped, started } } }));
+
+    const service = interpret(machine);
+    service.start();
+    service.send('GO');
+
+    expect(service.value).toBe('ready');
+    expect(skipped).not.toHaveBeenCalled();
+    expect(started).toHaveBeenCalledOnce();
+
+    await flush();
+    expect(service.value).toBe('done');
+  });
+
+  test('#08 => a source times out into catch after DEFAULT_MAX_TIME_PROMISE', async () => {
+    vi.useFakeTimers();
+    try {
+      let received: any;
+
+      const machine = createMachine(
+        {
+          initial: 'loading',
+          states: {
+            loading: {
+              actors: {
+                load: {
+                  then: '/done',
+                  catch: { target: '/failed', actions: 'onCatch' },
+                },
+              },
+            },
+            done: {},
+            failed: {},
+          },
+        },
+        {
+          actorsMap: type({
+            promises: { load: { then: 'number', catch: 'string' } },
+          }),
+        },
+      ).provideOptions(() => ({
+        actions: {
+          onCatch: {
+            'load::catch': ({ payload }) => {
+              received = payload;
+              return {};
+            },
+          },
+        },
+        actors: { promises: { load: () => new Promise<number>(() => {}) } },
+      }));
+
+      const service = interpret(machine);
+      service.start();
+      expect(service.value).toBe('loading');
+
+      await vi.advanceTimersByTimeAsync(DEFAULT_MAX_TIME_PROMISE + 1);
+      expect(service.value).toBe('failed');
+      expect(received).toBe(`Timed out after ${DEFAULT_MAX_TIME_PROMISE} ms.`);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test('#09 => __longRuns: true lets a source outlive DEFAULT_MAX_TIME_PROMISE', async () => {
+    vi.useFakeTimers();
+    try {
+      let resolveSource!: (value: number) => void;
+
+      const machine = createMachine(
+        {
+          __longRuns: true,
+          initial: 'loading',
+          states: { loading: { actors: { load: { then: '/done' } } }, done: {} },
+        },
+        { actorsMap: type({ promises: { load: { then: 'number' } } }) },
+      ).provideOptions(() => ({
+        actors: {
+          promises: {
+            load: () =>
+              new Promise<number>(resolve => {
+                resolveSource = resolve;
+              }),
+          },
+        },
+      }));
+
+      const service = interpret(machine);
+      service.start();
+
+      await vi.advanceTimersByTimeAsync(DEFAULT_MAX_TIME_PROMISE + 1);
+      expect(service.value).toBe('loading');
+
+      resolveSource(1);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(service.value).toBe('done');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

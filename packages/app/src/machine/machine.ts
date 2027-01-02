@@ -1,7 +1,9 @@
 import type {
+  Action2,
   AnyMachineOptions,
   Contract,
   ContractActorsMapOf,
+  ContractConfigOf,
   ContractContextOf,
   ContractEventsMapOf,
   ContractEventsOf,
@@ -11,6 +13,7 @@ import type {
   ContractTagsOf,
   DescriptionProps,
   EmptyO,
+  PredicateS,
 } from '@bemedev/app-contract';
 import {
   byKey,
@@ -20,14 +23,15 @@ import {
   partialCall,
   toArray,
 } from '@bemedev/app-contract/bemedev';
-import type { AllowedNames, Fn, NotUndefined } from '@bemedev/app-options/bemedev';
+import type { AllowedNames, NotUndefined } from '@bemedev/app-options/bemedev';
 import { _unknown } from '@bemedev/app-options/bemedev';
 import { constructEventsMap, createHelpers } from '@bemedev/app-options/internal';
-import type { AnyMachine, MachineType } from '@bemedev/app-options/plugins';
+import type { AnyMachine } from '@bemedev/app-options/plugins';
 import { CreateOptions2_F } from '@bemedev/app-options/types';
 import { decompose, type Decompose } from '@bemedev/decompose';
 
 import { DEFAULT_DELIMITER } from '#constants';
+import type { DelayFunction } from '#delays';
 import { type DefinedValue } from '#guards';
 import {
   flatMap,
@@ -36,6 +40,7 @@ import {
   isCompound,
   nodeToValue,
   valueToNodeConfig,
+  type FlatMapN,
   type State,
   type StateExtended,
   type StateP,
@@ -43,23 +48,29 @@ import {
   type StateValue,
 } from '#states';
 
-import type { CommonElements, GetIO_F } from './types';
+import type { ProvideOptions_F } from './options.types';
+import type { CommonCreateMachine_F, CommonElements, GetIO_F } from './types';
 
 /**
- * Abstract base class for state machines (synchronous and asynchronous).
+ * A class representing a state machine.
  *
- * The class is parameterized by a contract. Configuration, contexts, events,
- * actors, tags, paths and options are all derived from it, so no machine member
- * redeclares a type the contract already owns.
+ * There is a single runtime: a synchronous transition engine plus actor-based
+ * async work (promise actors, timers, emitters and children).
+ *
+ * The class is parameterized by a contract: every member type is read from it
+ * instead of being declared independently. The second parameter `L` is not part
+ * of the contract: it accumulates the options of chained `provideOptions`
+ * calls.
  *
  * @template | {@linkcode Contract} `Ct` - Contract describing the machine.
+ * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options.
  */
-export abstract class CommonMachine<
+export class Machine<
   const Ct extends Contract = Contract,
   const L extends AnyMachineOptions = EmptyO,
 > implements AnyMachine<Ct> {
   /**
-   * The contract carried by this {@linkcode CommonMachine}.
+   * The contract carried by this {@linkcode Machine}.
    */
   private readonly _contract: Ct;
 
@@ -125,9 +136,11 @@ export abstract class CommonMachine<
   /**
    * The public accessor for the flat map representation of the configuration.
    *
-   * @returns The flat map of state nodes implemented by each concrete machine.
+   * @returns The flat map of state nodes.
    */
-  abstract get flat(): any;
+  get flat() {
+    return this.__flat as FlatMapN<ContractConfigOf<Ct>, true>;
+  }
 
   /**
    * Decomposed path mapping representation of the configuration.
@@ -141,7 +154,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides the decomposed state for this {@linkcode CommonMachine} as a type.
+   * This property provides the decomposed state for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -154,7 +167,7 @@ export abstract class CommonMachine<
   }
 
   /**
-   * Public accessor for the events map for this {@linkcode CommonMachine}.
+   * Public accessor for the events map for this {@linkcode Machine}.
    *
    * @returns The events map as a type.
    */
@@ -163,7 +176,7 @@ export abstract class CommonMachine<
   }
 
   /**
-   * Public accessor for the actors map for this {@linkcode CommonMachine}.
+   * Public accessor for the actors map for this {@linkcode Machine}.
    *
    * @returns The actors configuration map as a type.
    */
@@ -174,7 +187,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides the events map for this {@linkcode CommonMachine} as a type.
+   * This property provides the events map for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -185,14 +198,18 @@ export abstract class CommonMachine<
   }
 
   /**
-   * Abstract action function getter signature.
+   * @deprecated Use the action function type.
+   *
+   * @returns The action function type of the machine.
    */
-  abstract __actionFn: any;
+  get __actionFn() {
+    return _unknown<Action2<Ct>>();
+  }
 
   /**
    * @deprecated
    *
-   * This property provides any action key for this {@linkcode CommonMachine} as a type.
+   * This property provides any action key for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -205,7 +222,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides the action parameters of action function for this {@linkcode CommonMachine} as a type.
+   * This property provides the action parameters of action function for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -222,7 +239,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides the state for this {@linkcode CommonMachine} as a type.
+   * This property provides the state for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -235,7 +252,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides the state extended for this {@linkcode CommonMachine} as a type.
+   * This property provides the state extended for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -248,7 +265,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides the state payload for this {@linkcode CommonMachine} as a type.
+   * This property provides the state payload for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -261,7 +278,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides the extended state payload for this {@linkcode CommonMachine} as a type.
+   * This property provides the extended state payload for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -307,14 +324,18 @@ export abstract class CommonMachine<
   }
 
   /**
-   * Abstract predicate function getter signature.
+   * @deprecated Use the predicate function type.
+   *
+   * @returns The predicate function type of the machine.
    */
-  abstract __predicate: any;
+  get __predicate() {
+    return _unknown<PredicateS<Ct>>();
+  }
 
   /**
    * @deprecated
    *
-   * This property provides any delay key for this {@linkcode CommonMachine} as a type.
+   * This property provides any delay key for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -327,16 +348,20 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides the delay function for this {@linkcode CommonMachine} as a type.
+   * This property provides the delay function for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
+   *
+   * @returns The delay function type.
    */
-  abstract __delay: any;
+  get __delay() {
+    return _unknown<DelayFunction<Ct>>();
+  }
 
   /**
    * @deprecated
    *
-   * This property provides any {@linkcode DefinedValue} for this {@linkcode CommonMachine} as a type.
+   * This property provides any {@linkcode DefinedValue} for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -349,7 +374,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides any child key for this {@linkcode CommonMachine} as a type.
+   * This property provides any child key for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -362,7 +387,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * Return this {@linkcode CommonMachine} as a type.
+   * Return this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -407,12 +432,12 @@ export abstract class CommonMachine<
   private _plugins: L['plugins'] = {};
 
   /**
-   * Context for this {@linkcode CommonMachine}.
+   * Context for this {@linkcode Machine}.
    */
   protected __context!: ContractContextOf<Ct>;
 
   /**
-   * Private context for this {@linkcode CommonMachine}.
+   * Private context for this {@linkcode Machine}.
    */
   protected __pContext!: ContractPContextOf<Ct>;
 
@@ -455,10 +480,9 @@ export abstract class CommonMachine<
   };
 
   /**
-   * Creates an instance of class {@linkcode CommonMachine}.
+   * Creates an instance of class {@linkcode Machine}.
    *
    * @param contract - The contract carrying the machine configuration.
-   * @param plugins - Plugins extending the option helpers of the machine.
    *
    * @remarks
    * This constructor initializes the machine from its contract. It flattens the
@@ -475,10 +499,24 @@ export abstract class CommonMachine<
     this._initialConfig = initialConfig(this.config as any);
     this._getInitialKeys();
     this.__eventsList = constructEventsMap(this.config as any) as any;
+    this.longRuns = (this.config as any).__longRuns === true;
   }
 
   /**
-   * The accessor of context for this {@linkcode CommonMachine}.
+   * Flag indicating whether promise actor sources run without the default
+   * timeout limit (`__longRuns: true`).
+   */
+  readonly longRuns: boolean;
+
+  /**
+   * Accumulated options type marker.
+   *
+   * @remarks Used for typing purposes only.
+   */
+  declare readonly __legacy: L;
+
+  /**
+   * The accessor of context for this {@linkcode Machine}.
    *
    * @returns The current public context object of type `Tc`.
    */
@@ -488,7 +526,7 @@ export abstract class CommonMachine<
   }
 
   /**
-   * The accessor of private context for this {@linkcode CommonMachine}.
+   * The accessor of private context for this {@linkcode Machine}.
    *
    * @returns The current private context object of type `Pc`.
    */
@@ -563,7 +601,7 @@ export abstract class CommonMachine<
   /**
    * @deprecated
    *
-   * This property provides all possible paths for this {@linkcode CommonMachine} as a type.
+   * This property provides all possible paths for this {@linkcode Machine} as a type.
    *
    * @remarks Used for typing purposes only.
    *
@@ -711,9 +749,11 @@ export abstract class CommonMachine<
   };
 
   /**
-   * Machine classification type ('sync' or 'async').
+   * Machine type identifier string.
+   *
+   * Kept as `'async'` for compatibility with existing consumers.
    */
-  abstract readonly TYPE: MachineType;
+  readonly TYPE = 'async' as const;
 
   /**
    * Provides options for the machine.
@@ -746,12 +786,24 @@ export abstract class CommonMachine<
   /**
    * Renews the machine with current configuration.
    *
-   * @returns A new instance of this class {@linkcode CommonMachine}.
+   * @returns A new instance of this class {@linkcode Machine}.
    */
-  protected abstract __renew: () => this;
+  protected __renew = (): this => {
+    const { pContext, context, guards, actions, delays, actors, plugins } =
+      this.__elements;
+
+    const out = new Machine<Ct, L>(this.contract);
+
+    out.__pContext = pContext;
+    out.__context = context;
+
+    out._addOptions(() => ({ guards, actions, delays, actors, plugins }) as any);
+
+    return out as any;
+  };
 
   /**
-   * Returns a new instance from this {@linkcode CommonMachine} with all its elements.
+   * Returns a new instance from this {@linkcode Machine} with all its elements.
    *
    * @returns A renewed machine instance holding the same configuration and options.
    */
@@ -768,18 +820,22 @@ export abstract class CommonMachine<
    *
    * @returns A new instance of the machine with the provided options applied.
    */
-  provideOptions(helper: Fn) {
+  provideOptions: ProvideOptions_F<Ct, L> = helper => {
     const out = this.renew;
     out._addOptions(helper);
     return out as any;
-  }
+  };
 
   /**
    * Alias of {@linkcode provideOptions}.
    *
-   * @remarks Implemented by the concrete machine classes.
+   * @param helper - A function that provides options for the machine.
+   *
+   * @returns A new instance of the machine with the provided options applied.
    */
-  abstract provide: Fn<[Fn]>;
+  provide: ProvideOptions_F<Ct, L> = helper => {
+    return this.provideOptions(helper) as any;
+  };
 
   /**
    * Get all meaningful elements of the machine.
@@ -831,7 +887,7 @@ export abstract class CommonMachine<
   };
 
   /**
-   * The accessor of the initial node config of this {@linkcode CommonMachine}.
+   * The accessor of the initial node config of this {@linkcode Machine}.
    *
    * @returns The initial node configuration object.
    */
@@ -840,7 +896,7 @@ export abstract class CommonMachine<
   }
 
   /**
-   * The accessor of the initial {@linkcode StateValue} of this {@linkcode CommonMachine}.
+   * The accessor of the initial {@linkcode StateValue} of this {@linkcode Machine}.
    *
    * @returns The initial state value computed from the initial configuration.
    *
@@ -878,6 +934,37 @@ export abstract class CommonMachine<
     return out;
   }
 }
+
+/**
+ * @deprecated Use {@linkcode Machine}.
+ */
+export type CommonMachine<
+  Ct extends Contract = Contract,
+  L extends AnyMachineOptions = EmptyO,
+> = Machine<Ct, L>;
+
+export { Machine as AsyncMachine, Machine as SyncMachine };
+
+/**
+ * Creates a new state machine instance.
+ *
+ * @param contract - Contract carrying the machine configuration.
+ *
+ * @returns Instance of class {@linkcode Machine}.
+ */
+export const createMachineInstance: CommonCreateMachine_F = contract => {
+  return new Machine(contract);
+};
+
+/**
+ * @deprecated Use {@linkcode createMachineInstance}.
+ */
+export const createSyncMachine = createMachineInstance;
+
+/**
+ * @deprecated Use {@linkcode createMachineInstance}.
+ */
+export const createAsyncMachine = createMachineInstance;
 
 /**
  * Helper to retrieve entry or exit actions from a node.

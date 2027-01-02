@@ -34,7 +34,7 @@ import type {
   SimpleSubscriberOptions,
   Subscriber,
   SubscriberOptions,
-} from '../subscriber';
+} from './subscriber';
 
 export type { ExtendedActionsParams, SendToEvent } from '@bemedev/app-options';
 

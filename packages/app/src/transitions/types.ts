@@ -30,9 +30,9 @@ import type {
   NoExtraKeysActionSoa,
   SyncAction,
 } from '#actions';
-import type { CommonChild } from '#common/machine';
 import type { AsyncEmitter } from '#emitters';
 import type { FromGuard, NoExtraKeysGuardConfigSoA, Predicate } from '#guards';
+import type { CommonChild } from '#machine/types';
 import type { AsyncPromise } from '#promises';
 
 export type {

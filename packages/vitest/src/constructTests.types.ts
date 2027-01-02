@@ -1,5 +1,5 @@
 import type { AnyMachineOptions, Contract } from '@bemedev/app-contract';
-import type { AsyncInterpreter, SyncInterpreter } from '@bemedev/app/types';
+import type { Interpreter } from '@bemedev/app/types';
 
 // import type { VitestUtils } from 'vitest';
 import type { ConstructTestsResult, Option } from './types';
@@ -27,7 +27,7 @@ export type ConstructTests_F = <
   const T extends object = object,
 >(
   // vi: VitestUtils,
-  service: SyncInterpreter<Ct, L> | AsyncInterpreter<Ct, L>,
-  helper?: (option: Option<Ct, L, (typeof service)['TYPE']>) => T,
+  service: Interpreter<Ct, L>,
+  helper?: (option: Option<Ct, L>) => T,
   startIndex?: number,
 ) => ConstructTestsResult<Ct, T>;

@@ -1477,14 +1477,19 @@ actions: {
 },
 ```
 
-1. On state entry, after all `entry` actions finish, the interpreter invokes the
-   source `(state) => Promise<R>`.
+1. Once the state is active (after all `entry` actions finish and after `always`
+   transitions settle), the interpreter invokes the source `(state) => Promise<R>`. A
+   state left immediately by `always` never starts its source.
 2. The promise runs non-blocking: other events transition while it is pending.
 3. On settlement the runtime sends the internal `load::then` or `load::catch` event,
    applies the matching transition, and then runs `finally`.
 4. `actorsMap.promises` types the `load::then` and `load::catch` payloads.
 5. A missing source records the warning `Promise (load) is not defined`; a settlement
    arriving after the state was left is ignored, and re-entry restarts the source.
+6. A source that exceeds `DEFAULT_MAX_TIME_PROMISE` rejects into `catch` with
+   `Timed out after <ms> ms.`. Declare `__longRuns: true` on the machine to run
+   promise sources without that limit; leaving the state aborts the running source's
+   timer.
 
 <br/>
 

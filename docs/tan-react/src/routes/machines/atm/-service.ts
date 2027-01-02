@@ -1,15 +1,15 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { AtmMachine } from '@bemedev/machines/atm';
 
 /**
  * Interpreter handle for the ATM machine, carrying its full state and
  * context typing.
  *
- * Derived with type {@linkcode SyncInterpreterFrom} from
+ * Derived with type {@linkcode InterpreterFrom} from
  * {@linkcode AtmMachine}.
  */
-export type AtmService = SyncInterpreterFrom<typeof AtmMachine>;
+export type AtmService = InterpreterFrom<typeof AtmMachine>;
 
 /**
  * Creates a fresh ATM interpreter seeded with a €240 balance and an empty

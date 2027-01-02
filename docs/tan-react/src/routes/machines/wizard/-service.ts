@@ -1,11 +1,11 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { WizardMachine } from '@bemedev/machines/wizard';
 
 /**
  * Interpreter service type for the {@linkcode WizardMachine} form.
  */
-export type WizardService = SyncInterpreterFrom<typeof WizardMachine>;
+export type WizardService = InterpreterFrom<typeof WizardMachine>;
 
 /**
  * Creates a fresh wizard interpreter with an empty profile at the first step.

@@ -10,14 +10,8 @@ import type {
   EventArgObject,
   EventObject,
 } from '@bemedev/app-contract';
-import type { MachineType } from '@bemedev/app-options/plugins';
 import type { Equals, Fn, StateValue } from '@bemedev/app/bemedev';
-import type {
-  AsyncInterpreter,
-  EmptyObject,
-  ExtractSender,
-  SyncInterpreter,
-} from '@bemedev/app/types';
+import type { EmptyObject, ExtractSender, Interpreter } from '@bemedev/app/types';
 import { PrimitiveObject } from '@bemedev/typings';
 
 /**
@@ -116,13 +110,12 @@ type ConstructContexts_F<Pc = any, Tc extends PrimitiveObject = PrimitiveObject>
 export type Option<
   Ct extends Contract = Contract,
   L extends AnyMachineOptions = AnyMachineOptions,
-  Type extends MachineType = 'async',
 > = {
   waiter: ConstructWaiter_F;
   contexts: ConstructContexts_F<ContractPContextOf<Ct>, ContractContextOf<Ct>>;
   getIndex: (_index?: number) => string;
   tupleOf: OptionTupleOf;
-  service: Type extends 'async' ? AsyncInterpreter<Ct, L> : SyncInterpreter<Ct, L>;
+  service: Interpreter<Ct, L>;
 
   sender: <const T extends ContractEventsOf<Ct>['type']>(
     type: T,

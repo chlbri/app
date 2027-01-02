@@ -1,11 +1,11 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { ThermostatMachine } from '@bemedev/machines/thermostat';
 
 /**
  * Interpreter service type for the {@linkcode ThermostatMachine}.
  */
-export type ThermostatService = SyncInterpreterFrom<typeof ThermostatMachine>;
+export type ThermostatService = InterpreterFrom<typeof ThermostatMachine>;
 
 /**
  * Creates a fresh thermostat interpreter seeded with a room at 20.5 °C and a

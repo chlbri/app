@@ -1,11 +1,11 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { RocketMachine } from '@bemedev/machines/rocket';
 
 /**
  * Interpreter service type for the {@linkcode RocketMachine} launch sequence.
  */
-export type RocketService = SyncInterpreterFrom<typeof RocketMachine>;
+export type RocketService = InterpreterFrom<typeof RocketMachine>;
 
 /**
  * Creates a fresh rocket interpreter seeded with a full tank and idle countdown.

@@ -1,4 +1,4 @@
-import { interpret as run } from '../sync/interpreter';
+import { interpret as run } from '../interpreter';
 import type { CreateInterpreter_F } from './types.types';
 
 export type { CreateInterpreter_F, OutInterpreter } from './types.types';

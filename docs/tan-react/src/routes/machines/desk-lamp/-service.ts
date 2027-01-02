@@ -1,12 +1,12 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { DeskLampMachine } from '@bemedev/machines/desk-lamp';
 
 /**
  * Reactive interpreter type running {@linkcode DeskLampMachine} and
  * exposing its state and context to React.
  */
-export type DeskLampService = SyncInterpreterFrom<typeof DeskLampMachine>;
+export type DeskLampService = InterpreterFrom<typeof DeskLampMachine>;
 
 /**
  * Creates a desk lamp service that starts switched off with no toggles
