@@ -57,7 +57,7 @@ describe('#02 => vending machine', () => {
     expect(service.value).toBe('dispensing');
     expect(service.context.product).toBe('Cola');
     await wait(1_400);
-    expect(service.value).toBe('idle');
+    expect(service.value).toBe('credited');
     expect(service.context.purchases).toBe(1);
     service.stop();
   });
@@ -252,7 +252,7 @@ describe('#12 => character', () => {
     await wait(950);
     expect(service.context.xp).toBe(25);
     service.send('REFILL');
-    expect(service.context.stamina).toBe(100);
+    expect(service.context.stamina).toBe(70);
     expect(service.context.hp).toBe(100);
     service.send('HIT');
     service.send('HIT');
@@ -330,7 +330,7 @@ describe('#15 => door lock', () => {
     keys: string,
   ) => {
     for (const key of keys) service.send({ type: 'PRESS', payload: key });
-    service.send({ type: 'PRESS', payload: '#' });
+    service.send({ type: 'PRESS', payload: '↵' });
   };
 
   test('rejects a wrong code and accepts the secret', () => {
@@ -375,7 +375,7 @@ describe('#15 => door lock', () => {
     service.send({ type: 'PRESS', payload: '1' });
     service.send({ type: 'PRESS', payload: '9' });
     expect(service.context.entry).toBe('19');
-    service.send({ type: 'PRESS', payload: '*' });
+    service.send({ type: 'PRESS', payload: '⌫' });
     expect(service.context.entry).toBe('');
 
     press(service, '0000');

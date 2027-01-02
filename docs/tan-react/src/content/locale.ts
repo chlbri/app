@@ -24,6 +24,17 @@ const isDocLocale = (value: string): value is DocLocale =>
   (DOC_LOCALES as readonly string[]).includes(value);
 
 /**
+ * Collapses a nested `index` document onto its parent folder path, e.g.
+ * `machines/index` becomes `machines`, matching its `/docs/machines` URL.
+ *
+ * @param path - Extension-less path without the locale suffix.
+ *
+ * @returns The normalized canonical path.
+ */
+const normalizeIndex = (path: string) =>
+  path.endsWith('/index') ? path.slice(0, -'/index'.length) : path;
+
+/**
  * Splits a content-collections path into its canonical path and its locale.
  *
  * A path that does not end with a supported locale suffix is treated as an
@@ -38,8 +49,8 @@ export const parseDocPath = (path: string): DocPath => {
   const suffix = separator >= 0 ? path.slice(separator + 1) : '';
 
   if (isDocLocale(suffix)) {
-    return { basePath: path.slice(0, separator), locale: suffix };
+    return { basePath: normalizeIndex(path.slice(0, separator)), locale: suffix };
   }
 
-  return { basePath: path, locale: DEFAULT_DOC_LOCALE };
+  return { basePath: normalizeIndex(path), locale: DEFAULT_DOC_LOCALE };
 };
