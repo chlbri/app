@@ -69,7 +69,7 @@ describe('#01 => createContract', () => {
     const described = createContract({ initial: 'idle', states: { idle: {} } });
     const descriptions = {
       general: ['A simple contract'],
-      actors: { children: {}, emitters: {} },
+      actors: { children: {}, emitters: {}, promises: {} },
       delays: {},
       actions: {},
       guards: {},
@@ -121,16 +121,12 @@ describe('#01 => createContract', () => {
     expect(described.descriptions?.actors).toStrictEqual({
       children: {},
       emitters: {},
+      promises: {},
     });
   });
 });
 
 describe('#02 => contract types', () => {
-  const syncContract = createContract(
-    { initial: 'idle', states: { idle: {} } },
-    { sync: true },
-  );
-
   test('#01 => paths', () => {
     expectTypeOf<ContractPathsOf<typeof contract>>().toEqualTypeOf<
       '/' | '/idle' | '/authenticated' | '/authenticated/loading'
@@ -170,10 +166,6 @@ describe('#02 => contract types', () => {
     expectTypeOf<ContractSyncOf<typeof contract>>().toEqualTypeOf<undefined>();
   });
 
-  test('#08 => explicit sync flag', () => {
-    expectTypeOf<ContractSyncOf<typeof syncContract>>().toEqualTypeOf<true>();
-  });
-
   test('#09 => async options surface', () => {
     expectTypeOf<ContractOptionsOf<typeof contract>>().toExtend<
       MachineOptions2<
@@ -181,6 +173,7 @@ describe('#02 => contract types', () => {
         {
           children: never;
           emitters: never;
+          promises: never;
           tags: never;
           actions: never;
           delays: never;
@@ -190,9 +183,10 @@ describe('#02 => contract types', () => {
     >();
   });
 
-  test('#10 => sync options surface', () => {
-    expectTypeOf<ContractOptionsOf<typeof syncContract>>().toExtend<
-      SimpleMachineOptions<typeof syncContract>
+  test('#10 => simple options surface', () => {
+    const plain = createContract({ initial: 'idle', states: { idle: {} } });
+    expectTypeOf<ContractOptionsOf<typeof plain>>().toExtend<
+      SimpleMachineOptions<typeof plain>
     >();
   });
 
@@ -222,11 +216,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'login';
         guards: never;
         delays: never;
       };
+      context: undefined;
+      eventMap: { LOGIN: never };
+      actorsMap: Record<never, never>;
+      tags: never;
       pContext: { token: string };
     };
   }
@@ -269,28 +268,7 @@ describe('#03 => named contract', () => {
         {
           children: never;
           emitters: never;
-          tags: never;
-          actions: 'login';
-          guards: never;
-          delays: never;
-        }
-      >
-    >();
-  });
-
-  test('#06 => resolves strict sync options from the registry', () => {
-    const syncNamed = createContract(
-      'named.contract',
-      { initial: 'idle', states: { idle: { on: { LOGIN: '/authenticated' } } } },
-      { sync: true },
-    );
-
-    expectTypeOf<ContractOptionsOf<typeof syncNamed>>().toExtend<
-      MachineOptions2<
-        typeof syncNamed,
-        {
-          children: never;
-          emitters: never;
+          promises: never;
           tags: never;
           actions: 'login';
           guards: never;
@@ -308,9 +286,10 @@ describe('#03 => named contract', () => {
   });
 
   describe('#04 => Params of an option', () => {
-    type Params = Parameters<
-      NonNullable<NonNullable<ContractOptionsOf<typeof named>['actions']>['login']>
-    >[0];
+    type LoginAction = NonNullable<
+      NonNullable<ContractOptionsOf<typeof named>['actions']>['login']
+    >;
+    type Params = Parameters<Extract<LoginAction, (...args: any[]) => any>>[0];
 
     test('#01 => keyof State', () => {
       type KeyParams = keyof Params;

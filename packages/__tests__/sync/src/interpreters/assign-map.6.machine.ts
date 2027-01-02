@@ -12,6 +12,5 @@ export default createMachine(
   {
     context: type({ value: 'string' }),
     eventsMap: type({ SET_VALUE: { val: 'string' } }),
-    sync: true,
   },
 );

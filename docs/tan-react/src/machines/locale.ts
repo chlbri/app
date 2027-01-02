@@ -51,7 +51,6 @@ export const localeMachine = createMachine(
   {
     context: type(({ litterals }) => litterals(...LOCALES)),
     eventsMap: type(({ litterals }) => ({ CHANGE: litterals(...LOCALES) })),
-    sync: true,
   },
 ).provideOptions(({ action, assign }) => ({
   actions: {

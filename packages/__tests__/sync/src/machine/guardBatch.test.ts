@@ -24,7 +24,7 @@ describe('SyncMachine - guardBatch', () => {
     eventsMap: type({ TEST_AND: 'never', TEST_OR: 'never', TEST_COMPLEX: 'never' }),
   } as const;
 
-  const machine = createMachine(config, { ...typings, sync: true }).provideOptions(
+  const machine = createMachine(config, { ...typings }).provideOptions(
     ({ guardBatch, isValue }) => ({
       guards: {
         checkAnd: guardBatch(

@@ -22,7 +22,6 @@ import { type } from '@bemedev/app-contract/typings';
 export const machine = createMachine(config, {
   context: type({ count: 'number', message: 'string' }),
   eventsMap: type({ START: 'never', SELECT: { name: 'string', price: 'number' } }),
-  sync: true,
 });
 ```
 
@@ -31,9 +30,9 @@ laquelle la machine dérive :
 
 - le type de contexte utilisé par les actions et les gardes ;
 - le type de payload de chaque événement ;
-- les noms d’événements et chemins d’états autorisés ;
-- les tags disponibles pour les sélecteurs ;
-- le type de retour de `send` (sync ou async).
+- les noms d’événements et chemins d’états légaux ;
+- les types de la carte des acteurs, y compris les payloads d’acteurs promesse ;
+- les tags disponibles pour les sélecteurs.
 
 Rien n’est déclaré deux fois. Ajouter une clé à `context` modifie immédiatement
 chaque callback qui la lit.
@@ -97,22 +96,30 @@ machine.provideOptions(({ assign }) => ({
 Il en va de même pour les délais. C’est le sens pratique de « le contrat est l’unique
 source de vérité » : il n’y a pas de seconde liste de noms à maintenir.
 
-## Types synchrones et asynchrones
+## `send` synchrone et acteurs promesse
 
-L’indicateur `sync` fait partie de la surface de typage :
+Il n’y a pas de variante de runtime à choisir : `send` est toujours synchrone et
+renvoie `void`.
 
 ```ts
-const syncMachine = createMachine(config, { /* … */, sync: true });
-const syncService = interpret(syncMachine, { context });
-syncService.send('START'); // returns void
-
-const asyncMachine = createMachine(config, { /* … */ });
-const asyncService = interpret(asyncMachine, { context });
-await asyncService.send('START'); // returns a promise
+const service = interpret(machine, { context });
+service.send('START'); // returns void; value et context sont mis à jour immédiatement
 ```
 
-Le compilateur vous empêche d’attendre un `send` synchrone et de traiter un `send`
-asynchrone comme instantané. Les bindings de framework suivent la même séparation.
+Le travail asynchrone est typé via la carte des acteurs. Un acteur promesse déclare
+les payloads résolus (`then`) et rejetés (`catch`) :
+
+```ts
+const machine = createMachine(config, {
+  context: type({ user: 'string', error: 'string' }),
+  eventsMap: type({ LOAD: 'never' }),
+  actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } }),
+});
+```
+
+Les événements `load::then` et `load::catch` sont alors disponibles dans les cartes
+d’actions (par exemple `assign('user', { 'load::then': ({ payload }) => payload })`)
+avec des payloads rétrécis. Voir [Actions](/docs/actions) pour le cycle de vie.
 
 ## Contrats et CLI
 
@@ -160,9 +167,9 @@ suivants :
    `context`.
 3. **Un nom d’action, de garde ou de délai inconnu.** La configuration référence un
    nom que `provideOptions` n’implémente pas, ou inversement.
-4. **Une incohérence sync/async.** La machine est asynchrone mais l’action renvoie
-   une promesse dans une configuration synchrone, ou la page traite `send` comme
-   synchrone.
+4. **Une incohérence de payload d’acteur promesse.** Le payload dans
+   `actorsMap.promises` ne concorde pas avec un gestionnaire `then`/`catch` ou avec
+   le type résolu de la source.
 
 Dans la plupart des cas, le message du compilateur pointe le nom dans la
 configuration. Commencez par vérifier le schéma ; l’implémentation suit généralement.

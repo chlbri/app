@@ -14,6 +14,5 @@ export default createMachine(
   {
     context: type({ status: 'string' }),
     eventsMap: type({ TRIGGER_ALWAYS: 'undefined' }),
-    sync: true,
   },
 );

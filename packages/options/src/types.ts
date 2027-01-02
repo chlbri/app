@@ -3,21 +3,18 @@
  *
  * The option helpers mirror the ones injected by `machine.createOptions`, but
  * their generic parameters are resolved from a contract instead of a machine
- * instance. The `sync` flag carried by the contract selects the synchronous or
- * the asynchronous surface.
+ * instance. There is a single (synchronous) helper surface.
  */
 
 import type {
   AnyMachineOptions,
   Contract,
   ContractOptionsOf,
-  ContractSyncOf,
 } from '@bemedev/app-contract';
 
-import { Addons, AsyncAddons, SyncAddons } from './addons';
+import { type Addons, AsyncAddons, SyncAddons } from './addons';
 import { MergeOptions } from './plugins/merge';
 import type { LegacyOptions } from './plugins/plugin';
-import type { ResolveUtilities, UtilityMode } from './plugins/types';
 
 export type { LegacyOptions } from './plugins/plugin';
 
@@ -25,19 +22,15 @@ export type { LegacyOptions } from './plugins/plugin';
  * Helper surface injected into an options callback.
  *
  * @template | {@linkcode Contract} `C` - Contract type.
- * @template | {@linkcode UtilityMode} `M` - Execution mode.
  */
-export type ResolveHelpers<
-  C extends Contract,
-  M extends UtilityMode,
-> = ResolveUtilities<Addons<C>, M>;
+export type ResolveHelpers<C extends Contract> = Addons<C>;
 
 /**
  * Synchronous helper surface of a contract.
  *
  * @template | {@linkcode Contract} `C` - Contract type.
  *
- * @deprecated Use {@linkcode SyncAddons} instead.
+ * @deprecated Use {@linkcode Addons} instead.
  */
 export type SyncOptionsHelpers<C extends Contract> = SyncAddons<C>;
 
@@ -46,12 +39,12 @@ export type SyncOptionsHelpers<C extends Contract> = SyncAddons<C>;
  *
  * @template | {@linkcode Contract} `C` - Contract type.
  *
- * @deprecated Use {@linkcode AsyncAddons} instead.
+ * @deprecated There is a single runtime now: use {@linkcode Addons}.
  */
 export type AsyncOptionsHelpers<C extends Contract> = AsyncAddons<C>;
 
 /**
- * Options helper callback resolved from the contract's `sync` flag.
+ * Options helper callback of a contract.
  *
  * @template | {@linkcode Contract} `C` - Contract type.
  * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options type.
@@ -61,10 +54,31 @@ export type OptionsHelper_F<
   C extends Contract,
   O = ContractOptionsOf<C>,
   L extends AnyMachineOptions = AnyMachineOptions,
-> =
-  ContractSyncOf<C> extends true
-    ? (option: ResolveHelpers<C, 'sync'>, legacy: LegacyOptions<L>) => O
-    : (option: ResolveHelpers<C, 'async'>, legacy: LegacyOptions<L>) => O;
+> = (option: ResolveHelpers<C>, legacy: LegacyOptions<L>) => O;
+
+/**
+ * Shared callable signature of the options builder.
+ *
+ * @template | {@linkcode Contract} `C` - Contract type.
+ * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options type.
+ */
+export type OptionsBuilder_F<
+  C extends Contract,
+  L extends AnyMachineOptions = AnyMachineOptions,
+> = <const O extends ContractOptionsOf<C>>(helper: OptionsHelper_F<C, O, L>) => O;
+
+/**
+ * Chained builder signature accumulating the provided options in `L`.
+ *
+ * @template | {@linkcode Contract} `C` - Contract type.
+ * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options type.
+ */
+export type ProvideOptions_F<
+  C extends Contract,
+  L extends AnyMachineOptions = AnyMachineOptions,
+> = <const O extends ContractOptionsOf<C>>(
+  helper: OptionsHelper_F<C, O, L>,
+) => CreateOptionsWith<C, MergeOptions<L, O>>;
 
 /**
  * Options builder callable of a contract.
@@ -81,7 +95,7 @@ export type OptionsHelper_F<
 export type CreateOptions2_F<
   C extends Contract,
   L extends AnyMachineOptions = AnyMachineOptions,
-> = <const O extends ContractOptionsOf<C>>(helper: OptionsHelper_F<C, O, L>) => O;
+> = OptionsBuilder_F<C, L>;
 
 /**
  * Curried options callable.
@@ -91,19 +105,7 @@ export type CreateOptions2_F<
 export type CreateOptionsWith<
   C extends Contract,
   L extends AnyMachineOptions = AnyMachineOptions,
-> = {
-  /**
-   * Builds the options object.
-   *
-   * @param helper - Options callback receiving the resolved helpers.
-   */
-  <const O extends ContractOptionsOf<C>>(helper: OptionsHelper_F<C, O, L>): O;
-
-  provideOptions: <const O extends ContractOptionsOf<C>>(
-    helper: OptionsHelper_F<C, O, L>,
-  ) => CreateOptionsWith<C, MergeOptions<L, O>>;
-
-  provide: <const O extends ContractOptionsOf<C>>(
-    helper: OptionsHelper_F<C, O, L>,
-  ) => CreateOptionsWith<C, MergeOptions<L, O>>;
+> = OptionsBuilder_F<C, L> & {
+  provideOptions: ProvideOptions_F<C, L>;
+  provide: ProvideOptions_F<C, L>;
 };

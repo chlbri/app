@@ -66,37 +66,6 @@ describe('#01 => after timeout lifecycle', () => {
   });
 });
 
-describe('#02 => after transition rejection', () => {
-  const rejectingConfig = createConfig({
-    initial: 'idle',
-    states: {
-      idle: { after: { DELAY: { target: '/active', actions: 'boom' } } },
-      active: {},
-    },
-  });
-
-  const rejectingMachine = createMachine(rejectingConfig).provideOptions(() => ({
-    delays: { DELAY },
-
-    actions: {
-      boom: () => {
-        throw new Error('boom');
-      },
-    },
-  }));
-
-  beforeAll(() => vi.useFakeTimers());
-  afterAll(() => vi.useRealTimers());
-
-  test('#01 => a rejecting action is routed through the rejection handler', async () => {
-    const service = interpret(rejectingMachine);
-    service.start();
-    await vi.advanceTimersByTimeAsync(DELAY);
-    expect(service.state.value).toBe('idle');
-    service.stop();
-  });
-});
-
 describe('#03 => cached timeout reuse', () => {
   beforeAll(() => vi.useFakeTimers());
   afterAll(() => vi.useRealTimers());

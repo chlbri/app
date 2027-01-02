@@ -63,7 +63,7 @@ import { createContract, createMachine, interpret } from '@bemedev/app';
 
 const contract = createContract(config, types);
 
-// SyncMachine<typeof contract> or AsyncMachine<typeof contract>
+// Machine<typeof contract>
 const machine = createMachine(contract);
 const service = interpret(machine);
 
@@ -85,25 +85,32 @@ config. This is intentional:
 - The CLI code generator can statically extract all names and produce accurate
   TypeScript types
 
-### Actors — two kinds of external work
+### Actors — three kinds of external work
 
-| Actor type | Shape                    | Direction                        | Control      |
-| ---------- | ------------------------ | -------------------------------- | ------------ |
-| `emitters` | `() => Pausable<T>`      | **Source → Machine** (read-only) | None         |
-| `children` | `() => Interpreter<...>` | **Bidirectional**                | `sendTo` API |
+| Actor type | Shape                    | Direction                        | Control        |
+| ---------- | ------------------------ | -------------------------------- | -------------- |
+| `emitters` | `() => Pausable<T>`      | **Source → Machine** (read-only) | None           |
+| `children` | `() => Interpreter<...>` | **Bidirectional**                | `sendTo` API   |
+| `promises` | `(state) => Promise<T>`  | **Async → Machine** (settlement) | `then`/`catch` |
 
 An **emitter** is a pausable stream the machine _listens to_. It never receives
 events from the machine. A **child** is a nested interpreter the parent can _talk
-to_.
+to_. A **promise actor** performs asynchronous work started when a state is entered;
+its settlement applies a `then` or `catch` transition without blocking the machine.
 
 ## 5.0.0 — Upcoming breaking changes
 
 > **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
 > following breaking changes. They are **not** part of the 4.5.x line.
 
-- **Async actions become entry actors**: asynchronous actions are replaced by
-  **actors** that start when the state is **entered**, after all `entry` actions.
-  Async actions no longer exist.
+- **Async actions become promise actors**: asynchronous actions, guards and child
+  factories are replaced by **promise actors** that start when the state is
+  **entered**, after all `entry` actions. Async actions, `AsyncOptions` and async
+  predicates no longer exist.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
+  `Interpreter` with a synchronous transition engine plus async actors. `sync: true`
+  is removed; `send` is always synchronous and returns `void`.
 - **`register` registers the whole machine type**: `register` now registers the full
   machine type instead of only a subset of helper types.
 - **Simplified typings**: the typing surface is simplified, so fewer generic
@@ -217,7 +224,7 @@ await service[Symbol.asyncDispose]();
 - [Quick Start](#quick-start)
 - [1. Machine Configuration](#1-machine-configuration)
   - [`createConfig(config)`](#createconfigconfig)
-  - [Synchronous vs Asynchronous Machines](#synchronous-vs-asynchronous-machines)
+  - [Synchronous runtime & promise actors](#synchronous-runtime-and-promise-actors)
   - [Strict Configuration Type Checking (`NoExtraKeysConfig`)](#strict-configuration-type-checking-noextrakeysconfig)
 - [2. Typings System](#2-typings-system)
   - [Schema Builders](#schema-builders)
@@ -237,10 +244,10 @@ await service[Symbol.asyncDispose]();
   - [5.5 sendTo](#55-sendto)
   - [5.6 resend & forceSend](#56-resend--forcesend)
   - [5.7 Activity Lifecycle Actions](#57-activity-lifecycle-actions)
-  - [5.8 Async actions & AsyncOptions (AsyncMachine vs SyncMachine)](#58-async-actions--asyncoptions-asyncmachine-vs-syncmachine)
+  - [5.8 Promise actors](#58-promise-actors)
 - [6. Guards](#6-guards)
   - [6.1 Built-in Guard Helpers](#61-built-in-guard-helpers)
-  - [6.2 Custom & Async Predicates](#62-custom--async-predicates)
+  - [6.2 Custom Predicates](#62-custom-predicates)
   - [6.3 Guard Batching (`guardBatch`)](#63-guard-batching-guardbatch)
   - [Using guards in config](#using-guards-in-config)
   - [AND/OR guard composition](#andor-guard-composition)
@@ -249,12 +256,13 @@ await service[Symbol.asyncDispose]();
   - [`after` — timed / delayed](#after--timed--delayed)
   - [`always` — immediate / eventless](#always--immediate--eventless)
 - [8. Activities](#8-activities)
-- [9. Actors: Emitters](#9-actors-emitters)
+- [9. Actors: Emitters & Promise actors](#9-actors-emitters--promise-actors)
   - [9.1 Lifecycle](#91-lifecycle)
   - [9.2 Simple emitter — accumulating values](#92-simple-emitter--accumulating-values)
   - [9.3 Error handling](#93-error-handling)
   - [9.4 State-scoped emitters](#94-state-scoped-emitters)
   - [9.5 Emitters vs Children](#95-emitters-vs-children)
+  - [9.6 Promise actors](#96-promise-actors)
 - [10. Actors: Children](#10-actors-children)
   - [10.1 Sending events to a child](#101-sending-events-to-a-child)
   - [10.2 Context mapping (child → parent `pContext`)](#102-context-mapping-child--parent-pcontext)
@@ -371,27 +379,49 @@ export const myConfig = createConfig({
 });
 ```
 
-### Synchronous vs Asynchronous Machines
+### Synchronous runtime and promise actors
 
-By default, machines are asynchronous (all transitions and actions are wrapped in
-promises to naturally support async operations). If you require strict synchronous
-execution (e.g., for performance or integration with synchronous UI frameworks), you
-can opt into a synchronous machine via the `sync` typings configuration:
+There is a single runtime: transitions, actions and guards run synchronously and
+`send` updates the state and subscribers immediately, returning `void`. There is no
+`sync` flag to set.
+
+Asynchronous work is declared as a **promise actor** on the state. The source is
+provided in options under `actors.promises`; settlement applies `then` / `catch`
+transitions and runs `finally` on both paths:
 
 ```typescript
-const syncMachine = createMachine(
+const machine = createMachine(
   {
     initial: 'idle',
-    states: { idle: {} },
+    states: {
+      idle: { on: { FETCH: '/loading' } },
+      loading: {
+        actors: {
+          load: {
+            then: { target: '/done', actions: 'onLoaded' },
+            catch: { target: '/failed', actions: 'onFailed' },
+            finally: ['onSettled'],
+          },
+        },
+      },
+      done: {},
+      failed: {},
+    },
   },
-  // Setting sync to 'sync' forces synchronous execution
-  { sync: 'sync' }),
-);
+  {
+    context: type({ user: 'string' }),
+    eventsMap: type({ FETCH: 'never' }),
+    actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } }),
+  },
+).provideOptions(() => ({
+  actors: { promises: { load: () => fetchUser() } },
+  actions: { onLoaded: assign('user', { 'load::then': ({ payload }) => payload }) },
+}));
 ```
 
-Synchronous machines throw a type error if you attempt to use async configurations.
-The `interpret` function automatically detects and runs synchronous machines without
-creating promises.
+The source starts on state entry, after all entry actions have run, and never blocks
+the machine while pending. Settlements after the state has been left are ignored;
+re-entering the state restarts the source.
 
 ### Strict Configuration Type Checking (`NoExtraKeysConfig`)
 
@@ -481,9 +511,6 @@ const machine = createMachine(
       SUCCESS: { data: array('string') },
       ERROR: { message: 'string' },
     })),
-
-    // Force synchronous execution if true
-    sync: true,
   },
 );
 ```
@@ -563,15 +590,13 @@ record, and the options provided last win on key collisions.
 ### Plugin records
 
 Plugins are part of the machine options: pass them through the `plugins` record
-carried by `MachineOptions<context>`. A plugin utility carries both modes:
+carried by `MachineOptions<context>`. A plugin utility is a plain map of helper
+implementations:
 
 ```typescript
-const retry = {
-  sync: (action: () => unknown) => action,
-  async: async (action: () => Promise<unknown>) => await action(),
-};
+const retry = { retry: (action: () => unknown) => action };
 
-const machine = createMachine(config, { sync: true, plugins: { retry } });
+const machine = createMachine(config, { plugins: { retry } });
 ```
 
 The options package builds the default helpers only; it does not merge plugins or
@@ -658,7 +683,7 @@ management.
 All helpers are injected as parameters of the options helper callback:
 
 ```typescript
-// Create strongly-typed options for Sync or Async machines
+// Create strongly-typed options for the machine
 const options = machine.createOptions(({
   assign, action, batch, filter, erase,
   sendTo, resend, forceSend,
@@ -794,7 +819,7 @@ Notes:
   optional `else`).
 - Non-finite, zero, or negative counts produce a no-op; fractional counts are
   truncated.
-- On `AsyncMachine`, the count function may return a `Promise<number>`.
+- The count function is synchronous; async work belongs to promise actors.
 
 **`_while`** repeats a **single** action (which may itself be a `batch`) while a
 predicate holds. The predicate is evaluated **before** each iteration, so the action
@@ -839,7 +864,7 @@ Notes:
   JavaScript.
 - The predicate is a function of the extended state, or a function map keyed by event
   type (with an optional `else`).
-- On `AsyncMachine`, the predicate may return a `Promise<boolean>`.
+- The predicate is synchronous; async work belongs to promise actors.
 
 ### 5.4 filter & erase
 
@@ -923,60 +948,47 @@ actions: {
 }
 ```
 
-### 5.8 Async actions & AsyncOptions (AsyncMachine vs SyncMachine)
+### 5.8 Promise actors
 
-In **`AsyncMachine`** (created via `createAsyncMachine` or `createMachine`), action
-helpers (`assign`, `action`, `sendTo`) accept `async` functions and support an
-optional `AsyncOptions` configuration object as their final parameter:
-
-- `max`: Optional timeout in milliseconds. If execution exceeds `max` ms, it is
-  aborted via a timeout exception (`withTimeout`).
-- `catch`: A curried function `(err) => Action` that captures exceptions and executes
-  a fallback action inline. If omitted, rejections flow to the interpreter's internal
-  error channel.
-- `then`: An optional post-action `(state) => Action` executed sequentially after
-  successful resolution.
-
-> **Note:** In **`SyncMachine`** (`createSyncMachine`), action execution is purely
-> synchronous; `AsyncOptions` (`max`, `catch`, `then`) are not used in synchronous
-> mode.
+Asynchronous work is not an action: actions, guards and child factories are
+synchronous. A **promise actor** is declared on the state with `then`, `catch` and an
+optional `finally` activity, and its source lives in `options.actors.promises`:
 
 ```typescript
-actions: {
-  // Async assign with timeout limit, inline catch, and then chaining
-  loadUser: assign(
-    'context.user',
-    async ({ event }) => {
-      const res = await fetch(`/api/users/${event.payload.id}`);
-      return res.json();
+// config
+loading: {
+  actors: {
+    load: {
+      then: { target: '/done', actions: 'onLoaded' },
+      catch: { target: '/failed', actions: 'onFailed' },
+      finally: ['onSettled'],
     },
-    {
-      // Enforce a 5-second timeout limit
-      max: 5000,
-
-      // Handle rejection by assigning the error message to context
-      catch: (err) => assign('context.error', () => err.message),
-
-      // Chain another action after successful user loading
-      then: action(({ context }) => {
-        console.log(`User ${context.user.name} loaded successfully!`);
-      }),
-    },
-  ),
-
-  // Async sendTo with timeout and error handler
-  dispatchTask: sendTo(
-    async ({ context }) => ({
-      to: 'workerService',
-      event: { type: 'PROCESS', payload: await prepareData(context) },
-    }),
-    {
-      max: 3000,
-      catch: (err) => action(() => console.error('Dispatch failed:', err)),
-    }
-  ),
+  },
 }
+
+// options
+actors: {
+  promises: {
+    load: ({ context }) => fetchUser(context.id),
+  },
+},
+actions: {
+  onLoaded: action({ 'load::then': ({ payload }) => console.log(payload) }),
+  onFailed: action({ 'load::catch': ({ payload }) => console.error(payload) }),
+  onSettled: action(() => console.log('Settled')),
+},
 ```
+
+- The source starts when the state is entered, after all `entry` actions run.
+- It never blocks the machine: other events continue to transition while pending.
+- On settlement the runtime sends the internal `load::then` or `load::catch` event,
+  applies the matching transition, and runs `finally` on both paths.
+- Settlements after the state has been left are ignored; re-entering restarts it.
+- `actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } })`
+  types the `load::then` / `load::catch` payloads.
+- An action, guard or child factory that returns a promise is ignored with a warning
+  (`Async actions are not supported; use a promise actor`).
+- `AsyncOptions` (`max`, `then`, `catch`) is removed along with async actions.
 
 <br/>
 
@@ -985,7 +997,7 @@ actions: {
 ## 6. Guards
 
 Guards are **predicates** that gate transitions. They receive the current state
-snapshot and return a `boolean` (or `Promise<boolean>` in async machines).
+snapshot and return a `boolean`.
 
 ### 6.1 Built-in Guard Helpers
 
@@ -1014,12 +1026,12 @@ machine.createOptions(({ isValue, isNotValue, isDefined, isNotDefined }) => ({
 }));
 ```
 
-### 6.2 Custom & Async Predicates
+### 6.2 Custom Predicates
 
 ```typescript
 machine.provideOptions(({ isValue }) => ({
   guards: {
-    // Synchronous custom predicate
+    // Custom predicate
     isAuthenticated: ({ context }) =>
       context.token !== undefined && !isExpired(context.token),
 
@@ -1029,27 +1041,19 @@ machine.provideOptions(({ isValue }) => ({
     // Predicate with event payload
     isValidInput: ({ event }) =>
       event.type === 'SUBMIT' && event.payload.value.length > 0,
-
-    // Async predicate — available in AsyncMachine / AsyncInterpreter
-    // A rejected promise resolves to false (error-safe)
-    hasPermission: async ({ context }) => {
-      const res = await fetch(`/api/permissions/${context.userId}`);
-      return res.ok;
-    },
   },
 }));
 ```
 
-> **Async guards** are fully supported in `AsyncInterpreter`. Predicates are
-> evaluated sequentially and short-circuit on the first `false` (fail-fast). A
-> predicate that throws or rejects is treated as `false`. Sync machines do **not**
-> support async guards.
+> **Guards are synchronous.** Predicates are evaluated sequentially and short-circuit
+> on the first `false` (fail-fast). A predicate returning a promise is ignored with a
+> warning. When a check needs a network call, perform it in a promise actor instead.
 
 ### 6.3 Guard Batching (`guardBatch`)
 
-`guardBatch` allows you to combine multiple guards and predicates into a single
-composed guard using logical `and` / `or` tree structures, custom predicates, and
-registered guard names:
+`guardBatch` combines multiple guards and predicates into a single composed guard
+using logical `and` / `or` tree structures, custom predicates, and registered guard
+names:
 
 ```typescript
 import { guardBatch } from '@bemedev/app';
@@ -1071,8 +1075,8 @@ machine.provideOptions(({ isValue, isDefined }) => ({
 }));
 ```
 
-`guardBatch` seamlessly evaluates synchronous predicates for `SyncMachine` and
-resolves `Promise`-based predicates for `AsyncMachine`.
+`guardBatch` evaluates synchronous predicates only; async checks belong to promise
+actors.
 
 ### Using guards in config
 
@@ -1239,7 +1243,7 @@ const machine = createMachine(
   },
 ).provideOptions(({ assign, pauseActivity, resumeActivity, stopActivity }) => ({
   actions: {
-    refresh: assign('context.data', async () => (await fetchData()).value),
+    refresh: assign('context.data', () => 'fresh data'),
     // The path '/polling::POLL' identifies the activity (state::delay)
     pausePoll: pauseActivity('/polling::POLL'),
     resumePoll: resumeActivity('/polling::POLL'),
@@ -1284,7 +1288,7 @@ paused and a warning is recorded instead of being armed.
 
 ---
 
-## 9. Actors: Emitters
+## 9. Actors: Emitters & Promise actors
 
 > **Core principle — emitters are NEVER touched during the flow.**
 
@@ -1437,6 +1441,50 @@ states: {
 | Lifecycle       | `subscribe` / `stop`        | `interpret(...)` / interpreter stop |
 | Pause / Resume  | Via `Pausable` protocol     | Via child interpreter               |
 | Re-entry        | New `Pausable` from scratch | Existing or new interpreter         |
+
+<br/>
+
+---
+
+### 9.6 Promise actors
+
+A **promise actor** runs asynchronous work while a state is active. Declare it on the
+state and provide its source in `options.actors.promises`:
+
+```typescript
+// config
+loading: {
+  actors: {
+    load: {
+      then: { target: '/done', actions: 'onLoaded' },
+      catch: { target: '/failed', actions: 'onFailed' },
+      finally: ['onSettled'],
+    },
+  },
+}
+
+// types
+actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } })
+
+// options
+actors: {
+  promises: { load: ({ context }) => fetchUser(context.id) },
+},
+actions: {
+  onLoaded: action({ 'load::then': ({ payload }) => console.log(payload) }),
+  onFailed: action({ 'load::catch': ({ payload }) => console.error(payload) }),
+  onSettled: action(() => console.log('Settled')),
+},
+```
+
+1. On state entry, after all `entry` actions finish, the interpreter invokes the
+   source `(state) => Promise<R>`.
+2. The promise runs non-blocking: other events transition while it is pending.
+3. On settlement the runtime sends the internal `load::then` or `load::catch` event,
+   applies the matching transition, and then runs `finally`.
+4. `actorsMap.promises` types the `load::then` and `load::catch` payloads.
+5. A missing source records the warning `Promise (load) is not defined`; a settlement
+   arriving after the state was left is ignored, and re-entry restarts the source.
 
 <br/>
 
@@ -2011,22 +2059,21 @@ For schema building, import builders directly from `@bemedev/typings/helpers` (e
 These advanced helper and registry types are exported from `@bemedev/app` for strict
 compile-time checks, tooling integration, or typing extension points:
 
-| Type                                | Purpose                                                                                                                    |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `Action2<E, Pc, Tc, T>`             | Standard function signature for an action callback (takes `StateExtended` and returns a sync or async `ActionResult`).     |
-| `ActorsConfigMap`                   | Core type representing the entire actors registry map (consisting of `children`, `emitters`, and `promisees` definitions). |
-| `ToEventObject<T>`                  | Utility type that converts event configurations into a unified `EventObject` interface.                                    |
-| `ToEvents<E, A>`                    | Combines and maps standard events, child actors, emitters, and promisees into a unified, flat event map.                   |
-| `DelayFunction2<E, Pc, Tc, T>`      | The signature for delayed transition functions (resolves to a `number` or a context-aware function returning a `number`).  |
-| `EmitterFunction2<E, Pc, Tc, T, R>` | Type for emitter sources (takes `StateExtended` and returns a framework-agnostic `Pausable<R>` instance).                  |
-| `PredicateS<E, Tc, T>`              | Type signature for guard predicate functions (takes a reduced state `State<E, Tc, T>` and returns `boolean`).              |
-| `MergeOptions<T, U>`                | Merges two option surfaces, concatenating every actions, guards, delays and actors key; used by `provideOptions`.          |
-| `SimpleState`                       | Contract-agnostic state received by simple subscribers.                                                                    |
+| Type                                | Purpose                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Action2<E, Pc, Tc, T>`             | Standard function signature for an action callback (takes `StateExtended` and returns an `ActionResult`).                 |
+| `ActorsConfigMap`                   | Core type representing the entire actors registry map (consisting of `children`, `emitters`, and `promises` definitions). |
+| `ToEventObject<T>`                  | Utility type that converts event configurations into a unified `EventObject` interface.                                   |
+| `ToEvents<E, A>`                    | Combines and maps standard events, child actors, emitters, and promises into a unified, flat event map.                   |
+| `DelayFunction2<E, Pc, Tc, T>`      | The signature for delayed transition functions (resolves to a `number` or a context-aware function returning a `number`). |
+| `EmitterFunction2<E, Pc, Tc, T, R>` | Type for emitter sources (takes `StateExtended` and returns a framework-agnostic `Pausable<R>` instance).                 |
+| `PredicateS<E, Tc, T>`              | Type signature for guard predicate functions (takes a reduced state `State<E, Tc, T>` and returns `boolean`).             |
+| `MergeOptions<T, U>`                | Merges two option surfaces, concatenating every actions, guards, delays and actors key; used by `provideOptions`.         |
+| `SimpleState`                       | Contract-agnostic state received by simple subscribers.                                                                   |
 
 `DelayFunction3` is the delay runner itself — a callback returning a `number` —
 `DelayMap` a partial record of named delays, and `PerformDelay_F` the interpreter
-hook evaluating a runner. The three are shared by synchronous and asynchronous
-machines.
+hook evaluating a runner. The three are shared by every machine.
 
 ### CLI
 

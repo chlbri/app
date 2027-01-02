@@ -5,7 +5,6 @@
  * exposes `createOptions`.
  */
 
-export * from './async';
 export * from './checkers';
 export * from './common';
 export * from './engine';

@@ -592,7 +592,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
         event: 'SOME_STRING_EVENT',
       } as any;
 
-      const result = actions?.setValue?.(state);
+      const result = (actions?.setValue as any)?.(state);
 
       test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -619,7 +619,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
 
       const state = { context: { value: 'initial' }, event: INIT_EVENT } as any;
 
-      const result = actions?.setValue?.(state);
+      const result = (actions?.setValue as any)?.(state);
 
       test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -646,7 +646,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
 
       const state = { context: { value: 'initial' }, event: alwaysEvent } as any;
 
-      const result = actions?.setValue?.(state);
+      const result = (actions?.setValue as any)?.(state);
 
       test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -673,7 +673,7 @@ describe('reduceFnMap and reduceFnMapReduced through machine options', () => {
 
       const state = { context: { value: 'initial' }, event: afterEvent } as any;
 
-      const result = actions?.setValue?.(state);
+      const result = (actions?.setValue as any)?.(state);
 
       test('#01 => is an object', () => expect(typeof result).toBe('object'));
 

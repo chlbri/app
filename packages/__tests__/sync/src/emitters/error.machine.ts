@@ -12,7 +12,6 @@ export default createMachine(
   },
   {
     context: type('number'),
-    sync: true,
 
     actorsMap: type({
       ccxc: 'any',

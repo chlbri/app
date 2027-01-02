@@ -22,6 +22,5 @@ export default createMachine(
       iter2: 'number',
       all: { iter1: 'number', iter2: 'number' },
     }),
-    sync: true,
   },
 );

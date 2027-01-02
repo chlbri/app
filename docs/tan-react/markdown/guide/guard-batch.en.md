@@ -56,21 +56,12 @@ machine.provideOptions(({ guardBatch, isValue }) => ({
 Plain predicate functions and `undefined` entries are accepted too. An `undefined`
 guard is ignored, which makes it safe to compose optional guards.
 
-## Async machines
+## Guards are synchronous
 
-On an async machine the arguments may be asynchronous predicates, and the combined
-guard returns a promise:
-
-```ts
-machine.provideOptions(({ guardBatch }) => ({
-  guards: {
-    canEnter: guardBatch(
-      async ({ context }) => (await checkAccess(context.user)).allowed,
-      ({ context }) => context.verified,
-    ),
-  },
-}));
-```
+Guards, including `guardBatch` arguments, run synchronously and return a boolean.
+When a check needs a network call, perform it in a promise actor instead — for
+example a `verify` actor whose `then` and `catch` transitions move the state. See
+[Actions](/docs/actions) for promise actors.
 
 ## See also
 

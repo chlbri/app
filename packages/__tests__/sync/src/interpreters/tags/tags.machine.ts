@@ -11,5 +11,5 @@ export default createMachine(
       final: {},
     },
   },
-  { eventsMap: type({ NEXT: 'never', PREV: 'never' }), sync: true },
+  { eventsMap: type({ NEXT: 'never', PREV: 'never' }) },
 );

@@ -41,7 +41,7 @@ describe('Complex machine 1', () => {
   test(...start());
   test(...send({ type: 'START', payload: { asset: ASSET_1 } }));
   test(...useIntermediariesLength(1, 1));
-  test(...useStateValue('idle'));
+  test(...useStateValue('checking'));
   test(...wait150());
   test(...useStateValue('checking'));
 

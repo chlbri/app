@@ -1,25 +1,29 @@
-import type { UtilityPair } from './addons/types';
+import type { Fn } from '@bemedev/app-contract/bemedev';
+
 export type * from './addons';
 
-/** Execution mode a utility can be resolved for. */
+/**
+ * @deprecated There is a single runtime now. Kept for one release.
+ */
 export type UtilityMode = 'sync' | 'async';
 
 /**
- * Projects a descriptor map to one execution mode.
+ * @deprecated Synchronous and asynchronous helpers are now identical. Kept for
+ * one release.
  *
- * @template `U` - Descriptor map to project.
- * @template | {@linkcode UtilityMode} `M` - Execution mode to project on.
+ * @template `T` - Helper type of both variants.
  */
-export type ResolveUtilities<U, M extends UtilityMode> = {
-  [K in keyof U]: U[K] extends Record<M, infer R> ? R : never;
-};
+export type UtilityPair<T = Fn> = { sync: T; async: T };
 
 /**
- * Map of utility names to their synchronous and asynchronous implementations.
- *
- * @see -- type {@linkcode UtilityPair}
+ * @deprecated Use the helper map directly. Kept for one release.
  */
-export type UtilityMap = Record<string, UtilityPair>;
+export type ResolveUtilities<U, _M extends UtilityMode = UtilityMode> = U;
+
+/**
+ * Map of helper names to their implementations.
+ */
+export type UtilityMap = Record<string, any>;
 
 /**
  * Key-less object used when a context is absent.

@@ -45,25 +45,34 @@ typo or a missing payload is a compile-time error.
 
 ## Async sendTo
 
-On an async machine the function may return a promise. Pass `AsyncOptions` as the
-last parameter of the second call to bound it and recover from a rejection:
+`sendTo` callbacks are synchronous. When the payload must be prepared asynchronously,
+do it in a promise actor and dispatch from the actor's `then` transition, whose event
+map entry narrows `payload`:
 
 ```ts
-machine.provideOptions(({ action, sendTo }) => ({
-  actions: {
-    dispatch: sendTo()(
-      async ({ context }) => ({
-        to: 'worker',
-        event: { type: 'PROCESS', payload: await prepare(context) },
-      }),
-      {
-        max: 3_000,
-        catch: error => action(() => console.error('Dispatch failed', error)),
-      },
-    ),
+// config
+preparing: {
+  actors: {
+    prepare: { then: { target: '/ready', actions: 'dispatch' } },
   },
-}));
+}
+
+// options
+actors: {
+  promises: { prepare: ({ context }) => prepare(context) },
+},
+actions: {
+  dispatch: sendTo()({
+    'prepare::then': ({ payload }) => ({
+      to: 'worker',
+      event: { type: 'PROCESS', payload },
+    }),
+  }),
+}
 ```
+
+The promise actor never blocks the machine; the child receives the event once the
+source resolves. See [Actions](/docs/actions) for the promise actor lifecycle.
 
 ## See also
 

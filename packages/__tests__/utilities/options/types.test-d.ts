@@ -10,7 +10,7 @@ const config = {
   states: { idle: { on: { START: '/done' } }, done: {} },
 } as const;
 
-const syncContract = createContract(config, { sync: true });
+const syncContract = createContract(config, {});
 
 expectTypeOf<SyncAddons<typeof syncContract>['assign']>().toBeFunction();
 

@@ -21,7 +21,6 @@ import { type } from '@bemedev/app-contract/typings';
 export const machine = createMachine(config, {
   context: type({ count: 'number', message: 'string' }),
   eventsMap: type({ START: 'never', SELECT: { name: 'string', price: 'number' } }),
-  sync: true,
 });
 ```
 
@@ -31,8 +30,8 @@ derives:
 - the context type used by actions and guards;
 - the payload type of every event;
 - the legal event names and state paths;
-- the tags available to selectors;
-- the return type of `send` (sync or async).
+- the actors map types, including promise actor payloads;
+- the tags available to selectors.
 
 Nothing is declared twice. Adding a key to `context` immediately changes every
 callback that reads it.
@@ -95,23 +94,30 @@ machine.provideOptions(({ assign }) => ({
 The same applies to delays. This is the practical meaning of "the contract is the
 single source of truth": there is no second list of names to maintain.
 
-## Sync versus async types
+## Synchronous `send` and promise actors
 
-The `sync` flag is part of the type surface:
+There is no runtime flavor to select: `send` is always synchronous and returns
+`void`.
 
 ```ts
-const syncMachine = createMachine(config, { /* … */, sync: true });
-const syncService = interpret(syncMachine, { context });
-syncService.send('START'); // returns void
-
-const asyncMachine = createMachine(config, { /* … */ });
-const asyncService = interpret(asyncMachine, { context });
-await asyncService.send('START'); // returns a promise
+const service = interpret(machine, { context });
+service.send('START'); // returns void; value and context update immediately
 ```
 
-The compiler prevents you from awaiting a synchronous `send`, and prevents you from
-treating an asynchronous `send` as instantaneous. Framework bindings follow the same
-split.
+Asynchronous work is typed through the actors map. A promise actor declares the
+resolved (`then`) and rejected (`catch`) payloads:
+
+```ts
+const machine = createMachine(config, {
+  context: type({ user: 'string', error: 'string' }),
+  eventsMap: type({ LOAD: 'never' }),
+  actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } }),
+});
+```
+
+The `load::then` and `load::catch` events are then available in action maps (such as
+`assign('user', { 'load::then': ({ payload }) => payload })`) with narrowed payload
+types. See [Actions](/docs/actions) for the lifecycle.
 
 ## Contracts and the CLI
 
@@ -154,8 +160,8 @@ Most type errors in this library are one of four things:
 2. **A missing context key.** `interpret` requires every key declared by `context`.
 3. **An unknown action/guard/delay name.** The config references a name that
    `provideOptions` does not implement, or vice versa.
-4. **A sync/async mismatch.** The machine is async but the action returns a promise
-   inside a sync config, or the page treats `send` as synchronous.
+4. **A promise actor payload mismatch.** The actor's `actorsMap.promises` payload
+   disagrees with a `then`/`catch` handler or with the source's resolved type.
 
 The compiler message points at the config name in most cases. Start by checking the
 schema; the implementation usually follows.

@@ -57,6 +57,5 @@ export default createContract(
   {
     context,
     eventsMap: type({ NEXT: 'never', EMERGENCY: 'never', RECOVER: 'never' }),
-    sync: true,
   },
 );

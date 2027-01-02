@@ -166,19 +166,48 @@ l'action est légale dans chaque état de transport, et elle ne change jamais le
 transport. Le [tunnel de commande](/docs/machines/checkout) utilise un `RESET` racine
 pour revenir au panier depuis n'importe quelle étape.
 
-## Synchrone et asynchrone
+## Runtime synchrone et acteurs promesse
 
-Le drapeau `sync: true` sélectionne la variante du runtime :
+Il existe un seul runtime : les transitions, actions et gardes sont synchrones.
+`send` met à jour l'état et ses abonnés immédiatement et renvoie `void`.
 
-| Variante | `send`               | Actions et gardes     | Libération            |
-| -------- | -------------------- | --------------------- | --------------------- |
-| Sync     | synchrone            | synchrones uniquement | `Symbol.dispose`      |
-| Async    | renvoie une promesse | sync ou async         | `Symbol.asyncDispose` |
+Un travail asynchrone se déclare comme un **acteur promesse** sur l'état. La source
+de l'acteur est fournie dans les options sous `actors.promises` :
 
-Chaque machine de la galerie utilise `sync: true`, car les pages sont des simulations
-locales. Une machine asynchrone est le bon choix lorsqu'une action doit attendre le
-réseau, qu'une garde doit appeler un service ou qu'un acteur enfant produit au fil du
-temps.
+```ts
+// config
+loading: {
+  actors: {
+    fetch: {
+      then: { target: '/done', actions: 'onLoaded' },
+      catch: { target: '/failed', actions: 'onFailed' },
+      finally: ['onFinally'],
+    },
+  },
+}
+
+// types
+actorsMap: type({ promises: { fetch: { then: 'number', catch: 'string' } } })
+
+// options
+actors: {
+  promises: {
+    fetch: ({ context }) => fetchUser(context.id),
+  },
+}
+```
+
+La source démarre à l'entrée de l'état, après toutes les actions `entry`, et ne
+bloque jamais la machine tant qu'elle est en attente. À la résolution ou au rejet, le
+runtime envoie l'événement interne `fetch::then` ou `fetch::catch`, applique la
+transition correspondante (ses actions, gardes et cible) et exécute `finally` sur les
+deux chemins. Les résolutions qui arrivent après la sortie de l'état sont ignorées ;
+réentrer dans l'état redémarre la source.
+
+Chaque machine de la galerie utilise ce runtime synchrone, car les pages sont des
+simulations locales. Recourez à un acteur promesse lorsqu'un travail doit attendre le
+réseau. Voir [Typage et contrats](/docs/typing) pour la carte des acteurs et
+[Services](/docs/services) pour le cycle de vie de l'interpréteur.
 
 ## Les effets de bord appartiennent à la périphérie
 

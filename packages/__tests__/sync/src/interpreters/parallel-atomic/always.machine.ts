@@ -9,5 +9,5 @@ export default createMachine(
       compound: { initial: 'idle', states: { idle: {}, advanced: {} } },
     },
   },
-  { sync: true },
+  {},
 );

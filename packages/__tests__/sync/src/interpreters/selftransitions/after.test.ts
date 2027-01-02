@@ -17,7 +17,7 @@ describe('after', () => {
         initial: 'idle',
         states: { idle: { after: { DELAY: '/active' } }, active: {} },
       },
-      { sync: true },
+      {},
     );
 
     machine = machine.provideOptions(() => ({ delays: { DELAY } }));
@@ -41,7 +41,7 @@ describe('after', () => {
           result2: {},
         },
       },
-      { sync: true },
+      {},
     );
 
     machine = machine.provideOptions(() => ({
@@ -75,7 +75,7 @@ describe('after', () => {
           result2: {},
         },
       },
-      { sync: true },
+      {},
     );
 
     machine = machine.provideOptions(() => ({
@@ -107,7 +107,7 @@ describe('after', () => {
           active: { on: { NEXT: '/idle' } },
         },
       },
-      { sync: true },
+      {},
     );
 
     machine = machine.provideOptions(() => ({ delays: { DELAY2: DELAY * 3 } }));
@@ -139,7 +139,7 @@ describe('after', () => {
         initial: 'idle',
         states: { idle: { after: { DELAY: '/active' } }, active: {} },
       },
-      { sync: true },
+      {},
     );
 
     machine = machine.provideOptions(() => ({
@@ -164,7 +164,7 @@ describe('after', () => {
         initial: 'idle',
         states: { idle: { after: { DELAY: '/active' } }, active: {} },
       },
-      { sync: true },
+      {},
     );
 
     const service = interpret(machine);
@@ -193,7 +193,7 @@ describe('after', () => {
           neverTarget: {},
         },
       },
-      { context: type({ count: 'number', limit: 'number' }), sync: true },
+      { context: type({ count: 'number', limit: 'number' }) },
     ).provideOptions(() => ({
       delays: { DELAY },
       guards: {

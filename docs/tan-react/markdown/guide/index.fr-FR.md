@@ -92,8 +92,9 @@ Cinq règles expliquent la plupart des décisions d'API de la famille :
 3. **Le contrat est l'unique source de vérité.** Les événements, le contexte, les
    tags, les chemins d'états et la surface des options sont tous dérivés d'un seul
    schéma.
-4. **Le sync est optionnel.** L'asynchrone est le runtime par défaut. `sync: true`
-   offre un traitement instantané des événements pour une logique purement locale.
+4. **Cœur synchrone, acteurs asynchrones.** Les transitions, actions et gardes
+   s'exécutent de manière synchrone ; le travail asynchrone se déclare comme des
+   acteurs promesse.
 5. **Les descriptions sont des métadonnées.** Une prose destinée aux humains et aux
    agents peut être attachée sans polluer la config exécutable.
 
@@ -111,11 +112,7 @@ export const toggleMachine = createMachine(
       on: { tags: ['lit'], on: { TOGGLE: '/off' } },
     },
   },
-  {
-    context: type({ switches: 'number' }),
-    eventsMap: type({ TOGGLE: 'never' }),
-    sync: true,
-  },
+  { context: type({ switches: 'number' }), eventsMap: type({ TOGGLE: 'never' }) },
 ).provideOptions(({ assign }) => ({
   actions: { count: assign('switches', ({ context }) => context.switches + 1) },
 }));

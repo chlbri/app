@@ -21,5 +21,5 @@ export default createContract(
       second: { on: { DOWN: '/first' } },
     },
   },
-  { eventsMap: type({ UP: 'never', DOWN: 'never' }), sync: true },
+  { eventsMap: type({ UP: 'never', DOWN: 'never' }) },
 );

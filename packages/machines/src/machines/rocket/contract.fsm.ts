@@ -62,6 +62,5 @@ export default createContract(
       SEPARATE: 'never',
       RESET: 'never',
     }),
-    sync: true,
   },
 );

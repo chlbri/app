@@ -48,6 +48,5 @@ export default createContract(
       CANCEL: 'never',
       LOGOUT: 'never',
     }),
-    sync: true,
   },
 );

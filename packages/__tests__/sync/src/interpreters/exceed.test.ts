@@ -36,8 +36,6 @@ describe('TESTS', () => {
         eventsMap: type({ ADD_CONDITION: 'never', REMOVE_CONDITION: 'never' }),
 
         context: type({ iterator: 'number', condition: 'boolean' }),
-
-        sync: true,
       },
     ).provideOptions(({ isValue, assign }) => ({
       actions: {
@@ -107,7 +105,7 @@ describe('TESTS', () => {
   });
 
   describe('#00 => Start throws an express error', () => {
-    const machine = createMachine({ entry: 'throw' }, { sync: true }).provideOptions(
+    const machine = createMachine({ entry: 'throw' }, {}).provideOptions(
       ({ action }) => ({
         actions: {
           throw: action(() => {

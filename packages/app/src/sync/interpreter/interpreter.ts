@@ -13,6 +13,7 @@ import type {
   EventArgObject,
   EventObject,
   FinallyConfig,
+  PromiseConfig,
   TransitionConfig,
 } from '@bemedev/app-contract';
 import { _any, isDefined, switchV, toArray } from '@bemedev/app-contract/bemedev';
@@ -43,7 +44,7 @@ import type {
   AddSubscriber_F,
   AnyInterpreter,
 } from '../../common/interpreter/types';
-import type { SyncMachine } from '../machine/machine';
+import type { Machine } from '../machine/machine';
 import type {
   _SyncSend_F,
   SyncPerformAction_F,
@@ -54,9 +55,10 @@ import type {
 } from './options.types';
 
 /**
- * The class {@linkcode SyncInterpreter} is responsible for interpreting and managing the state of a synchronous machine.
- * It provides methods to start, stop, pause, and resume the machine, as well as to send events
- * and subscribe to state changes.
+ * The class {@linkcode Interpreter} is responsible for interpreting and
+ * managing the state of a machine. It runs a synchronous transition engine
+ * (state/subscriber updates are immediate) together with actor-based async
+ * work: promise actors, timers, activities, emitters and children.
  *
  * The class is parameterized by a contract: every member type is read from it
  * instead of being declared independently. The second parameter `L` is not part
@@ -66,31 +68,40 @@ import type {
  * @template | {@linkcode Contract} `Ct` - Contract describing the machine.
  * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options.
  */
-export class SyncInterpreter<
+export class Interpreter<
   const Ct extends Contract = Contract,
   const L extends AnyMachineOptions = EmptyO,
 > extends CommonInterpreter<Ct> {
   /**
-   * The type identifier for the synchronous interpreter.
+   * The type identifier for the interpreter.
+   *
+   * Kept as `'async'` for compatibility with existing consumers.
    */
-  readonly TYPE = 'sync';
+  readonly TYPE = 'async' as const;
 
   /**
-   * Access the inner class {@linkcode SyncMachine} machine being interpreted.
+   * Access the inner class {@linkcode Machine} machine being interpreted.
    *
-   * @returns The class {@linkcode SyncMachine} instance.
+   * @returns The class {@linkcode Machine} instance.
    */
   get machine() {
-    return super.machine as SyncMachine<Ct, L>;
+    return super.machine as Machine<Ct, L>;
   }
 
   /**
-   * Creates a new class {@linkcode SyncInterpreter} instance with the same initial configuration as this instance.
+   * Flag indicating whether the machine contains long-running operations.
+   */
+  get longRuns() {
+    return (this.machine as any).longRuns as boolean;
+  }
+
+  /**
+   * Creates a new class {@linkcode Interpreter} instance with the same initial configuration as this instance.
    *
-   * @returns A new instance of class {@linkcode SyncInterpreter}.
+   * @returns A new instance of class {@linkcode Interpreter}.
    */
   get renew() {
-    const out = new SyncInterpreter<Ct, L>(this.machine, this.__mode);
+    const out = new Interpreter<Ct, L>(this.machine, this.__mode);
     out._ppC(this.__initialContexts.pContext);
     out._provideContext(this.__initialContexts.context);
 
@@ -175,7 +186,15 @@ export class SyncInterpreter<
   protected __executeAction: SyncPerformAction_F<Ct> = action => {
     this.__setStatus('busy');
     this._iterate();
-    const { mergers, ...extendeds } = action(this.__cloneState) as _ActionResult<Ct>;
+    const raw = (action as any)(this.__cloneState) as any;
+
+    if (raw && typeof raw.then === 'function') {
+      this._addWarning('Async actions are not supported; use a promise actor');
+      raw.catch(() => {});
+      return;
+    }
+
+    const { mergers, ...extendeds } = (raw ?? {}) as _ActionResult<Ct>;
 
     if (mergers && mergers.length > 0) {
       this.__mergeContexts({ mergers });
@@ -207,7 +226,15 @@ export class SyncInterpreter<
    */
   private __performPredicate: SyncPerformPredicate_F<Ct> = predicate => {
     this._iterate();
-    return predicate(this.__cloneState) as boolean;
+    const out = predicate(this.__cloneState) as any;
+
+    if (out && typeof out.then === 'function') {
+      this._addWarning('Async guards are not supported; use a promise actor');
+      out.catch(() => {});
+      return false;
+    }
+
+    return out as boolean;
   };
 
   /**
@@ -375,6 +402,11 @@ export class SyncInterpreter<
             this._addWarning(
               `No transitions reached from "${from}" by delay "${_delay}" !`,
             );
+            return;
+          }
+
+          if (typeof target !== 'string') {
+            this.__flush();
             return;
           }
 
@@ -731,10 +763,12 @@ export class SyncInterpreter<
         return [from, ...children] as const;
       })
       .map(([from, ..._children]) => {
-        const services = _children.map(({ childFn, ...rest }) => {
-          const service = this.__executeChild(childFn);
-          return { service, ...rest };
-        });
+        const services = _children
+          .map(({ childFn, ...rest }) => {
+            const service = this.__executeChild(childFn);
+            return { service, ...rest };
+          })
+          .filter(({ service }) => !!service);
 
         return [from, ...services] as const;
       })
@@ -824,8 +858,123 @@ export class SyncInterpreter<
    * @returns The spawned child machine interpreter instance.
    */
   private __executeChild = (child: ChildFunction2<Ct>) => {
-    const instance = child(this.__cloneState);
+    const instance = child(this.__cloneState) as any;
+
+    if (instance && typeof instance.then === 'function') {
+      this._addWarning(
+        'Async child factories are not supported; use a promise actor',
+      );
+      instance.catch(() => {});
+      return undefined as any;
+    }
+
     return instance;
+  };
+
+  /**
+   * Collected running promise actors: one entry per active state/promise source.
+   */
+  protected __collectedPromises: { from: string; id: string; generation: number }[] =
+    [];
+
+  /**
+   * Monotonic counter used to give each started promise actor a unique
+   * generation, so settlements of a previous entry are ignored after re-entry.
+   */
+  private __promiseGeneration = 0;
+
+  /**
+   * Starts promise actors of active states, prunes exited ones and binds
+   * settlement handlers.
+   */
+  protected __collectPromises() {
+    this.__collectedPromises = this.__collectedPromises.filter(({ from }) =>
+      this.__isInsideValue(from),
+    );
+
+    const active = new Set(
+      this.__collectedPromises.map(({ from, id }) => `${from}::${id}`),
+    );
+
+    for (const [from, ...promises] of this.__collectedPromiseConfigs) {
+      if (!this.__isInsideValue(from)) continue;
+
+      for (const promise of promises) {
+        const key = `${from}::${promise.id}`;
+        if (active.has(key)) continue;
+        active.add(key);
+
+        const src = this.toPromiseSrc(promise.id);
+        if (!src) continue;
+
+        const generation = ++this.__promiseGeneration;
+        this.__collectedPromises.push({ from, id: promise.id, generation });
+
+        let raw: any;
+        try {
+          raw = src(this.__cloneState);
+        } catch (error) {
+          raw = Promise.reject(error);
+        }
+
+        Promise.resolve(raw).then(
+          payload =>
+            this.__settlePromise(from, promise, generation, 'then', payload),
+          error => this.__settlePromise(from, promise, generation, 'catch', error),
+        );
+      }
+    }
+  }
+
+  /**
+   * Handles the settlement of a promise actor.
+   *
+   * @param from - Origin state path string.
+   * @param promise - Promise configuration.
+   * @param generation - Generation of the started promise actor.
+   * @param kind - Settlement kind (`then` or `catch`).
+   * @param payload - Resolved value or rejection reason.
+   */
+  private __settlePromise = (
+    from: string,
+    promise: PromiseConfig & { id: string },
+    generation: number,
+    kind: 'then' | 'catch',
+    payload: any,
+  ) => {
+    const current = this.__collectedPromises.some(
+      entry =>
+        entry.from === from &&
+        entry.id === promise.id &&
+        entry.generation === generation,
+    );
+    if (!current) return;
+    if (!this.__isInsideValue(from)) return;
+    if (this.__cannotPerform(from)) return;
+
+    try {
+      const event = _any({ type: `${promise.id}::${kind}`, payload }) as EventObject;
+      this.__changeEvent(event as any);
+
+      const transitions = toArray.typed((promise as any)[kind]);
+      const target = this.__performTransitions(...(transitions as any));
+
+      if (typeof target === 'string') {
+        this.__performConfig(target);
+        this._next();
+      }
+
+      this.__flush();
+    } catch (error) {
+      this._addWarning(`Promise (${promise.id}) settlement failed: ${error}`);
+    }
+
+    try {
+      const finallyActivities = toArray.typed(promise.finally);
+      this.__executeActivity(from, finallyActivities as any)();
+    } catch (error) {
+      this._addWarning(`Promise (${promise.id}) finally failed: ${error}`);
+    }
   };
 
   // #endregion
@@ -850,51 +999,63 @@ export class SyncInterpreter<
 }
 
 /**
- * Extracts the legacy options carried by a synchronous machine.
+ * Extracts the legacy options carried by a machine.
  *
  * @template | {@linkcode AnyMachine} `M` - Machine type carrying `__legacy`.
  */
-type SyncLegacyOf<M> = M extends { __legacy: infer L extends AnyMachineOptions }
+type MachineLegacyOf<M> = M extends { __legacy: infer L extends AnyMachineOptions }
   ? L
   : AnyMachineOptions;
 
 /**
- * Infers the interface {@linkcode SyncInterpreter} type corresponding to a
+ * Infers the interface {@linkcode Interpreter} type corresponding to a
  * given interface {@linkcode AnyMachine}.
  *
  * @template | {@linkcode AnyMachine} `M` - The machine type from which to infer
  * the interpreter type.
  */
-export type SyncInterpreterFrom<M extends AnyMachine> = SyncInterpreter<
+export type InterpreterFrom<M extends AnyMachine> = Interpreter<
   M['__contract'],
-  SyncLegacyOf<M>
+  MachineLegacyOf<M>
 >;
 
 /**
- * Function type signature for creating a type {@linkcode SyncInterpreterFrom} service from an interface {@linkcode AnyMachine}.
+ * Function type signature for creating a type {@linkcode InterpreterFrom} service from an interface {@linkcode AnyMachine}.
  *
  * @template `M` - The machine type extending interface {@linkcode AnyMachine}.
  *
  * @param args - The interpretation arguments of type {@linkcode InterpretArgs}.
  *
- * @returns A type {@linkcode SyncInterpreterFrom} instance.
+ * @returns A type {@linkcode InterpreterFrom} instance.
  */
-export type SyncInterpreter_F = <M extends AnyMachine>(
+export type Interpreter_F = <M extends AnyMachine>(
   ...args: InterpretArgs<M>
-) => SyncInterpreterFrom<M>;
+) => InterpreterFrom<M>;
 
 /**
- * Creates and initializes a class {@linkcode SyncInterpreter} service from the given interface {@linkcode AnyMachine}.
+ * Creates and initializes a class {@linkcode Interpreter} service from the given interface {@linkcode AnyMachine}.
  *
  * @param _args - The interpretation arguments including the machine, mode, context, and private context.
  *
- * @returns A new class {@linkcode SyncInterpreter} service instance.
+ * @returns A new class {@linkcode Interpreter} service instance.
  */
-export const interpretSync: SyncInterpreter_F = (..._args) => {
+export const interpret: Interpreter_F = (..._args) => {
   const [machine, args] = _args;
   const { mode, pContext, context } = _any(args);
-  const out: any = new SyncInterpreter(machine, mode);
+  const out: any = new Interpreter(machine, mode);
   out._providePrivateContext(pContext);
   out._provideContext(context);
   return out;
 };
+
+export { Interpreter as AsyncInterpreter, Interpreter as SyncInterpreter };
+export type {
+  Interpreter_F as AsyncInterpreter_F,
+  InterpreterFrom as AsyncInterpreterFrom,
+  Interpreter_F as SyncInterpreter_F,
+  InterpreterFrom as SyncInterpreterFrom,
+};
+export const interpretSync = interpret;
+
+/** @deprecated Use {@linkcode interpret}. */
+export const interpretAsync = interpret;

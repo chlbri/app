@@ -23,6 +23,5 @@ export default createMachine(
       SET_USER: { name: 'string', email: 'string' },
       CLEAR_EMAIL: 'never',
     }),
-    sync: true,
   },
 );

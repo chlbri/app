@@ -7,5 +7,5 @@ export default createMachine(
     actors: { child: { contexts: { '.': '.' } } },
     states: { idle: {} },
   },
-  { sync: true },
+  {},
 );

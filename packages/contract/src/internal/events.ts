@@ -60,6 +60,16 @@ export type EmitterDef = { next: PrimitiveObject; error: PrimitiveObject };
  */
 export type EmitterConfigMap<S extends string = string> = Record<S, EmitterDef>;
 
+/** Definition of a promise actor's then and catch payloads. */
+export type PromiseDef = { then: PrimitiveObject; catch?: PrimitiveObject };
+
+/**
+ * Map of promise actor names to their definitions.
+ *
+ * @template `S` - Promise key union.
+ */
+export type PromiseConfigMap<S extends string = string> = Record<S, PromiseDef>;
+
 /** Child configuration definition (an events map). */
 export type ChildConfigDef = EventsMap;
 
@@ -79,7 +89,12 @@ export type ChildConfigMap<S extends string = string> = Record<S, ChildConfigDef
 export type ActorsConfigMap<
   Sc extends string = string,
   Se extends string = string,
-> = { children?: ChildConfigMap<Sc>; emitters?: EmitterConfigMap<Se> };
+  Sp extends string = string,
+> = {
+  children?: ChildConfigMap<Sc>;
+  emitters?: EmitterConfigMap<Se>;
+  promises?: PromiseConfigMap<Sp>;
+};
 
 /**
  * Internal helper constructing emitter event union types.
@@ -92,6 +107,26 @@ type _EmitterConfigR<T extends EmitterConfigMap> =
       ? (
           | { type: `${keyof U & string}::next`; payload: U[keyof U]['next'] }
           | { type: `${keyof U & string}::error`; payload: U[keyof U]['error'] }
+        ) & { __internal?: EventStrings }
+      : never
+    : never;
+
+/**
+ * Internal helper constructing child actor event union types.
+ *
+ * @template `T` - Child configuration map.
+ */
+/**
+ * Internal helper constructing promise actor event union types.
+ *
+ * @template `T` - Promise configuration map.
+ */
+type _PromiseConfigR<T extends PromiseConfigMap> =
+  Unionize<T> extends infer U extends PromiseConfigMap
+    ? U extends any
+      ? (
+          | { type: `${keyof U & string}::then`; payload: U[keyof U]['then'] }
+          | { type: `${keyof U & string}::catch`; payload: U[keyof U]['catch'] }
         ) & { __internal?: EventStrings }
       : never
     : never;
@@ -122,7 +157,8 @@ type _ChildConfigR<T extends ChildConfigMap> = {
 export type ToEventsR<E extends EventsMap, A extends ActorsConfigMap> =
   | EventsR<E>
   | _EmitterConfigR<NotUndefined<A['emitters']>>
-  | _ChildConfigR<NotUndefined<A['children']>>;
+  | _ChildConfigR<NotUndefined<A['children']>>
+  | _PromiseConfigR<NotUndefined<A['promises']>>;
 
 /**
  * Union of every event accepted by a machine.

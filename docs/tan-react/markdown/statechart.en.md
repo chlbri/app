@@ -162,10 +162,11 @@ anything. Composition (`and`, `or`) is available through `guardBatch`.
 ### 2.5 Actions
 
 Actions are the only place where effects happen: they assign context, talk to
-children with `sendTo`, re-send events, or call the outside world (async actions on
-async machines). States also declare `entry` and `exit` actions. In configs, actions
-appear as **names**; implementations are attached separately. This is what keeps a
-config serialisable and testable.
+children with `sendTo`, re-send events, or call the outside world synchronously.
+Asynchronous work is declared on the state as a **promise actor**, not inside an
+action. States also declare `entry` and `exit` actions. In configs, actions appear as
+**names**; implementations are attached separately. This is what keeps a config
+serialisable and testable.
 
 ### 2.6 Delayed transitions — `after`
 
@@ -278,18 +279,19 @@ sequence always produces the same result.
 
 ---
 
-## 5. Sync vs async
+## 5. Synchronous runtime and promise actors
 
-The `sync: true` flag in `types` selects the runtime flavor:
+There is one runtime: `send` is synchronous and actions and guards are synchronous.
 
-| Flavor | `send`            | Actions / guards  | Actors                      | Dispose               |
-| ------ | ----------------- | ----------------- | --------------------------- | --------------------- |
-| Sync   | synchronous       | synchronous only  | emitters                    | `Symbol.dispose`      |
-| Async  | returns a promise | sync **or** async | emitters **and** async work | `Symbol.asyncDispose` |
+| `send`               | Actions / guards | Actors                                 | Dispose                                  |
+| -------------------- | ---------------- | -------------------------------------- | ---------------------------------------- |
+| synchronous (`void`) | synchronous only | emitters, children, **promise actors** | `Symbol.dispose` / `Symbol.asyncDispose` |
 
-Pick **sync** for pure client logic (form state, wizards, toggles) where every step
-is instantaneous. Pick **async** when actions await the network, guards must hit a
-service, or actors produce over time.
+Asynchronous work is declared as a **promise actor** on the state. Its source lives
+in `options.actors.promises` and returns a promise; on settlement the runtime sends
+the internal `${id}::then` / `${id}::catch` event, applies the matching `then` or
+`catch` transition, and runs `finally` on both paths. The promise never blocks the
+machine while pending. See [Actions](/docs/actions).
 
 ---
 
@@ -333,7 +335,6 @@ export const docsMachine = createMachine(
       RETRY: 'never',
       RESET: 'never',
     }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {

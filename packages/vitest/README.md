@@ -14,11 +14,17 @@ await-tick-assert cycles.
 > **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
 > following breaking changes. They are **not** part of the 4.5.x line.
 
-- **Async actions become entry actors**: asynchronous actions are replaced by
-  **actors** that start when the state is **entered**, after all `entry` actions.
-  Async actions no longer exist.
-- **`register` registers the whole machine type**: `register` now registers the full
-  machine type instead of only a subset of helper types.
+- **Async actions become promise actors**: asynchronous actions, guards and child
+  factories are replaced by **promise actors** that start when the state is
+  **entered**, after all `entry` actions. Async actions, `AsyncOptions` and async
+  predicates no longer exist.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **`register` registers the whole machine type**: the `Register` entry now carries
+  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
+  `options`, so named `createContract('name', config)` /
+  `createMachine('name', config)` calls are fully typed without a third argument.
 - **Simplified typings**: the typing surface is simplified, so fewer generic
   parameters have to be named explicitly.
 

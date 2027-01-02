@@ -16,5 +16,5 @@ export default createMachine(
       },
     },
   },
-  { context: type({ iterator: 'number' }), sync: true },
+  { context: type({ iterator: 'number' }) },
 );

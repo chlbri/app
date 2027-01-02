@@ -9,6 +9,8 @@ import type {
   EmitterDef,
   EmitterFunction,
   PredicateS,
+  PromiseDef,
+  PromiseFunction,
   RecordS,
   TargetDef,
   TransitionsConfig,
@@ -21,6 +23,7 @@ import type { ReduceArray } from '~types';
 import type { FromActionConfig } from '#actions';
 import type { ChildEvents, NoExtraKeysTargetDef } from '#common/machine';
 import type { EmitterReturn } from '#emitters';
+import type { PromiseReturn } from '#promises';
 import type {
   ExtractActionsFromActivity,
   ExtractDelaysFromActivity,
@@ -35,6 +38,7 @@ import type {
   ExtractDelayKeysFromTransitions,
   ExtractEmitterSrcKeyFromTransitions,
   ExtractGuardKeysFromTransitions,
+  ExtractPromiseSrcKeyFromTransitions,
 } from '#transitions';
 
 export type { MachineOptions2, SimpleMachineOptions } from '@bemedev/app-contract';
@@ -105,6 +109,21 @@ type _GetKeyGuardsFromFlat<Flat extends FlatMapN> = {
  */
 type _GetEmitterSrcKeyFromFlat<Flat extends FlatMapN> = {
   [key in keyof Flat]: ExtractEmitterSrcKeyFromTransitions<
+    Extract<Flat[key], TransitionsConfig>
+  > extends infer V
+    ? unknown extends V
+      ? never
+      : V
+    : never;
+}[keyof Flat];
+
+/**
+ * Internal helper type to extract promise source keys from a flat map of nodes.
+ *
+ * @template | {@linkcode FlatMapN} `Flat` - Flat map of nodes.
+ */
+type _GetPromiseSrcKeyFromFlat<Flat extends FlatMapN> = {
+  [key in keyof Flat]: ExtractPromiseSrcKeyFromTransitions<
     Extract<Flat[key], TransitionsConfig>
   > extends infer V
     ? unknown extends V
@@ -283,6 +302,48 @@ export type GetEmittersSrcFromMachine<T extends KeyU<'config'>> =
   GetEmittersSrcFromConfig<Extract<ConfigFrom<T>, AsyncConfig>>;
 
 /**
+ * Record type mapping promise source keys to promise definitions.
+ *
+ * @template `Flat` - Flat map of nodes.
+ */
+export type GetPromisesSrcKeyFromFlat<Flat extends FlatMapN> = Record<
+  _GetPromiseSrcKeyFromFlat<Flat>,
+  PromiseDef
+>;
+
+/**
+ * Record type mapping promise source keys to promise functions.
+ *
+ * @template `Flat` - Flat map of nodes.
+ * @template | {@linkcode Contract} `Ct` - Contract of the machine.
+ */
+export type GetPromisesSrcFromFlat<
+  Flat extends FlatMapN,
+  Ct extends Contract = Contract,
+> = {
+  [key in _GetPromiseSrcKeyFromFlat<Flat>]: PromiseFunction<
+    Ct,
+    PromiseReturn<key, ContractActorsMapOf<Ct>>
+  >;
+};
+
+/**
+ * Get all promises from a machine config.
+ *
+ * @template | {@linkcode AsyncConfig} `C` - Machine configuration type.
+ */
+export type GetPromisesSrcFromConfig<C extends AsyncConfig> =
+  GetPromisesSrcKeyFromFlat<FlatMapN<C>>;
+
+/**
+ * Get all promises from a machine.
+ *
+ * @template `T` - Machine type exposing a `config` member.
+ */
+export type GetPromisesSrcFromMachine<T extends KeyU<'config'>> =
+  GetPromisesSrcFromConfig<Extract<ConfigFrom<T>, AsyncConfig>>;
+
+/**
  * Extracts child machine source keys mapping to their events record.
  *
  * @template `Flat` - Flat map of nodes.
@@ -378,6 +439,7 @@ export type GetActorsFromFlat<
 > = {
   children: Partial<GetChildrenSrcFromFlat<Flat, Ct>>;
   emitters: Partial<GetEmittersSrcFromFlat<Flat, Ct>>;
+  promises: Partial<GetPromisesSrcFromFlat<Flat, Ct>>;
 };
 
 /**
@@ -418,6 +480,7 @@ export type GetActorsFromMachine<
 export type GetActorsSrcKeysFromFlat<Flat extends FlatMapN> = {
   children: GetChildrenSrcKeysFromFlat<Flat>;
   emitters: GetEmittersSrcKeyFromFlat<Flat>;
+  promises: GetPromisesSrcKeyFromFlat<Flat>;
 };
 
 /**
@@ -447,6 +510,7 @@ export type GetActorsSrcKeysFromFlat2<
     [key in G['src']]: Record<Extract<G, { src: key }>['on'], any>;
   };
   emitters: GetEmittersSrcKeyFromFlat<Flat>;
+  promises: GetPromisesSrcKeyFromFlat<Flat>;
   pContext: Recomposer<G['contexts'][keyof G['contexts']]>;
 };
 

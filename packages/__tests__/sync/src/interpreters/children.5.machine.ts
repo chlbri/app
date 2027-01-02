@@ -7,5 +7,5 @@ export default createMachine(
     initial: 'idle',
     states: { idle: { on: { NEXT: { actions: ['sendChildNext'] } } } },
   },
-  { sync: true },
+  {},
 );

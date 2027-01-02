@@ -127,13 +127,13 @@ binding de framework.
 - `always` — transitions sans événement : réévaluées à chaque entrée dans l’état,
   avant tout événement, comme une porte qui repositionne la machine.
 
-### Faut-il écrire une machine sync ou async ?
+### Comment exécuter du travail asynchrone ?
 
-`types.sync: true` vous donne une `SyncMachine` : `send` synchrone, actions et gardes
-synchrones, `Symbol.dispose`. Sans ce drapeau, vous obtenez une `AsyncMachine` :
-`send` renvoie une promesse et les actions, gardes et acteurs asynchrones sont
-autorisés. Choisissez sync pour de la logique client pure ; choisissez async lorsque
-les actions attendent le réseau.
+Il existe un seul runtime avec un `send` synchrone. Déclarez un **acteur promesse**
+sur l'état (`actors: { load: { then, catch, finally } }`) et fournissez sa source
+dans `actors.promises`. La source démarre après les actions d'entrée de l'état et ne
+bloque jamais la machine ; à la résolution, le runtime applique `then` ou `catch` et
+exécute toujours `finally`. Voir [Actions](/docs/actions).
 
 ### Quelle est la différence entre les émetteurs et les enfants ?
 
@@ -236,8 +236,8 @@ l’ordre.
 
 Les tableaux en ligne signifient « toutes doivent passer ». Pour une logique plus
 riche, utilisez `guardBatch` avec des groupes `and` / `or`, évalués par le
-`reduceGuards` du runtime. Sur les machines async, les gardes peuvent être des
-prédicats asynchrones.
+`reduceGuards` du runtime. Les gardes sont synchrones ; placez les vérifications
+asynchrones dans des acteurs promesse.
 
 ```typescript
 SUBMIT: [
@@ -293,6 +293,14 @@ actors: {
   emitters: { feed: { next: { actions: 'push' }, error: { actions: 'logError' } } },
 }
 ```
+
+### Comment exécuter du travail asynchrone (fetch, requêtes) ?
+
+Comme un **acteur promesse** : déclarez `then` / `catch` / `finally` sur l'état et
+fournissez la source sous `actors.promises`. La promesse n'est pas bloquante et
+démarre à l'entrée de l'état, après les actions d'entrée ;
+`actorsMap: type({ promises: { load: { then: '…', catch: '…' } } })` type les
+payloads `load::then` / `load::catch`.
 
 ### Comment communiquer avec une machine enfant ?
 

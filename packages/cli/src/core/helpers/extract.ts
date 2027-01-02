@@ -2,7 +2,7 @@ import type { NodeConfig2 } from '@bemedev/app/types';
 import type { Project } from 'ts-morph';
 
 import { evaluateNode } from './evaluate';
-import { extractPContextType } from './pContext';
+import { DEFAULT_TYPES, extractTypes, type ExtractedTypes } from './serializeTypes';
 
 /**
  * Names of the factory calls the CLI understands.
@@ -39,8 +39,8 @@ const findMachineCall = (callNode: any): any => {
 };
 
 /**
- * Extracts machine or contract metadata, static config, and protected context
- * typings from a source file.
+ * Extracts machine or contract metadata, static config, and every serialized
+ * type declaration from a source file.
  *
  * @param sourceFilePath - Absolute path to machine or contract source file.
  * @param project - `ts-morph` class {@linkcode Project} instance.
@@ -50,7 +50,7 @@ const findMachineCall = (callNode: any): any => {
 export const extractMachineInfo = (
   sourceFilePath: string,
   project: Project,
-): { name: string; config: NodeConfig2; pContextType: string } | null => {
+): ({ name: string; config: NodeConfig2 } & ExtractedTypes) | null => {
   try {
     const sourceFile = project.getSourceFile(sourceFilePath);
     if (!sourceFile) return null;
@@ -58,7 +58,18 @@ export const extractMachineInfo = (
     const exportAssignment = sourceFile.getExportAssignments()[0];
     if (!exportAssignment) return null;
 
-    const callExpr = exportAssignment.getExpression();
+    let callExpr: any = exportAssignment.getExpression();
+    if (!callExpr) return null;
+
+    if (callExpr.getKindName?.() === 'Identifier') {
+      const name = callExpr.getText?.();
+      const declarations = sourceFile.getVariableDeclarations?.() ?? [];
+      const declaration = declarations.find(
+        (decl: any) => decl.getName?.() === name,
+      );
+      callExpr = declaration?.getInitializer?.();
+    }
+
     if (!callExpr || callExpr.getKindName?.() !== 'CallExpression') {
       return null;
     }
@@ -92,13 +103,10 @@ export const extractMachineInfo = (
       return null;
     }
 
-    let pContextType = 'any';
-    if (args.length >= 3) {
-      const typingsArg = args[2];
-      pContextType = extractPContextType(typingsArg) ?? 'any';
-    }
+    const types =
+      args.length >= 3 ? extractTypes(args[2], sourceFile) : { ...DEFAULT_TYPES };
 
-    return { name, config, pContextType };
+    return { name, config, ...types };
   } catch (_err) {
     console.warn(`[app] Error extracting ${sourceFilePath}:`, _err);
     return null;

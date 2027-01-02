@@ -18,7 +18,6 @@ export const outlineMachine = createMachine(
   {
     context: type({ page: 'string', active: 'string' }),
     eventsMap: type({ SET: { page: 'string', active: 'string' } }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {

@@ -5,7 +5,6 @@ export default createMachine(
   'arrayAssignSync',
   { on: { INC: { actions: ['incthearray'] } } },
   {
-    sync: true,
     context: type({ number1: 'number', number2: 'number' }),
     eventsMap: type({ INC: 'undefined' }),
   },

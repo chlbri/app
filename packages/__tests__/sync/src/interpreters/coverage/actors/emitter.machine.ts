@@ -21,6 +21,5 @@ export default createMachine(
     actorsMap: type({
       emitters: { interval: { next: 'number', error: 'never' } },
     }),
-    sync: true,
   },
 );

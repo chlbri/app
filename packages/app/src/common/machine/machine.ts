@@ -3,8 +3,8 @@ import type {
   Contract,
   ContractActorsMapOf,
   ContractContextOf,
-  ContractEventsOf,
   ContractEventsMapOf,
+  ContractEventsOf,
   ContractOptionsOf,
   ContractPContextOf,
   ContractPathsOf,
@@ -543,6 +543,15 @@ export abstract class CommonMachine<
   }
 
   /**
+   * Registered promise actors map getter.
+   *
+   * @returns The promises map, or `undefined` when no promise is registered.
+   */
+  get promises() {
+    return this._actors?.promises;
+  }
+
+  /**
    * Registered plugins record getter.
    *
    * @returns The merged plugins record, or `undefined` when none are registered.
@@ -656,6 +665,21 @@ export abstract class CommonMachine<
     } as any);
 
   /**
+   * Internal helper method to merge promise actors into machine options.
+   *
+   * @param promises - Promises map to merge into the actor store.
+   *
+   * @returns The updated actors store.
+   */
+  private _addPromises = (
+    promises?: NotUndefined<ContractOptionsOf<Ct>['actors']>['promises'],
+  ) =>
+    (this._actors = {
+      ...this._actors,
+      promises: { ...this._actors?.promises, ...promises },
+    } as any);
+
+  /**
    * Internal helper method to merge plugins into machine options.
    *
    * @param plugins - Plugins record to merge into the current store.
@@ -713,6 +737,7 @@ export abstract class CommonMachine<
     this._addDelays(out?.delays);
     this._addChildren(out?.actors?.children);
     this._addEmitters(out?.actors?.emitters);
+    this._addPromises(out?.actors?.promises);
     this._addPlugins(out?.plugins);
 
     return out;

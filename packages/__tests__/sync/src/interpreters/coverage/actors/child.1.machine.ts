@@ -9,5 +9,5 @@ export default createMachine(
       DELAY2: { actions: 'inc2', guards: 'returnTrue' },
     },
   },
-  { context: type({ iter1: 'number', iter2: 'number' }), sync: true },
+  { context: type({ iter1: 'number', iter2: 'number' }) },
 );

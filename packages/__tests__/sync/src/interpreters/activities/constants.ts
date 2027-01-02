@@ -10,5 +10,5 @@ export const machine = createMachine(
       state2: { on: { NEXT: '/state1' } },
     },
   },
-  { sync: true },
+  {},
 );

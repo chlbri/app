@@ -22,7 +22,6 @@ import { type } from '@bemedev/app-contract/typings';
 export const machine = createMachine(config, {
   context: type({ count: 'number', message: 'string' }),
   eventsMap: type({ START: 'never', SELECT: { name: 'string', price: 'number' } }),
-  sync: true,
 });
 ```
 
@@ -30,10 +29,11 @@ Ese argumento no es una anotación cosmética. Es la fuente de la que la máquin
 deriva:
 
 - el tipo de contexto que usan las acciones y las guardas;
+- el tipo de contexto usado por acciones y guardas;
 - el tipo de payload de cada evento;
-- los nombres de eventos y rutas de estado válidos;
-- los tags disponibles para los selectores;
-- el tipo de retorno de `send` (sync o async).
+- los nombres de evento y rutas de estado legales;
+- los tipos del mapa de actores, incluidos los payloads de los actores promesa;
+- los tags disponibles para los selectores.
 
 Nada se declara dos veces. Añadir una clave a `context` cambia de inmediato todos los
 callbacks que la leen.
@@ -97,22 +97,29 @@ machine.provideOptions(({ assign }) => ({
 Lo mismo se aplica a los retrasos. Este es el significado práctico de «el contrato es
 la única fuente de verdad»: no hay una segunda lista de nombres que mantener.
 
-## Tipos síncronos y asíncronos
+## `send` síncrono y actores promesa
 
-El indicador `sync` forma parte de la superficie de tipado:
+No hay variante de runtime que elegir: `send` siempre es síncrono y devuelve `void`.
 
 ```ts
-const syncMachine = createMachine(config, { /* … */, sync: true });
-const syncService = interpret(syncMachine, { context });
-syncService.send('START'); // returns void
-
-const asyncMachine = createMachine(config, { /* … */ });
-const asyncService = interpret(asyncMachine, { context });
-await asyncService.send('START'); // returns a promise
+const service = interpret(machine, { context });
+service.send('START'); // returns void; value y context se actualizan de inmediato
 ```
 
-El compilador impide esperar un `send` síncrono y evita tratar un `send` asíncrono
-como instantáneo. Los bindings de framework siguen la misma separación.
+El trabajo asíncrono se tipa a través del mapa de actores. Un actor promesa declara
+los payloads resueltos (`then`) y rechazados (`catch`):
+
+```ts
+const machine = createMachine(config, {
+  context: type({ user: 'string', error: 'string' }),
+  eventsMap: type({ LOAD: 'never' }),
+  actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } }),
+});
+```
+
+Los eventos `load::then` y `load::catch` están entonces disponibles en los mapas de
+acciones (por ejemplo `assign('user', { 'load::then': ({ payload }) => payload })`)
+con payloads estrechados. Consulta [Acciones](/docs/actions) para el ciclo de vida.
 
 ## Contratos y CLI
 
@@ -158,9 +165,8 @@ La mayoría de los errores de tipo de esta biblioteca son uno de cuatro casos:
    `context`.
 3. **Un nombre de acción, guarda o retraso desconocido.** La configuración referencia
    un nombre que `provideOptions` no implementa, o al revés.
-4. **Un desajuste sync/async.** La máquina es asíncrona pero la acción devuelve una
-   promesa dentro de una configuración síncrona, o la página trata `send` como
-   síncrono.
+4. **Un desajuste de payload de actor promesa.** El payload en `actorsMap.promises`
+   no concuerda con un manejador `then`/`catch` o con el tipo resuelto de la fuente.
 
 En la mayoría de los casos, el mensaje del compilador apunta al nombre en la
 configuración. Empieza comprobando el esquema; la implementación suele seguir.

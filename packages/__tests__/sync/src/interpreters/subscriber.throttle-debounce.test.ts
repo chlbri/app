@@ -4,11 +4,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/tes
 
 const machine = createMachine(
   { initial: 'idle', states: { idle: { on: { NEXT: { actions: 'increment' } } } } },
-  {
-    context: type({ count: 'number' }),
-    eventsMap: type({ NEXT: 'never' }),
-    sync: true,
-  },
+  { context: type({ count: 'number' }), eventsMap: type({ NEXT: 'never' }) },
 ).provideOptions(({ assign }: any) => ({
   actions: { increment: assign('count', ({ context }: any) => context.count + 1) },
 }));

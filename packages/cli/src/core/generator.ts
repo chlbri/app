@@ -141,7 +141,7 @@ export const generator = async (options: {
     names.add(info.name);
 
     const tree = parseTree(info.config);
-    entries.push(emitRegisterEntry(info.name, tree, info.pContextType));
+    entries.push(emitRegisterEntry(info.name, tree, info));
   }
 
   if (entries.length === 0) {

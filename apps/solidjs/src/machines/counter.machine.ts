@@ -22,7 +22,6 @@ export const counterMachine = createMachine(
       DEC: 'never',
       RESET: 'never',
     }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {

@@ -91,32 +91,35 @@ A keyless `assign` replaces the context with the returned object. That is why ev
 keyless assignment spreads `...context`; forgetting the spread deletes the other
 fields.
 
-## Async assign
+## Async work
 
-On an async machine the function may return a promise. The final argument is an
-optional `AsyncOptions` object:
+`assign` callbacks are synchronous. For asynchronous loading, declare a promise actor
+on the state and let its `then` and `catch` transitions update the context:
 
 ```ts
-machine.provideOptions(({ action, assign }) => ({
-  actions: {
-    loadUser: assign(
-      'user',
-      async ({ payload }) => (await fetch(`/api/users/${payload}`)).json(),
-      {
-        max: 5_000,
-        catch: error => assign('error', () => String(error)),
-        then: action(({ context }) => console.log(context.user)),
-      },
-    ),
+// config
+loading: {
+  actors: {
+    loadUser: {
+      then: { target: '/done', actions: 'setUser' },
+      catch: { target: '/failed', actions: 'setError' },
+    },
   },
-}));
+}
+
+// options
+actors: {
+  promises: { loadUser: ({ context }) => fetchUser(context.id) },
+},
+actions: {
+  setUser: assign('user', { 'loadUser::then': ({ payload }) => payload }),
+  setError: assign('error', { 'loadUser::catch': ({ payload }) => String(payload) }),
+}
 ```
 
-- `max` aborts the action after the given number of milliseconds.
-- `catch` receives the rejection and returns a fallback action.
-- `then` runs after a successful assignment, with the next context.
-
-Sync machines ignore `AsyncOptions` and accept synchronous functions only.
+The source is non-blocking; `loadUser::then` and `loadUser::catch` carry the resolved
+value and rejection reason as typed payloads. See [Actions](/docs/actions) for the
+full promise actor lifecycle.
 
 ## Rules
 

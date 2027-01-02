@@ -122,12 +122,13 @@ exact paths, and they are readable in every action callback and framework bindin
 - `always` — eventless transitions: re-evaluated on every state entry, before any
   event, like a gate that repositions the machine.
 
-### Should I write a sync or an async machine?
+### How do I run asynchronous work?
 
-`types.sync: true` gives you a `SyncMachine`: synchronous `send`, synchronous actions
-and guards, `Symbol.dispose`. Without the flag you get an `AsyncMachine`: `send`
-returns a promise and async actions, guards and actors are allowed. Pick sync for
-pure client logic; pick async when actions await the network.
+There is a single runtime with a synchronous `send`. Declare a **promise actor** on
+the state (`actors: { load: { then, catch, finally } }`) and provide its source in
+`actors.promises`. The source starts after the state's entry actions and never blocks
+the machine; on settlement the runtime applies `then` or `catch` and always runs
+`finally`. See [Actions](/docs/actions).
 
 ### What is the difference between emitters and children?
 
@@ -221,8 +222,8 @@ Pass an array: `actions: ['validate', 'save', 'log']`. They run in order.
 ### How do guards compose?
 
 Inline arrays mean "all must pass". For richer logic use `guardBatch` with `and` /
-`or` groups, evaluated by the runtime's `reduceGuards`. On async machines, guards may
-be async predicates.
+`or` groups, evaluated by the runtime's `reduceGuards`. Guards are synchronous; put
+async checks in promise actors.
 
 ```typescript
 SUBMIT: [
@@ -275,6 +276,14 @@ actors: {
   emitters: { feed: { next: { actions: 'push' }, error: { actions: 'logError' } } },
 }
 ```
+
+### How do I run async work (fetch, requests)?
+
+As a **promise actor**: declare `then` / `catch` / `finally` on the state and provide
+the source under `actors.promises`. The promise is non-blocking and starts on state
+entry, after entry actions;
+`actorsMap: type({ promises: { load: { then: '…', catch: '…' } } })` types the
+`load::then` / `load::catch` payloads.
 
 ### How do I talk to a child machine?
 

@@ -47,29 +47,37 @@ machine.provideOptions(({ action }) => ({
 
 ## Async side effects
 
-On an async machine, the handler may be asynchronous. Pass the optional
-`AsyncOptions` object when the effect must be awaited, bounded by a timeout, or
-recover from a rejection:
+Action handlers are synchronous. When a side effect must await the network, move it
+into a promise actor; the actor's `then`, `catch` and `finally` run synchronous
+actions:
 
 ```ts
-machine.provideOptions(({ action }) => ({
-  actions: {
-    store: action(
-      async ({ context }) => {
-        await api.save(context.draft);
-      },
-      {
-        max: 3_000,
-        catch: error => action(() => console.error('Save failed', error)),
-        then: action(() => console.log('Saved')),
-      },
-    ),
+// config
+saving: {
+  actors: {
+    save: {
+      then: { target: '/saved', actions: 'onSaved' },
+      catch: { target: '/error', actions: 'onSaveFailed' },
+      finally: ['onSettled'],
+    },
   },
-}));
+}
+
+// options
+actors: {
+  promises: { save: ({ context }) => api.save(context.draft) },
+},
+actions: {
+  onSaved: action(() => console.log('Saved')),
+  onSaveFailed: action(({ payload }) => console.error('Save failed', payload)),
+  onSettled: action(() => console.log('Settled')),
+}
 ```
 
-Without options, an async handler is started but not awaited. With `max`, `catch` or
-`then`, the runtime awaits it and applies the configured behavior.
+`save::then` and `save::catch` carry the resolved value and rejection reason as typed
+payloads, and `finally` runs on both paths. The interpreter warns and ignores a
+handler that returns a promise; see [Actions](/docs/actions) for the promise actor
+lifecycle.
 
 ## See also
 

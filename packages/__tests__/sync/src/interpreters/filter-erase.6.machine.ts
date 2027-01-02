@@ -24,6 +24,5 @@ export default createMachine(
       SET_DATA: { name: 'string', age: 'number', email: 'string' },
       CLEAR_ALL: 'undefined',
     }),
-    sync: true,
   },
 );

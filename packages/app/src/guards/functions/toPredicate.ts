@@ -1,4 +1,5 @@
 import type { FnR, PredicateS3 } from '@bemedev/app-contract';
+import type { RecordS } from '@bemedev/app-contract';
 import type { Contract } from '@bemedev/app-options';
 import { expandFn, isDefined } from '@bemedev/app-options/bemedev';
 import { isString } from '@bemedev/app-options/internal';
@@ -44,9 +45,13 @@ export type _ToPredicateF = <Ct extends Contract = Contract>(
  * @param guards - Predicate map.
  * @param events - Machine events list.
  */
+export type AsyncPredicateMap<Ct extends Contract = Contract> = Partial<
+  RecordS<PredicateS3<Ct> | FnR<Ct, Promise<boolean>>>
+>;
+
 export type _ToPredicateAsyncF = <Ct extends Contract = Contract>(
   guard: GuardConfig,
-  guards: PredicateMap<Ct> | undefined,
+  guards: AsyncPredicateMap<Ct> | undefined,
   ...events: string[]
 ) => {
   func?: AsyncGuardDefUnion<[StateExtended<Ct>]> | undefined;
@@ -90,7 +95,7 @@ export type ToPredicate_F = <Ct extends Contract = Contract>(
  */
 export type ToPredicateAsync_F = <Ct extends Contract = Contract>(
   guard: GuardConfig,
-  guards: PredicateMap<Ct> | undefined,
+  guards: AsyncPredicateMap<Ct> | undefined,
   ...events: string[]
 ) => { predicate?: FnR<Ct, Promise<boolean>> | undefined; errors: string[] };
 

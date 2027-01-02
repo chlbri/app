@@ -1,0 +1,300 @@
+import { createMachine, interpret } from '@bemedev/app';
+import { type } from '@bemedev/app-contract/typings';
+import { describe, expect, test, vi } from 'vite-plus/test';
+
+const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+
+describe('#01 => promise actors', () => {
+  test('#01 => entry actions finish before the source and the promise is non-blocking', async () => {
+    const order: string[] = [];
+    let resolvePromise!: (value: number) => void;
+    const promise = new Promise<number>(resolve => {
+      resolvePromise = resolve;
+    });
+
+    const machine = createMachine(
+      {
+        initial: 'idle',
+        states: {
+          idle: { on: { GO: '/loading' } },
+          loading: {
+            entry: ['onEnter'],
+            actors: {
+              fetch: {
+                then: { target: '/done', actions: 'onThen' },
+                catch: { target: '/failed', actions: 'onCatch' },
+                finally: ['onFinally'],
+              },
+            },
+            on: { CANCEL: '/other' },
+          },
+          done: {},
+          failed: {},
+          other: {},
+        },
+      },
+      {
+        context: type({ value: 'number' }),
+        eventsMap: type({ GO: 'never', CANCEL: 'never' }),
+        actorsMap: type({
+          promises: { fetch: { then: 'number', catch: 'string' } },
+        }),
+      },
+    ).provideOptions(() => ({
+      actions: {
+        onEnter: () => {
+          order.push('entry');
+          return {};
+        },
+        onThen: {
+          'fetch::then': ({ payload }) => {
+            order.push(`then:${payload}`);
+            return {};
+          },
+        },
+        onCatch: {
+          'fetch::catch': ({ payload }) => {
+            order.push(`catch:${payload}`);
+            return {};
+          },
+        },
+        onFinally: () => {
+          order.push('finally');
+          return {};
+        },
+      },
+      actors: {
+        promises: {
+          fetch: () => {
+            order.push('source');
+            return promise;
+          },
+        },
+      },
+    }));
+
+    const service = interpret(machine, { context: { value: 0 } });
+
+    service.start();
+    expect(order).toEqual([]);
+
+    service.send('GO');
+    expect(service.value).toBe('loading');
+    expect(order).toEqual(['entry', 'source']);
+
+    // Non-blocking: another event transitions while the promise is pending.
+    service.send('CANCEL');
+    expect(service.value).toBe('other');
+
+    resolvePromise(42);
+    await flush();
+
+    // Settlement after the origin state exited is ignored.
+    expect(service.value).toBe('other');
+    expect(order).toEqual(['entry', 'source']);
+  });
+
+  test('#02 => then switches state, runs finally and continues _next', async () => {
+    const order: string[] = [];
+
+    const machine = createMachine(
+      {
+        initial: 'idle',
+        states: {
+          idle: { on: { GO: '/loading' } },
+          loading: {
+            actors: {
+              load: {
+                then: { target: '/done', actions: 'onThen' },
+                finally: ['onFinally'],
+              },
+            },
+          },
+          done: { always: '/final' },
+          final: {},
+        },
+      },
+      {
+        context: type({ value: 'number' }),
+        eventsMap: type({ GO: 'never' }),
+        actorsMap: type({ promises: { load: { then: 'number' } } }),
+      },
+    ).provideOptions(({ assign }) => ({
+      actions: {
+        onThen: assign('value', { 'load::then': ({ payload }) => payload }),
+        onFinally: () => {
+          order.push('finally');
+          return {};
+        },
+      },
+      actors: { promises: { load: async () => 7 } },
+    }));
+
+    const service = interpret(machine, { context: { value: 0 } });
+    service.start();
+    service.send('GO');
+    expect(service.value).toBe('loading');
+
+    await flush();
+
+    expect(service.value).toBe('final');
+    expect(service.context.value).toBe(7);
+    expect(order).toEqual(['finally']);
+  });
+
+  test('#03 => catch switches state, runs finally and carries the rejection payload', async () => {
+    const order: string[] = [];
+    let received: any;
+
+    const machine = createMachine(
+      {
+        initial: 'idle',
+        states: {
+          idle: { on: { GO: '/loading' } },
+          loading: {
+            actors: {
+              load: {
+                then: '/done',
+                catch: { target: '/failed', actions: 'onCatch' },
+                finally: { guards: 'alwaysTrue', actions: 'onFinally' },
+              },
+            },
+          },
+          done: {},
+          failed: {},
+        },
+      },
+      {
+        context: type({ value: 'string' }),
+        eventsMap: type({ GO: 'never' }),
+        actorsMap: type({ promises: { load: { then: 'number', catch: 'string' } } }),
+      },
+    ).provideOptions(() => ({
+      actions: {
+        onCatch: {
+          'load::catch': ({ payload }) => {
+            received = payload;
+            order.push(`catch:${payload}`);
+            return {};
+          },
+        },
+        onFinally: () => {
+          order.push('finally');
+          return {};
+        },
+      },
+      guards: { alwaysTrue: () => true },
+      actors: {
+        promises: {
+          load: async (): Promise<number> => {
+            throw 'boom';
+          },
+        },
+      },
+    }));
+
+    const service = interpret(machine, { context: { value: '' } });
+    service.start();
+    service.send('GO');
+    expect(service.value).toBe('loading');
+
+    await flush();
+
+    expect(service.value).toBe('failed');
+    expect(received).toBe('boom');
+    expect(order).toEqual(['catch:boom', 'finally']);
+  });
+
+  test('#04 => missing promise source records a warning', () => {
+    const machine = createMachine(
+      {
+        initial: 'idle',
+        states: { idle: { actors: { load: { then: '/done' } } }, done: {} },
+      },
+      { actorsMap: type({ promises: { load: { then: 'number' } } }) },
+    );
+
+    const service = interpret(machine, { mode: 'normal' });
+    service.start();
+
+    expect(Array.from(service._warningsCollector ?? [])).toContain(
+      'Promise (load) is not defined',
+    );
+  });
+
+  test('#05 => re-entry restarts the promise', async () => {
+    const source = vi.fn(async () => 1);
+
+    const machine = createMachine(
+      {
+        initial: 'idle',
+        states: {
+          idle: { actors: { load: { then: '/done' } }, on: { LEAVE: '/other' } },
+          other: { on: { BACK: '/idle' } },
+          done: {},
+        },
+      },
+      {
+        eventsMap: type({ LEAVE: 'never', BACK: 'never' }),
+        actorsMap: type({ promises: { load: { then: 'number' } } }),
+      },
+    ).provideOptions(() => ({ actors: { promises: { load: source } } }));
+
+    const service = interpret(machine);
+    service.start();
+    expect(source).toHaveBeenCalledTimes(1);
+
+    service.send('LEAVE');
+    expect(service.value).toBe('other');
+    await flush();
+    expect(service.value).toBe('other');
+
+    service.send('BACK');
+    expect(service.value).toBe('idle');
+    expect(source).toHaveBeenCalledTimes(2);
+
+    await flush();
+    expect(service.value).toBe('done');
+  });
+
+  test('#06 => settlement of a previous entry is ignored after re-entry', async () => {
+    const resolvers: ((value: number) => void)[] = [];
+    const source = vi.fn(
+      () =>
+        new Promise<number>(resolve => {
+          resolvers.push(resolve);
+        }),
+    );
+
+    const machine = createMachine(
+      {
+        initial: 'idle',
+        states: {
+          idle: { actors: { load: { then: '/done' } }, on: { LEAVE: '/other' } },
+          other: { on: { BACK: '/idle' } },
+          done: {},
+        },
+      },
+      {
+        eventsMap: type({ LEAVE: 'never', BACK: 'never' }),
+        actorsMap: type({ promises: { load: { then: 'number' } } }),
+      },
+    ).provideOptions(() => ({ actors: { promises: { load: source } } }));
+
+    const service = interpret(machine);
+    service.start();
+    service.send('LEAVE');
+    service.send('BACK');
+    expect(source).toHaveBeenCalledTimes(2);
+
+    // The previous entry's promise settles after re-entry: ignored.
+    resolvers[0](1);
+    await flush();
+    expect(service.value).toBe('idle');
+
+    // The new entry's promise settles: applied.
+    resolvers[1](2);
+    await flush();
+    expect(service.value).toBe('done');
+  });
+});

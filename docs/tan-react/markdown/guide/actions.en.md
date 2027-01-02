@@ -161,18 +161,47 @@ legal in every transport state, and it never changes the transport. The
 [checkout](/docs/machines/checkout) uses a root `RESET` to return to the cart from
 any step.
 
-## Sync and async
+## Synchronous runtime and promise actors
 
-The `sync: true` flag selects the runtime flavor:
+There is a single runtime: transitions, actions and guards are synchronous. `send`
+updates the state and its subscribers immediately and returns `void`.
 
-| Flavor | `send`            | Actions and guards | Dispose               |
-| ------ | ----------------- | ------------------ | --------------------- |
-| Sync   | synchronous       | synchronous only   | `Symbol.dispose`      |
-| Async  | returns a promise | sync or async      | `Symbol.asyncDispose` |
+Asynchronous work is declared as a **promise actor** on the state. The actor's source
+is provided in the options under `actors.promises`:
 
-Every machine in the gallery uses `sync: true` because the pages are local
-simulations. An async machine is the right choice when an action must await the
-network, a guard must call a service, or a child actor produces over time.
+```ts
+// config
+loading: {
+  actors: {
+    fetch: {
+      then: { target: '/done', actions: 'onLoaded' },
+      catch: { target: '/failed', actions: 'onFailed' },
+      finally: ['onFinally'],
+    },
+  },
+}
+
+// types
+actorsMap: type({ promises: { fetch: { then: 'number', catch: 'string' } } })
+
+// options
+actors: {
+  promises: {
+    fetch: ({ context }) => fetchUser(context.id),
+  },
+}
+```
+
+The source starts when the state is entered, after all `entry` actions have run, and
+never blocks the machine while pending. On settlement the runtime sends the internal
+`fetch::then` or `fetch::catch` event, applies the matching transition (its actions,
+guards and target) and runs `finally` on both paths. Settlements that arrive after
+the state has been left are ignored; re-entering the state restarts the source.
+
+Every machine in the gallery uses this synchronous runtime because the pages are
+local simulations. Reach for a promise actor when work must await the network. See
+[Typing & contracts](/docs/typing) for the actors map and [Services](/docs/services)
+for the interpreter lifecycle.
 
 ## Side effects belong at the edge
 

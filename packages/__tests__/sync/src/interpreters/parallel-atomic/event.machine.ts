@@ -10,5 +10,5 @@ export default createMachine(
       compound: { initial: 'idle', states: { idle: {}, advanced: {} } },
     },
   },
-  { eventsMap: type({ DRIVE: 'never' }), sync: true },
+  { eventsMap: type({ DRIVE: 'never' }) },
 );

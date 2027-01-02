@@ -38,7 +38,11 @@ export type SimpleDescriptionProps = Partial<{
   delays: SimpleHelper;
   events: SimpleHelper;
 
-  actors: Partial<{ children: SimpleHelper; emitters: SimpleHelper }>;
+  actors: Partial<{
+    children: SimpleHelper;
+    emitters: SimpleHelper;
+    promises: SimpleHelper;
+  }>;
 }>;
 
 /**
@@ -89,6 +93,13 @@ export type DescriptionProps<
         Ct,
         'emitters',
         keyof NonNullable<NonNullable<Opts['actors']>['emitters']>
+      >
+    >;
+    promises: Helper<
+      OptionKeysOf<
+        Ct,
+        'promises',
+        keyof NonNullable<NonNullable<Opts['actors']>['promises']>
       >
     >;
   }>;
@@ -156,6 +167,7 @@ export const mergeDescriptions = (
     const actors = (current.actors ??= {});
     actors.children = mergeRecord(actors.children, next.actors.children);
     actors.emitters = mergeRecord(actors.emitters, next.actors.emitters);
+    actors.promises = mergeRecord(actors.promises, next.actors.promises);
   }
 
   return current;

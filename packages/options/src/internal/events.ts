@@ -22,13 +22,16 @@ export const constructEventsMap = (node: any): string[] => {
 
   const actors = node?.actors;
   if (actors) {
-    for (const [key, actor] of Object.entries(actors)) {
+    for (const [key, actor] of Object.entries<any>(actors)) {
       if (isChildConfig(actor)) {
         const on = (actor as any).on;
         if (on) Object.keys(on).forEach(k => out.push(`${key}::on::${k}`));
-      } else {
+      } else if ('next' in actor) {
         out.push(`${key}::next`);
         out.push(`${key}::error`);
+      } else {
+        out.push(`${key}::then`);
+        out.push(`${key}::catch`);
       }
     }
   }

@@ -23,6 +23,5 @@ export default createContract(
   {
     context: type({ pending: 'number', processed: 'number' }),
     eventsMap: type({ PUSH: 'never', FLUSH: 'never', DONE: 'never' }),
-    sync: true,
   },
 );

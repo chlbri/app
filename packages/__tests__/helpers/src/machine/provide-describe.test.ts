@@ -13,10 +13,7 @@ const asyncMachine = createMachine(config, {
 
 describe('#01 => machine aliases', () => {
   test('#01 => provide delegates to provideOptions on a sync machine', () => {
-    const syncMachine = createMachine(config, {
-      sync: true,
-      context: type('number'),
-    });
+    const syncMachine = createMachine(config, { context: type('number') });
 
     const next = syncMachine.provide(({ assign }) => ({
       actions: { increment: assign(({ context }) => context + 1) },
@@ -36,7 +33,7 @@ describe('#01 => machine aliases', () => {
   });
 
   test('#03 => describe updates the contract and returns the machine', () => {
-    const machine = createMachine(config, { sync: true });
+    const machine = createMachine(config, {});
 
     expect(machine.describe({ general: ['hello'] })).toBe(machine);
     expect(machine.contract.descriptions?.general).toStrictEqual(['hello']);

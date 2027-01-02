@@ -126,12 +126,13 @@ en cada callback de acción y en cada binding de framework.
 - `always`: transiciones sin evento; se reevalúan en cada entrada al estado, antes de
   cualquier evento, como una puerta que reposiciona la máquina.
 
-### ¿Debo escribir una máquina sync o async?
+### ¿Cómo ejecuto trabajo asíncrono?
 
-`types.sync: true` te da una `SyncMachine`: `send` síncrono, acciones y guardas
-síncronas, `Symbol.dispose`. Sin el flag obtienes una `AsyncMachine`: `send` devuelve
-una promesa y se permiten acciones, guardas y actores asíncronos. Elige sync para
-lógica de cliente pura; elige async cuando las acciones esperan a la red.
+Existe un único runtime con un `send` síncrono. Declara un **actor promesa** en el
+estado (`actors: { load: { then, catch, finally } }`) y proporciona su fuente en
+`actors.promises`. La fuente se inicia después de las acciones de entrada del estado
+y nunca bloquea la máquina; al asentarse, el runtime aplica `then` o `catch` y
+siempre ejecuta `finally`. Consulta [Acciones](/docs/actions).
 
 ### ¿Cuál es la diferencia entre emisores e hijos?
 
@@ -230,8 +231,8 @@ Pasa un array: `actions: ['validate', 'save', 'log']`. Se ejecutan en orden.
 ### ¿Cómo se componen las guardas?
 
 Los arrays en línea significan «todas deben pasar». Para lógica más rica usa
-`guardBatch` con grupos `and` / `or`, evaluados por el `reduceGuards` del runtime. En
-máquinas async, las guardas pueden ser predicados asíncronos.
+`guardBatch` con grupos `and` / `or`, evaluados por el `reduceGuards` del runtime.
+Las guardas son síncronas; pon las comprobaciones asíncronas en actores promesa.
 
 ```typescript
 SUBMIT: [
@@ -288,7 +289,15 @@ actors: {
 }
 ```
 
-### ¿Cómo hablo con una máquina hija?
+### ¿Cómo ejecuto trabajo asíncrono (fetch, peticiones)?
+
+Como un **actor promesa**: declara `then` / `catch` / `finally` en el estado y
+proporciona la fuente bajo `actors.promises`. La promesa no bloquea y se inicia al
+entrar en el estado, después de las acciones de entrada;
+`actorsMap: type({ promises: { load: { then: '…', catch: '…' } } })` tipa los
+payloads `load::then` / `load::catch`.
+
+### ¿Cómo hablar con una máquina hija?
 
 Con `sendTo` en una acción:
 

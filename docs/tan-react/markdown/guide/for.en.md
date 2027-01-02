@@ -47,7 +47,7 @@ _for({ LOGIN: () => 2, else: () => 1 }, action);
 - A non-finite, zero or negative count produces a no-op.
 - A fractional count is truncated.
 - Passing `undefined` as the action is a no-op.
-- On an async machine, a count function may return a promise.
+- Count functions are synchronous; async work belongs to promise actors.
 
 ## A whole block
 

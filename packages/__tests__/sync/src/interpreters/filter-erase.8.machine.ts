@@ -20,6 +20,5 @@ export default createMachine(
   {
     context: type({ scores: { user1: 'number', user2: 'number', user3: 'number' } }),
     eventsMap: type({ TRIGGER_ALWAYS: 'undefined', TRIGGER_AFTER: 'undefined' }),
-    sync: true,
   },
 );

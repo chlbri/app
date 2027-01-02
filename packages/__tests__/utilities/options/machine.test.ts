@@ -7,7 +7,7 @@ describe('TESTS', () => {
     states: { idle: { on: { START: '/done' } }, done: {} },
   } as const;
 
-  const syncContract = createContract(config, { sync: true });
+  const syncContract = createContract(config, {});
 
   describe('#02 => contract machine', () => {
     test('#01 => exposes the built-in helpers', () => {

@@ -606,7 +606,7 @@ describe('Filter and Erase actions', () => {
           event: 'FILTER',
         } as any;
 
-        const result = actions?.filterEven?.(state);
+        const result = (actions?.filterEven as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -632,7 +632,7 @@ describe('Filter and Erase actions', () => {
           event: 'FILTER',
         } as any;
 
-        const result = actions?.filterEven?.(state);
+        const result = (actions?.filterEven as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -658,7 +658,7 @@ describe('Filter and Erase actions', () => {
           event: 'UNKNOWN_EVENT',
         } as any;
 
-        const result = actions?.filterEven?.(state);
+        const result = (actions?.filterEven as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -679,7 +679,7 @@ describe('Filter and Erase actions', () => {
           event: 'UNKNOWN_EVENT',
         } as any;
 
-        const result = actions?.filterEven?.(state);
+        const result = (actions?.filterEven as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -708,7 +708,7 @@ describe('Filter and Erase actions', () => {
           event: alwaysEvent,
         } as any;
 
-        const result = actions?.filterEven?.(state);
+        const result = (actions?.filterEven as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -737,7 +737,7 @@ describe('Filter and Erase actions', () => {
           event: afterEvent,
         } as any;
 
-        const result = actions?.filterEven?.(state);
+        const result = (actions?.filterEven as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -763,7 +763,7 @@ describe('Filter and Erase actions', () => {
           event: { __internal: always('idle'), type: 'NEXT', payload: {} },
         } as any;
 
-        const result = actions?.filterEven?.(state);
+        const result = (actions?.filterEven as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -789,7 +789,7 @@ describe('Filter and Erase actions', () => {
           event: { __internal: after('idle'), type: 'NEXT', payload: {} },
         } as any;
 
-        const result = actions?.filterEven?.(state);
+        const result = (actions?.filterEven as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -819,7 +819,7 @@ describe('Filter and Erase actions', () => {
           event: 'FILTER_HIGH_SCORES',
         } as any;
 
-        const result = actions?.filterHighScores?.(state);
+        const result = (actions?.filterHighScores as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -847,7 +847,7 @@ describe('Filter and Erase actions', () => {
           event: 'FILTER_HIGH_SCORES',
         } as any;
 
-        const result = actions?.filterHighScores?.(state);
+        const result = (actions?.filterHighScores as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -875,7 +875,7 @@ describe('Filter and Erase actions', () => {
           event: 'UNKNOWN_EVENT',
         } as any;
 
-        const result = actions?.filterHighScores?.(state);
+        const result = (actions?.filterHighScores as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -900,7 +900,7 @@ describe('Filter and Erase actions', () => {
           event: 'UNKNOWN_EVENT',
         } as any;
 
-        const result = actions?.filterHighScores?.(state);
+        const result = (actions?.filterHighScores as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -931,7 +931,7 @@ describe('Filter and Erase actions', () => {
           event: alwaysEvent,
         } as any;
 
-        const result = actions?.filterHighScores?.(state);
+        const result = (actions?.filterHighScores as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -962,7 +962,7 @@ describe('Filter and Erase actions', () => {
           event: afterEvent,
         } as any;
 
-        const result = actions?.filterHighScores?.(state);
+        const result = (actions?.filterHighScores as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -988,7 +988,7 @@ describe('Filter and Erase actions', () => {
           event: { __internal: always('idle'), type: 'NEXT', payload: {} },
         } as any;
 
-        const result = actions?.filterHighScores?.(state);
+        const result = (actions?.filterHighScores as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -1016,7 +1016,7 @@ describe('Filter and Erase actions', () => {
           event: { __internal: after('idle'), type: 'NEXT', payload: {} },
         } as any;
 
-        const result = actions?.filterHighScores?.(state);
+        const result = (actions?.filterHighScores as any)?.(state);
 
         test('#01 => is an object', () => expect(typeof result).toBe('object'));
 
@@ -1295,7 +1295,7 @@ describe('Filter and Erase actions', () => {
         context: { name: 'Alice', email: 'alice@example.com', age: 30 },
       } as any;
 
-      const result = actions?.clearAll?.(state);
+      const result = (actions?.clearAll as any)?.(state);
 
       test('#01 => is an object', () => expect(typeof result).toBe('object'));
 

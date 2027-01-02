@@ -22,6 +22,5 @@ export default createMachine(
       PARTIAL_UPDATE: { name: 'string' },
       RESET_ALL: 'undefined',
     }),
-    sync: true,
   },
 );

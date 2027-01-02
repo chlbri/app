@@ -13,6 +13,7 @@ test('#01 => resolveNode -> coverage', () => {
     exit: [inc],
     children: [],
     emitters: [],
+    promises: [],
     on: [],
     states: [],
     tags: [],

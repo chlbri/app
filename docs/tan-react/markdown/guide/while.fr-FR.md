@@ -50,7 +50,8 @@ Chaque itération voit le contexte produit par la précédente, de sorte qu'une 
 qui réduit la file finit par rendre le prédicat faux.
 
 - Passer `undefined` comme action ne fait rien.
-- Sur une machine async, le prédicat peut renvoyer une promesse.
+- Les prédicats sont synchrones ; le travail asynchrone appartient aux acteurs
+  promesse.
 - Le runtime n'impose pas de plafond d'itérations : assurez-vous que l'action fait
   évoluer le prédicat vers `false`.
 

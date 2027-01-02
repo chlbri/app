@@ -68,7 +68,6 @@ export const counterMachine = createMachine(
   {
     context: type({ runs: 'number', message: 'string' }),
     eventsMap: type({ START: 'never', CANCEL: 'never', RESET: 'never' }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {
@@ -90,7 +89,8 @@ export const counterMachine = createMachine(
 
 Three details are worth noticing:
 
-- `sync: true` makes `send` synchronous. That is the right choice for local UI logic.
+- `send` is synchronous: state and subscribers update immediately. Async work lives
+  in promise actors.
 - `eventsMap` is the type source of truth. Every event sent to the service is checked
   against it.
 - `actions`, `guards` and `delays` live in `provideOptions`, not in the config. The

@@ -11,7 +11,6 @@ const syncContract = createContract(config, {
   context: type({ count: 'number' }),
   pContext: type({ token: 'string' }),
   eventsMap: type({ SEND: 'never' }),
-  sync: true,
 });
 
 const asyncContract = createContract(config, {
@@ -33,7 +32,7 @@ describe('#01 => createOptions / sync', () => {
       actions: { increment: assign('count', ({ context }) => context.count + 1) },
     }));
 
-    const result = options.actions!.increment!(state(1, 'token'));
+    const result = (options.actions!.increment as any)!(state(1, 'token'));
 
     expect(result).toEqual({ mergers: [{ key: 'count', source: { count: 2 } }] });
   });
@@ -43,7 +42,7 @@ describe('#01 => createOptions / sync', () => {
       actions: { reset: assign(() => ({ count: 0 })) },
     }));
 
-    const result = options.actions!.reset!(state(3));
+    const result = (options.actions!.reset as any)!(state(3));
 
     expect(result).toEqual({ mergers: [{ source: { count: 0 } }] });
   });
@@ -53,7 +52,7 @@ describe('#01 => createOptions / sync', () => {
       actions: { clear: erase() },
     }));
 
-    expect(options.actions!.clear!(state(1))).toEqual({
+    expect((options.actions!.clear as any)!(state(1))).toEqual({
       mergers: [{ source: undefined }],
     });
   });
@@ -93,7 +92,7 @@ describe('#01 => createOptions / sync', () => {
       actions: { trace: action(spy) },
     }));
 
-    options.actions!.trace!(state(1));
+    (options.actions!.trace as any)!(state(1));
 
     expect(spy).toHaveBeenCalledTimes(1);
   });
@@ -106,10 +105,10 @@ describe('#01 => createOptions / sync', () => {
       },
     }));
 
-    expect(options.actions!.again!(state(1))).toEqual({
+    expect((options.actions!.again as any)!(state(1))).toEqual({
       resend: { type: 'SEND', payload: undefined },
     });
-    expect(options.actions!.paused!(state(1))).toEqual({
+    expect((options.actions!.paused as any)!(state(1))).toEqual({
       context: { count: 1 },
       pContext: { token: undefined },
       pauseActivity: 'trace',
@@ -117,39 +116,31 @@ describe('#01 => createOptions / sync', () => {
   });
 });
 
-describe('#02 => createOptions / async', () => {
-  test('#01 => assign awaits the function map', async () => {
-    const options = createOptions(asyncContract)(({ assign, action }) => ({
-      actions: {
-        increment: assign('count', async ({ context }) => context.count + 1, {
-          catch: () => action(() => console.log('toto')),
-        }),
-      },
+describe('#02 => createOptions / action helpers', () => {
+  test('#01 => assign maps the function result', () => {
+    const options = createOptions(asyncContract)(({ assign }) => ({
+      actions: { increment: assign('count', ({ context }) => context.count + 1) },
     }));
 
-    const result = await options.actions!.increment!(state(1, 'token'));
+    const result = (options.actions!.increment as any)!(state(1, 'token'));
 
     expect(result).toEqual({ mergers: [{ key: 'count', source: { count: 2 } }] });
   });
 
-  test('#02 => action routes rejections to the catch handler', async () => {
+  test('#02 => action runs the side effect', () => {
+    const spy = vi.fn();
+
     const options = createOptions(asyncContract)(({ action }) => ({
-      actions: {
-        fail: action(
-          async () => {
-            throw new Error('boom');
-          },
-          { catch: () => () => ({ failed: true }) } as any,
-        ),
-      },
+      actions: { trace: action(spy) },
     }));
 
-    const result = await options.actions!.fail!(state(1));
+    const result = (options.actions!.trace as any)!(state(1));
 
-    expect(result).toEqual({ failed: true });
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({});
   });
 
-  test('#03 => sendTo builds a sentEvent action', async () => {
+  test('#03 => sendTo builds a sentEvent action', () => {
     const options = createOptions(asyncContract)(({ sendTo }) => ({
       actions: {
         toChild: sendTo()(() => ({
@@ -159,7 +150,7 @@ describe('#02 => createOptions / async', () => {
       },
     }));
 
-    const result = await options.actions!.toChild!(state(1));
+    const result = (options.actions!.toChild as any)!(state(1));
 
     expect(result).toEqual({
       sentEvent: { to: 'child', event: { type: 'SEND', payload: undefined } },
@@ -303,7 +294,7 @@ describe('#04 => createOptions / recursive legacy', () => {
       actions: {},
       guards: {},
       delays: {},
-      actors: { children: {}, emitters: {} },
+      actors: { children: {}, emitters: {}, promises: {} },
     });
   });
 });

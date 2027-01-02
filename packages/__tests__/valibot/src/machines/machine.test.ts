@@ -1,12 +1,5 @@
 import { validate } from '@bemedev/app-valibot';
 
-import asyncMachine_1 from '#machines/async/machine/asyncActions.1.machine';
-import asyncMachine_2 from '#machines/async/machine/asyncActions.2.machine';
-import asyncMachine_3 from '#machines/async/machine/asyncActions.3.machine';
-import asyncMachine_4 from '#machines/async/machine/asyncActions.4.machine';
-import asyncMachine_5 from '#machines/async/machine/asyncActions.5.machine';
-import asyncMachine_6 from '#machines/async/machine/asyncActions.6.machine';
-import asyncMachine_7 from '#machines/async/machine/asyncActions.7.machine';
 import asyncMachine_8 from '#machines/async/machine/real.1.machine';
 import asyncMachine_9 from '#machines/async/machine/real.2.machine';
 import asyncMachine_10 from '#machines/async/machine/real.3.machine';
@@ -71,27 +64,6 @@ describe('Machine package machines validation', () => {
 
   test('#15 => machine/real.3.sync.machine.ts', () =>
     expect(validate.safe(syncMachine_3.config).success).toBe(true));
-
-  test('#16 => machine/asyncActions.1.machine.ts', () =>
-    expect(validate.safe(asyncMachine_1.config).success).toBe(true));
-
-  test('#17 => machine/asyncActions.2.machine.ts', () =>
-    expect(validate.safe(asyncMachine_2.config).success).toBe(true));
-
-  test('#18 => machine/asyncActions.3.machine.ts', () =>
-    expect(validate.safe(asyncMachine_3.config).success).toBe(true));
-
-  test('#19 => machine/asyncActions.4.machine.ts', () =>
-    expect(validate.safe(asyncMachine_4.config).success).toBe(true));
-
-  test('#20 => machine/asyncActions.5.machine.ts', () =>
-    expect(validate.safe(asyncMachine_5.config).success).toBe(true));
-
-  test('#21 => machine/asyncActions.6.machine.ts', () =>
-    expect(validate.safe(asyncMachine_6.config).success).toBe(true));
-
-  test('#22 => machine/asyncActions.7.machine.ts', () =>
-    expect(validate.safe(asyncMachine_7.config).success).toBe(true));
 
   test('#23 => machine/real.1.machine.ts', () =>
     expect(validate.safe(asyncMachine_8.config).success).toBe(true));

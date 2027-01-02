@@ -90,6 +90,5 @@ export default createContract(
       SKIP: 'never',
       RESET: 'never',
     }),
-    sync: true,
   },
 );

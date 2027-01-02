@@ -93,32 +93,36 @@ Un `assign` sin clave reemplaza el contexto por el objeto devuelto. Por eso toda
 asignación sin clave expande `...context`; olvidar la expansión elimina los demás
 campos.
 
-## assign asíncrono
+## Trabajo asíncrono
 
-En una máquina asíncrona, la función puede devolver una promesa. El último argumento
-es un objeto `AsyncOptions` opcional:
+Las funciones de `assign` son síncronas. Para cargas asíncronas, declara un actor
+promesa en el estado y deja que sus transiciones `then` y `catch` actualicen el
+contexto:
 
 ```ts
-machine.provideOptions(({ action, assign }) => ({
-  actions: {
-    loadUser: assign(
-      'user',
-      async ({ payload }) => (await fetch(`/api/users/${payload}`)).json(),
-      {
-        max: 5_000,
-        catch: error => assign('error', () => String(error)),
-        then: action(({ context }) => console.log(context.user)),
-      },
-    ),
+// config
+loading: {
+  actors: {
+    loadUser: {
+      then: { target: '/done', actions: 'setUser' },
+      catch: { target: '/failed', actions: 'setError' },
+    },
   },
-}));
+}
+
+// options
+actors: {
+  promises: { loadUser: ({ context }) => fetchUser(context.id) },
+},
+actions: {
+  setUser: assign('user', { 'loadUser::then': ({ payload }) => payload }),
+  setError: assign('error', { 'loadUser::catch': ({ payload }) => String(payload) }),
+}
 ```
 
-- `max` aborta la acción tras el número de milisegundos indicado.
-- `catch` recibe el rechazo y devuelve una acción de respaldo.
-- `then` se ejecuta después de una asignación correcta, con el contexto siguiente.
-
-Las máquinas síncronas ignoran `AsyncOptions` y solo aceptan funciones síncronas.
+La fuente no bloquea; `loadUser::then` y `loadUser::catch` llevan el valor resuelto y
+el motivo del rechazo como payloads tipados. Consulta [Acciones](/docs/actions) para
+el ciclo de vida vida completo del actor promesa.
 
 ## Reglas
 

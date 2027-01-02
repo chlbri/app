@@ -63,7 +63,6 @@ export const docsMachine = createMachine(
       RETRY: 'never',
       RESET: 'never',
     }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {

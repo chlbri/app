@@ -7,7 +7,7 @@ describe('TESTS', () => {
     states: { idle: { on: { START: '/done' } }, done: {} },
   } as const;
 
-  const syncContract = createContract(config, { sync: true });
+  const syncContract = createContract(config, {});
   const asyncContract = createContract(config, {});
 
   describe('#01 => createOptions / per call', () => {

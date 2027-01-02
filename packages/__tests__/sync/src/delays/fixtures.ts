@@ -12,7 +12,7 @@ export const machine1 = createMachine(
       final: { on: { NEXT: '/idle' } },
     },
   },
-  { context: type({ iterator: 'number' }), sync: true },
+  { context: type({ iterator: 'number' }) },
 ).provideOptions(({ assign }) => ({
   actions: { inc: assign('iterator', ({ context }) => context.iterator + 1) },
 

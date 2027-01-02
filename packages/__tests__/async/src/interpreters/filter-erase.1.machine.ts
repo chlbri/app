@@ -17,7 +17,6 @@ export default createMachine(
   },
   {
     context: type(({ array }) => ({ numbers: array('number') })),
-
     eventsMap: type(({ array }) => ({
       ADD: { values: array('number') },
       FILTER: 'never',

@@ -84,6 +84,13 @@ type ChildrenOf<O> = RecordAt<ActorsOf<O>, 'children'>;
 type EmittersOf<O> = RecordAt<ActorsOf<O>, 'emitters'>;
 
 /**
+ * Extracts the `actors.promises` record of an options type.
+ *
+ * @template `O` - Options object type.
+ */
+type PromisesOf<O> = RecordAt<ActorsOf<O>, 'promises'>;
+
+/**
  * Extracts the `plugins` record of an options type.
  *
  * @template `O` - Options object type.
@@ -150,6 +157,7 @@ export type MergeOptions<
   actors: {
     children: MergeRecord<ChildrenOf<T>, ChildrenOf<U>>;
     emitters: MergeRecord<EmittersOf<T>, EmittersOf<U>>;
+    promises: MergeRecord<PromisesOf<T>, PromisesOf<U>>;
   };
   plugins: MergeRecord<PluginsOf<T>, PluginsOf<U>>;
 };

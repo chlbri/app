@@ -52,7 +52,7 @@ Cada iteración ve el contexto resultante de la anterior, así que una acción q
 reduce la cola acaba haciendo que el predicado sea falso.
 
 - Pasar `undefined` como acción no hace nada.
-- En una máquina async, el predicado puede devolver una promesa.
+- Los predicados son síncronos; el trabajo asíncrono pertenece a los actores promesa.
 - El runtime no impone un límite de iteraciones: asegúrate de que la acción lleve el
   predicado hacia `false`.
 

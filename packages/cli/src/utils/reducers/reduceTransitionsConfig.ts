@@ -23,6 +23,7 @@ export const reduceTransitionsConfig = (transitions: _TransitionsConfig) => {
   const pContextKeys = createBetterSet<string>();
   const emitters = createBetterSet<string>();
   const children = createBetterSet<string>();
+  const promises = createBetterSet<string>();
 
   type _HelperRecord = Record<'targets' | 'guards' | 'actions', BetterSet<string>>;
 
@@ -94,6 +95,7 @@ export const reduceTransitionsConfig = (transitions: _TransitionsConfig) => {
         v => reduceActors(v),
         tap(pipe(v => v.emitters, emitters.__provideItems)),
         tap(pipe(v => v.children, children.__provideItems)),
+        tap(pipe(v => v.promises, promises.__provideItems)),
         tap(pipe(v => v.pContextKeys, pContextKeys.__provideItems)),
         helperTransition,
       ),
@@ -111,5 +113,6 @@ export const reduceTransitionsConfig = (transitions: _TransitionsConfig) => {
     pContextKeys,
     emitters,
     children,
+    promises,
   };
 };

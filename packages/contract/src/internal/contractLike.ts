@@ -31,8 +31,6 @@ export type ContractTypes = {
   tags: string;
   /** Registered option identifiers, set only by named contracts. */
   optionNames?: RegisterOptions;
-  /** Synchronous execution flag. */
-  sync?: true;
 };
 
 /**
@@ -86,8 +84,11 @@ export type ContractPContextOf<Ct extends ContractLike> =
 /** Tag union of a contract. */
 export type ContractTagsOf<Ct extends ContractLike> = ContractTypesOf<Ct>['tags'];
 
-/** Synchronous execution flag of a contract. */
-export type ContractSyncOf<Ct extends ContractLike> = ContractTypesOf<Ct>['sync'];
+/**
+ * @deprecated There is a single runtime now: contracts have no sync flag.
+ * Kept as a deprecated alias resolving to `undefined`.
+ */
+export type ContractSyncOf<_Ct extends ContractLike = ContractLike> = undefined;
 
 /**
  * Extracts the machine options surface of a contract.

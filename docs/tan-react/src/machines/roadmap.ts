@@ -98,7 +98,6 @@ export const roadmapMachine = createMachine(
       SERVICE: 'never',
       APP: 'never',
     }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: { tick: assign('ticks', ({ context }) => context.ticks + 1) },

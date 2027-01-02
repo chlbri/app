@@ -61,7 +61,6 @@ export const counterMachine = createMachine(
       RESET: 'never',
       TOGGLE_LOG_EXPAND: 'string',
     }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {

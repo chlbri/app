@@ -292,6 +292,50 @@ describe('#01 => parseTree', () => {
     });
   });
 
+  describe('#08bis => actors promises', () => {
+    const config = {
+      actors: {
+        load: {
+          then: { target: '/done', actions: ['onLoaded'], guards: ['canLoad'] },
+          catch: { target: '/failed', actions: ['onFailed'] },
+          finally: { guards: 'alwaysTrue', actions: ['onFinally'] },
+        },
+      },
+    } as const;
+    const result = parseTree(config);
+
+    test('#01 => promise key in promises', () => {
+      expect(result.promises.toArray).toContain('load');
+    });
+
+    test('#02 => then action extracted', () => {
+      expect(result.actions.toArray).toContain('onLoaded');
+    });
+
+    test('#03 => catch action extracted', () => {
+      expect(result.actions.toArray).toContain('onFailed');
+    });
+
+    test('#04 => finally action extracted', () => {
+      expect(result.actions.toArray).toContain('onFinally');
+    });
+
+    test('#05 => guards extracted from then and finally', () => {
+      expect(result.guards.toArray).toContain('canLoad');
+      expect(result.guards.toArray).toContain('alwaysTrue');
+    });
+
+    test('#06 => targets extracted from then and catch', () => {
+      expect(result.targets.toArray).toContain('/done');
+      expect(result.targets.toArray).toContain('/failed');
+    });
+
+    test('#07 => promise is not classified as emitter or child', () => {
+      expect(result.emitters.toArray).not.toContain('load');
+      expect(result.children.toArray).not.toContain('load');
+    });
+  });
+
   describe('#09 => compound state', () => {
     const config = {
       initial: 'idle',
@@ -483,6 +527,7 @@ describe('#01 => parseTree', () => {
           actors: {
             stream: { next: 'onData', error: 'onError' },
             childMachine: { on: { DONE: '/idle' }, contexts: { x: 'y' } },
+            loader: { then: { target: '/active', actions: 'onLoaded' } },
           },
         },
         timeout: {},
@@ -534,6 +579,14 @@ describe('#01 => parseTree', () => {
       expect(result.children.toArray).toContain('childMachine');
     });
 
+    test('#11bis => promise key extracted', () => {
+      expect(result.promises.toArray).toContain('loader');
+    });
+
+    test('#11ter => promise action extracted', () => {
+      expect(result.actions.toArray).toContain('onLoaded');
+    });
+
     test('#12 => paths.map.initial is set', () => {
       expect((result.paths.map as any).initial).toBe('idle');
     });
@@ -544,6 +597,7 @@ describe('#01 => parseTree', () => {
         result.guards.toArray,
         result.emitters.toArray,
         result.children.toArray,
+        result.promises.toArray,
         result.delays.toArray,
       ];
 

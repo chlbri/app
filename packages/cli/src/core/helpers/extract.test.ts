@@ -22,7 +22,10 @@ export default createMachine('sample', {
     expect(extractMachineInfo(path, project)).toEqual({
       name: 'sample',
       config: { initial: 'idle', states: { idle: {} } },
+      contextType: 'any',
       pContextType: 'any',
+      eventsMapType: '{}',
+      actorsMapType: '{}',
     });
   });
 
@@ -44,7 +47,10 @@ export default createContract(
     expect(extractMachineInfo(path, project)).toEqual({
       name: 'sample',
       config: { initial: 'idle', states: { idle: {} } },
+      contextType: 'any',
       pContextType: '{ count: number }',
+      eventsMapType: '{}',
+      actorsMapType: '{}',
     });
   });
 
@@ -58,5 +64,34 @@ export default createContract(
     );
 
     expect(extractMachineInfo(path, project)).toBeNull();
+  });
+
+  test('#04 => resolves an identifier types argument including promises', () => {
+    const project = createProject();
+    const path = '/virtual/auth.fsm.ts';
+
+    project.createSourceFile(
+      path,
+      `import { createContract } from '@bemedev/app-contract';
+import { type } from '@bemedev/app-contract/typings';
+const config = { initial: 'idle', states: { idle: {} } } as const;
+export const types = {
+  context: type({ count: 'number' }),
+  pContext: type({ token: 'string' }),
+  eventsMap: type({ LOGIN: 'never' }),
+  actorsMap: type({ promises: { fetch: { then: 'number', catch: 'string' } } }),
+} satisfies Record<string, unknown>;
+export default createContract('auth', config, types);
+`,
+    );
+
+    expect(extractMachineInfo(path, project)).toEqual({
+      name: 'auth',
+      config: { initial: 'idle', states: { idle: {} } },
+      contextType: '{ count: number }',
+      pContextType: '{ token: string }',
+      eventsMapType: '{ LOGIN: never }',
+      actorsMapType: '{ promises: { fetch: { then: number; catch: string } } }',
+    });
   });
 });

@@ -25,7 +25,6 @@ describe('parallel with an atomic region', () => {
     {
       context: type({ count: 'number' }),
       eventsMap: type({ NEXT: 'never', ADVANCE: 'never', INC: 'never' }),
-      sync: true,
     },
   ).provideOptions(({ assign }) => ({
     actions: { increment: assign('count', ({ context }) => context.count + 1) },

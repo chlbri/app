@@ -25,6 +25,5 @@ export default createMachine(
       ADD_PEOPLE: { people: array(person) },
       FILTER_ACTIVE: 'never',
     })),
-    sync: true,
   },
 );

@@ -123,20 +123,20 @@ export const createCommonHelpers = (contract: Contract) => {
   const stopTimer = timeAction('stopTimer');
 
   const utilities: UtilityMap = {
-    isValue: { sync: isValue, async: isValue },
-    isNotValue: { sync: isNotValue, async: isNotValue },
-    isDefined: { sync: isDefined, async: isDefined },
-    isNotDefined: { sync: isNotDefined, async: isNotDefined },
-    filter: { sync: filter, async: filter },
-    erase: { sync: erase, async: erase },
-    pauseActivity: { sync: pauseActivity, async: pauseActivity },
-    resumeActivity: { sync: resumeActivity, async: resumeActivity },
-    stopActivity: { sync: stopActivity, async: stopActivity },
-    pauseTimer: { sync: pauseTimer, async: pauseTimer },
-    resumeTimer: { sync: resumeTimer, async: resumeTimer },
-    stopTimer: { sync: stopTimer, async: stopTimer },
-    resend: { sync: resend, async: resend },
-    forceSend: { sync: forceSend, async: forceSend },
+    isValue,
+    isNotValue,
+    isDefined,
+    isNotDefined,
+    filter,
+    erase,
+    pauseActivity,
+    resumeActivity,
+    stopActivity,
+    pauseTimer,
+    resumeTimer,
+    stopTimer,
+    resend,
+    forceSend,
   };
 
   return {

@@ -7,6 +7,7 @@ import type {
   Contract,
   EmitterConfig,
   GuardConfig,
+  PromiseConfig,
   RecordS,
   SingleOrArrayL,
   TransitionConfigMapA,
@@ -32,6 +33,7 @@ import type {
 import type { CommonChild } from '#common/machine';
 import type { AsyncEmitter } from '#emitters';
 import type { FromGuard, NoExtraKeysGuardConfigSoA, Predicate } from '#guards';
+import type { AsyncPromise } from '#promises';
 
 export type {
   _TransitionConfigMap,
@@ -222,6 +224,16 @@ export type GetEventKeysFromMachineConfig<T extends ChildConfig> =
   `on.${GetEventKeysFromDelayed<T['on']>}`;
 
 /**
+ * Extracts event key strings from a promise configuration.
+ *
+ * @template `T` - Promise configuration type {@linkcode PromiseConfig}.
+ */
+export type GetEventKeysFromPromise<T extends PromiseConfig> = Exclude<
+  GetEventKeysFromDelayed<Pick<T, 'then' | 'catch'>>,
+  `${string}.[${number}]`
+>;
+
+/**
  * Extracts event key strings from an actor configuration.
  *
  * @template `T` - Actor configuration type.
@@ -230,7 +242,9 @@ export type GetEventKeysFromActor<T> = T extends EmitterConfig
   ? GetEventKeysFromEmitter<T>
   : T extends ChildConfig
     ? GetEventKeysFromMachineConfig<T>
-    : never;
+    : T extends PromiseConfig
+      ? GetEventKeysFromPromise<T>
+      : never;
 
 /**
  * Extracts all event key paths from a transitions configuration `T`.
@@ -313,11 +327,23 @@ export type ExtractActionKeysFromChild<T extends ChildConfig> =
  *
  * @template `T` - Actor configuration type.
  */
+export type ExtractActionKeysFromPromise<T extends PromiseConfig> =
+  | _ExtractActionsFromMap<T['then']>
+  | _ExtractActionsFromMap<T['catch']>
+  | _ExtractActionsFromFinally<T['finally']>;
+
+/**
+ * Extracts action keys from an actor configuration.
+ *
+ * @template `T` - Actor configuration type.
+ */
 export type ExtractActionKeysFromActor<T> = T extends EmitterConfig
   ? ExtractActionKeysFromEmitter<T>
   : T extends ChildConfig
     ? ExtractActionKeysFromChild<T>
-    : never;
+    : T extends PromiseConfig
+      ? ExtractActionKeysFromPromise<T>
+      : never;
 
 /**
  * Extracts actions keys from a {@linkcode TransitionsConfig}.
@@ -372,11 +398,23 @@ export type ExtractGuardsKeysFromChild<T extends ChildConfig> =
  *
  * @template `T` - Actor configuration type.
  */
+export type ExtractGuardKeysFromPromise<T extends PromiseConfig> =
+  | _ExtractGuardKeysFromMap<T['then']>
+  | _ExtractGuardKeysFromMap<T['catch']>
+  | _ExtractGuardKeysFromMap<T['finally']>;
+
+/**
+ * Extracts guard keys from an actor configuration.
+ *
+ * @template `T` - Actor configuration type.
+ */
 export type ExtractGuardsKeysFromActor<T> = T extends EmitterConfig
   ? ExtractGuardKeysFromEmitter<T>
   : T extends ChildConfig
     ? ExtractGuardsKeysFromChild<T>
-    : never;
+    : T extends PromiseConfig
+      ? ExtractGuardKeysFromPromise<T>
+      : never;
 
 /**
  * Extracts guard keys from a {@linkcode TransitionsConfig}.
@@ -421,6 +459,21 @@ export type ExtractSrcKeyFromTransitions<
  */
 export type ExtractEmitterSrcKeyFromTransitions<T extends TransitionsConfig> =
   ExtractSrcKeyFromTransitions<T, { next: any }>;
+
+/**
+ * Extracts promise source keys from transitions configuration.
+ *
+ * @template `T` - Transitions configuration type {@linkcode TransitionsConfig}.
+ */
+export type ExtractPromiseSrcKeyFromTransitions<T extends TransitionsConfig> = {
+  [K in keyof NotUndefined<T['actors']>]: NotUndefined<T['actors']>[K] extends
+    | EmitterConfig
+    | ChildConfig
+    ? never
+    : NotUndefined<T['actors']>[K] extends PromiseConfig
+      ? K
+      : never;
+}[keyof NotUndefined<T['actors']>];
 
 /**
  * Extracts child keys from actors configuration object `T`.
@@ -484,6 +537,7 @@ export type AsyncTransitions<Ct extends Contract = Contract> = {
   after: Identify<AsyncTransition<Ct>>[];
   emitters: AsyncEmitter<Ct>[];
   children: CommonChild<Ct>[];
+  promises: AsyncPromise<Ct>[];
 };
 
 /**
@@ -498,4 +552,5 @@ export type SyncTransitions<Ct extends Contract = Contract> = {
   after: Identify<SyncTransition<Ct>>[];
   emitters: AsyncEmitter<Ct>[];
   children: CommonChild<Ct>[];
+  promises: AsyncPromise<Ct>[];
 };

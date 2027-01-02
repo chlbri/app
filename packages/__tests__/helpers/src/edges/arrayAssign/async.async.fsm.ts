@@ -8,14 +8,13 @@ export default createMachine(
     context: type({ number1: 'number', number2: 'number' }),
     eventsMap: type({ INC: 'undefined' }),
   },
-).provideOptions(({ assign, action }) => {
+).provideOptions(({ assign }) => {
   return {
     actions: {
-      incthearray: assign(
-        ['number1', 'number2'],
-        async ({ context }) => [context.number1 + 1, context.number2 + 1],
-        { catch: () => action(() => console.log('toto')) },
-      ),
+      incthearray: assign(['number1', 'number2'], ({ context }) => [
+        context.number1 + 1,
+        context.number2 + 1,
+      ]),
     },
   };
 });

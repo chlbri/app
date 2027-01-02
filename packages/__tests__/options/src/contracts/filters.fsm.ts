@@ -22,6 +22,5 @@ export default createContract(
   {
     context: type(({ array, optional }) => ({ scores: optional(array('number')) })),
     eventsMap: type({ FILTER: 'never', ERASE: 'never' }),
-    sync: true,
   },
 );

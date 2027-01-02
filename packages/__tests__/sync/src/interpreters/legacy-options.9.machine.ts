@@ -22,6 +22,5 @@ export default createMachine(
     context: type('number'),
 
     eventsMap: type({ CHECK: 'never' }),
-    sync: true,
   },
 );

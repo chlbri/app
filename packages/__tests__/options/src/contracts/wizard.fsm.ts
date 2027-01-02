@@ -39,6 +39,5 @@ export default createContract(
       BACK: 'never',
       SUBMIT: 'never',
     }),
-    sync: true,
   },
 );

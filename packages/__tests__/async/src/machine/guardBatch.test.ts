@@ -36,16 +36,16 @@ describe('AsyncMachine - guardBatch', () => {
         checkOr: guardBatch(isValue('context.active', true), {
           or: [
             isValue('context.role', 'admin'),
-            async ({ context }) => context?.role === 'editor',
+            ({ context }) => context?.role === 'editor',
           ],
         }),
-        checkComplex: guardBatch(async ({ context }) => (context?.age ?? 0) >= 18, {
+        checkComplex: guardBatch(({ context }) => (context?.age ?? 0) >= 18, {
           or: [
             isValue('context.role', 'admin'),
             guardBatch({
               and: [
                 isValue('context.role', 'editor'),
-                async ({ context }) => context?.active === true,
+                ({ context }) => context?.active === true,
               ],
             }),
           ],

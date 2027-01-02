@@ -26,6 +26,5 @@ export default createMachine(
       FILTER_HIGH_SCORES: 'never',
       RETURN: 'never',
     }),
-    sync: true,
   },
 );

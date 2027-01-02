@@ -44,12 +44,9 @@ describe('#01 => generated contract register', () => {
     >().toEqualTypeOf<{ name: string }>();
   });
 
-  test('#05 => marks sync contracts', () => {
-    expectTypeOf<ContractSyncOf<typeof counter>>().toEqualTypeOf<true>();
-    expectTypeOf<ContractSyncOf<typeof parallel>>().toEqualTypeOf<true>();
-  });
-
-  test('#06 => marks async contracts', () => {
+  test('#05 => deprecated sync flag is always undefined', () => {
+    expectTypeOf<ContractSyncOf<typeof counter>>().toEqualTypeOf<undefined>();
+    expectTypeOf<ContractSyncOf<typeof parallel>>().toEqualTypeOf<undefined>();
     expectTypeOf<ContractSyncOf<typeof auth>>().toEqualTypeOf<undefined>();
     expectTypeOf<ContractSyncOf<typeof asyncGuards>>().toEqualTypeOf<undefined>();
   });

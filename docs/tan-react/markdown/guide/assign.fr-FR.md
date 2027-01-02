@@ -93,33 +93,36 @@ Un `assign` sans clé remplace le contexte par l'objet renvoyé. C'est pourquoi 
 affectation sans clé étale `...context` ; oublier l'étalement supprime les autres
 champs.
 
-## assign asynchrone
+## Travail asynchrone
 
-Sur une machine asynchrone, la fonction peut renvoyer une promesse. Le dernier
-argument est un objet `AsyncOptions` facultatif :
+Les fonctions `assign` sont synchrones. Pour un chargement asynchrone, déclarez un
+acteur promesse sur l'état et laissez ses transitions `then` et `catch` mettre à jour
+le contexte :
 
 ```ts
-machine.provideOptions(({ action, assign }) => ({
-  actions: {
-    loadUser: assign(
-      'user',
-      async ({ payload }) => (await fetch(`/api/users/${payload}`)).json(),
-      {
-        max: 5_000,
-        catch: error => assign('error', () => String(error)),
-        then: action(({ context }) => console.log(context.user)),
-      },
-    ),
+// config
+loading: {
+  actors: {
+    loadUser: {
+      then: { target: '/done', actions: 'setUser' },
+      catch: { target: '/failed', actions: 'setError' },
+    },
   },
-}));
+}
+
+// options
+actors: {
+  promises: { loadUser: ({ context }) => fetchUser(context.id) },
+},
+actions: {
+  setUser: assign('user', { 'loadUser::then': ({ payload }) => payload }),
+  setError: assign('error', { 'loadUser::catch': ({ payload }) => String(payload) }),
+}
 ```
 
-- `max` interrompt l'action après le nombre de millisecondes indiqué.
-- `catch` reçoit le rejet et renvoie une action de repli.
-- `then` s'exécute après une affectation réussie, avec le contexte suivant.
-
-Les machines synchrones ignorent `AsyncOptions` et n'acceptent que des fonctions
-synchrones.
+La source est non bloquante ; `loadUser::then` et `loadUser::catch` portent la valeur
+résolue et le motif du rejet comme payloads typés. Voir [Actions](/docs/actions) pour
+le cycle de vie complet de l'acteur promesse.
 
 ## Règles
 

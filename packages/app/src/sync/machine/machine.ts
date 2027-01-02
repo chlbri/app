@@ -16,8 +16,10 @@ import { CommonMachine } from '../../common/machine';
 import type { SyncProvideOptions_F } from './options.types';
 
 /**
- * A class representing a synchronous state machine.
- * It provides methods to manage states, actions, guards, delays, promises, and machines.
+ * A class representing a state machine.
+ *
+ * There is a single runtime: a synchronous transition engine plus actor-based
+ * async work (promise actors, timers, emitters and children).
  *
  * The class is parameterized by a contract: every member type is read from it
  * instead of being declared independently. The second parameter `L` is not part
@@ -27,14 +29,21 @@ import type { SyncProvideOptions_F } from './options.types';
  * @template | {@linkcode Contract} `Ct` - Contract describing the machine.
  * @template | {@linkcode AnyMachineOptions} `L` - Accumulated options.
  */
-export class SyncMachine<
+export class Machine<
   const Ct extends Contract = Contract,
   const L extends AnyMachineOptions = EmptyO,
 > extends CommonMachine<Ct, L> {
   /**
    * Machine type identifier string.
+   *
+   * Kept as `'async'` for compatibility with existing consumers.
    */
-  readonly TYPE = 'sync';
+  readonly TYPE = 'async' as const;
+
+  /**
+   * Flag indicating whether the machine contains long-running operations.
+   */
+  readonly longRuns: boolean;
 
   /**
    * Accumulated options type marker.
@@ -64,7 +73,7 @@ export class SyncMachine<
   /**
    * @deprecated Use the predicate function type.
    *
-   * @returns The async predicate function type of the machine.
+   * @returns The predicate function type of the machine.
    */
   get __predicate() {
     return _unknown<PredicateS<Ct>>();
@@ -107,13 +116,13 @@ export class SyncMachine<
   /**
    * Renews the machine with current configuration.
    *
-   * @returns A new instance of this class {@linkcode SyncMachine}.
+   * @returns A new instance of this class {@linkcode Machine}.
    */
   protected __renew = (): this => {
     const { pContext, context, guards, actions, delays, actors, plugins } =
       this.__elements;
 
-    const out = new SyncMachine<Ct, L>(this.contract);
+    const out = new Machine<Ct, L>(this.contract);
 
     out.__pContext = pContext;
     out.__context = context;
@@ -122,15 +131,37 @@ export class SyncMachine<
 
     return out as any;
   };
+
+  /**
+   * Creates an instance of class {@linkcode Machine}.
+   *
+   * @param contract - Contract carrying the machine configuration.
+   */
+  constructor(contract: Ct) {
+    super(contract);
+    this.longRuns = (this.config as any).__longRuns === true;
+  }
 }
 
+export { Machine as AsyncMachine, Machine as SyncMachine };
+
 /**
- * Creates a new synchronous state machine instance.
+ * Creates a new state machine instance.
  *
  * @param contract - Contract carrying the machine configuration.
  *
- * @returns Instance of class {@linkcode SyncMachine}.
+ * @returns Instance of class {@linkcode Machine}.
  */
-export const createSyncMachine: CommonCreateMachine_F = contract => {
-  return new SyncMachine(contract);
+export const createMachineInstance: CommonCreateMachine_F = contract => {
+  return new Machine(contract);
 };
+
+/**
+ * @deprecated Use {@linkcode createMachineInstance}.
+ */
+export const createSyncMachine = createMachineInstance;
+
+/**
+ * @deprecated Use {@linkcode createMachineInstance}.
+ */
+export const createAsyncMachine = createMachineInstance;

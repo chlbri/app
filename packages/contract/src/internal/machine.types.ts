@@ -179,11 +179,27 @@ export type ChildConfig<Paths = string> =
     };
 
 /**
- * Actor configuration (emitter or child actor).
+ * Promise actor configuration.
+ *
+ * The source of the promise lives in `options.actors.promises[id]`.
  *
  * @template `Paths` - Allowed target paths.
  */
-export type ActorConfig<Paths = string> = EmitterConfig<Paths> | ChildConfig<Paths>;
+export type PromiseConfig<Paths = string> = {
+  readonly then?: TransitionConfig<Paths>;
+  readonly catch?: TransitionConfig<Paths>;
+  readonly finally?: ActivityArray;
+};
+
+/**
+ * Actor configuration (emitter, child or promise actor).
+ *
+ * @template `Paths` - Allowed target paths.
+ */
+export type ActorConfig<Paths = string> =
+  | EmitterConfig<Paths>
+  | ChildConfig<Paths>
+  | PromiseConfig<Paths>;
 
 /** Activity configuration map or action name. */
 export type ActivityMap =

@@ -8,6 +8,5 @@ export default createMachine(
     context: type('number'),
 
     eventsMap: type({ NEXT: 'never' }),
-    sync: true,
   },
 );

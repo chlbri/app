@@ -5,7 +5,6 @@ export default createMachine(
   'edges.arrayAssign.sync.complex',
   { on: { INC: { actions: ['incDeep'] } } },
   {
-    sync: true,
     eventsMap: type({ INC: 'undefined' }),
     context: type({
       number1: 'number',

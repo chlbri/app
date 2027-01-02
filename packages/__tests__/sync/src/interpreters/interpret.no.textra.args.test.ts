@@ -8,7 +8,7 @@ describe('TESTS', () => {
       initial: 'prev',
       states: { prev: { on: { NEXT: '/next' } }, next: { on: { NEXT: '/prev' } } },
     },
-    { sync: true },
+    {},
   );
 
   const service = interpret(machine);

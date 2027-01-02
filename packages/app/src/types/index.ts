@@ -3,10 +3,10 @@ export type * from '#common/functions/types';
 export type * from '#common/types.types';
 export type * from '#exports/types.types';
 export type * from '#sync/types.types';
-export type { Register } from '@bemedev/app-contract';
-export type * from '@bemedev/app-contract/internal';
 export * from './primitives';
 export type * from './standard';
+export type { Register } from '@bemedev/app-contract';
+export type * from '@bemedev/app-contract/internal';
 
 export type { SubscriberOptionsRenderers } from '#common/subscriber';
 
@@ -17,10 +17,10 @@ export type {
   ActivityConfig,
   ActivityMap,
   BaseConfig,
-  EndwA,
   EndWithAlways,
-  FlatMap_F,
+  EndwA,
   FlatMapN,
+  FlatMap_F,
   GetChildren_F,
   InitialConfig_F,
   NextStateValue_F,
@@ -63,18 +63,17 @@ export type {
   EmitterFunction,
   EmitterObserver,
   EmitterReturn,
-  EmittersMap,
   EmitterSrcConfig,
+  EmittersMap,
   Pausable,
   Subscribable,
   Subscriber,
   SyncEmitter,
-  ToEmitter_F,
   ToEmitterSrc_F,
+  ToEmitter_F,
 } from '#emitters';
 
 export type {
-  _ToPredicateF,
   DefinedValue,
   FromGuard,
   GuardAnd,
@@ -90,6 +89,7 @@ export type {
   PredicateS3,
   ToPredicate,
   ToPredicate_F,
+  _ToPredicateF,
 } from '#guards';
 
 export type {
@@ -99,12 +99,12 @@ export type {
   ContractContextOf,
   ContractDescriptionsOf,
   ContractEventArgOf,
+  ContractEventTypeOf,
   ContractEventsMapOf,
   ContractEventsOf,
-  ContractEventTypeOf,
   ContractOptionsOf,
-  ContractPathsOf,
   ContractPContextOf,
+  ContractPathsOf,
   ContractSchemas,
   ContractSyncOf,
   ContractTagsOf,
@@ -116,12 +116,12 @@ export type {
 export type { Fn } from '@bemedev/app-contract/bemedev';
 
 export type {
-  inferO,
-  inferSh,
-  inferT,
   PrimitiveObject,
   PrimitiveObjectMap,
   PrimitiveObjectT,
+  inferO,
+  inferSh,
+  inferT,
 } from '@bemedev/app-contract/typings';
 
 export type {
@@ -129,8 +129,8 @@ export type {
   ChildConfigMap,
   ChildEvents,
   ChildrenMap,
-  CommonAddOptions_F,
   CommonAddOptionsParam_F,
+  CommonAddOptions_F,
   CommonChild,
   CommonChildFunction,
   CommonChildFunction2,
@@ -152,8 +152,8 @@ export type {
   MachineEventsMapOf,
   MachineEventsOf,
   MachineOptionsOf,
-  MachinePathsOf,
   MachinePContextOf,
+  MachinePathsOf,
   MachineStateOf,
   MachineTagsOf,
   NoExtraKeysTargetDef,
@@ -175,7 +175,6 @@ export type {
   AddOptionsFrom,
   AllPathsFrom,
   AnyMachine,
-  AsyncOptions,
   ChildrenKeysFrom,
   ConfigFrom,
   ContextFrom,
@@ -189,15 +188,15 @@ export type {
   FnMapFrom,
   GuardKeysFrom,
   MachineOptionsFrom,
-  MachinesMapFrom,
   MachineType,
+  MachinesMapFrom,
   PredicateSFrom,
   PredicatesMapFrom,
   PrivateContextFrom,
   StateExtendedFrom,
   StateFrom,
-  StatePextendedFrom,
   StatePFrom,
+  StatePextendedFrom,
   TagFrom,
 } from '@bemedev/app-options/plugins';
 
@@ -216,8 +215,8 @@ export type {
   ExtendedActionsParams,
   InterpretArgs,
   InterpreterOptions,
-  Mode,
   MoF,
+  Mode,
   OptionalDefinitions,
   PerformDelay_F,
   Selector_F,
@@ -232,10 +231,13 @@ export type {
 } from '#async/machine';
 
 export type {
+  Interpreter,
+  InterpreterFrom,
+  Interpreter_F,
   SyncCollectedService,
   SyncInterpreter,
-  SyncInterpreter_F,
   SyncInterpreterFrom,
+  SyncInterpreter_F,
   SyncPerformAction_F,
   SyncPerformAlway_F,
   SyncPerformPredicate_F,
@@ -247,6 +249,7 @@ export type {
 
 export type {
   ChildFunction2,
+  Machine,
   MachineOptions2,
   SimpleMachineOptions,
   SyncMachine,
@@ -255,12 +258,22 @@ export type {
 
 export type {
   AsyncInterpreter,
-  AsyncInterpreter_F,
   AsyncInterpreterFrom,
-  AsyncPerformAfter_F,
-  AsyncPerformAlway_F,
+  AsyncInterpreter_F,
   AsyncProvideMachineOptions_F,
 } from '#async/interpreter';
+
+export type {
+  AsyncPromise,
+  PromiseConfig,
+  PromiseConfigMap,
+  PromiseDef,
+  PromiseError,
+  PromiseFunction,
+  PromiseReturn,
+  ToPromiseSrc_F,
+  ToPromise_F,
+} from '#promises';
 
 export type {
   Decompose,
@@ -280,7 +293,6 @@ export type {
 } from '#actors';
 
 export type {
-  _TransitionsConfig,
   AlwaysConfig,
   ArrayTransitions,
   AsyncTransition,
@@ -297,6 +309,7 @@ export type {
   TransitionConfigMapA,
   TransitionConfigMapF,
   TransitionsConfig,
+  _TransitionsConfig,
 } from '#transitions';
 
 export type {

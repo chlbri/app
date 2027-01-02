@@ -24,6 +24,5 @@ export default createMachine(
       RESET: 'undefined',
       UNKNOWN_EVENT: 'undefined',
     }),
-    sync: true,
   },
 );

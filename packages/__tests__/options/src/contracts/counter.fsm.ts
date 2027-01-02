@@ -25,6 +25,5 @@ export default createContract(
   {
     context: type({ count: 'number' }),
     eventsMap: type({ START: 'never', INC: 'never', RESET: 'never', STOP: 'never' }),
-    sync: true,
   },
 );

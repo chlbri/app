@@ -43,18 +43,14 @@ describe('AsyncMachine - _while & _doWhile', () => {
   describe('#01 => _while with a context predicate', () => {
     const predicate = vi.fn(({ context }: any) => context.count < 3);
 
-    const machine = createTestMachine().provideOptions(
-      ({ _while, assign, action }) => ({
-        actions: {
-          whileCond: _while(
-            predicate,
-            assign('count', async ({ context }) => context.count + 1, {
-              catch: () => action(() => {}),
-            }),
-          ),
-        },
-      }),
-    );
+    const machine = createTestMachine().provideOptions(({ _while, assign }) => ({
+      actions: {
+        whileCond: _while(
+          predicate,
+          assign('count', ({ context }) => context.count + 1),
+        ),
+      },
+    }));
 
     const service = interpret(machine, { context: { count: 0 } });
 
@@ -75,7 +71,7 @@ describe('AsyncMachine - _while & _doWhile', () => {
     const machine = createTestMachine().provideOptions(({ _while, assign }) => ({
       actions: {
         whileAsync: _while(
-          async ({ context }) => context.count < 2,
+          ({ context }) => context.count < 2,
           assign('count', ({ context }) => context.count + 1),
         ),
       },
@@ -124,7 +120,7 @@ describe('AsyncMachine - _while & _doWhile', () => {
     const machine = createTestMachine().provideOptions(({ _while, assign }) => ({
       actions: {
         whileMap: _while(
-          { WHILE_MAP: async ({ context }) => context.count < 3, else: () => false },
+          { WHILE_MAP: ({ context }) => context.count < 3, else: () => false },
           assign('count', ({ context }) => context.count + 1),
         ),
       },
@@ -192,7 +188,7 @@ describe('AsyncMachine - _while & _doWhile', () => {
   });
 
   describe('#07 => _doWhile with an async predicate', () => {
-    const predicate = vi.fn(async ({ context }: any) => context.count < 3);
+    const predicate = vi.fn(({ context }: any) => context.count < 3);
 
     const machine = createTestMachine().provideOptions(({ _doWhile, assign }) => ({
       actions: {

@@ -17,7 +17,6 @@ export let machine1: any = createMachine(
     context: type({ iterator: 'number' }),
 
     eventsMap: type({ NEXT: 'never' }),
-    sync: true,
   },
 );
 

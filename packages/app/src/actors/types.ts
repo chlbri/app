@@ -5,6 +5,7 @@ import type {
   EmitterConfig,
   FinallyConfig,
   FinallyConfigArray,
+  PromiseConfig,
 } from '@bemedev/app-contract';
 
 import type {
@@ -19,6 +20,7 @@ export type {
   EmitterConfig,
   FinallyConfig,
   FinallyConfigArray,
+  PromiseConfig,
 } from '@bemedev/app-contract';
 
 /**
@@ -87,7 +89,19 @@ export type NoExtraKeysChildConfig<T extends ChildConfig> = T & {
 };
 
 /**
- * Enforces no extra keys on any actor configuration (emitter or child).
+ * Enforces no extra keys on promise actor configurations.
+ *
+ * @template | {@linkcode PromiseConfig} `T` - Promise config type.
+ */
+export type NoExtraKeysPromiseConfig<T extends PromiseConfig> = {
+  readonly then?: NoExtraKeysTransitionConfigSoA<T['then']>;
+  readonly catch?: NoExtraKeysTransitionConfigSoA<T['catch']>;
+  readonly finally?: T['finally'];
+};
+
+/**
+ * Enforces no extra keys on any actor configuration (emitter, child or
+ * promise).
  *
  * @template `T` - Input actor config type.
  */
@@ -95,4 +109,6 @@ export type NoExtraKeysActorConfig<T> = T extends EmitterConfig
   ? NoExtraKeysEmitterConfig<T>
   : T extends ChildConfig
     ? NoExtraKeysChildConfig<T>
-    : ActorConfig;
+    : T extends PromiseConfig
+      ? NoExtraKeysPromiseConfig<T>
+      : ActorConfig;

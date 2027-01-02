@@ -45,7 +45,7 @@ const typings = {
   }),
 } as const;
 
-const createTestMachine = () => createMachine(config, { ...typings, sync: true });
+const createTestMachine = () => createMachine(config, { ...typings });
 
 describe('SyncMachine - for', () => {
   describe('#01 => for a static count', () => {

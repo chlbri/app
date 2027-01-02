@@ -1,10 +1,7 @@
 import { createMachine } from '@bemedev/app';
 import { type, type inferO } from '@bemedev/app-contract/typings';
-import isOnline from 'is-online';
 
 import { asset, intermediary } from './machine1.machine.typings';
-
-const emptyActionFn = () => () => ({});
 
 export const BLOCK_IMMO_INTERMEDIARY: inferO<typeof intermediary> = {
   id: 'block-immo-001',
@@ -122,22 +119,14 @@ export default createMachine(
       () => 'Asset is required to start the machine',
     ),
 
-    setOnlineStatus: assign(
-      'internetStatus',
-      () => isOnline({ timeout: CHECK_DELAY / 2 }),
-      { catch: emptyActionFn },
-    ),
+    setOnlineStatus: assign('internetStatus', () => true),
 
-    addIntermediary: assign(
-      'intermediaries',
-      {
-        ADD_INTERMEDIARY: async ({ payload, context: { intermediaries = [] } }) => [
-          ...intermediaries,
-          payload,
-        ],
-      },
-      { catch: emptyActionFn },
-    ),
+    addIntermediary: assign('intermediaries', {
+      ADD_INTERMEDIARY: ({ payload, context: { intermediaries = [] } }) => [
+        ...intermediaries,
+        payload,
+      ],
+    }),
 
     'error.addIntermediary': assign(
       'errors.intermediary.offline',

@@ -62,16 +62,15 @@ export type StatePaths<Config, Prefix extends string = ''> = Config extends {
  * Schema map accepted by {@linkcode createContract}.
  *
  * It deliberately mirrors the `types` argument of `createMachine` from
- * `@bemedev/app`: only the machine `context`, `pContext`, `eventsMap`,
- * `actorsMap` and `sync` flag are described. Implementations (actions, guards,
- * delays, actors) are intentionally absent.
+ * `@bemedev/app`: only the machine `context`, `pContext`, `eventsMap` and
+ * `actorsMap` are described. Implementations (actions, guards, delays, actors)
+ * are intentionally absent.
  */
 export type ContractSchemas = {
   context?: StandardOutput<PrimitiveObject>;
   pContext?: StandardOutput<any>;
   eventsMap?: StandardOutput<EventsMap>;
   actorsMap?: StandardOutput<ActorsConfigMap>;
-  sync?: true | undefined;
 };
 
 /**

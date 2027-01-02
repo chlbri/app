@@ -17,5 +17,5 @@ export default createMachine(
       result3: {},
     },
   },
-  { sync: true },
+  {},
 );

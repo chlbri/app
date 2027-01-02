@@ -13,6 +13,5 @@ export default createMachine(
     context: type('number'),
 
     eventsMap: type({ ADD: 'never', MULTIPLY: 'never' }),
-    sync: true,
   },
 );

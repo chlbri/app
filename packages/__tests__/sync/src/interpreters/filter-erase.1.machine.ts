@@ -23,6 +23,5 @@ export default createMachine(
       FILTER: 'never',
       RESET: 'never',
     })),
-    sync: true,
   },
 );

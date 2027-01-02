@@ -52,6 +52,5 @@ export default createContract(
       VOLUME_UP: 'never',
       VOLUME_DOWN: 'never',
     }),
-    sync: true,
   },
 );

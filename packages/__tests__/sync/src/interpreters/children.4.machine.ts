@@ -9,5 +9,5 @@ export default createMachine(
       inactive: { on: { NEXT: '/active' } },
     },
   },
-  { sync: true },
+  {},
 );

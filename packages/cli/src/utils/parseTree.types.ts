@@ -9,6 +9,7 @@ export type ParseTreeContext = {
   guards: BetterSet<string>;
   emitters: BetterSet<string>;
   children: BetterSet<string>;
+  promises: BetterSet<string>;
   delays: BetterSet<string>;
   allPaths: BetterSet<string>;
   targets: BetterSet<string>;

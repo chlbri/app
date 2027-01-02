@@ -20,7 +20,6 @@ export default createMachine(
   },
   {
     context: type('number'),
-    sync: true,
 
     actorsMap: type({
       emitters: { interval: { next: 'number', error: 'undefined' } },

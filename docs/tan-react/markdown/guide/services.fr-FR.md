@@ -68,9 +68,10 @@ Le service vérifie l'état actif, évalue les gardes dans l'ordre, exécute les
 si un candidat correspond, puis s'installe dans la cible. Si aucun candidat ne
 correspond, rien ne se passe — pas d'erreur, pas d'action partielle.
 
-Les machines synchrones renvoient `void` ; les machines asynchrones renvoient une
-promesse. Faites toujours `await` sur un envoi asynchrone avant de vérifier l'état
-suivant.
+`send` est synchrone et renvoie `void` : l'état et les abonnés sont mis à jour avant
+le retour de `send`. Le travail asynchrone passe par des **acteurs promesse**,
+déclarés sur l'état et démarrés après ses actions d'entrée ; voir
+[Actions](/docs/actions).
 
 ## Abonnements
 

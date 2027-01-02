@@ -10,7 +10,7 @@ import type {
 
 const contract = createContract(
   { initial: 'idle', states: { idle: {}, done: {} } } as const,
-  { context: type({ count: 'number' }), sync: true },
+  { context: type({ count: 'number' }) },
 );
 
 type Ct = typeof contract;

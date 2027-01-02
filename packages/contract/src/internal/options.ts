@@ -14,12 +14,10 @@ import type {
   ContractEventsOf,
   ContractLike,
   ContractPContextOf,
-  ContractSyncOf,
   ContractTagsOf,
 } from './contractLike';
 import type { EventArgObject, EventStrings } from './events';
 import type { AnyRecord, RecordS } from './primitives';
-
 /**
  * Merger descriptor accepted by an action result.
  *
@@ -74,38 +72,11 @@ export type _ActionResult<Ct extends ContractLike = ContractLike> = {
 export type MaybePromise<T> = T | Promise<T>;
 
 /**
- * Resolves whether a contract runs synchronously: `true` when its `sync` flag
- * is strictly `true`, `false` otherwise.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract type.
- * @template `S` - Sync flag of the contract.
- */
-export type IsSync<
-  Ct extends ContractLike,
-  S extends ContractSyncOf<Ct> = ContractSyncOf<Ct>,
-> = undefined extends S ? false : true extends S ? true : false;
-
-/**
- * Resolves a value type according to the contract syncness: plain `T` for a
- * synchronous contract, a promise of `T` otherwise.
- *
- * @template | {@linkcode ContractLike} `Ct` - Contract type.
- * @template `T` - Resolved value type.
- *
- * @see -- type {@linkcode IsSync}, -- type {@linkcode MaybePromise}
- */
-export type MaybePromise2<Ct extends ContractLike, T> =
-  IsSync<Ct> extends true ? T : MaybePromise<T>;
-
-/**
  * Result of executing an action.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
-export type ActionResult<Ct extends ContractLike = ContractLike> = MaybePromise2<
-  Ct,
-  _ActionResult<Ct>
->;
+export type ActionResult<Ct extends ContractLike = ContractLike> = _ActionResult<Ct>;
 
 /** Machine lifecycle status strings. */
 export type WorkingStatus =
@@ -259,9 +230,14 @@ type _FnMap<Ct extends ContractLike, R, Ex extends string> = {
     state: _StatePextended<Ct, ContractEventsMapOf<Ct>[K]>,
   ) => R;
 } & {
-  [K in `${string}::on::${string}` | `${string}::next` | `${string}::error`]?: (
-    state: _StatePextended<Ct, any>,
-  ) => R;
+  [
+    K in
+      | `${string}::on::${string}`
+      | `${string}::next`
+      | `${string}::error`
+      | `${string}::then`
+      | `${string}::catch`
+  ]?: (state: _StatePextended<Ct, any>) => R;
 } & Partial<Record<EventStrings | 'else', FnR<Ct, R>>>;
 
 /**
@@ -285,32 +261,26 @@ export type FnMap<
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
-export type Action2<Ct extends ContractLike = ContractLike> = FnR<
+export type Action2<Ct extends ContractLike = ContractLike> = FnMap<
   Ct,
-  ActionResult<Ct>
+  _ActionResult<Ct>
 >;
 
 /**
  * Predicate value or function.
  *
- * The synchronous or asynchronous shape is resolved from the contract `sync`
- * flag through {@linkcode MaybePromise2}.
- *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
 export type PredicateS<Ct extends ContractLike = ContractLike> =
   | boolean
-  | FnMap<Ct, MaybePromise2<Ct, boolean>>;
+  | FnMap<Ct, boolean>;
 
 /**
  * Predicate runner.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
-export type PredicateS3<Ct extends ContractLike = ContractLike> = FnR<
-  Ct,
-  MaybePromise2<Ct, boolean>
->;
+export type PredicateS3<Ct extends ContractLike = ContractLike> = FnR<Ct, boolean>;
 
 /**
  * Predicate value or runner.
@@ -385,6 +355,26 @@ export type EmittersMap<Ct extends ContractLike = ContractLike> = RecordS<
 >;
 
 /**
+ * Promise factory function.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
+ * @template `R` - Resolved value type.
+ */
+export type PromiseFunction<Ct extends ContractLike = ContractLike, R = any> = FnR<
+  Ct,
+  Promise<R>
+>;
+
+/**
+ * Map of promise names to promise factories.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
+ */
+export type PromisesMap<Ct extends ContractLike = ContractLike> = RecordS<
+  PromiseFunction<Ct>
+>;
+
+/**
  * Child machine factory.
  *
  * The synchronous or asynchronous shape is resolved from the contract `sync`
@@ -396,7 +386,7 @@ export type EmittersMap<Ct extends ContractLike = ContractLike> = RecordS<
 export type ChildFunction2<
   Ct extends ContractLike = ContractLike,
   R extends { eventsMap: any } = { eventsMap: any },
-> = FnR<Ct, MaybePromise2<Ct, R>>;
+> = FnR<Ct, R>;
 
 /**
  * Record accepting both the registered keys `S` and any arbitrary string key.
@@ -429,6 +419,7 @@ export type MachineOptions2<
   actors: Partial<{
     children: ExtendedRecord<O['children'], ChildFunction2<Ct, any>>;
     emitters: ExtendedRecord<O['emitters'], EmitterFunction<Ct, any>>;
+    promises: ExtendedRecord<O['promises'], PromiseFunction<Ct, any>>;
   }>;
   plugins: Record<string, any>;
 }>;
@@ -445,6 +436,7 @@ export type SimpleMachineOptions<Ct extends ContractLike = ContractLike> = Parti
   actors: Partial<{
     children: RecordS<ChildFunction2<Ct>>;
     emitters: EmittersMap<Ct>;
+    promises: PromisesMap<Ct>;
   }>;
   plugins: Record<string, any>;
 }>;
@@ -465,7 +457,7 @@ export type AnyMachineOptions = {
   actions?: AnyRecord;
   guards?: AnyRecord;
   delays?: AnyRecord;
-  actors?: { children?: AnyRecord; emitters?: AnyRecord };
+  actors?: { children?: AnyRecord; emitters?: AnyRecord; promises?: AnyRecord };
   plugins?: AnyRecord;
 };
 

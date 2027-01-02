@@ -245,7 +245,7 @@ export const machine = create(
         },
         machine: {
           title: 'The machine',
-          lead: '`createMachine` accepts the contract directly and attaches the options — a `SyncMachine` or `AsyncMachine`, inert but fully typed.',
+          lead: '`createMachine` accepts the contract directly and attaches the options — a `Machine`, inert but fully typed.',
         },
         service: {
           title: 'The interpreter',
@@ -500,7 +500,7 @@ export const machine = create(
         },
         machine: {
           title: 'La machine',
-          lead: '`createMachine` accepte directement le contrat et attache les options — un `SyncMachine` ou `AsyncMachine`, inerte mais entièrement typé.',
+          lead: '`createMachine` accepte directement le contrat et attache les options — une `Machine`, inerte mais entièrement typé.',
         },
         service: {
           title: 'L’interpréteur',
@@ -752,7 +752,7 @@ export const machine = create(
         },
         machine: {
           title: 'La máquina',
-          lead: '`createMachine` acepta directamente el contrato y adjunta las opciones — un `SyncMachine` o `AsyncMachine`, inerte pero totalmente tipado.',
+          lead: '`createMachine` acepta directamente el contrato y adjunta las opciones — una `Machine`, inerte pero totalmente tipado.',
         },
         service: {
           title: 'El intérprete',

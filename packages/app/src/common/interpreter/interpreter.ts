@@ -40,7 +40,7 @@ import {
 import type { TimerFn } from '@bemedev/interval3/types';
 
 import { toAction } from '#actions';
-import type { ChildConfig, EmitterConfig } from '#actor';
+import type { ChildConfig, EmitterConfig, PromiseConfig } from '#actor';
 import { getTags, toChildSrc } from '#common/functions';
 import {
   DEFAULT_DELIMITER,
@@ -57,6 +57,7 @@ import {
   type ExtractSender,
 } from '#events';
 import { toPredicate, type GuardConfig } from '#guards';
+import { toPromiseSrc } from '#promises';
 import { flatMap, initialConfig, nextSV, nodeToValue, resolveNode } from '#states';
 import { decomposeSV, deepEqual, isStringEmpty, replaceAll } from '#utils';
 
@@ -528,6 +529,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
 
     this.__collectEmitterConfigs();
     this.__collectChildrenConfig();
+    this.__collectPromiseConfigs();
     this.__throwing();
     this.__uncache(this.__cachedTimeouts);
     this.__uncache(this.__cachedIntervals);
@@ -737,6 +739,13 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
   }[];
 
   /**
+   * Hook starting promise actors for active state nodes.
+   *
+   * Overridden by the concrete interpreter.
+   */
+  protected __collectPromises() {}
+
+  /**
    * Starts execution for all collected pausable emitters.
    */
   private __startPausables = () => {
@@ -856,6 +865,45 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     });
 
     this.__collectedChildrenConfig.push(...entries);
+    return entries;
+  };
+
+  /**
+   * Collected promise actor configurations grouped by state node origin path.
+   */
+  protected __collectedPromiseConfigs: [
+    from: string,
+    ...promises: (PromiseConfig & { id: string })[],
+  ][] = [];
+
+  /**
+   * Collects promise actor configurations defined across state nodes.
+   *
+   * Promise actors are classified by complement: actors that are neither
+   * emitters (`next` in) nor children (`on`/`contexts` in).
+   *
+   * @returns The array of collected promise configuration entries.
+   */
+  private __collectPromiseConfigs = () => {
+    const entriesFlat = Object.entries<any>(this.__machine.flat);
+    const entries: [
+      from: string,
+      ...promises: (PromiseConfig & { id: string })[],
+    ][] = [];
+
+    entriesFlat.forEach(([from, node]) => {
+      const actors = Object.entries(node.actors ?? {});
+      const promises = toArray<any>(actors)
+        .map(([id, actor]) => ({ ...actor, id }))
+        .filter(
+          actor => !('next' in actor) && !('on' in actor) && !('contexts' in actor),
+        );
+      if (node.actors) {
+        entries.push([from, ...promises]);
+      }
+    });
+
+    this.__collectedPromiseConfigs.push(...entries);
     return entries;
   };
 
@@ -1595,6 +1643,7 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
 
     this.__collectChildren();
     this.__collectPausables();
+    this.__collectPromises();
     this.__selfTransitionsCounter++;
     this.__disposeInvalidTimeouts();
     this.__pauseAllActivities();
@@ -2120,6 +2169,22 @@ export abstract class CommonInterpreter<const Ct extends Contract = Contract>
     return this.__returnWithWarning(
       toEmitterSrc<Ct>(emitter, emitters as any),
       `Emitter (${emitter}) is not defined`,
+    );
+  };
+
+  /**
+   * Resolves a promise factory function from a promise key string.
+   *
+   * @param id - Promise actor identifier string.
+   *
+   * @returns Resolved promise function, or `undefined`.
+   */
+  toPromiseSrc = (id: string) => {
+    const promises = this.__machine.promises;
+
+    return this.__returnWithWarning(
+      toPromiseSrc<Ct>(id, promises as any),
+      `Promise (${id}) is not defined`,
     );
   };
 

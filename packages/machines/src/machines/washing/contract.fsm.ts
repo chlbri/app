@@ -56,6 +56,5 @@ export default createContract(
       TOGGLE_DOOR: 'never',
       RESET: 'never',
     }),
-    sync: true,
   },
 );

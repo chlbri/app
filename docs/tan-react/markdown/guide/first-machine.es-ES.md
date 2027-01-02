@@ -111,7 +111,6 @@ export const requestMachine = createMachine(
       RETRY: 'never',
       RESET: 'never',
     }),
-    sync: true,
   },
 );
 ```

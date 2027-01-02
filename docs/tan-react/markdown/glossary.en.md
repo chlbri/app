@@ -40,7 +40,8 @@ provideOptions(({ action }) => ({
 
 The core library ships action helpers: `assign`, plain `action`, `sendTo`,
 `resend`/`forceSend`, batch & loop helpers, `filter`/`erase`, activity lifecycle
-actions (`pause`, `resume`, `stop`) and async actions for async machines.
+actions (`pause`, `resume`, `stop`). Asynchronous work is not an action: declare a
+promise actor instead.
 
 ### `activity`
 
@@ -63,15 +64,16 @@ polling: {
 
 ### `actor`
 
-The umbrella term for **external work** a machine connects to. Two kinds:
+The umbrella term for **external work** a machine connects to. Three kinds:
 
-| Actor      | Shape                    | Direction                 | Control      |
-| ---------- | ------------------------ | ------------------------- | ------------ |
-| `emitters` | `() => Pausable<T>`      | Source → machine (listen) | none         |
-| `children` | `() => Interpreter<...>` | Bidirectional (talk)      | `sendTo` API |
+| Actor      | Shape                    | Direction                 | Control        |
+| ---------- | ------------------------ | ------------------------- | -------------- |
+| `emitters` | `() => Pausable<T>`      | Source → machine (listen) | none           |
+| `children` | `() => Interpreter<...>` | Bidirectional (talk)      | `sendTo` API   |
+| `promises` | `(state) => Promise<T>`  | Async → machine (settle)  | `then`/`catch` |
 
 Actors are declared in config by name and implemented in the `actors` section of the
-options. See `emitter`, `child`, `actorsMap`, `sendTo`.
+options. See `emitter`, `child`, `promise actor`, `actorsMap`, `sendTo`.
 
 ### `after`
 
@@ -142,8 +144,8 @@ provideOptions(({ assign }) => ({
 ### `actorsMap`
 
 Part of the machine **types**: a schema describing each actor's events and payloads,
-so emitters and children are fully typed. Declared as `types.actorsMap` and readable
-as `ContractActorsMapOf<typeof contract>`.
+so emitters, children and promise actors are fully typed. Declared as
+`types.actorsMap` and readable as `ContractActorsMapOf<typeof contract>`.
 
 ---
 
@@ -259,8 +261,8 @@ be sent?" and "is the machine inside this state?". Mirror of the React `useCan` 
 ### `createMachine`
 
 Core factory of `@bemedev/app`. Accepts a contract, or a config plus types. Returns a
-`SyncMachine` when `types.sync` is `true`, an `AsyncMachine` otherwise. Machines
-expose `provideOptions`, `addOptions`, `createOptions` and (4.0) `describe`.
+single `Machine` class. Machines expose `provideOptions`, `addOptions`,
+`createOptions` and (4.0) `describe`.
 
 ### `createOptions`
 
@@ -381,9 +383,9 @@ allows `RESET` out of `final`).
 
 A named predicate gating a transition. Referenced by string in config, implemented in
 the options `guards` map. Custom guards are plain functions of
-`{ context, event, value, tags }`; async predicates are allowed on async machines.
-Several guards on one transition must all pass; composition (`and`, `or`) is
-available through `guardBatch` and inline guard objects.
+`{ context, event, value, tags }`. Guards are synchronous; async checks belong to
+promise actors. Several guards on one transition must all pass; composition (`and`,
+`or`) is available through `guardBatch` and inline guard objects.
 
 ```typescript
 on: {
@@ -410,7 +412,7 @@ level. The interpreter enters the full initial path when started.
 The runtime instance produced by `interpret(machine, { context })`. It holds the
 context, processes events, schedules timers, subscribes to actors and notifies
 listeners. Lifecycle: `start()` → `send(...)` → `stop()`; disposable through
-`Symbol.asyncDispose` (sync machines also support `Symbol.dispose`).
+`Symbol.dispose` and `Symbol.asyncDispose`.
 
 Members include `value` (current state path value), `context`, `status`, `state`,
 `can(event)`, `subscribe(...)` and `send`.
@@ -421,9 +423,8 @@ Members include `value` (current state path value), `context`, `status`, `state`
 
 ### `machine`
 
-The compiled artefact of a config plus its contract: either a `SyncMachine` or an
-`AsyncMachine`. A machine is inert data with an options surface — the **interpreter**
-brings it to life.
+The compiled artefact of a config plus its contract: a `Machine`. A machine is inert
+data with an options surface — the **interpreter** brings it to life.
 
 ### `MachineOptions`
 
@@ -483,6 +484,14 @@ resume. See `emitter`.
 Every state path declared by a config, as a union of strings — e.g.
 `'/' | '/idle' | '/authenticated/loading'`. Read as
 `ContractPathsOf<typeof contract>` / `StatePaths<T>`.
+
+### `promise actor`
+
+A state-scoped actor performing asynchronous work. Declared under `actors` with
+`then` / `catch` transitions and an optional `finally` activity; its source lives in
+`options.actors.promises` as `(state) => Promise<R>`. Started on state entry after
+the entry actions and non-blocking; settlement sends the internal `id::then` or
+`id::catch` event and `finally` runs on both paths.
 
 ### `provideOptions` / `addOptions`
 
@@ -545,11 +554,12 @@ A node of the config's `states` tree. A state node can declare: nested `states` 
 
 Type helpers resolving the union of all state paths of a config or contract.
 
-### `sync machine`
+### `synchronous runtime`
 
-A machine whose `types.sync` is `true`: `send` is synchronous, actions and guards are
-synchronous, `Symbol.dispose` is supported. Without the flag, the machine is
-**async**: `send` returns a promise and async actions, guards and actors are allowed.
+The single runtime: transitions, actions and guards are synchronous, `send` updates
+state and subscribers immediately and returns `void`. Async work is expressed with
+promise actors. `SyncMachine`/`AsyncMachine` remain as deprecated aliases of
+`Machine`.
 
 ---
 
@@ -587,7 +597,6 @@ by `@bemedev/app`). Declares context, event payloads and actor maps:
 createMachine(config, {
   context: type(({ array }) => ({ count: 'number', logs: array({ id: 'string' }) })),
   eventsMap: type({ START: 'never' }),
-  sync: true,
 });
 ```
 

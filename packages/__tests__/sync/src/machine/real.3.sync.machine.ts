@@ -115,7 +115,5 @@ export default createMachine(
       'VALUES:MODIFY': 'never',
       'VALUES:REGISTER': record('string'),
     })),
-
-    sync: true,
   },
 );

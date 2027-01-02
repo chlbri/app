@@ -150,15 +150,15 @@ const buildService = (document: MachineDocument): SimulationService => {
       .map(item => item.delay as string),
   );
 
-  const machine = createMachine(toMachineConfig(document) as any, {
-    sync: true,
-  }).provideOptions((({ action }: any) => ({
-    actions: Object.fromEntries(
-      [...actions].map(name => [name, action(() => undefined)]),
-    ),
-    guards: Object.fromEntries([...guards].map(name => [name, () => true])),
-    delays: Object.fromEntries([...delays].map(name => [name, 800])),
-  })) as any);
+  const machine = createMachine(toMachineConfig(document) as any, {}).provideOptions(
+    (({ action }: any) => ({
+      actions: Object.fromEntries(
+        [...actions].map(name => [name, action(() => undefined)]),
+      ),
+      guards: Object.fromEntries([...guards].map(name => [name, () => true])),
+      delays: Object.fromEntries([...delays].map(name => [name, 800])),
+    })) as any,
+  );
 
   return interpret(machine as any) as unknown as SimulationService;
 };

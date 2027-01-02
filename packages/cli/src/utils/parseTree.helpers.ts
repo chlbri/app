@@ -149,6 +149,7 @@ export const processTransitionsConfig = (
     tap(pipe(v => v.pContextKeys, paramArray(ctx.pContextKeys.add))),
     tap(pipe(v => v.emitters, paramArray(ctx.emitters.add))),
     tap(pipe(v => v.children, paramArray(ctx.children.add))),
+    tap(pipe(v => v.promises, paramArray(ctx.promises.add))),
   )();
 };
 

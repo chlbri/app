@@ -221,9 +221,8 @@ import { createMachine } from '@bemedev/app';
 export const authMachine = createMachine(authContract).addOptions(() => options);
 ```
 
-Because `types.sync` was not set, this is an `AsyncMachine`. With `sync: true` you
-get a `SyncMachine` whose `send` is synchronous. The machine is still inert — it is a
-typed config holder plus an options surface.
+The machine is a single `Machine` class with a synchronous `send`. It is still inert
+— it is a typed config holder plus an options surface.
 
 ### Step 5 — the interpreter
 
@@ -234,7 +233,7 @@ import { interpret } from '@bemedev/app';
 
 const service = interpret(authMachine, { context: { count: 0 } });
 service.start();
-await service.send('LOGIN');
+service.send('LOGIN');
 service.value; // → 'authenticated'
 ```
 
@@ -273,7 +272,8 @@ import { constructTests } from '@bemedev/app-vitest';
 2. **`start()`** — enters the initial path: entry actions run, state-scoped actors
    and activities start, `after` timers arm, `always` transitions are evaluated.
 3. **`send(event, payload?)`** — the only way to trigger work. Guards and actions run
-   synchronously (sync machines) or as a promise chain (async machines).
+   synchronously; asynchronous work is declared as promise actors, timers, emitters
+   and children.
 4. **`stop()`** — cancels timers and activities, disposes actors. The state remains
    readable; `start()` can bring the service back.
 5. **`Symbol.asyncDispose`** — the structured way to end a service inside `using` /
@@ -296,8 +296,9 @@ These rules hold across every package and explain most API decisions:
 3. **The contract is the single source of truth.** Every machine and interpreter
    class is parameterized by the contract only — no class declares its own `Events`,
    `Tags` or context type parameter.
-4. **Sync is opt-in.** Async is the default runtime; `sync: true` trades async actors
-   and awaits for instantaneous, synchronous event processing.
+4. **Synchronous core, async actors.** Transitions, actions and guards run
+   synchronously; async work is declared as promise actors, timers, emitters and
+   children.
 5. **Descriptions are metadata, not config.** Since 4.0.0, `describe(...)` attaches
    human- and agent-facing prose without polluting the pure data — the family's focus
    on AI agents as first-class consumers of machine definitions.

@@ -16,11 +16,17 @@ The package is self-contained: every type it needs is vendored inside
 > **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
 > following breaking changes. They are **not** part of the 4.5.x line.
 
-- **Async actions become entry actors**: asynchronous actions are replaced by
-  **actors** that start when the state is **entered**, after all `entry` actions.
-  Async actions no longer exist.
-- **`register` registers the whole machine type**: `register` now registers the full
-  machine type instead of only a subset of helper types.
+- **Async actions become promise actors**: asynchronous actions, guards and child
+  factories are replaced by **promise actors** that start when the state is
+  **entered**, after all `entry` actions. Async actions, `AsyncOptions` and async
+  predicates no longer exist.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **`register` registers the whole machine type**: the `Register` entry now carries
+  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
+  `options`, so named `createContract('name', config)` /
+  `createMachine('name', config)` calls are fully typed without a third argument.
 - **Simplified typings**: the typing surface is simplified, so fewer generic
   parameters have to be named explicitly.
 
@@ -58,8 +64,8 @@ export const authContract = createContract(
 ```
 
 The signature mirrors `createMachine(config, types)` from `@bemedev/app`, but the
-`types` argument only accepts `context`, `pContext`, `eventsMap`, `actorsMap` and
-`sync`. There is no `options` argument.
+`types` argument only accepts `context`, `pContext`, `eventsMap` and `actorsMap`
+(including `promises` for promise actors). There is no `options` argument.
 
 A named form is also available: `createContract('auth', config, types)`. The name is
 type-level only — it selects the matching `Register` entry and is not part of the
@@ -115,21 +121,16 @@ The merged hierarchy is available on `contract.descriptions`, typed by
 return the machine for chaining.
 
 A contract type carries three things: the `config`, the inferred `types` (`events`,
-`eventMap`, `actorsMap`, `context`, `pContext`, `tags`, `paths`, `sync`, and
-`optionNames` for named contracts) and the type-only `options` surface returned by
-`createOptions` (nothing is emitted at runtime).
+`eventMap`, `actorsMap`, `context`, `pContext`, `tags`, `paths`, and `optionNames`
+for named contracts) and the type-only `options` surface returned by `createOptions`
+(nothing is emitted at runtime).
 
-The options surface follows the `sync` flag:
-
-- `sync: true` → `MachineOptions2` (named) or `SimpleMachineOptions` (unnamed).
-- otherwise → `MachineOptions2` (named) or `SimpleMachineOptions` (unnamed).
-
-The single options surface infers synchronous or asynchronous signatures from the
-contract `sync` flag.
+There is a single options surface: action and guard signatures are synchronous, and
+async work belongs to promise actors.
 
 Named contracts narrow the option keys with the `Register` entry (`actions`,
-`guards`, `delays`, `children`, `emitters`). The registered identifiers are also
-exposed as `optionNames` on the contract types surface.
+`guards`, `delays`, `children`, `emitters`, `promises`). The registered identifiers
+are also exposed as `optionNames` on the contract types surface.
 
 `ContractOptionNamesOf` reads those identifiers, falling back to `RegisterOptions`
 for unnamed contracts.
@@ -207,6 +208,7 @@ regenerate types on change.
 | `CreateContractNamed_F`  | Type | Named signature, resolved through `Register`.                     |
 | `CreateContractNoName_F` | Type | Unnamed signature, resolved from the config.                      |
 | `Register`               | Type | Registry augmented with pre-resolved contract types.              |
+| `RegisterType`           | Type | Full typing surface recorded for each registry entry.             |
 | `RegisterOptions`        | Type | Option identifiers available for a registry entry.                |
 | `TargetDef`              | Type | Registry path tree node.                                          |
 | `ContractSchemas`        | Type | Schema map accepted by `createContract`.                          |

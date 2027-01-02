@@ -16,5 +16,5 @@ export default createContract(
       done: {},
     },
   },
-  { eventsMap: type({ START: 'never' }), sync: true },
+  { eventsMap: type({ START: 'never' }) },
 );

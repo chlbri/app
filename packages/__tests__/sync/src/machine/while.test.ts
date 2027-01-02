@@ -32,7 +32,6 @@ const _machine = createMachine(
       DO_WHILE_NOOP: 'never',
       SIBLING: 'never',
     }),
-    sync: true,
   },
 );
 

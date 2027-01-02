@@ -19,11 +19,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'inc1' | 'inc2' | 'inc5';
         delays: never;
         guards: never;
       };
+      context: number;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -43,11 +48,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'action1';
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -67,179 +77,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'action1';
         delays: never;
         guards: never;
       };
-      pContext: any;
-    };
-
-    'src/__tests__/actions/async-actions.1.machine': {
-      paths: {
-        map: {
-          targets: '/idle';
-          initial: 'idle';
-          states: { idle: { targets: '/' } };
-        };
-        all: '/' | '/idle';
-      };
-      events: 'LOAD';
-      options: {
-        children: never;
-        emitters: never;
-        tags: never;
-        actions: 'loadUser';
-        delays: never;
-        guards: never;
-      };
-      pContext: any;
-    };
-
-    'src/__tests__/actions/async-actions.2.machine': {
-      paths: {
-        map: {
-          targets: '/idle';
-          initial: 'idle';
-          states: { idle: { targets: '/' } };
-        };
-        all: '/' | '/idle';
-      };
-      events: 'LOAD';
-      options: {
-        children: never;
-        emitters: never;
-        tags: never;
-        actions: 'loadUser';
-        delays: never;
-        guards: never;
-      };
-      pContext: any;
-    };
-
-    'src/__tests__/actions/async-actions.3.machine': {
-      paths: {
-        map: {
-          targets: '/idle';
-          initial: 'idle';
-          states: { idle: { targets: '/' } };
-        };
-        all: '/' | '/idle';
-      };
-      events: 'LOAD';
-      options: {
-        children: never;
-        emitters: never;
-        tags: never;
-        actions: 'loadUser';
-        delays: never;
-        guards: never;
-      };
-      pContext: any;
-    };
-
-    'src/__tests__/actions/async-actions.4.machine': {
-      paths: {
-        map: {
-          targets: '/idle';
-          initial: 'idle';
-          states: { idle: { targets: '/' } };
-        };
-        all: '/' | '/idle';
-      };
-      events: 'PING';
-      options: {
-        children: never;
-        emitters: never;
-        tags: never;
-        actions: 'ping';
-        delays: never;
-        guards: never;
-      };
-      pContext: any;
-    };
-
-    'src/__tests__/actions/async-actions.5.machine': {
-      paths: {
-        map: {
-          targets: '/idle';
-          initial: 'idle';
-          states: { idle: { targets: '/' } };
-        };
-        all: '/' | '/idle';
-      };
-      events: 'PING';
-      options: {
-        children: never;
-        emitters: never;
-        tags: never;
-        actions: 'ping';
-        delays: never;
-        guards: never;
-      };
-      pContext: any;
-    };
-
-    'src/__tests__/actions/async-actions.6.machine': {
-      paths: {
-        map: {
-          targets: '/idle';
-          initial: 'idle';
-          states: { idle: { targets: '/' } };
-        };
-        all: '/' | '/idle';
-      };
-      events: 'FILTER';
-      options: {
-        children: never;
-        emitters: never;
-        tags: never;
-        actions: 'filterEven';
-        delays: never;
-        guards: never;
-      };
-      pContext: any;
-    };
-
-    'src/__tests__/actions/async-actions.7.machine': {
-      paths: {
-        map: {
-          targets: '/idle';
-          initial: 'idle';
-          states: { idle: { targets: '/' } };
-        };
-        all: '/' | '/idle';
-      };
-      events: 'DISPATCH';
-      options: {
-        children: never;
-        emitters: never;
-        tags: never;
-        actions: 'dispatchEvent';
-        delays: never;
-        guards: never;
-      };
-      pContext: any;
-    };
-
-    'src/__tests__/actions/async-actions.8.machine': {
-      paths: {
-        map: {
-          targets: '/idle';
-          initial: 'idle';
-          states: { idle: { targets: '/' } };
-        };
-        all: '/' | '/idle';
-      };
-      events: 'INC';
-      options: {
-        children: never;
-        emitters: never;
-        tags: never;
-        actions: 'inc';
-        delays: never;
-        guards: never;
-      };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -259,11 +106,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'init' | 'dec' | 'inc' | 'sendDec' | 'forceSendInc';
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -283,11 +135,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'init' | 'dec' | 'inc' | 'sendDec' | 'forceSendInc';
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -307,11 +164,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: 'DELAY';
         guards: never;
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -321,11 +183,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'incthearray';
         delays: never;
         guards: never;
       };
+      context: { number1: number; number2: number };
+      eventMap: { INC: undefined };
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -335,11 +202,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'incthearray';
         delays: never;
         guards: never;
       };
+      context: { number1: number; number2: number };
+      eventMap: { INC: undefined };
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -349,11 +221,20 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'incDeep';
         delays: never;
         guards: never;
       };
+      context: {
+        number1: number;
+        number2: number;
+        deep: { number3: number; deep2: { number4: number } };
+      };
+      eventMap: { INC: undefined };
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -363,11 +244,20 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'incDeep';
         delays: never;
         guards: never;
       };
+      context: {
+        number1: number;
+        number2: number;
+        deep: { number3: number; deep2: { number4: number } };
+      };
+      eventMap: { INC: undefined };
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -377,11 +267,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'incthearray';
         delays: never;
         guards: never;
       };
+      context: { number1: number; number2: number };
+      eventMap: { INC: undefined };
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -391,11 +286,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'setLang';
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: { SET_LANG: any };
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -415,11 +315,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: 'guard1';
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -439,11 +344,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: 'guard1';
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -463,11 +373,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: 'guard1';
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -487,11 +402,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: 'returnTrue' | 'returnFalse' | 'returnTrue2' | 'returnFalse2';
       };
+      context: { data: number };
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: { data: string };
     };
 
@@ -508,11 +428,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'increment';
         delays: never;
         guards: never;
       };
+      context: number;
+      eventMap: { INCREMENT: never };
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -529,11 +454,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -553,11 +483,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: 'isPositive';
       };
+      context: number;
+      eventMap: { CHECK: never };
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -574,11 +509,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'increment';
         delays: never;
         guards: never;
       };
+      context: number;
+      eventMap: { INCREMENT: never };
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -672,11 +612,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'inc';
         delays: 'DELAY';
         guards: never;
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -693,11 +638,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: '[idM]';
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -714,11 +664,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: '[idM.name]';
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -735,11 +690,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: never;
       };
+      context: number;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -756,11 +716,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: never;
         guards: never;
       };
+      context: number;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -777,11 +742,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'slowAction';
         delays: never;
         guards: never;
       };
+      context: number;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -798,11 +768,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'slowAction';
         delays: never;
         guards: never;
       };
+      context: number;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
 
@@ -822,11 +797,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: never;
         delays: 'DELAY';
         guards: never;
       };
+      context: number;
+      eventMap: {};
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
   }

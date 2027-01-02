@@ -84,7 +84,7 @@ export const machine2 = createMachine(
     actors: { machine1: { contexts: { iterator: 'iterator' }, on: {} } },
     ...config2,
   },
-  { ...typings2, sync: true },
+  { ...typings2 },
 ).provideOptions(({ isNotValue, isValue, assign, action }) => ({
   actions: {
     inc: assign('iterator', ({ context }) => notU(context?.iterator) + 1),
@@ -115,37 +115,38 @@ const _config2 = createConfig({
   states: { ...config2.states, idle: { entry: 'debounce', ...config2.states.idle } },
 });
 
-export const _machine2 = createMachine(_config2, {
-  ...typings2,
-  sync: true,
-}).provideOptions(({ isNotValue, isValue, assign, action }) => ({
-  actions: {
-    inc: assign('iterator', ({ context }) => notU(context?.iterator) + 1),
+export const _machine2 = createMachine(_config2, { ...typings2 }).provideOptions(
+  ({ isNotValue, isValue, assign, action }) => ({
+    actions: {
+      inc: assign('iterator', ({ context }) => notU(context?.iterator) + 1),
 
-    inc2: assign('iterator', ({ context }) => notU(context?.iterator) + 4),
-    sendPanelToUser: action(() => console.log('sendPanelToUser')),
-    askUsertoInput: action(() => console.log('Input, please !!')),
-    // write: assign('input', {
-    //   WRITE: ({ payload: { value } }) => value,
-    // }),
-    write: assign('input', { WRITE: ({ payload: { value } }) => value }),
-    insertData: assign('data', ({ context }) =>
-      fakeDB
-        .filter(item => item.name.includes(context?.input ?? ''))
-        .map(item => item.name),
-    ),
-    debounce: action(() => console.log('Debounced action executed')),
-  },
+      inc2: assign('iterator', ({ context }) => notU(context?.iterator) + 4),
+      sendPanelToUser: action(() => console.log('sendPanelToUser')),
+      askUsertoInput: action(() => console.log('Input, please !!')),
+      // write: assign('input', {
+      //   WRITE: ({ payload: { value } }) => value,
+      // }),
+      write: assign('input', { WRITE: ({ payload: { value } }) => value }),
+      insertData: assign('data', ({ context }) =>
+        fakeDB
+          .filter(item => item.name.includes(context?.input ?? ''))
+          .map(item => item.name),
+      ),
+      debounce: action(() => console.log('Debounced action executed')),
+    },
 
-  guards: {
-    isInputEmpty: isValue('context.input', ''),
-    isInputNotEmpty: isNotValue('context.input', ''),
-    returnFalse,
-  },
-  actors: {
-    children: { machine1: () => interpret(machine1, { context: { iterator: 0 } }) },
-  },
-  delays: { DELAY, DELAY2: 2 * DELAY },
-}));
+    guards: {
+      isInputEmpty: isValue('context.input', ''),
+      isInputNotEmpty: isNotValue('context.input', ''),
+      returnFalse,
+    },
+    actors: {
+      children: {
+        machine1: () => interpret(machine1, { context: { iterator: 0 } }),
+      },
+    },
+    delays: { DELAY, DELAY2: 2 * DELAY },
+  }),
+);
 
 // #endregion

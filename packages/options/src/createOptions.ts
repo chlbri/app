@@ -18,7 +18,7 @@ export * from '@bemedev/app-contract';
  * Runtime shape of the accumulated options passed as `_legacy`.
  *
  * Mirrors the records carried by a machine: `actions`, `guards`, `delays` and
- * the `actors.children` / `actors.emitters` groups.
+ * the `actors.children` / `actors.emitters` / `actors.promises` groups.
  */
 type Legacy = {
   actions?: Record<string, unknown>;
@@ -27,6 +27,7 @@ type Legacy = {
   actors?: {
     children?: Record<string, unknown>;
     emitters?: Record<string, unknown>;
+    promises?: Record<string, unknown>;
   };
 };
 
@@ -75,6 +76,7 @@ const mergeLegacy = (legacy: Legacy, provided: Legacy): Legacy => {
       ...rightActors,
       children: mergeRecords(leftActors.children, rightActors.children),
       emitters: mergeRecords(leftActors.emitters, rightActors.emitters),
+      promises: mergeRecords(leftActors.promises, rightActors.promises),
     }),
   });
 };
@@ -139,7 +141,7 @@ export type CreateOptions_F = <const C extends Contract>(
  *     initial: 'idle',
  *     states: { idle: { on: { INC: '/idle' } } },
  *   },
- *   { context: type({ count: 'number' }), sync: true },
+ *   { context: type({ count: 'number' }) },
  * );
  *
  * const options = createOptions(contract)(({ assign }) => ({

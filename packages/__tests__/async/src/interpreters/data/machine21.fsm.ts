@@ -91,9 +91,7 @@ export const machine21 = createMachine(
     sendPanelToUser: action(() => console.log('sendPanelToUser')),
     askUsertoInput: action(() => console.log('Input, please !!')),
     write: assign('input', { WRITE: ({ payload: { value } }) => value }),
-    send: sendTo(machine1)(async () => ({ to: 'machine1', event: 'NEXT' }), {
-      catch: emptyActionFn,
-    }),
+    send: sendTo(machine1)(() => ({ to: 'machine1', event: 'NEXT' })),
     insertData: assign('data', ({ context }) =>
       fakeDB
         .filter(item => item.name.includes(context?.input ?? ''))

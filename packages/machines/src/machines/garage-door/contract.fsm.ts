@@ -42,5 +42,5 @@ export default createContract(
       },
     },
   },
-  { context, eventsMap: type({ OPEN: 'never', CLOSE: 'never' }), sync: true },
+  { context, eventsMap: type({ OPEN: 'never', CLOSE: 'never' }) },
 );

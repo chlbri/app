@@ -43,7 +43,8 @@ provideOptions(({ action }) => ({
 La bibliothèque principale fournit des helpers d'action : `assign`, l'action simple
 `action`, `sendTo`, `resend`/`forceSend`, des helpers de lot et de boucle,
 `filter`/`erase`, les actions de cycle de vie des activités (`pause`, `resume`,
-`stop`) et des actions asynchrones pour les machines asynchrones.
+`stop`). Le travail asynchrone n'est pas une action : déclarez plutôt un acteur
+promesse.
 
 ### `activity`
 
@@ -67,15 +68,17 @@ polling: {
 ### `actor`
 
 Le terme générique désignant le **travail externe** auquel une machine se connecte.
-Deux types :
+Trois types :
 
-| Acteur     | Forme                    | Direction                 | Contrôle     |
-| ---------- | ------------------------ | ------------------------- | ------------ |
-| `emitters` | `() => Pausable<T>`      | Source → machine (écoute) | aucun        |
-| `children` | `() => Interpreter<...>` | Bidirectionnel (dialogue) | API `sendTo` |
+| Acteur     | Forme                    | Direction                 | Contrôle       |
+| ---------- | ------------------------ | ------------------------- | -------------- |
+| `emitters` | `() => Pausable<T>`      | Source → machine (écoute) | aucun          |
+| `children` | `() => Interpreter<...>` | Bidirectionnel (dialogue) | API `sendTo`   |
+| `promises` | `(state) => Promise<T>`  | Asynchrone → machine      | `then`/`catch` |
 
 Les acteurs sont déclarés dans la config par leur nom et implémentés dans la section
-`actors` des options. Voir `emitter`, `child`, `actorsMap`, `sendTo`.
+`actors` des options. Voir `emitter`, `child`, `promise actor`, `actorsMap`,
+`sendTo`.
 
 ### `after`
 
@@ -149,9 +152,9 @@ provideOptions(({ assign }) => ({
 ### `actorsMap`
 
 Partie des **types** de la machine : un schéma décrivant les événements et les
-payloads de chaque acteur, afin que les émetteurs et les enfants soient entièrement
-typés. Déclaré sous `types.actorsMap` et lisible sous la forme
-`ContractActorsMapOf<typeof contract>`.
+payloads de chaque acteur, afin que les émetteurs, les enfants et les acteurs
+promesse soient entièrement typés. Déclaré sous `types.actorsMap` et lisible sous la
+forme `ContractActorsMapOf<typeof contract>`.
 
 ---
 
@@ -272,9 +275,8 @@ Les bindings SolidJS de `@bemedev/app-solidjs` : des signaux répondant à « ce
 ### `createMachine`
 
 Fabrique centrale de `@bemedev/app`. Accepte un contrat, ou une config plus des
-types. Renvoie un `SyncMachine` lorsque `types.sync` vaut `true`, sinon un
-`AsyncMachine`. Les machines exposent `provideOptions`, `addOptions`, `createOptions`
-et (4.0) `describe`.
+types. Renvoie une unique classe `Machine`. Les machines exposent `provideOptions`,
+`addOptions`, `createOptions` et (4.0) `describe`.
 
 ### `createOptions`
 
@@ -399,10 +401,10 @@ transitions (la démo du compteur autorise `RESET` depuis `final`).
 
 Un prédicat nommé qui conditionne une transition. Référencé par une chaîne dans la
 config, implémenté dans la map `guards` des options. Les gardes personnalisées sont
-de simples fonctions de `{ context, event, value, tags }` ; les prédicats asynchrones
-sont autorisés sur les machines asynchrones. Plusieurs gardes sur une même transition
-doivent toutes être validées ; la composition (`and`, `or`) est disponible via
-`guardBatch` et des objets de garde inline.
+de simples fonctions de `{ context, event, value, tags }`. Les gardes sont synchrones
+; les vérifications asynchrones appartiennent aux acteurs promesse. Plusieurs gardes
+sur une même transition doivent toutes être validées ; la composition (`and`, `or`)
+est disponible via `guardBatch` et des objets de garde inline.
 
 ```typescript
 on: {
@@ -430,8 +432,7 @@ démarrage.
 L'instance d'exécution produite par `interpret(machine, { context })`. Elle détient
 le contexte, traite les événements, planifie les minuteurs, s'abonne aux acteurs et
 notifie les abonnés. Cycle de vie : `start()` → `send(...)` → `stop()` ; libérable
-via `Symbol.asyncDispose` (les machines synchrones prennent aussi en charge
-`Symbol.dispose`).
+via `Symbol.dispose` et `Symbol.asyncDispose`.
 
 Parmi ses membres : `value` (valeur du chemin d'état courant), `context`, `status`,
 `state`, `can(event)`, `subscribe(...)` et `send`.
@@ -442,9 +443,9 @@ Parmi ses membres : `value` (valeur du chemin d'état courant), `context`, `stat
 
 ### `machine`
 
-L'artefact compilé d'une config et de son contrat : soit un `SyncMachine`, soit un
-`AsyncMachine`. Une machine est une donnée inerte dotée d'une surface d'options —
-c'est l'**interpréteur** qui lui donne vie.
+L'artefact compilé d'une config et de son contrat : une `Machine`. Une machine est
+une donnée inerte dotée d'une surface d'options — c'est l'**interpréteur** qui lui
+donne vie.
 
 ### `MachineOptions`
 
@@ -508,6 +509,15 @@ Tous les chemins d'état déclarés par une config, sous forme d'union de chaîn
 exemple `'/' | '/idle' | '/authenticated/loading'`. Accessible via
 `ContractPathsOf<typeof contract>` / `StatePaths<T>`.
 
+### `promise actor`
+
+Un acteur lié à l'état qui effectue un travail asynchrone. Déclaré sous `actors` avec
+des transitions `then` / `catch` et une activité `finally` facultative ; sa source
+vit dans `options.actors.promises` comme `(state) => Promise<R>`. Démarré à l'entrée
+de l'état après les actions d'entrée et non bloquant ; à la résolution il envoie
+l'événement interne `id::then` ou `id::catch` et `finally` s'exécute sur les deux
+chemins.
+
 ### `provideOptions` / `addOptions`
 
 Méthodes de machine (et d'interpréteur) pour attacher des implémentations.
@@ -570,12 +580,12 @@ imbriqués et `initial`, des transitions `on`/`after`/`always`, des actions
 Helpers de types qui résolvent l'union de tous les chemins d'état d'une config ou
 d'un contrat.
 
-### `sync machine`
+### `synchronous runtime`
 
-Une machine dont `types.sync` vaut `true` : `send` est synchrone, les actions et les
-gardes sont synchrones, `Symbol.dispose` est pris en charge. Sans ce drapeau, la
-machine est **asynchrone** : `send` renvoie une promesse et les actions, gardes et
-acteurs asynchrones sont autorisés.
+Le runtime unique : les transitions, actions et gardes sont synchrones, `send` met à
+jour l'état et les abonnés immédiatement et renvoie `void`. Le travail asynchrone
+s'exprime avec des acteurs promesse. `SyncMachine`/`AsyncMachine` restent des alias
+dépréciés de `Machine`.
 
 ---
 
@@ -615,7 +625,6 @@ les payloads d'événements et les maps d'acteurs :
 createMachine(config, {
   context: type(({ array }) => ({ count: 'number', logs: array({ id: 'string' }) })),
   eventsMap: type({ START: 'never' }),
-  sync: true,
 });
 ```
 

@@ -18,6 +18,5 @@ export default createMachine(
   {
     context: type('number'),
     eventsMap: type({ NEXT: 'undefined', TRIPLE: 'undefined' }),
-    sync: true,
   },
 );

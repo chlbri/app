@@ -166,11 +166,12 @@ nada. La composición (`and`, `or`) está disponible mediante `guardBatch`.
 ### 2.5 Acciones
 
 Las acciones son el único lugar donde ocurren efectos: asignan contexto, hablan con
-los hijos mediante `sendTo`, reenvían eventos o llaman al mundo exterior (acciones
-asíncronas en máquinas async). Los estados también declaran acciones `entry` y
-`exit`. En las configuraciones, las acciones aparecen como **nombres**; las
-implementaciones se adjuntan por separado. Esto es lo que mantiene una configuración
-serializable y comprobable.
+los hijos mediante `sendTo`, reenvían eventos o llaman al mundo exterior de forma
+síncrona. El trabajo asíncrono se declara en el estado como un **actor promesa**, no
+dentro de una acción. Los estados también declaran acciones `entry` y `exit`. En las
+configuraciones, las acciones aparecen como **nombres**; las implementaciones se
+adjuntan por separado. Esto es lo que mantiene una configuración serializable y
+comprobable.
 
 ### 2.6 Transiciones retardadas — `after`
 
@@ -287,19 +288,19 @@ opciones y la misma secuencia de eventos produce siempre el mismo resultado.
 
 ---
 
-## 5. Sync frente a async
+## 5. Runtime síncrono y actores promesa
 
-El flag `sync: true` en `types` selecciona la variante del runtime:
+Existe un único runtime: `send` es síncrono y las acciones y guardas son síncronas.
 
-| Variante | `send`               | Acciones / guardas | Actores                          | Liberación            |
-| -------- | -------------------- | ------------------ | -------------------------------- | --------------------- |
-| Sync     | síncrono             | solo síncronas     | emisores                         | `Symbol.dispose`      |
-| Async    | devuelve una promesa | sync **o** async   | emisores **y** trabajo asíncrono | `Symbol.asyncDispose` |
+| `send`            | Acciones / guardas | Actores                              | Liberación                               |
+| ----------------- | ------------------ | ------------------------------------ | ---------------------------------------- |
+| síncrono (`void`) | solo síncronas     | emisores, hijos, **actores promesa** | `Symbol.dispose` / `Symbol.asyncDispose` |
 
-Elige **sync** para lógica de cliente pura (estado de formularios, asistentes,
-toggles) donde cada paso es instantáneo. Elige **async** cuando las acciones esperan
-a la red, las guardas deben consultar un servicio o los actores producen a lo largo
-del tiempo.
+El trabajo asíncrono se declara en el estado como un **actor promesa**. Su fuente
+vive en `options.actors.promises` y devuelve una promesa; al asentarse, el runtime
+envía el evento interno `${id}::then` / `${id}::catch`, aplica la transición `then` o
+`catch` correspondiente y ejecuta `finally` en ambos caminos. La promesa nunca
+bloquea la máquina mientras está pendiente. Consulta [Acciones](/docs/actions).
 
 ---
 
@@ -343,7 +344,6 @@ export const docsMachine = createMachine(
       RETRY: 'never',
       RESET: 'never',
     }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {
