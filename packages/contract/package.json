@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-contract",
-  "version": "4.5.2",
+  "version": "5.0.0-beta",
   "description": "Lightweight machine contracts for @bemedev/app",
   "keywords": [
     "state machines",

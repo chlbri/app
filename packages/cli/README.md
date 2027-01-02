@@ -24,6 +24,25 @@ CLI tool and AST `parseTree` parser for
 
 ---
 
+## 4.0.0 — Previous breaking changes
+
+> **BREAKING CHANGE**: version **4.0.0** of the `@bemedev/app` family removed
+> descriptions from machine configs.
+
+| Surface     | 3.x                                                          | 4.0.0         |
+| ----------- | ------------------------------------------------------------ | ------------- |
+| Actions     | `'fetchUser'` or `{ name: 'fetchUser', description: '...' }` | `'fetchUser'` |
+| States      | `description?: string`                                       | removed       |
+| Actors      | `description?: string`                                       | removed       |
+| Activities  | `description?: string`                                       | removed       |
+| Transitions | `description?: string`                                       | removed       |
+
+No token accepts `description` anymore — **including actions** — and the
+`{ name, description }` (`Describer`) form is removed. Metadata is attached through
+`describe` on contracts and machines, which returns the machine for chaining.
+
+---
+
 ## Installation
 
 ```bash

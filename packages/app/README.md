@@ -111,8 +111,10 @@ its settlement applies a `then` or `catch` transition without blocking the machi
   `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
   `Interpreter` with a synchronous transition engine plus async actors. `sync: true`
   is removed; `send` is always synchronous and returns `void`.
-- **`register` registers the whole machine type**: `register` now registers the full
-  machine type instead of only a subset of helper types.
+- **`register` registers the whole machine type**: the `Register` entry now carries
+  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
+  `options`, so named `createContract('name', config)` /
+  `createMachine('name', config)` calls are fully typed without a third argument.
 - **Simplified typings**: the typing surface is simplified, so fewer generic
   parameters have to be named explicitly.
 
