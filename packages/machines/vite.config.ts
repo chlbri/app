@@ -64,6 +64,7 @@ export default defineConfig(({ mode }) => ({
 
       codegen: {
         command: 'vpx ./src/scripts/codegen.ts',
+        dependsOn: ['@bemedev/app-cli#pretest'],
         cache: {
           input: ['src/**', '!**/*.test.ts', '!**/*.test-d.ts', '!**/.DS_Store'],
           output: ['.codebase.json'],

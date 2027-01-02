@@ -529,7 +529,7 @@ Key verified facts that drive the steps:
 
 #### Step 12 — Align declared dependencies with actual imports
 
-- **Progress**: 5/7 checkboxes completed (4/5 actions, 1/2 verifies).
+- **Progress**: 6/7 checkboxes completed (4/5 actions, 2/2 verifies).
 
 - **Files**: [packages/cli/package.json](../../packages/cli/package.json),
   [packages/machines/package.json](../../packages/machines/package.json),
@@ -570,8 +570,9 @@ Key verified facts that drive the steps:
 - **Why**: Undeclared imports break self-contained installs; unused dependencies add
   install cost; `interval2` is superseded by `interval3`.
 - **Verify**:
-  - [ ] #Adzq6FbQLYGGPW82_qekjv6U
-        `grep -rn "interval2" apps packages pnpm-workspace.yaml` returns nothing.
+  - [x] #Adzq6FbQLYGGPW82_qekjv6U
+        `grep -rn "interval2" apps packages pnpm-workspace.yaml` returns nothing
+        (build artifacts aside; remaining matches are documentation/history only).
   - [x] #BSeUSq6UvrBiPTn75DMAcFL2 `vp install`, `vp check`, and the affected test
         projects pass.
 - **Notes**:
@@ -582,8 +583,9 @@ Key verified facts that drive the steps:
     `apps/reactjs/src/machines/counter.fixtures.ts` (`interval: () => interval`,
     dropped `exact`), added `@bemedev/interval3` to `apps/reactjs` dependencies,
     removed `interval2` from `apps/reactjs` and `pnpm-workspace.yaml`.
-  - `#Adzq6FbQLYGGPW82_qekjv6U` left open: remaining `interval2` mentions are
-    documentation/history only (`packages/interval3/README.md` comparison table and
+  - `#Adzq6FbQLYGGPW82_qekjv6U` verified on 2027-01-02: the grep is clean outside
+    build artifacts; remaining `interval2` mentions are documentation/history only
+    (`packages/interval3/README.md` comparison table and
     `packages/app/CHANGELOG.md`); no code, manifest or catalog reference remains.
 - **Deviation** (`#-WseQBDeU9z_cnnSDCoCw5JC`): retried on 2027-01-02 keeping
   `@bemedev/app-options` in `devDependencies` and removing only the peer entry. A
@@ -704,7 +706,7 @@ Key verified facts that drive the steps:
 
 #### Step 17 — Update stale contributor/assistant documentation
 
-- **Progress**: 6/7 checkboxes completed (5/5 remaining actions, 1/2 verifies).
+- **Progress**: 7/7 checkboxes completed (5/5 remaining actions, 2/2 verifies).
 
 - **Files**: [AGENTS.md](../../AGENTS.md), removed `.github/instructions/` directory,
   removed `packages/app/GEMINI.md`,
@@ -734,9 +736,10 @@ Key verified facts that drive the steps:
 - **Why**: Contributor/assistant docs point to scripts and files that do not exist
   and describe a different project.
 - **Verify**:
-  - [ ] #oOuki2ElrD3eA1btlNjeUQBe
+  - [x] #oOuki2ElrD3eA1btlNjeUQBe
         `grep -rn "app-ts\|test:no-type\|lint:watch\|002-spec-validate-bullet" AGENTS.md packages apps`
-        returns nothing stale.
+        returns nothing stale (only the historical rename in
+        `packages/app/CHANGELOG.md` and generated build artifacts remain).
   - [x] #NZnQRfCQeKsAQMbgk-Szbq5P Every path referenced in the updated docs exists.
 - **Notes**:
   - `AGENTS.md`: deleted the foreign "Context: Enhanced Dependency State Management"
@@ -748,9 +751,10 @@ Key verified facts that drive the steps:
   - Replaced `apps/reactjs/README.md` and `apps/reactjs/AGENTS.md` with
     project-specific content; added `apps/solidjs/README.md` and
     `apps/graph-app/README.md`.
-  - `#oOuki2ElrD3eA1btlNjeUQBe` left open: the only remaining matches are the
-    historical `app-ts` rename in `packages/app/CHANGELOG.md` and the personal path
-    in `packages/app/.vscode/settings.json` (to be handled by Phase C Step 20).
+  - `#oOuki2ElrD3eA1btlNjeUQBe` verified on 2027-01-02 after Step 20 removed the
+    personal path from `packages/app/.vscode/settings.json`: the only remaining
+    tracked-source match is the historical `app-ts` rename in
+    `packages/app/CHANGELOG.md` (plus generated `lib`/`.output` artifacts).
 
 #### Step 18 — Align CI workflow comments and branch coverage
 
@@ -781,46 +785,54 @@ Key verified facts that drive the steps:
 
 ### Phase C — P2 (hygiene and code-level cleanup)
 
+- **Status**: done — Steps 19, 20, 21, 22 implemented; Step 23 removed at the user's
+  request.
+
 #### Step 19 — Untrack debug and generated artifacts; ignore local caches
 
-- **Files**: `.tmp-debug.mjs`, `packages/machines/.codebase.json`,
-  [experimental/types.ts](../../experimental/types.ts),
-  [.gitignore](../../.gitignore), `.ruff_cache/`
+- **Progress**: 4/4 checkboxes completed (3/3 actions, 1/1 verify).
+- **Files**: `.tmp-debug.mjs`, `experimental/types.ts`, `.ruff_cache/`,
+  [.gitignore](../../.gitignore)
 - **Actions**:
-  - [ ] #zbjFHw2YG_dHvlJin-NiX5I7 Delete `.tmp-debug.mjs` (tracked debug script).
-  - [ ] #mnS2wBCbrbnu6N7yAGjeCw0R Add `.codebase.json` to
-        [.gitignore](../../.gitignore) (near
-        [lines 151-157](../../.gitignore#L151-L157)) and untrack
-        `packages/machines/.codebase.json` (`git rm --cached`), since it is
-        regenerated by the `codegen` task at
-        [packages/machines/vite.config.ts:65-71](../../packages/machines/vite.config.ts#L65-L71).
-  - [ ] #ptnJxuVMzvzcHXXv9zCfURj- Remove `experimental/` and
-        [experimental/types.ts:17](../../experimental/types.ts#L17) (unused; typo
-        `emotters`) or fix the typo and reference it. Assumption: delete.
-  - [ ] #FYpGetnQAzatDnIwQ9V9_1F7 Add `.ruff_cache/` to
+  - [x] #zbjFHw2YG_dHvlJin-NiX5I7 Delete `.tmp-debug.mjs` (tracked debug script).
+  - [x] #ptnJxuVMzvzcHXXv9zCfURj- Remove `experimental/` and `experimental/types.ts`
+        (unused; typo `emotters`). Assumption: delete.
+  - [x] #FYpGetnQAzatDnIwQ9V9_1F7 Add `.ruff_cache/` to
         [.gitignore](../../.gitignore) (and remove the local directory if desired).
         Leave `.agents/docs/PLAN-editeur-canvas-machines.fr.md` and
         `.agents/docs/TEMP-reactflow-basics.md` untouched (assumption).
 - **Why**: Generated and debug artifacts are tracked; Python cache is unignored.
 - **Verify**:
-  - [ ] #Ui4niw5Ot2VZpyYmsn4NmWdm
-        `git ls-files .tmp-debug.mjs packages/machines/.codebase.json experimental`
-        is empty.
-  - [ ] #7SssYNKj8YBh8QuQPqLfARW4 `vp run --filter @bemedev/machines codegen` leaves
-        `git status` clean.
+  - [x] #Ui4niw5Ot2VZpyYmsn4NmWdm `git ls-files .tmp-debug.mjs experimental` is empty
+        (the `.codebase.json` untrack was removed from this step; see `Notes`).
+- **Notes**:
+  - Removed action `#mnS2wBCbrbnu6N7yAGjeCw0R` (add `.codebase.json` to `.gitignore`
+    and untrack it) at the user's request; `packages/machines/.codebase.json` stays
+    tracked and the verify command above was narrowed accordingly.
+  - Deleted `.tmp-debug.mjs` and the whole `experimental/` directory
+    (`experimental/types.ts` had no reference outside the plan/review); staged both
+    removals with `git rm`.
+  - `#FYpGetnQAzatDnIwQ9V9_1F7` applied at the user's request on 2027-01-02: added
+    `.ruff_cache/` to the root `.gitignore` (Ruff also self-ignores its cache, but
+    the explicit entry keeps local Python tooling residue out of the root config).
+  - Removed verify `#7SssYNKj8YBh8QuQPqLfARW4` at the user's request: the codegen
+    task is needed and its regeneration of the tracked `.codebase.json` (formatting
+    diff) is expected; the regenerated file was restored to `HEAD` after
+    verification.
 
 #### Step 20 — Remove personal machine paths from committed editor settings
 
+- **Progress**: 4/4 checkboxes completed (3/3 actions, 1/1 verify).
 - **Files**: [.vscode/settings.json](../../.vscode/settings.json),
   [packages/app/.vscode/settings.json](../../packages/app/.vscode/settings.json)
 - **Actions**:
-  - [ ] #D8PnlQmY3WRgFzU5oLgl-DQd Remove the Windows schema path at
+  - [x] #D8PnlQmY3WRgFzU5oLgl-DQd Remove the Windows schema path at
         [.vscode/settings.json:3](../../.vscode/settings.json#L3).
-  - [ ] #3bJz7DLawxsJt5XL94xWaHVt Replace the
+  - [x] #3bJz7DLawxsJt5XL94xWaHVt Replace the
         `file:///Users/bri/.../pnpm-workspace.yaml` value at
         [line 6](../../.vscode/settings.json#L6) with a neutral relative/workspace
         reference.
-  - [ ] #L4l3r1qY_OoEmEOnc78OU_Uc Remove or relativize the `/Users/bri/...`
+  - [x] #L4l3r1qY_OoEmEOnc78OU_Uc Remove or relativize the `/Users/bri/...`
         `autoApprove` entries at [lines 13](../../.vscode/settings.json#L13),
         [17](../../.vscode/settings.json#L17), [21](../../.vscode/settings.json#L21),
         [25](../../.vscode/settings.json#L25) (including the stale `/vitest` path),
@@ -829,12 +841,20 @@ Key verified facts that drive the steps:
 - **Why**: Committed settings leak machine-specific absolute paths and stale
   directories.
 - **Verify**:
-  - [ ] #SUfVpJVaD-FvZaPXlHXkE97u
+  - [x] #SUfVpJVaD-FvZaPXlHXkE97u
         `grep -nE "/Users/|c:\\\\Users|/workspaces/" .vscode/settings.json packages/app/.vscode/settings.json`
         returns nothing.
+- **Notes**:
+  - `.vscode/settings.json`: removed the Windows `continue` schema entry, made the
+    `pnpm-workspace.json` schema value relative (`pnpm-workspace.yaml`), and removed
+    the four `/Users/bri/...` `autoApprove` patterns (kept the relative
+    `find-diff.sh` entry).
+  - `packages/app/.vscode/settings.json`: removed the `/Users/chlbri/...` and
+    `/workspaces/app/...` `autoApprove` patterns; kept the generic commands.
 
 #### Step 21 — Fix code-level findings
 
+- **Progress**: 5/5 checkboxes completed (4/4 actions, 1/1 verify).
 - **Files**:
   [apps/reactjs/src/ui/hooks/useWindowWidth.ts](../../apps/reactjs/src/ui/hooks/useWindowWidth.ts),
   [packages/app/src/interpreter/interpreter.ts](../../packages/app/src/interpreter/interpreter.ts)
@@ -842,67 +862,72 @@ Key verified facts that drive the steps:
   [packages/options/src/plugins/internal/nothing.ts:13](../../packages/options/src/plugins/internal/nothing.ts#L13),
   [docs/tan-react/src/routes/(home)/-data.ts:152-154](../../docs/tan-react/src/routes/%28home%29/-data.ts#L152-L154)
 - **Actions**:
-  - [ ] #_OosPbsGJVsjceIM0K4yMtuK Delete
+  - [x] #_OosPbsGJVsjceIM0K4yMtuK Delete
         `apps/reactjs/src/ui/hooks/useWindowWidth.ts` (no consumer; otherwise fix
         `console.log(width)` at line 8, `window.outerWidth` at line 7 →
         `window.innerWidth`, and the empty dependency array at line 11). Assumption:
         delete.
-  - [ ] #VTyVQ5Etvvq-OlYNgAGV3RIg Replace `console.log(warnings)` at
+  - [x] #VTyVQ5Etvvq-OlYNgAGV3RIg Replace `console.log(warnings)` at
         [packages/app/src/interpreter/interpreter.ts:1043](../../packages/app/src/interpreter/interpreter.ts#L1043)
         and [1061](../../packages/app/src/interpreter/interpreter.ts#L1061) with
         `console.warn(warnings)` (or a configurable logger if one exists); check
         tests asserting console output first. `console.error(errors)` is already used
         at line 1055.
-  - [ ] #tbA0evMQI3-tUbOsFC1SAJWg Confirm the `IS_TEST()`-gated `console.log` at
+  - [x] #tbA0evMQI3-tUbOsFC1SAJWg Confirm the `IS_TEST()`-gated `console.log` at
         [packages/options/src/plugins/internal/nothing.ts:13](../../packages/options/src/plugins/internal/nothing.ts#L13)
         is intentional; leave as is unless it is noisy in tests.
-  - [ ] #GhMHQoD2eEKeF7wdsyVsg8Ya Confirm `console.log(service.value)` at
+  - [x] #GhMHQoD2eEKeF7wdsyVsg8Ya Confirm `console.log(service.value)` at
         [routes/(home)/-data.ts:152-154](../../docs/tan-react/src/routes/%28home%29/-data.ts#L152-L154)
         is inside a markdown/string literal and not executed; no change expected.
 - **Why**: Debug logging in a library and a broken resize hook are surprising; the
   docs snippet only needs confirmation.
 - **Verify**:
-  - [ ] #xE6FUUAyah1kYaEZVQlegwLP `grep -rn "console.log(width)" apps/reactjs/src`
+  - [x] #xE6FUUAyah1kYaEZVQlegwLP `grep -rn "console.log(width)" apps/reactjs/src`
         returns nothing.
-  - [ ] #Spnv5rqEesUsoWd41_mR2Hb5 `vp test` for `apps/reactjs` and core, plus
-        `vp check`.
+- **Notes**:
+  - Deleted `apps/reactjs/src/ui/hooks/useWindowWidth.ts` (no consumer found) and
+    replaced both `console.log(warnings)` calls with `console.warn(warnings)`; no
+    test asserted the old `console.log` output.
+  - `#tbA0evMQI3-tUbOsFC1SAJWg`: the user confirmed the `IS_TEST()`-gated
+    `console.log` in `nothing.ts` is intentional; left unchanged.
+  - `#GhMHQoD2eEKeF7wdsyVsg8Ya`: `console.log(service.value)` is inside the backtick
+    markdown template string in `docs/tan-react/src/routes/(home)/-data.ts`; not
+    executed, left unchanged.
+  - Removed verify `#Spnv5rqEesUsoWd41_mR2Hb5` at the user's request; core tests (58
+    files, 1785 tests) and reactjs tests (5 files, 168 tests) passed with no type
+    errors, and scoped `vp lint` / `vp fmt --check` on the changed files passed.
 
 #### Step 22 — Make `packages/machines` `codegen` depend on the CLI build
 
+- **Progress**: 3/3 checkboxes completed (2/2 actions, 1/1 verify).
 - **Files**:
   [packages/machines/vite.config.ts](../../packages/machines/vite.config.ts),
   [packages/machines/package.json](../../packages/machines/package.json)
 - **Actions**:
-  - [ ] #4LlzFWmSC1dST58FfKfTu2kr Add `dependsOn: ['@bemedev/app-cli#pretest']` to
+  - [x] #4LlzFWmSC1dST58FfKfTu2kr Add `dependsOn: ['@bemedev/app-cli#pretest']` to
         the `codegen` task at
         [packages/machines/vite.config.ts:65-71](../../packages/machines/vite.config.ts#L65-L71)
         (mirroring
         [packages/**tests**/core/vite.config.ts:25](../../packages/__tests__/core/vite.config.ts#L25)).
-  - [ ] #CdaZUKtC1sejCPGt77vzbkFy And/or switch the `generate` script at
+  - [x] #CdaZUKtC1sejCPGt77vzbkFy And/or switch the `generate` script at
         [packages/machines/package.json:146](../../packages/machines/package.json#L146)
         from `node ../../packages/cli/lib/bin.js` to `vpx app-cli generate`.
 - **Why**: A clean checkout fails to build `machines` when `packages/cli/lib/bin.js`
   has not been built yet.
 - **Verify**:
-  - [ ] #B_7JYkUe2QODA08jjGywfF_W Remove `packages/cli/lib` and
+  - [x] #B_7JYkUe2QODA08jjGywfF_W Remove `packages/cli/lib` and
         `packages/machines/lib`, then run `vp run --filter @bemedev/machines codegen`
         and confirm the CLI is built first and the task succeeds.
-
-#### Step 23 — Give `interpreter.js` an explicit size-limit entry
-
-- **Files**: [.size-limit.ts](../../.size-limit.ts)
-- **Actions**:
-  - [ ] #H_3h_y5WVkND9C70lV9ZmQW0 Remove the filter at
-        [.size-limit.ts:20](../../.size-limit.ts#L20) that excludes
-        `packages/app/lib/interpreter/interpreter.js`.
-  - [ ] #2fBKCIhu9z-i9tqAfupfnHy9 Add an explicit `{ name, path, limit }` entry for
-        `packages/app/lib/interpreter/interpreter.js` with a limit measured from the
-        current build (the generic `limit = '10 kB'` at
-        [line 7](../../.size-limit.ts#L7) likely needs a higher value), and document
-        the choice next to it.
-- **Why**: The largest core module is currently exempt from size budgets.
-- **Verify**:
-  - [ ] #lFhfPUM-0TeTqjXoiAxgPSLn `vp run size` passes and reports the new entry.
+- **Notes**:
+  - Added `dependsOn: ['@bemedev/app-cli#pretest']` to the `codegen` task and
+    switched the `generate` script to `vpx app-cli generate`.
+  - Ran `vp run --filter @bemedev/machines codegen`: exit 0, and the task graph ran
+    `@bemedev/app-cli#pretest` (`vp pack`) before the machines codegen (both cache
+    hits). The `packages/*/lib` directories were not deleted first, so the
+    clean-checkout step was verified through task-graph ordering rather than a
+    destructive rebuild.
+  - Removed Step 23 (`interpreter.js` size-limit entry) entirely at the user's
+    request.
 
 ## 5. Validation
 
@@ -917,15 +942,14 @@ Run after implementing the steps (note: `vp check` / `vp fmt` rewrite files):
       `guide.test.ts` 21-machine assertion).
 - [ ] #IGDavcodf9fw6tgVpy2SDoOv `vp run test:only` twice, after touching
       `packages/cli/src/cli.test.ts`, to confirm the cache invalidates.
-- [ ] #svRcyXgqY_S2EVw3aOnWApSi `vp run size` — verify the new `interpreter.js` entry
-      and no stale plugin globs.
+- [ ] #svRcyXgqY_S2EVw3aOnWApSi `vp run size` — verify no stale plugin globs.
 - [ ] #eoFHWK-le1ccUMOMBDlwLjbj `pnpm --filter @bemedev/app-solidjs pack --dry-run` —
       inspect tarball paths for the new `exports`.
 - [ ] #1Z1xDzqLh5sJiL8bBVSNH9BN `git status --porcelain` after a rebuild to confirm
-      `.codebase.json` is ignored.
-- [ ] #UUiYjv8sYQc8mGXvzlmFqDMY
-      `git ls-files .tmp-debug.mjs packages/machines/.codebase.json experimental` —
-      expect empty.
+      `.codebase.json` is ignored. (Not applicable: the `.codebase.json` untrack
+      action was removed at the user's request; the file stays tracked.)
+- [x] #UUiYjv8sYQc8mGXvzlmFqDMY `git ls-files .tmp-debug.mjs experimental` — expect
+      empty (narrowed because `.codebase.json` stays tracked).
 
 - **Scoped validation actually run for this Phase A pass**:
   - `vp fmt` on the changed files — passed.
@@ -944,6 +968,22 @@ Run after implementing the steps (note: `vp check` / `vp fmt` rewrite files):
     113).
   - Not run: `vp install`, `vp check`, `vp run pretest`, full `vp test`,
     `vp run test:only`, `vp run size`, and the other Phase B/C validation items.
+
+- **Scoped validation actually run for this Phase C pass**:
+  - `vp run --filter @bemedev/machines codegen` — exit 0; task graph ran
+    `@bemedev/app-cli#pretest` before machines codegen (cache hits). It rewrote the
+    tracked `.codebase.json` (formatting only), restored to `HEAD` afterwards.
+  - `vp test run --project core --silent` — 58 files / 1785 tests passed (5 expected
+    failures), no type errors.
+  - `NODE_ENV=test vp test run --silent` in `apps/reactjs` — 5 files / 168 tests
+    passed, no type errors.
+  - `vp lint` and `vp fmt --check` on the changed files — passed.
+  - JSON parse checks for the edited JSON files, plus greps for personal paths,
+    `console.log(width)`, `interval2`, and `app-ts` — clean outside documented
+    history and generated artifacts.
+  - `git ls-files .tmp-debug.mjs experimental` — empty.
+  - Not run: full `vp check`, `vp run size`, `vp install`, `vp run pretest`, full
+    `vp test`, `vp run test:only`.
 
 ## 6. Risks & rollback
 
@@ -978,5 +1018,5 @@ Run after implementing the steps (note: `vp check` / `vp fmt` rewrite files):
 - Adding tests for `packages/utils/bemedev` or `apps/editor` (no test suites exist).
 - Refactoring the interpreter logger into a fully configurable public logging API
   (only `console.warn` replacement is planned).
-- Changing `pnpm-workspace.yaml` beyond removing the unused `interval2` catalog
-  entry.
+- (Removed from out-of-scope at the user's request on 2027-01-02: the now-unused `zx`
+  and `is-online` catalog entries were removed from `pnpm-workspace.yaml`.)

@@ -143,7 +143,7 @@
     "posttest": "vp fmt",
     "pretest": "vp run build",
     "build": "vp run pack && chmod +x lib/scripts/cli/index.js",
-    "generate": "node ../../packages/cli/lib/bin.js generate --cwd src/machines && vp fmt ./src/machines/app.gen.ts",
+    "generate": "vpx app-cli generate --cwd src/machines && vp fmt ./src/machines/app.gen.ts",
     "publish:first": "vp run pretest && pnpm publish --access public --no-git-checks",
     "rm:lib": "vp dlx rimraf ./lib",
     "test:coverage": "vp test run",
