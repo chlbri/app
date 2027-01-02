@@ -80,12 +80,9 @@ de loader comme sérialisables et les rejettera.
 `useStartMachine` est le petit helper utilisé par chaque page de la galerie :
 
 ```ts
-export const useStartMachine = (service: ManagedService) => {
-  useEffect(() => {
-    service.start();
-    return service.stop;
-  }, []);
-};
+import { useStartMachine } from '@bemedev/app-reactjs';
+
+useStartMachine(service);
 ```
 
 `start()` entre dans le chemin initial, exécute les actions d'entrée, arme les

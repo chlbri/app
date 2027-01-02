@@ -79,12 +79,9 @@ will reject them.
 `useStartMachine` is the small helper used by every gallery page:
 
 ```ts
-export const useStartMachine = (service: ManagedService) => {
-  useEffect(() => {
-    service.start();
-    return service.stop;
-  }, []);
-};
+import { useStartMachine } from '@bemedev/app-reactjs';
+
+useStartMachine(service);
 ```
 
 `start()` enters the initial path, runs entry actions, arms timers and evaluates

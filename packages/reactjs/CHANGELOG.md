@@ -5,6 +5,26 @@
 <details>
 <summary>
 
+## **[5.1.0] - 02/01/2027** => _20:37_
+
+</summary>
+
+### Features
+
+- **`useStartMachine`**: add a hook that starts a service on mount and stops it on
+  unmount. The stop is deferred to the next task so React StrictMode remounts do not
+  leave the service permanently stopped. Exported from the package root and the
+  `@bemedev/app-reactjs/useStartMachine` subpath.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[5.0.0] - 02/01/2027** => _18:49_
 
 </summary>

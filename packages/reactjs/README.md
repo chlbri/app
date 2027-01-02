@@ -79,20 +79,21 @@ function MyComponent() {
 ## Available Hooks
 
 `useService` is the main entry. The package also exposes the standalone hooks
-`useState`, `useCan` and `useIsInside`, plus the building blocks used internally.
-Every module is reachable through a subpath:
+`useState`, `useCan`, `useIsInside` and `useStartMachine`, plus the building blocks
+used internally. Every module is reachable through a subpath:
 
-| Import                             | Exports                                               |
-| ---------------------------------- | ----------------------------------------------------- |
-| `@bemedev/app-reactjs`             | `useService`, `createHooks`, `useState` and types     |
-| `@bemedev/app-reactjs/useService`  | `useService`, `createHooks`                           |
-| `@bemedev/app-reactjs/useState`    | `useState`                                            |
-| `@bemedev/app-reactjs/useCan`      | `useCan`                                              |
-| `@bemedev/app-reactjs/useIsInside` | `useIsInside`                                         |
-| `@bemedev/app-reactjs/effect`      | `effect`                                              |
-| `@bemedev/app-reactjs/wrap`        | `wrap`                                                |
-| `@bemedev/app-reactjs/Wrapper`     | `Wrapper` and its prop types                          |
-| `@bemedev/app-reactjs/types`       | `UseStateOptions`, `WrapperOptions`, ... (types only) |
+| Import                                 | Exports                                                    |
+| -------------------------------------- | ---------------------------------------------------------- |
+| `@bemedev/app-reactjs`                 | `useService`, `createHooks`, `useState`, `useStartMachine` |
+| `@bemedev/app-reactjs/useService`      | `useService`, `createHooks`                                |
+| `@bemedev/app-reactjs/useState`        | `useState`                                                 |
+| `@bemedev/app-reactjs/useStartMachine` | `useStartMachine`, `StartableService`                      |
+| `@bemedev/app-reactjs/useCan`          | `useCan`                                                   |
+| `@bemedev/app-reactjs/useIsInside`     | `useIsInside`                                              |
+| `@bemedev/app-reactjs/effect`          | `effect`                                                   |
+| `@bemedev/app-reactjs/wrap`            | `wrap`                                                     |
+| `@bemedev/app-reactjs/Wrapper`         | `Wrapper` and its prop types                               |
+| `@bemedev/app-reactjs/types`           | `UseStateOptions`, `WrapperOptions`, ... (types only)      |
 
 The standalone hooks accept the same service object as `useService`:
 
@@ -134,6 +135,32 @@ using deep comparison to prevent unnecessary renders.
 | `effect`   | `(selector, fn, options?) => void`  | Subscribes callbacks to the service through React effects.               |
 | `wrap`     | `(selector, options?) => Component` | Builds a render-prop component receiving the selected state.             |
 | `Wrapper`  | `(props) => ReactNode`              | Renders `children` with the selected state.                              |
+
+### `useStartMachine(service)`
+
+Starts a service when the component mounts and stops it when it unmounts.
+
+The cleanup defers `stop()` to the next task and cancels it when the same service is
+mounted again. Because `stop()` is terminal on an interpreter, this keeps React
+StrictMode's development remount from leaving the service permanently stopped.
+
+```tsx
+import {
+  type StartableService,
+  useService,
+  useStartMachine,
+} from '@bemedev/app-reactjs';
+
+function MachinePage({ service }: { service: StartableService }) {
+  useStartMachine(service);
+  const hooks = useService(service);
+
+  return <p>{String(hooks.state({ selector: state => state.value }))}</p>;
+}
+```
+
+`service` must expose `status`, `start()` and `stop()`, as described by
+`StartableService`. A service created in a route `context` is the usual source.
 
 ### Render-prop helpers
 

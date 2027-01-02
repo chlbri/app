@@ -79,12 +79,9 @@ como serializables y los rechazará.
 `useStartMachine` es el pequeño helper que usa cada página de la galería:
 
 ```ts
-export const useStartMachine = (service: ManagedService) => {
-  useEffect(() => {
-    service.start();
-    return service.stop;
-  }, []);
-};
+import { useStartMachine } from '@bemedev/app-reactjs';
+
+useStartMachine(service);
 ```
 
 `start()` entra en la ruta inicial, ejecuta las acciones de entrada, arma los
