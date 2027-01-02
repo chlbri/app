@@ -8,9 +8,55 @@ emitter/child transitions apply targets, align resolved node shapes and public t
 with runtime, short-circuit guards, wire promise source return typing, clean stale
 async/sync surfaces, correct docs, and add regression tests.
 
+Additionally, fully split the monolithic interpreter
+(`packages/app/src/interpreter/interpreter.ts`, currently 3190 lines) into
+meaningful, cohesive runtime modules so that `interpreter.ts` is under 1400 lines.
+The split must cover every concern domain (not only a few helper functions) and
+preserve public exports, types and runtime behavior.
+
 ## 2. Context
 
-Current `@bemedev/app` implementation on the `beta` branch (`f7e84e01`):
+**Status at HEAD `81eca8f7`:** Steps 1–14 below were authored against `f7e84e01` and
+have already been implemented on `beta` since then. Their line references describe
+`f7e84e01` and several original claims no longer match HEAD (for example `__init` now
+resolves `__node`/`__flat`, `__performPredicates` already short-circuits, `toEmitter`
+returns `{ src, next, error, complete }`, and `__settlePromise` already ignores
+stopped/idle/paused statuses). Verified evidence at HEAD:
+
+- Lifecycle/reset (`packages/app/src/interpreter/interpreter.ts`):
+  `__resetCollections` (526–545), `__abortPromises` (518–520), cloned contexts and
+  re-init in `softReset` (578–582), status guard in `__settlePromise` (3080–3084),
+  active/terminal guard in `__startService` (1072–1080).
+- Actor target transitions: `__performActorTransitions` (1374–1390) is used by
+  emitters (2741/2749), children (2905) and promises (3097).
+- Resolved shapes: `toEmitter` returns `{ src, next, error, complete }`
+  (`emitters/functions/to.ts:63`), `toTransition` string branch returns
+  `{ target, actions: [], guards: [] }` (`transitions/functions/toTransition.ts:44`),
+  `PromiseActor.src` is optional (`promises/types.ts:20-28`).
+- Guards: `__performPredicates` already loops with early exit (2417–2428); dead async
+  guard code is removed (`guards/functions/toPredicate.ts`).
+- Promise typing: `PromiseSourcesMap`/`PromiseReturn` in
+  `contract/src/internal/options.ts` (380–396) and `GetPromisesSrcFromFlat` in
+  `machine/types.types.ts` (276–284).
+- Promise events: conditional `::catch` in `_PromiseConfigR`
+  (`contract/src/internal/events.ts:124-131`).
+- Events list: `EventListOf<...>` typing (`machine/machine.ts:123`) and deduplicating
+  `constructEventsMap` (`options/src/internal/events.ts:20-30`).
+- Single renew / cheap `__elements`: constructor calls `__init(machine, mode)` once
+  (2222–2226), `__init` renews once (547–572); `machine.ts:846-856`.
+- Diagnostics: `_reportErrorOrWarning` (1356–1360) routes async action/guard/child
+  and promise failures by mode.
+- Cleanup: no `AsyncPredicateMap`/`toPredicate.async`/`MaybePromise` usages remain;
+  `CommonChildFunction2 = FnR<Ct, R>`; CLI preserves previous register entries
+  (`cli/src/core/helpers/extract.ts:161-168`), handles `SatisfiesExpression` and
+  `ParenthesizedExpression` (`evaluate.ts`), and `pContext.ts` is gone.
+- Docs/tests/generated files already updated (e.g. `packages/app/README.md:2019`,
+  promise tests covering `softReset`, stale settlement and re-entry).
+
+**Remaining work:** full interpreter split (Step 0). The file is still 3190 lines.
+The caveats list below is retained as historical context for Steps 1–14:
+
+Original `@bemedev/app` implementation on the `beta` branch (`f7e84e01`):
 
 - Interpreter lifecycle and collection live in
   `packages/app/src/interpreter/interpreter.ts`: `__init` (`509-529`), `softReset`
@@ -109,8 +155,100 @@ Current `@bemedev/app` implementation on the `beta` branch (`f7e84e01`):
    warning.
 6. Deprecated `Sync*`/`Async*` type aliases remain exported for one release; active
    implementation, docs and internal usages move to single names.
+7. The interpreter split is behavior-preserving: public exports, generic parameters,
+   member names/visibility, arrow-property binding, JSDoc placement for public
+   members, and all ordering semantics stay identical.
+8. Use host-object composition rather than class inheritance: runtime modules never
+   import `Interpreter` as a value, they receive narrow host interfaces exposing
+   getters/setters and bound callbacks for class-owned state. Do not widen existing
+   `private`/`protected` modifiers.
+9. `packages/app/src/interpreter/interpreter.ts` must stay under 1400 lines, and no
+   extracted module may become a new monolith (target roughly ≤ 500 lines; split
+   further before approaching the 10 kB brotli limit in `.size-limit.ts`).
+   `packages/app/lib/interpreter/interpreter.js` is currently exempt from
+   `.size-limit.ts`, but all new emitted `.js`/`.d.ts` files and `interpreter.d.ts`
+   remain limited to 10 kB brotlied.
+10. Steps 1–14 are already landed at HEAD and kept for traceability; any residual gap
+    found while doing them is fixed in the new module owner, never by re-adding code
+    to `interpreter.ts`.
 
 ## 4. Steps
+
+> Steps 1–14 are already implemented at HEAD `81eca8f7` (see context above). Only
+> Step 0 remains to execute.
+
+### Step 0 — Fully split the interpreter into cohesive runtime modules (mandatory)
+
+**Files:** `packages/app/src/interpreter/interpreter.ts` (facade, < 1400 lines) and
+new modules under `packages/app/src/interpreter/runtime/` (`hosts.ts`, `helpers.ts`,
+`configs.ts`, `diagnostics.ts`, `subscriptions.ts`, `lifecycle.ts`, `activities.ts`,
+`emitters.ts`, `children.ts`, `promises.ts`, `actions.ts`, `guards.ts`,
+`transitions.ts`, `self-transitions.ts`, `sending.ts`, `resolvers.ts`), plus
+`packages/app/src/interpreter/factory.ts`.
+
+**Change:**
+
+- Supersedes the deleted `.agents/plans/02-reduce-interpreter-file.md`. Perform a
+  **full** split, not a partial extraction of helper functions: every concern below
+  moves into its own cohesive module, leaving `interpreter.ts` as a facade and state
+  owner with fewer than 1400 lines (current file is 3190 lines at `81eca8f7`; target
+  ≤ 1200 lines).
+- Define narrow host interfaces in `runtime/hosts.ts` (getters/setters for mutable
+  interpreter state, bound callbacks, and flags such as `isTest`). Build and cache
+  the hosts once in the constructor. Runtime modules must use `import type` for
+  type-only references and must not import `Interpreter` as a value.
+- Keep every existing `private`/`protected`/public member name exported on the class
+  as a thin delegation (arrow-function properties remain arrow properties so callback
+  passing keeps its binding). Move private/protected JSDoc with the code; public
+  facade JSDoc stays in `interpreter.ts`.
+- Module boundaries (move code and JSDoc):
+
+  | Module                        | Responsibility (current members)                                                                                                                                                                                                                                                                                                                                             |
+  | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | `runtime/helpers.ts`          | Pure/stateless helpers: `isInsideValue` (`__isInsideValue2`), `getFromId` (`__getFrom`), `mapMethod` (`__mapperFn`), `formatMessages` (`__displayConsole`), `extractTransitions` (`__extractTransitions`), activity interval range check (from `_pauser`).                                                                                                                   |
+  | `runtime/configs.ts`          | One `collectActorConfigs(flat)` walker returning `{ emitters, children, promises }` entries, replacing `__collectEmitterConfigs`, `__collectChildrenConfig`, `__collectPromiseConfigs`; preserve predicates, `{ ...actor, id }` shape and append-on-init semantics.                                                                                                          |
+  | `runtime/diagnostics.ts`      | Error/warning collectors and reporting: `_addError`, `_addWarning`, `_reportErrorOrWarning`, `__returnWithWarning`, `__throwing` (strict/normal logging and throw order).                                                                                                                                                                                                    |
+  | `runtime/subscriptions.ts`    | `subscribe`, `__subscribe`, `__flush` (inner-before-public order and frozen clone), `__cloneState` (live `pContext` getter/setter), `__uncache` and its subscriptions, `__performStates`, `__mergeContexts`.                                                                                                                                                                 |
+  | `runtime/lifecycle.ts`        | `__init`, `__resetCollections`, `__abortPromises`, `softReset`, `reset`, `__startService`, `start`, `pause`, `resume`, `stop`, `dispose`, `[Symbol.dispose]`, `[Symbol.asyncDispose]`, `__setStatus`, `__initSchedulers`, `__schedulers`, `__stopSchedulers`, `__startInitialEntries`.                                                                                       |
+  | `runtime/activities.ts`       | `__collectedActivities`, `__currentActivities`, `__performActivities`, `__pauseAllActivities`, timeout pause/resume/invalidate/dispose, `__executeActivities`, `createInterval`, `__executeTimeout`, `createTimeout`, `__performDelay`, `__executeDelay`, `_pauser`, `__performPause/Resume/StopActivityAction`, `__collectedAfters`, `__performAfter`, `__executeActivity`. |
+  | `runtime/emitters.ts`         | Pausable emitters: `__startPausables`, `__resumePausables`, `__stopPausables`, `__pausePausables`, `__collectPausables`, emitter subscription wiring (`next`/`error`/`complete`).                                                                                                                                                                                            |
+  | `runtime/children.ts`         | Child services: `__startChildren`, `__pauseChildren`, `__stopChildren`, `__resumeChildren`, `__collectChildren` (including `on`/`contexts` subscriptions), `__executeChild`, `__sendTo`.                                                                                                                                                                                     |
+  | `runtime/promises.ts`         | Promise actors: `__collectedPromises`, `__promiseGeneration`, `__promiseSource`, `__collectPromises`, `__settlePromise`.                                                                                                                                                                                                                                                     |
+  | `runtime/actions.ts`          | `__executeAction`, `__performActions`, `__performsExtendedActions`, `__performForceSendAction`, `__performSendToAction`, `__performResendAction`.                                                                                                                                                                                                                            |
+  | `runtime/guards.ts`           | `__performPredicate`, `__executePredicate`, `__performPredicates`, and guard evaluation used by `__performFinally`/`__executeActivity`.                                                                                                                                                                                                                                      |
+  | `runtime/transitions.ts`      | `__performTransition`, `__performTransitions`, `__performFinally`, `__performActorTransitions`, `__proposedNextSV`, `proposedNextConfig`, `_performConfig`, `__performConfig`, `__diffNext`, `__preNext`, `possibleEvents`, `canEvents`, `__cannotPerformEvents`, `sender`, `__resolveNode`, `makeStrict`, `makeNormal`.                                                     |
+  | `runtime/self-transitions.ts` | `__collectedAlways`, `__performAlways`, `__collectedSelfTransitions0`, `__collectedSelfTransitions`, `__performSelfTransitions`, `_next`, `__throwMaxCounter`, `_iterate`.                                                                                                                                                                                                   |
+  | `runtime/sending.ts`          | `send`, `__send`, `__presend`, `__changeEvent`, `__changeEventInternal`.                                                                                                                                                                                                                                                                                                     |
+  | `runtime/resolvers.ts`        | `toActionFn`, `toPredicateFn`, `toDelayFn`, `toChildFn`, `toEmitterSrc`, `toPromiseSrc`, `_provideContext`, `_providePrivateContext`, `_ppC`, `_addOptions`, and the `select`/`_pSelect` selector logic if not kept as facade getters.                                                                                                                                       |
+  | `interpreter/factory.ts`      | `MachineLegacyOf`, `InterpreterFrom`, `Interpreter_F`, `interpret` (re-exported from `interpreter.ts` and `interpreter/index.ts` so existing import paths stay stable).                                                                                                                                                                                                      |
+
+- `interpreter.ts` keeps only the class declaration, state fields, constructor,
+  public/protected facade members (thin delegations with unchanged signatures and
+  arrow binding), all getters (`status`, `config`, `value`, `node`, `initialNode`,
+  `initialConfig`, `initialValue`, `context`, `mode`, `select`, `_pSelect`,
+  `isReady`, `event`, `eventsMap`, `eventsList`, `tags`, `children`, `getChildAt`,
+  `at`, `state`, `_errorsCollector`, `_warningsCollector`, `_pContext`, `longRuns`,
+  `renew`, `machine`), `TYPE`, `provideOptions`/`provide`, and the factory
+  re-exports.
+- If any module exceeds roughly 400–500 lines or its emitted file approaches 10 kB
+  brotlied, split it further along its concern boundary (for example guard evaluation
+  vs. transition execution or sending vs. self-transitions) instead of merging
+  concerns back into `interpreter.ts`.
+
+**Why:** `interpreter.ts` is a 3190-line monolith mixing lifecycle, scheduling,
+actors, transitions, diagnostics and subscription state; the split keeps the facade
+readable and under 1400 lines while isolating each concern.
+
+**Verify:**
+
+- `wc -l packages/app/src/interpreter/interpreter.ts` is below 1400 (target ≤ 1200);
+  record `wc -l packages/app/src/interpreter/runtime/*.ts` and `factory.ts`.
+- `grep -rn "from './interpreter'" packages/app/src/interpreter/runtime` shows only
+  `import type` references.
+- `vp check`
+- `vp test run packages/__tests__/core/src/interpreters`
+- `vp test`
+- `vp run -r pack && vp run size`
 
 ### Step 1 — Clear and rebuild interpreter collections and lifecycle state
 
@@ -527,6 +665,9 @@ commands where defined; inspect `git diff --stat`; run `vp check`.
 
 ## 5. Validation
 
+0. Split acceptance (Step 0): `wc -l packages/app/src/interpreter/interpreter.ts` is
+   `< 1400`; every concern module exists and no runtime module imports the
+   `Interpreter` class as a value; `vp run -r pack && vp run size` passes.
 1. Targeted behavior tests:
    - `vp test packages/__tests__/core/src/interpreters/promises`
    - `vp test packages/__tests__/core/src/interpreters`
@@ -545,6 +686,18 @@ commands where defined; inspect `git diff --stat`; run `vp check`.
 
 ## 6. Risks & rollback
 
+- **Interpreter split (`this` binding, ordering, visibility):** many members are
+  arrow-function fields passed to `forEach`/`filter`/`map`, and lifecycle methods
+  depend on exact `__setStatus`/`__flush`/`__collect*`/`__perform*` ordering.
+  Preserve them verbatim via facade delegations and cached hosts; keep all member
+  visibility unchanged (host getters/setters, not widening `private`/`protected`).
+  Runtime modules must not create circular value imports. Verify with the full
+  interpreter suites before considering the split done; roll back the split alone by
+  restoring `interpreter.ts` and deleting `runtime/`.
+- **Brotli size limits after splitting:** `.size-limit.ts` exempts only
+  `packages/app/lib/interpreter/interpreter.js`; every new runtime module `.js` and
+  all `.d.ts` files (including `interpreter.d.ts`) must stay under 10 kB brotlied.
+  Split oversized modules by concern instead of raising limits.
 - **Lifecycle changes:** `softReset`/`reset` and `stop` semantics are behavior
   changes; tests relying on old stale-state behavior or warning-only strict mode may
   fail. Mitigate with focused tests and a dedicated rollback of interpreter lifecycle
@@ -574,6 +727,13 @@ commands where defined; inspect `git diff --stat`; run `vp check`.
 
 ## 7. Out of scope
 
+- Changing interpreter semantics, scheduler ordering, member visibility, or public
+  API/type signatures while splitting; extracting only a subset of the interpreter
+  (the split must cover all concern modules listed in Step 0).
+- Refactoring `subscriber.ts`, `subscriber.base.ts`, `__subscriber.ts`,
+  `options.types.ts` or `types.ts` as part of the split beyond what is needed to wire
+  hosts.
+- Raising or bypassing the 10 kB limit in `.size-limit.ts`.
 - Promise cancellation/AbortController support for the underlying source function
   beyond aborting the current timeout race.
 - Per-actor timeout customization or replacing
