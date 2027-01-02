@@ -5044,8 +5044,8 @@ packages:
     resolution: {integrity: sha512-mIteYONiEfc4xWf2F1WXovh1c8npzS00vNeiUPdwFF+QlVJni+gNvpQltLMQhob8rew/bWWc/bGTuUr0EUGt0w==}
     engines: {node: '>= 0.8'}
 
-  enhanced-resolve@5.28.0:
-    resolution: {integrity: sha512-EgtAtmN3lRLQKxte2iXkH9Bfs/cvmd/t/gaCwwKEGVpJA9dBjeat0EjwmLmnVaVEamuCu69AZjah5ICmOxB6Ag==}
+  enhanced-resolve@5.29.0:
+    resolution: {integrity: sha512-KM4F/Lc4VUoMZgUOadihSzih4E8VYBhqACwPFmlPMvzYQ1WVzaqu4otwOQPsV54iA57LRrDpwIOakcWiqT260g==}
     engines: {node: '>=10.13.0'}
 
   entities@6.0.1:
@@ -5304,32 +5304,26 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  hast-util-from-parse5@8.0.4:
-    resolution: {integrity: sha512-Yq7XlXor0Cpb71sI2E0zpv8QxQ5a6rfhDEETk4bcgrFX2SvJAY2PHocWwFtL6U9qyfiyByW3wZ6sZEfP2kW81g==}
+  hast-util-from-parse5@8.1.0:
+    resolution: {integrity: sha512-abXdsOqgbfmYpzy/dxaQFjp0mEaUW6Ab4DLFghZd2tYtjjwdp9N8rAr2949gNsKbI1rK3Z/3EAzXDmVUnBsUcQ==}
 
   hast-util-heading-rank@3.0.0:
     resolution: {integrity: sha512-EJKb8oMUXVHcWZTDepnr+WNbfnXKFNf9duMesmr4S8SXTJBJ9M4Yok08pu9vxdJwdlGRhVumk9mEhkEvKGifwA==}
 
-  hast-util-parse-selector@4.0.0:
-    resolution: {integrity: sha512-wkQCkSYoOGCRKERFWcxMVMOcYE2K1AaNLU8DXS9arxnLOUEWbOXKXiJUNzEpqZ3JOKpnha3jkFrumEjVliDe7A==}
-
   hast-util-raw@9.2.2:
     resolution: {integrity: sha512-JAT3l8Hv/HxrKo/6IyR5kz/5HYgrBHgT7NNTqFEQS+zngD8qVprN746bvWw2CdfIArPQBqJzCxMuJ5W7uCNd/g==}
 
-  hast-util-to-html@9.0.7:
-    resolution: {integrity: sha512-HYNDA3qdnzUPitY/LcQm1nWs8z0cWFNH1Nz09jdI/tXifAqF7h3+jrLl4S/b9Mi4VSjn0Dsn54ctuTV6zhBthA==}
+  hast-util-to-html@9.1.0:
+    resolution: {integrity: sha512-o8ER79mNvGm8s/SClgdDEz/73bavXd6pdjf+x5JdH8rEAOBG0d5aJQRRpQ13rQSr5DJ5a3bYpNYVwh1CJQi3tw==}
 
-  hast-util-to-parse5@8.0.2:
-    resolution: {integrity: sha512-1FLe/5E9NkT4V3e3WtdHXaW4QF2M/YlOYw+3+QczSXVfozNo61JOjKW3BcbdF8eQhg+JkolcfyZU5yZ5X1kRDQ==}
+  hast-util-to-parse5@8.1.0:
+    resolution: {integrity: sha512-0f6DoW9Ryi3Ub/tRifytfmaQKoKSmEWGXsYq8Wr3vcjmQhbjh0O7v62nw5fcmYzcPYHQCXaKxHVbZf8eL8BZrg==}
 
   hast-util-to-string@3.0.1:
     resolution: {integrity: sha512-XelQVTDWvqcl3axRfI0xSeoVKzyIFPwsAGSLIsKdJKQMXDYJS4WYrBNF/8J7RdhIcFI2BOHgAifggsvsxp/3+A==}
 
   hast-util-whitespace@3.0.0:
     resolution: {integrity: sha512-88JUN06ipLwsnv+dVn+OIYOvAuvBMy/Qoi6O7mQHxdPXpjy+Cd6xRkWwux7DKO+4sYILtLBRIKgsdpS2gQc7qw==}
-
-  hastscript@9.1.0:
-    resolution: {integrity: sha512-Ph1bH0+XGm23X7gGiUmMuXMu+koM87yPRJFs9o0PGgspDq3+8DZIfxP3I8dCkI9/oclX0VoWpQMS03l4sad+/w==}
 
   hookable@5.5.3:
     resolution: {integrity: sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==}
@@ -6197,8 +6191,8 @@ packages:
     resolution: {integrity: sha512-cdGef/drWFoydD1JsMzuFf8100nZl+GT+yacc2bEced5f9Rjk4z+WtFUTBu9PhOi9j/jfmBPu0mMEY4wIdAF8A==}
     engines: {node: '>= 0.6.0'}
 
-  property-information@7.3.0:
-    resolution: {integrity: sha512-FgqdWU/LaAnECmjJoPmT9wlQ1llKqFQzVFMh76GguyZogky9bVX3U0Fj3V3YKR7REr06MxAgtKBl9WMVLPu6rQ==}
+  property-information@7.3.1:
+    resolution: {integrity: sha512-6tr6T0RYsuvXzYJevaDr8TOAjZfE+WjbwU1V1H3u680jsNvMS4qWwwzC5cXt6TCGaSgv3iycTD4/KQwvCpZ4bw==}
 
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
@@ -6655,8 +6649,8 @@ packages:
   text-table@0.2.0:
     resolution: {integrity: sha512-N+8UisAXDGk8PFXP4HAzVR9nbfmVJ3zYLAWiTIoqC5v5isinhr+r5uaO8+7r3BMfuNIufIsA7RdpVgacC2cSpw==}
 
-  tinybench@6.2.6:
-    resolution: {integrity: sha512-0VTuwLCnhglnPcrN1N4QAE2OIjYP25YJy6/o5YEYG6I9vrJ+z60WX4tLgozOyxo4M5P0XwLO/SnwPfH+mlR/Yg==}
+  tinybench@6.2.7:
+    resolution: {integrity: sha512-CO9+BMBghgpeuvBvpfD6JBr8BTYriqINlXMgiBuAOfRVeId67nXQVgpIbBq/nuT43hxQjq7F92rxWNo3bsZhJw==}
     engines: {node: '>=20.0.0'}
 
   tinyclip@0.1.15:
@@ -8592,7 +8586,7 @@ snapshots:
   '@tailwindcss/node@4.3.5':
     dependencies:
       '@jridgewell/remapping': 2.3.5
-      enhanced-resolve: 5.28.0
+      enhanced-resolve: 5.29.0
       jiti: 2.7.0
       lightningcss: 1.33.0
       magic-string: 1.5.4
@@ -10162,7 +10156,7 @@ snapshots:
 
   encodeurl@2.0.3: {}
 
-  enhanced-resolve@5.28.0:
+  enhanced-resolve@5.29.0:
     dependencies:
       graceful-fs: 4.2.12
       tapable: 2.3.6
@@ -10457,13 +10451,14 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  hast-util-from-parse5@8.0.4:
+  hast-util-from-parse5@8.1.0:
     dependencies:
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
+      comma-separated-tokens: 2.0.3
       devlop: 1.1.0
-      hastscript: 9.1.0
-      property-information: 7.3.0
+      property-information: 7.3.1
+      space-separated-tokens: 2.0.2
       vfile: 6.0.4
       vfile-location: 5.0.5
       web-namespaces: 2.0.1
@@ -10472,17 +10467,13 @@ snapshots:
     dependencies:
       '@types/hast': 3.0.5
 
-  hast-util-parse-selector@4.0.0:
-    dependencies:
-      '@types/hast': 3.0.5
-
   hast-util-raw@9.2.2:
     dependencies:
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
       '@ungap/structured-clone': 1.4.1
-      hast-util-from-parse5: 8.0.4
-      hast-util-to-parse5: 8.0.2
+      hast-util-from-parse5: 8.1.0
+      hast-util-to-parse5: 8.1.0
       html-void-elements: 3.0.0
       mdast-util-to-hast: 13.2.2
       parse5: 8.1.1
@@ -10492,7 +10483,7 @@ snapshots:
       web-namespaces: 2.0.1
       zwitch: 2.0.4
 
-  hast-util-to-html@9.0.7:
+  hast-util-to-html@9.1.0:
     dependencies:
       '@types/hast': 3.0.5
       '@types/unist': 3.0.3
@@ -10501,17 +10492,17 @@ snapshots:
       hast-util-whitespace: 3.0.0
       html-void-elements: 3.0.0
       mdast-util-to-hast: 13.2.2
-      property-information: 7.3.0
+      property-information: 7.3.1
       space-separated-tokens: 2.0.2
       stringify-entities: 4.0.5
       zwitch: 2.0.4
 
-  hast-util-to-parse5@8.0.2:
+  hast-util-to-parse5@8.1.0:
     dependencies:
       '@types/hast': 3.0.5
       comma-separated-tokens: 2.0.3
       devlop: 1.1.0
-      property-information: 7.3.0
+      property-information: 7.3.1
       space-separated-tokens: 2.0.2
       web-namespaces: 2.0.1
       zwitch: 2.0.4
@@ -10523,14 +10514,6 @@ snapshots:
   hast-util-whitespace@3.0.0:
     dependencies:
       '@types/hast': 3.0.5
-
-  hastscript@9.1.0:
-    dependencies:
-      '@types/hast': 3.0.5
-      comma-separated-tokens: 2.0.3
-      hast-util-parse-selector: 4.0.0
-      property-information: 7.3.0
-      space-separated-tokens: 2.0.2
 
   hookable@5.5.3: {}
 
@@ -11637,7 +11620,7 @@ snapshots:
 
   process@0.11.10: {}
 
-  property-information@7.3.0: {}
+  property-information@7.3.1: {}
 
   punycode@2.3.1: {}
 
@@ -11747,7 +11730,7 @@ snapshots:
   rehype-stringify@10.0.1:
     dependencies:
       '@types/hast': 3.0.5
-      hast-util-to-html: 9.0.7
+      hast-util-to-html: 9.1.0
       unified: 11.0.6
 
   remark-gfm@4.0.1(supports-color@10.2.2):
@@ -12183,7 +12166,7 @@ snapshots:
 
   text-table@0.2.0: {}
 
-  tinybench@6.2.6: {}
+  tinybench@6.2.7: {}
 
   tinyclip@0.1.15: {}
 
@@ -12740,7 +12723,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       std-env: 4.3.0
-      tinybench: 6.2.6
+      tinybench: 6.2.7
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
       vite: '@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.18)(typescript@7.1.2)(yaml@2.9.1)'
@@ -12766,7 +12749,7 @@ snapshots:
       obug: 3.0.0
       picomatch: 4.0.7
       std-env: 4.3.0
-      tinybench: 6.2.6
+      tinybench: 6.2.7
       tinyexec: 1.6.0
       tinyglobby: 0.2.17
       vite: 6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1)
