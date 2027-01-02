@@ -949,7 +949,31 @@ importers:
         specifier: 'catalog:'
         version: 1.12.0(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.3.0)(terser@5.51.4)(tsx@4.23.18)(typescript@7.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)
 
-  packages/__tests__/async:
+  packages/__tests__/contract:
+    devDependencies:
+      '@bemedev/app-cli':
+        specifier: workspace:^
+        version: link:../../cli
+      '@bemedev/app-contract':
+        specifier: workspace:^
+        version: link:../../contract
+      '@bemedev/dev-utils':
+        specifier: 'catalog:'
+        version: 1.6.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.3.0)(rolldown@1.6.0)(rollup@4.71.1)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.23.18)(typescript@7.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.12
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.18
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.12.0(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.3.0)(terser@5.51.4)(tsx@4.23.18)(typescript@7.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)
+
+  packages/__tests__/core:
     dependencies:
       '@bemedev/typings':
         specifier: 'catalog:'
@@ -973,39 +997,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      fast-deep-equal:
-        specifier: 'catalog:'
-        version: 3.1.5
-      is-online:
-        specifier: 'catalog:'
-        version: 12.0.2
       rxjs:
         specifier: 'catalog:'
         version: 7.8.2
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.18
-      typescript:
-        specifier: ^7.1.2
-        version: 7.1.2
-      vite-plus:
-        specifier: 'catalog:'
-        version: 1.12.0(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.3.0)(terser@5.51.4)(tsx@4.23.18)(typescript@7.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)
-
-  packages/__tests__/contract:
-    devDependencies:
-      '@bemedev/app-cli':
-        specifier: workspace:^
-        version: link:../../cli
-      '@bemedev/app-contract':
-        specifier: workspace:^
-        version: link:../../contract
-      '@bemedev/dev-utils':
-        specifier: 'catalog:'
-        version: 1.6.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.3.0)(rolldown@1.6.0)(rollup@4.71.1)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.23.18)(typescript@7.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
       tsx:
         specifier: 'catalog:'
         version: 4.23.18
@@ -1082,43 +1076,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
-      tsx:
-        specifier: 'catalog:'
-        version: 4.23.18
-      typescript:
-        specifier: ^7.1.2
-        version: 7.1.2
-      vite-plus:
-        specifier: 'catalog:'
-        version: 1.12.0(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.3.0)(terser@5.51.4)(tsx@4.23.18)(typescript@7.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)
-
-  packages/__tests__/sync:
-    dependencies:
-      '@bemedev/typings':
-        specifier: 'catalog:'
-        version: 1.5.0
-    devDependencies:
-      '@bemedev/app':
-        specifier: workspace:^
-        version: link:../../app
-      '@bemedev/app-cli':
-        specifier: workspace:^
-        version: link:../../cli
-      '@bemedev/app-vitest':
-        specifier: workspace:^
-        version: link:../../vitest
-      '@bemedev/dev-utils':
-        specifier: 'catalog:'
-        version: 1.6.2(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/browser@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(esbuild@0.28.2)(jiti@2.7.0)(jsdom@31.3.0)(rolldown@1.6.0)(rollup@4.71.1)(supports-color@10.2.2)(terser@5.51.4)(tsx@4.23.18)(typescript@7.1.2)(vite@6.4.6(@types/node@26.6.12)(jiti@2.7.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.18)(yaml@2.9.1))(vitest@5.1.2)(yaml@2.9.1)
-      '@bemedev/rx-pausable':
-        specifier: 'catalog:'
-        version: 1.2.0
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.12
-      rxjs:
-        specifier: 'catalog:'
-        version: 7.8.2
       tsx:
         specifier: 'catalog:'
         version: 4.23.18

@@ -10,8 +10,7 @@ export default defineConfig({
     tsconfigPaths: true,
     alias: {
       '#machines/helpers': machinesDir('helpers'),
-      '#machines/sync': machinesDir('sync'),
-      '#machines/async': machinesDir('async'),
+      '#machines/core': machinesDir('core'),
     },
   },
 

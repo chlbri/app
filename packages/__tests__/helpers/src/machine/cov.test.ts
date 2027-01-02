@@ -11,7 +11,7 @@ import {
   DELAY,
   fakeDB,
   machine2,
-} from '../../../async/src/interpreters/data';
+} from '../../../core/src/interpreters/data';
 import _machine1 from './cov.1.machine';
 import _machineT2 from './cov.2.machine';
 
@@ -372,7 +372,7 @@ describe('#03 => Getters', () => {
         final: {},
         idle: { activities: { DELAY: 'inc' }, on: { NEXT: '/working' } },
         working: {
-          activities: { DELAY2: 'inc2' },
+          activities: { DELAY2: { actions: 'inc2' } },
           on: { FINISH: '/final' },
           states: {
             fetch: {
@@ -380,7 +380,10 @@ describe('#03 => Getters', () => {
               states: {
                 fetch: { entry: 'insertData', always: '/working/fetch/idle' },
                 idle: {
-                  activities: { DELAY: 'sendPanelToUser' },
+                  activities: {
+                    DELAY: 'sendPanelToUser',
+                    DELAY2: { guards: 'returnFalse', actions: 'inc2' },
+                  },
                   on: {
                     FETCH: {
                       guards: 'isInputNotEmpty',
@@ -432,7 +435,7 @@ describe('#03 => Getters', () => {
           final: {},
           idle: { activities: { DELAY: 'inc' }, on: { NEXT: '/working' } },
           working: {
-            activities: { DELAY2: 'inc2' },
+            activities: { DELAY2: { actions: 'inc2' } },
             on: { FINISH: '/final' },
             states: {
               fetch: {
@@ -440,7 +443,10 @@ describe('#03 => Getters', () => {
                 states: {
                   fetch: { entry: 'insertData', always: '/working/fetch/idle' },
                   idle: {
-                    activities: { DELAY: 'sendPanelToUser' },
+                    activities: {
+                      DELAY: 'sendPanelToUser',
+                      DELAY2: { guards: 'returnFalse', actions: 'inc2' },
+                    },
                     on: {
                       FETCH: {
                         guards: 'isInputNotEmpty',
@@ -484,7 +490,7 @@ describe('#03 => Getters', () => {
 
       '/idle': { activities: { DELAY: 'inc' }, on: { NEXT: '/working' } },
       '/working': {
-        activities: { DELAY2: 'inc2' },
+        activities: { DELAY2: { actions: 'inc2' } },
         on: { FINISH: '/final' },
         states: {
           fetch: {
@@ -492,7 +498,10 @@ describe('#03 => Getters', () => {
             states: {
               fetch: { entry: 'insertData', always: '/working/fetch/idle' },
               idle: {
-                activities: { DELAY: 'sendPanelToUser' },
+                activities: {
+                  DELAY: 'sendPanelToUser',
+                  DELAY2: { guards: 'returnFalse', actions: 'inc2' },
+                },
                 on: {
                   FETCH: {
                     guards: 'isInputNotEmpty',
@@ -535,7 +544,10 @@ describe('#03 => Getters', () => {
         states: {
           fetch: { entry: 'insertData', always: '/working/fetch/idle' },
           idle: {
-            activities: { DELAY: 'sendPanelToUser' },
+            activities: {
+              DELAY: 'sendPanelToUser',
+              DELAY2: { guards: 'returnFalse', actions: 'inc2' },
+            },
             on: {
               FETCH: { guards: 'isInputNotEmpty', target: '/working/fetch/fetch' },
             },
@@ -546,7 +558,10 @@ describe('#03 => Getters', () => {
       '/working/fetch/fetch': { entry: 'insertData', always: '/working/fetch/idle' },
 
       '/working/fetch/idle': {
-        activities: { DELAY: 'sendPanelToUser' },
+        activities: {
+          DELAY: 'sendPanelToUser',
+          DELAY2: { guards: 'returnFalse', actions: 'inc2' },
+        },
         on: { FETCH: { guards: 'isInputNotEmpty', target: '/working/fetch/fetch' } },
       },
 

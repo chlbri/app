@@ -7,7 +7,7 @@ import type {
 } from '@bemedev/app/types';
 import type { EmptyObject } from '@bemedev/decompose';
 
-import type { Config3, Machine3 } from '../../../async/src/interpreters/data';
+import type { Config3, Machine3 } from '../../../core/src/interpreters/data';
 
 type TTConfig = ConfigFrom<Machine3>;
 

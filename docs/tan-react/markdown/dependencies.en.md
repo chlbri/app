@@ -107,15 +107,14 @@ The `packages/__tests__/*` workspaces are isolated fixture projects. They are no
 part of the published family, even though most do not set `"private": true`; they use
 generic names and version `0.0.1`.
 
-| Fixture                        | Focus                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------- |
-| `packages/__tests__/async`     | Async interpreters: children, composition, filter/erase, legacy options, subscribers. |
-| `packages/__tests__/sync`      | Sync interpreters: the same scenarios plus assign maps and sync-only behavior.        |
-| `packages/__tests__/contract`  | Contract creation, `app.contract.gen.ts` generation and CLI contract tests.           |
-| `packages/__tests__/options`   | `createOptions`, option composition, sync/async modes and timers.                     |
-| `packages/__tests__/utilities` | Helper maps and option type-level assertions.                                         |
-| `packages/__tests__/helpers`   | Shared helper behavior and type tests (`*.test-d.ts`).                                |
-| `packages/__tests__/valibot`   | Config validation against Valibot schemas.                                            |
+| Fixture                        | Focus                                                                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `packages/__tests__/core`      | Unified machine and interpreter runtime: actors, promises, composition, filter/erase, delays, legacy options, subscribers. |
+| `packages/__tests__/contract`  | Contract creation, `app.contract.gen.ts` generation and CLI contract tests.                                                |
+| `packages/__tests__/options`   | `createOptions`, option composition, sync/async modes and timers.                                                          |
+| `packages/__tests__/utilities` | Helper maps and option type-level assertions.                                                                              |
+| `packages/__tests__/helpers`   | Shared helper behavior and type tests (`*.test-d.ts`).                                                                     |
+| `packages/__tests__/valibot`   | Config validation against Valibot schemas.                                                                                 |
 
 Each fixture declares its own `app-cli generate` step in `pretest`, so these
 workspaces also verify the generated ambient types in a realistic project.

@@ -109,15 +109,14 @@ Los workspaces `packages/__tests__/*` son proyectos de fixtures aislados. No for
 parte de la familia publicada, aunque la mayoría no define `"private": true`; usan
 nombres genéricos y la versión `0.0.1`.
 
-|            Fixture             |                                                    Enfoque                                                     |
-| :----------------------------: | :------------------------------------------------------------------------------------------------------------: |
-|   `packages/__tests__/async`   |         Intérpretes asíncronos: hijos, composición, filtro/borrado, opciones heredadas, suscriptores.          |
-|   `packages/__tests__/sync`    | Intérpretes síncronos: los mismos escenarios más mapas de asignación y comportamiento exclusivo del modo sync. |
-| `packages/__tests__/contract`  |          Creación de contratos, generación de `app.contract.gen.ts` y pruebas de contrato de la CLI.           |
-|  `packages/__tests__/options`  |                      `createOptions`, composición de opciones, modos sync/async y timers.                      |
-| `packages/__tests__/utilities` |                          Mapas de helpers y aserciones de tipos a nivel de opciones.                           |
-|  `packages/__tests__/helpers`  |                 Comportamiento de los helpers compartidos y pruebas de tipos (`*.test-d.ts`).                  |
-|  `packages/__tests__/valibot`  |                              Validación de configuración con esquemas de Valibot.                              |
+|            Fixture             |                                                                 Enfoque                                                                  |
+| :----------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------: |
+|   `packages/__tests__/core`    | Runtime unificado de máquinas e intérpretes: actores, promesas, composición, filtro/borrado, retardos, opciones heredadas, suscriptores. |
+| `packages/__tests__/contract`  |                       Creación de contratos, generación de `app.contract.gen.ts` y pruebas de contrato de la CLI.                        |
+|  `packages/__tests__/options`  |                                   `createOptions`, composición de opciones, modos sync/async y timers.                                   |
+| `packages/__tests__/utilities` |                                       Mapas de helpers y aserciones de tipos a nivel de opciones.                                        |
+|  `packages/__tests__/helpers`  |                              Comportamiento de los helpers compartidos y pruebas de tipos (`*.test-d.ts`).                               |
+|  `packages/__tests__/valibot`  |                                           Validación de configuración con esquemas de Valibot.                                           |
 
 Cada fixture declara su propia etapa `app-cli generate` en `pretest`, por lo que
 estos workspaces también verifican los tipos ambientales generados en un proyecto

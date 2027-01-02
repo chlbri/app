@@ -1,4 +1,4 @@
-// import { DELAY } from '../../../async/src/interpreters/async/data';
+// import { DELAY } from '../../../core/src/interpreters/data';
 import { createMachine, interpret } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
 import { constructTests } from '@bemedev/app-vitest';

@@ -1,0 +1,28 @@
+{
+  "name": "core",
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "test": "vp test run",
+    "test:only": "vp test run",
+    "_ci": "vp run test",
+    "generate": "app-cli generate -c ./src",
+    "generate:watch": "app-cli watch -c ./src",
+    "pretest": "vp run generate:lib"
+  },
+  "peerDependencies": {
+    "@bemedev/typings": "catalog:"
+  },
+  "devDependencies": {
+    "@bemedev/app": "workspace:^",
+    "@bemedev/app-cli": "workspace:^",
+    "@bemedev/app-vitest": "workspace:^",
+    "@bemedev/dev-utils": "catalog:",
+    "@bemedev/rx-pausable": "catalog:",
+    "@types/node": "catalog:",
+    "rxjs": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
