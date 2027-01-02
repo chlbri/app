@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app",
-  "version": "5.0.0-beta-02",
+  "version": "5.0.0",
   "description": "A reprogramming method to code better",
   "keywords": [
     "state machines",
