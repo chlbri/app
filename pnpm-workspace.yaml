@@ -137,7 +137,7 @@ catalog:
   react: '^19.3.1'
   react-dom: '^19.3.1'
   react-virtuoso: ^4.18.28
-  react-window: ^2.5.8
+  react-window: ^2.5.9
   reactflow: 11.11.4
   rehype-slug: '^6.0.0'
   remark-gfm: '^4.0.1'

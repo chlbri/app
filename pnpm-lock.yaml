@@ -382,8 +382,8 @@ catalogs:
       specifier: ^4.18.28
       version: 4.18.28
     react-window:
-      specifier: ^2.5.8
-      version: 2.5.8
+      specifier: ^2.5.9
+      version: 2.5.9
     reactflow:
       specifier: 11.11.4
       version: 11.11.4
@@ -698,7 +698,7 @@ importers:
         version: 4.18.28(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-window:
         specifier: 'catalog:'
-        version: 2.5.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 2.5.9(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       tailwind-merge:
         specifier: 'catalog:'
         version: 3.7.3
@@ -4637,8 +4637,8 @@ packages:
   base64-js@1.5.1:
     resolution: {integrity: sha512-AKpaYlHn8t4SVbOHCy+b5+KKgvR4vrsD8vbvrbiQJps7fKDTkjkDry6ji0rUJjC0kzbNePLwzxq8iypo41qeWA==}
 
-  baseline-browser-mapping@2.11.46:
-    resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
+  baseline-browser-mapping@2.11.47:
+    resolution: {integrity: sha512-DgQO4E9pKdgLSv5X5TutYIdi6tAgKmOPYHSw3QIIrGcJwuLRk6RiPSjiwhX99KLmXpJ8PCwRh4ROJAMedCgIWQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -5532,8 +5532,8 @@ packages:
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
-  js-yaml@4.4.0:
-    resolution: {integrity: sha512-ueUSLMLi98L0BDVu8LWRVFEfiveX33Y6X6OWk8opyvsJ+6SIYeRjipZfhCAbLEab4MYqn++ZVz/4JVaAE0aWAA==}
+  js-yaml@4.4.1:
+    resolution: {integrity: sha512-svwIS0SE9q6RonYg6FL30Xo+7Lia6Rr4/YcsYiOjxmxjiMQIiaAtB/qD8/8hgmyEJ+UM1eckVlHRbN9Ambu6VQ==}
     hasBin: true
 
   js-yaml@5.7.0:
@@ -6242,8 +6242,8 @@ packages:
       react: '>=16 || >=17 || >= 18 || >= 19'
       react-dom: '>=16 || >=17 || >= 18 || >=19'
 
-  react-window@2.5.8:
-    resolution: {integrity: sha512-E8p4jhcpNJOydFdvWq9PJyT6+JFkTTzX0epqJP8giZ1dJFGmzpvfoZfmPA4uLZvBc8gtIClxWrOLocJFW+pt7w==}
+  react-window@2.5.9:
+    resolution: {integrity: sha512-eDHqPyoKpt1mydZ8wiRZN5vKYPLCdITF8/DfCFJ5BxCGLdxl6gMMLwY/gk+iKAlK4f03W5XesUs8SCIdx3mdAA==}
     peerDependencies:
       '@types/react': ^18.2.6 || ^19.0.0
       react: ^18.0.0 || ^19.0.0
@@ -9813,7 +9813,7 @@ snapshots:
 
   base64-js@1.5.1: {}
 
-  baseline-browser-mapping@2.11.46: {}
+  baseline-browser-mapping@2.11.47: {}
 
   bcp-47-match@3.0.0: {}
 
@@ -9850,7 +9850,7 @@ snapshots:
 
   browserslist@4.30.1:
     dependencies:
-      baseline-browser-mapping: 2.11.46
+      baseline-browser-mapping: 2.11.47
       caniuse-lite: 1.0.30001835
       electron-to-chromium: 1.5.518
       node-releases: 2.0.72
@@ -10680,7 +10680,7 @@ snapshots:
 
   js-tokens@4.0.0: {}
 
-  js-yaml@4.4.0:
+  js-yaml@4.4.1:
     dependencies:
       argparse: 2.0.1
 
@@ -11672,7 +11672,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  react-window@2.5.8(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  react-window@2.5.9(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
@@ -12847,7 +12847,7 @@ snapshots:
       '@oozcitak/infra': 3.0.1
       '@oozcitak/url': 4.0.2
       '@oozcitak/util': 11.0.3
-      js-yaml: 4.4.0
+      js-yaml: 4.4.1
 
   xmlchars@2.2.0: {}
 
