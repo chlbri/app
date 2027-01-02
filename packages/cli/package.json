@@ -53,6 +53,7 @@
   "devDependencies": {
     "@bemedev/app": "workspace:^",
     "@bemedev/dev-utils": "catalog:",
+    "@bemedev/typings": "catalog:",
     "@size-limit/file": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",

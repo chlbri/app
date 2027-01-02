@@ -131,8 +131,6 @@
   },
   "devDependencies": {
     "@bemedev/dev-utils": "catalog:",
-    "@bemedev/rx-pausable": "catalog:",
-    "@bemedev/sequence": "catalog:",
     "@size-limit/file": "catalog:",
     "@types/clone-deep": "catalog:",
     "@types/node": "catalog:",
@@ -142,7 +140,6 @@
     "glob": "catalog:",
     "globals": "catalog:",
     "husky": "catalog:",
-    "is-online": "catalog:",
     "onchange": "catalog:",
     "pretty-quick": "catalog:",
     "rimraf": "catalog:",
@@ -150,8 +147,7 @@
     "tslib": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
-    "vite-plus": "catalog:",
-    "zx": "catalog:"
+    "vite-plus": "catalog:"
   },
   "bundleDependencies": [
     "@bemedev/interval3"

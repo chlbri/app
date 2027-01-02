@@ -7,12 +7,7 @@ import { defineConfig } from 'vite-plus';
  * for every run, which scans the whole monorepo (~20s) for nothing: tests
  * never read `pack`. So it is only built outside the test mode.
  */
-const buildPack = () =>
-  pack.bemedev({
-    clean: true,
-    dts: { generator: 'tsgo' },
-    externals: ['@bemedev/sleep'],
-  });
+const buildPack = () => pack.bemedev({ clean: true, dts: { generator: 'tsgo' } });
 
 export default defineConfig(({ mode }) => ({
   ...(mode !== 'test' && { pack: buildPack() }),

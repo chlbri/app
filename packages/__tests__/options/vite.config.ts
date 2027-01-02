@@ -5,6 +5,7 @@ export default defineConfig({
     bail: 100,
     maxConcurrency: 100,
     logHeapUsage: true,
+    name: 'options',
     environment: 'node',
     testTimeout: 30000,
     env: { NODE_ENV: 'test' },

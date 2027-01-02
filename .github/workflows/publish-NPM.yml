@@ -58,10 +58,10 @@ jobs:
       # They are staged into a temporary directory first: `upload-artifact`
       # resolves its input with @actions/glob *before* logging anything, and a
       # pattern starting with `**/` makes the search path the workspace root.
-      # The globber then walks every directory (root and per-package
-      # `node_modules` created by `hoistingLimits: workspaces`, `apps/*`,
-      # `.pnpm-store`, ~300k entries) to keep 1177 files: that walk was 4 of the
-      # 5 minutes of this job, while the transfer itself took 0.6s for 848KB.
+      # The globber then walks every directory (root `node_modules` hoisted by
+      # `nodeLinker: hoisted`, `apps/*`, `.pnpm-store`, ~300k entries) to keep
+      # 1177 files: that walk was 4 of the 5 minutes of this job, while the
+      # transfer itself took 0.6s for 848KB.
       # `compression-level` is therefore irrelevant here.
       #
       # Staging also fixes the layout. The artifact root directory is the least

@@ -61,7 +61,6 @@
   },
   "devDependencies": {
     "@bemedev/app": "workspace:^",
-    "@bemedev/app-cli": "workspace:^",
     "@bemedev/dev-utils": "catalog:",
     "@size-limit/file": "catalog:",
     "@types/node": "catalog:",

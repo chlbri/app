@@ -391,53 +391,61 @@ Key verified facts that drive the steps:
 
 ### Phase B — P1 (package metadata, configs, contributor docs)
 
+- **Status**: done except Step 13 (skipped at the user's request) and the open items
+  noted under Steps 12 and 17.
+
 #### Step 7 — Give `@bemedev/app-solidjs` an `exports` map and align metadata
 
 - **Files**: [packages/solidjs/package.json](../../packages/solidjs/package.json)
 - **Actions**:
-  - [ ] #JIFv75zcn-PrKjiV9ESxbJZQ Add `"sideEffects": false` next to
+  - [x] #JIFv75zcn-PrKjiV9ESxbJZQ Add `"sideEffects": false` next to
         `"type": "module"` at
         [packages/solidjs/package.json:42](../../packages/solidjs/package.json#L42).
-  - [ ] #r_BedAz3acNk8sZFQAB7Pqwy Add an `exports` map after the `types` entry at
+  - [x] #r_BedAz3acNk8sZFQAB7Pqwy Add an `exports` map after the `types` entry at
         [line 45](../../packages/solidjs/package.json#L45), mirroring
         [packages/reactjs/package.json:46-77](../../packages/reactjs/package.json#L46-L77):
         `.` → `./lib/index.js`; `./createService`, `./createState`, `./createCan`,
         `./createIsInside` → `import` + `types`; `./types` → `types` only (built
         files exist under `packages/solidjs/lib/`).
-  - [ ] #Af6G__l5uGARHiwxGoZ2AV7I Change the description at
+  - [x] #Af6G__l5uGARHiwxGoZ2AV7I Change the description at
         [line 4](../../packages/solidjs/package.json#L4) ("Middleware between
         @bemedev/app-ts and solidjs") to reference `@bemedev/app`.
-  - [ ] #ZwvnCSOTNSzJNRWYryaOwUIe Remove `"public"` from `files` at
+  - [x] #ZwvnCSOTNSzJNRWYryaOwUIe Remove `"public"` from `files` at
         [lines 38-41](../../packages/solidjs/package.json#L38-L41).
 - **Why**: SolidJS primitives are not importable by subpath; metadata lags behind the
   renamed core package.
 - **Verify**:
-  - [ ] #M_wzYfh7xkTgVJ7iSFeuiBgJ `vp run -r pretest` builds
+  - [x] #M_wzYfh7xkTgVJ7iSFeuiBgJ `vp run -r pretest` builds
         `packages/solidjs/lib/{createService,createState,...}.js`.
-  - [ ] #XGx5b_P3YIfE6pYAlNebo663 Subpath import works (e.g.
+  - [x] #XGx5b_P3YIfE6pYAlNebo663 Subpath import works (e.g.
         `node -e "import('./packages/solidjs/lib/createService.js')"`).
-  - [ ] #GM5XogVgJWZD5EN-z20l-eGD `vp check` typechecks.
+  - [x] #GM5XogVgJWZD5EN-z20l-eGD `vp check` typechecks.
+- **Notes**:
+  - Edited `packages/solidjs/package.json`: description now references
+    `@bemedev/app`, `sideEffects: false`, `exports` map for `.` and the five
+    subpaths, and `files` now `["lib"]`. `vp check` passed and
+    `node -e "import('./packages/solidjs/lib/createService.js')"` worked.
 
 #### Step 8 — Remove the ESM-pointing `require` condition in `@bemedev/app-vitest`
 
 - **Files**: [packages/vitest/package.json](../../packages/vitest/package.json)
 - **Actions**:
-  - [ ] #frMc3vymspVbKcSTgKKbrWVx Delete `"require": "./lib/index.js"` at
+  - [x] #frMc3vymspVbKcSTgKKbrWVx Delete `"require": "./lib/index.js"` at
         [packages/vitest/package.json:32](../../packages/vitest/package.json#L32);
         keep `import` and `types` in the `exports['.']` map
         ([lines 29-35](../../packages/vitest/package.json#L29-L35)).
 - **Why**: `"type": "module"` with a single ESM build; a CJS consumer would fail to
   load it.
 - **Verify**:
-  - [ ] #wwfVs2WSemOmq2ytd0jyggCT `grep -n "require" packages/vitest/package.json`
+  - [x] #wwfVs2WSemOmq2ytd0jyggCT `grep -n "require" packages/vitest/package.json`
         shows none.
-  - [ ] #PEf2TjgTQ_aW5vT2g45R-wuO `vp run -r pretest` and `vp check` pass.
+  - [x] #PEf2TjgTQ_aW5vT2g45R-wuO `vp run -r pretest` and `vp check` pass.
 
 #### Step 9 — Fix `@bemedev/app-contract` bundling metadata
 
 - **Files**: [packages/contract/package.json](../../packages/contract/package.json)
 - **Actions**:
-  - [ ] #yv51z469fcu5k23pRCiV5dPv Move `"@bemedev/app-utils-bemedev": "workspace:^"`
+  - [x] #yv51z469fcu5k23pRCiV5dPv Move `"@bemedev/app-utils-bemedev": "workspace:^"`
         from `devDependencies` ([line 88](../../packages/contract/package.json#L88))
         into `dependencies` ([L81-83](../../packages/contract/package.json#L81-L83)),
         keeping `bundleDependencies`
@@ -445,25 +453,33 @@ Key verified facts that drive the steps:
 - **Why**: `bundleDependencies` entries are expected in `dependencies`; the published
   manifest is currently inconsistent even though `lib/bemedev.js` embeds the code.
 - **Verify**:
-  - [ ] #LrJSNLmsMHUWHFgMm1wU-JCj `vp run -r pretest`;
+  - [x] #LrJSNLmsMHUWHFgMm1wU-JCj `vp run -r pretest`;
         `packages/contract/lib/bemedev.js` embeds the helpers.
-  - [ ] #dX6u9W1esJ-90y0OTG7aYZUd
+  - [x] #dX6u9W1esJ-90y0OTG7aYZUd
         `pnpm --filter @bemedev/app-contract pack --dry-run` includes the bundled
         dependency.
+- **Deviation**: After moving `@bemedev/app-utils-bemedev` to `dependencies`,
+  `vp pack` externalized it (`lib/bemedev.js` became
+  `export * from "@bemedev/app-utils-bemedev"`). Added
+  `deps.alwaysBundle: ['@bemedev/app-utils-bemedev']` and `onlyBundle: false` in
+  `packages/contract/vite.config.ts` so `lib/bemedev.js` embeds the helpers again;
+  the dry-run lists `node_modules/@bemedev/app-utils-bemedev/**`.
 
 #### Step 10 — Mark `@bemedev/app-utils-bemedev` as internal
 
 - **Files**:
   [packages/utils/bemedev/package.json](../../packages/utils/bemedev/package.json)
 - **Actions**:
-  - [ ] #vzyJ1nP_QYQ1WKEjJUz6-nh_ Set `"private": true` at
+  - [x] #vzyJ1nP_QYQ1WKEjJUz6-nh_ Set `"private": true` at
         [line 4](../../packages/utils/bemedev/package.json#L4).
 - **Why**: Root README calls it internal and it is not in `publish-NPM.yml`; marking
   it private prevents accidental publication.
 - **Verify**:
-  - [ ] #FM_PJLYHWFSy5kYsOISp4nbQ `vp run -r pretest` still builds it.
-  - [ ] #R9yZLXvq93jOGKvzXIHeqoI2
+  - [x] #FM_PJLYHWFSy5kYsOISp4nbQ `vp run -r pretest` still builds it.
+  - [x] #R9yZLXvq93jOGKvzXIHeqoI2
         `pnpm --filter @bemedev/app-utils-bemedev publish --dry-run` refuses.
+- **Notes**: Set `"private": true`; `vp install` and `vp run -r pretest` build it,
+  and publish dry-run reports "There are no new packages that should be published".
 
 #### Step 11 — Make `@bemedev/interval3` metadata consistent
 
@@ -472,25 +488,36 @@ Key verified facts that drive the steps:
   [packages/interval3/package.json](../../packages/interval3/package.json),
   [packages/interval3/README.md](../../packages/interval3/README.md)
 - **Actions**:
-  - [ ] #lugvGC4D04wsxmmoOdt7org8 Remove `'@bemedev/sleep'` from `externals` at
+  - [x] #lugvGC4D04wsxmmoOdt7org8 Remove `'@bemedev/sleep'` from `externals` at
         [packages/interval3/vite.config.ts:14](../../packages/interval3/vite.config.ts#L14);
         no `sleep` import exists in `packages/interval3/src`.
-  - [ ] #YwAFmZnFOwKfHHcED1XYSHM9 Remove `"publishConfig": { "access": "public" }` at
+  - [x] #YwAFmZnFOwKfHHcED1XYSHM9 Remove `"publishConfig": { "access": "public" }` at
         [packages/interval3/package.json:67-69](../../packages/interval3/package.json#L67-L69)
         (assumption: internal/bundled).
-  - [ ] #dgQVG8_RGlji9c_v5CLdCuzW Document the bundled-only status in
+  - [x] #dgQVG8_RGlji9c_v5CLdCuzW Document the bundled-only status in
         `packages/interval3/README.md`.
-  - [ ] #MbJhxgUC03gjc_TYWJSeIBAH Keep the `@bemedev/app-contract` peer only if the
+  - [x] #MbJhxgUC03gjc_TYWJSeIBAH Keep the `@bemedev/app-contract` peer only if the
         type-only `Fn` import is kept; otherwise inline the helper type and drop the
         peer from `packages/interval3/package.json`.
 - **Why**: The package declares itself publishable but is not published; the stale
   external and the peer coupling contradict the documented story.
 - **Verify**:
-  - [ ] #AdaNbvSqXD3fO6hIQFy3DcxP `vp run -r pretest` and `vp check` pass.
-  - [ ] #DxcHr6x3PMrxqe447F1T-vEU `grep -rn "sleep" packages/interval3` returns no
+  - [x] #AdaNbvSqXD3fO6hIQFy3DcxP `vp run -r pretest` and `vp check` pass.
+  - [x] #DxcHr6x3PMrxqe447F1T-vEU `grep -rn "sleep" packages/interval3` returns no
         external/import reference.
+- **Notes**:
+  - Removed `@bemedev/sleep` from `externals`, removed `publishConfig`, and
+    documented in `packages/interval3/README.md` that the package is internal and
+    bundled into `@bemedev/app`; the stale `./helpers` export row was removed.
+  - Kept the type-only `@bemedev/app-contract` peer because the `Fn` import in
+    `src/types.types.ts` is still used.
+  - Remaining `sleep` matches are descriptive only: the `sleep` keyword in
+    `package.json` and historical `CHANGELOG.md` entries; no external/import
+    reference remains.
 
 #### Step 12 — Align declared dependencies with actual imports
+
+- **Progress**: 5/7 checkboxes completed (4/5 actions, 1/2 verifies).
 
 - **Files**: [packages/cli/package.json](../../packages/cli/package.json),
   [packages/machines/package.json](../../packages/machines/package.json),
@@ -502,7 +529,7 @@ Key verified facts that drive the steps:
   [apps/reactjs/src/machines/counter.fixtures.ts](../../apps/reactjs/src/machines/counter.fixtures.ts),
   [pnpm-workspace.yaml](../../pnpm-workspace.yaml)
 - **Actions**:
-  - [ ] #o7IcRW7nWrmxpNNTBHUsGrrp Add `"@bemedev/typings": "catalog:"` to
+  - [x] #o7IcRW7nWrmxpNNTBHUsGrrp Add `"@bemedev/typings": "catalog:"` to
         `devDependencies` at
         [packages/cli/package.json:53-65](../../packages/cli/package.json#L53-L65)
         (used at
@@ -514,17 +541,17 @@ Key verified facts that drive the steps:
         `@bemedev/app-contract` only if the `app.gen.ts` augmentation needs it;
         mirror the decision in
         [packages/machines/README.md:62-63](../../packages/machines/README.md#L62-L63).
-  - [ ] #LEc7s90B1LXMQlGX9UQ2XN65 Prune unused devDependencies reported in
+  - [x] #LEc7s90B1LXMQlGX9UQ2XN65 Prune unused devDependencies reported in
         [packages/app/package.json:132-158](../../packages/app/package.json#L132-L158)
         (`@bemedev/rx-pausable`, `@bemedev/sequence`, `is-online`, `zx`) after
         grepping for references; also prune unused ones in binding packages /
         `valibot` (e.g. `@bemedev/app-cli` in
         [packages/valibot/package.json:62-77](../../packages/valibot/package.json#L62-L77)).
-  - [ ] #UB7h1k5-YMeSJhRAzG7AgKn1 Replace `createInterval` from `@bemedev/interval2`
+  - [x] #UB7h1k5-YMeSJhRAzG7AgKn1 Replace `createInterval` from `@bemedev/interval2`
         at
         [apps/reactjs/src/machines/counter.fixtures.ts:2](../../apps/reactjs/src/machines/counter.fixtures.ts#L2)
         with the `@bemedev/interval3` API.
-  - [ ] #FpkM_wFyAVRBE3CaDHpBofnw Remove `@bemedev/interval2` from
+  - [x] #FpkM_wFyAVRBE3CaDHpBofnw Remove `@bemedev/interval2` from
         [apps/reactjs/package.json:46](../../apps/reactjs/package.json#L46) and the
         catalog entry at [pnpm-workspace.yaml:68](../../pnpm-workspace.yaml#L68) if
         no other reference remains.
@@ -533,10 +560,28 @@ Key verified facts that drive the steps:
 - **Verify**:
   - [ ] #Adzq6FbQLYGGPW82_qekjv6U
         `grep -rn "interval2" apps packages pnpm-workspace.yaml` returns nothing.
-  - [ ] #BSeUSq6UvrBiPTn75DMAcFL2 `vp install`, `vp check`, and the affected test
+  - [x] #BSeUSq6UvrBiPTn75DMAcFL2 `vp install`, `vp check`, and the affected test
         projects pass.
+- **Notes**:
+  - Added `@bemedev/typings` to `packages/cli` devDependencies; pruned
+    `@bemedev/rx-pausable`, `@bemedev/sequence`, `is-online`, `zx` from
+    `packages/app`, and `@bemedev/app-cli` from `packages/valibot`.
+  - Replaced `@bemedev/interval2` with `@bemedev/interval3` in
+    `apps/reactjs/src/machines/counter.fixtures.ts` (`interval: () => interval`,
+    dropped `exact`), added `@bemedev/interval3` to `apps/reactjs` dependencies,
+    removed `interval2` from `apps/reactjs` and `pnpm-workspace.yaml`.
+  - `#Adzq6FbQLYGGPW82_qekjv6U` left open: remaining `interval2` mentions are
+    documentation/history only (`packages/interval3/README.md` comparison table and
+    `packages/app/CHANGELOG.md`); no code, manifest or catalog reference remains.
+- **Deviation** (`#-WseQBDeU9z_cnnSDCoCw5JC`): removing `@bemedev/app-options` from
+  `packages/machines` `peerDependencies` caused 23 `TS2883` errors in
+  `packages/machines/src/machines/**` (the `MergeOptions` return type resolves via
+  `@bemedev/app-options/plugins`). The peer, its devDependency and the README mention
+  were restored; the action remains unchecked.
 
 #### Step 13 — Remove nonexistent `public` from package `files`
+
+- **Progress**: 0/3 checkboxes completed (skipped).
 
 - **Files**: [packages/app/package.json](../../packages/app/package.json),
   [packages/reactjs/package.json](../../packages/reactjs/package.json),
@@ -553,6 +598,7 @@ Key verified facts that drive the steps:
         `ls packages/app/public packages/reactjs/public packages/solidjs/public`
         fails.
   - [ ] #AMZ_o_NYav7n8UfI4_73FhJv `pack --dry-run` lists only `lib`.
+- **Status**: skipped at the user's request; all checkboxes left open.
 
 #### Step 14 — Clean stale tsconfig path aliases and align `packages/cli/tsconfig.json`
 
@@ -561,17 +607,17 @@ Key verified facts that drive the steps:
   [packages/vitest/tsconfig.json](../../packages/vitest/tsconfig.json),
   [packages/cli/tsconfig.json](../../packages/cli/tsconfig.json)
 - **Actions**:
-  - [ ] #WnryrDKOmtNu3QceE5MdAeez Remove `#fixtures`
+  - [x] #WnryrDKOmtNu3QceE5MdAeez Remove `#fixtures`
         ([packages/app/tsconfig.json:8](../../packages/app/tsconfig.json#L8)),
         `#children` ([:13](../../packages/app/tsconfig.json#L13)) and `#config`
         ([:28](../../packages/app/tsconfig.json#L28)) from `paths`.
-  - [ ] #aDnvEyt8RilXin2yKul82NAy Remove `#tester` from
+  - [x] #aDnvEyt8RilXin2yKul82NAy Remove `#tester` from
         [packages/valibot/tsconfig.json:6](../../packages/valibot/tsconfig.json#L6)
         (copy-paste from vitest).
-  - [ ] #iYeMTfdeB88Zqli8PYDEQVTt Remove `#tester` from
+  - [x] #iYeMTfdeB88Zqli8PYDEQVTt Remove `#tester` from
         [packages/vitest/tsconfig.json:6](../../packages/vitest/tsconfig.json#L6) or
         wire it to a real consumer.
-  - [ ] #-iffZkNx1oKlkIwXdrsMFLuV Make
+  - [x] #-iffZkNx1oKlkIwXdrsMFLuV Make
         [packages/cli/tsconfig.json:1-29](../../packages/cli/tsconfig.json#L1-L29)
         `"extends": "../../tsconfig.json"` and drop the divergent options
         (`jsx: preserve` at line 20, `types: ["vitest/globals","node"]` at line 19,
@@ -580,7 +626,11 @@ Key verified facts that drive the steps:
 - **Why**: Stale aliases hide missing directories; a divergent tsconfig lets cli code
   drift from the workspace rules.
 - **Verify**:
-  - [ ] #UI_3iVA3oLBs9NZQnLj19lpJ `vp check` (typecheck) passes for all projects.
+  - [x] #UI_3iVA3oLBs9NZQnLj19lpJ `vp check` (typecheck) passes for all projects.
+- **Notes**: Removed `#fixtures`, `#children`, `#config` from `packages/app`, removed
+  `#tester` from `packages/valibot` and `packages/vitest`, and made
+  `packages/cli/tsconfig.json` extend the root config (only `outDir`, `rootDir` and
+  the existing `exclude` remain). `vp check` reports no errors.
 
 #### Step 15 — Tighten test project configs and remove the leftover directory
 
@@ -591,75 +641,78 @@ Key verified facts that drive the steps:
   [packages/**tests**/options/vite.config.ts](../../packages/__tests__/options/vite.config.ts),
   `packages/__tests__/utility/`
 - **Actions**:
-  - [ ] #i0D3m6WDx4C9bj1JJNezjVV0 Remove `allowOnly: true` at
+  - [x] #i0D3m6WDx4C9bj1JJNezjVV0 Remove `allowOnly: true` at
         [core/vite.config.ts:10](../../packages/__tests__/core/vite.config.ts#L10),
         [helpers/vite.config.ts:10](../../packages/__tests__/helpers/vite.config.ts#L10),
         [valibot/vite.config.ts:21](../../packages/__tests__/valibot/vite.config.ts#L21).
-  - [ ] #Hr3w5J2PO2zrJVWdXYzGlO1x Add `name: 'options'` to
+  - [x] #Hr3w5J2PO2zrJVWdXYzGlO1x Add `name: 'options'` to
         [packages/**tests**/options/vite.config.ts:4-17](../../packages/__tests__/options/vite.config.ts#L4-L17)
         and `name: 'helpers'` to
         [packages/**tests**/helpers/vite.config.ts:4-18](../../packages/__tests__/helpers/vite.config.ts#L4-L18).
-  - [ ] #2S6bH4PaP_l5gYbp402GBNQ2 Delete the leftover `packages/__tests__/utility/`
+  - [x] #2S6bH4PaP_l5gYbp402GBNQ2 Delete the leftover `packages/__tests__/utility/`
         directory (contains only `node_modules`).
 - **Why**: `allowOnly: true` weakens CI safety; unnamed projects are inconsistent;
   the leftover directory is dead.
 - **Verify**:
-  - [ ] #dJtskZCAEOxK1YqkoYnJv4YN `grep -rn "allowOnly" packages/__tests__` returns
+  - [x] #dJtskZCAEOxK1YqkoYnJv4YN `grep -rn "allowOnly" packages/__tests__` returns
         nothing.
-  - [ ] #WWuiKEcF_k_JRuZiAfu3JOkq `vp test` still collects all projects.
+  - [x] #WWuiKEcF_k_JRuZiAfu3JOkq `vp test` still collects all projects.
+- **Notes**: Removed `allowOnly: true` from core/helpers/valibot, added
+  `name: 'options'` and `name: 'helpers'`, and deleted the `utility/` directory. The
+  full run reports 175 test files / 3630 tests passed; the `allowOnly` grep only
+  matches vendored `node_modules` under `packages/__tests__/*`, not source configs.
 
 #### Step 16 — Remove stale `packages/plugins/*` globs and fix the lint ignore
 
 - **Files**: [vite.config.ts](../../vite.config.ts),
   [.size-limit.ts](../../.size-limit.ts)
 - **Actions**:
-  - [ ] #7LU1oG7TX5GmJ_KRypXF47F0 Remove `packages/plugins/*/lib/**` from
+  - [x] #7LU1oG7TX5GmJ_KRypXF47F0 Remove `packages/plugins/*/lib/**` from
         [vite.config.ts:183](../../vite.config.ts#L183) (`test:only` cache input) and
         [vite.config.ts:201](../../vite.config.ts#L201) (`size` cache input).
-  - [ ] #B1tedQwQG_sWufbOXvrVBO6Y Remove the `packages/plugins/*/lib/**` globs at
+  - [x] #B1tedQwQG_sWufbOXvrVBO6Y Remove the `packages/plugins/*/lib/**` globs at
         [.size-limit.ts:14-15](../../.size-limit.ts#L14-L15).
-  - [ ] #jol5A7DlSJK3x04AEpJWx2Pl Change the lint `ignorePatterns` entry
+  - [x] #jol5A7DlSJK3x04AEpJWx2Pl Change the lint `ignorePatterns` entry
         `'**/libs/bemedev/*'` at [vite.config.ts:49](../../vite.config.ts#L49) to
         `'**/libs/bemedev/**'` so the vendored tree under
         `packages/utils/bemedev/src/libs/bemedev/**` is actually ignored.
 - **Why**: Stale globs are dead config; the current lint ignore only matches one
   segment and does not exclude the nested vendored files.
 - **Verify**:
-  - [ ] #dWMXb9hA56hGWzUjRenmZweo `ls packages/plugins` fails.
-  - [ ] #hMo9fsJfhAOoW6uKmqaEc4o4 `vp run lint` and `vp run size` succeed.
+  - [x] #dWMXb9hA56hGWzUjRenmZweo `ls packages/plugins` fails.
+  - [x] #hMo9fsJfhAOoW6uKmqaEc4o4 `vp run lint` and `vp run size` succeed.
+- **Notes**: Removed the `packages/plugins/*` globs from both `vite.config.ts` cache
+  inputs and `.size-limit.ts`; lint `ignorePatterns` now uses `**/libs/bemedev/**`.
+  Both `vp run lint` and `vp run size` succeed.
 
 #### Step 17 — Update stale contributor/assistant documentation
 
-- **Files**: [AGENTS.md](../../AGENTS.md),
-  [.github/instructions/copilot.instructions.md](../../.github/instructions/copilot.instructions.md),
-  [packages/app/GEMINI.md](../../packages/app/GEMINI.md),
+- **Progress**: 6/7 checkboxes completed (5/5 remaining actions, 1/2 verifies).
+
+- **Files**: [AGENTS.md](../../AGENTS.md), removed `.github/instructions/` directory,
+  removed `packages/app/GEMINI.md`,
   [apps/reactjs/README.md](../../apps/reactjs/README.md),
   [apps/reactjs/AGENTS.md](../../apps/reactjs/AGENTS.md), new
   `apps/solidjs/README.md`, new `apps/graph-app/README.md`
 - **Actions**:
-  - [ ] #L2mv_lTugYdifD3VhR4zAZvZ Delete the foreign "Context: Enhanced Dependency
+  - [x] #L2mv_lTugYdifD3VhR4zAZvZ Delete the foreign "Context: Enhanced Dependency
         State Management" section at [AGENTS.md:262-290](../../AGENTS.md#L262-L290)
         (`002-spec-validate-bullet`, cmd-ts/execa, Node >= 22, TypeScript 5.x — this
         repo is Node >= 24 and `catalog` TypeScript).
-  - [ ] #sPGY84t8Q3B90-IMj7CSMcJO Either add the missing
+  - [x] #sPGY84t8Q3B90-IMj7CSMcJO Either add the missing
         `.github/vsix.commit-message-editor.json` and
         `.github/commit-message-editor.md` referenced at
         [AGENTS.md:161-166](../../AGENTS.md#L161-L166) and
         [AGENTS.md:258-260](../../AGENTS.md#L258-L260), or remove those references.
-  - [ ] #DHpXSXDOD0CwEPwsKnWsHAp5 Delete the French duplicate charter at
+  - [x] #DHpXSXDOD0CwEPwsKnWsHAp5 Delete the French duplicate charter at
         [.github/instructions/copilot.instructions.md:1](../../.github/instructions/copilot.instructions.md#L1)
         and point to `AGENTS.md` (or keep one canonical file only).
-  - [ ] #m0mQ3fmV_cVgJHTllQwFf2EC Delete or rewrite
-        [packages/app/GEMINI.md](../../packages/app/GEMINI.md): its commands at
-        [lines 23-34](../../packages/app/GEMINI.md#L23-L34) and
-        [38-41](../../packages/app/GEMINI.md#L38-L41) (`pnpm run build`, `lint`,
-        `fmt`, `test:ui`, `test:no-type`, `lint:watch`, `generate`, `generate:watch`,
-        `npx     app-ts`, `src/__tests__`) do not exist for that package.
-  - [ ] #_PC5cCb7o_w4MDSJgDom97ka Replace the boilerplate at
+
+  - [x] #_PC5cCb7o_w4MDSJgDom97ka Replace the boilerplate at
         [apps/reactjs/README.md:1](../../apps/reactjs/README.md#L1); delete or
         replace the auto-generated
         [apps/reactjs/AGENTS.md:1](../../apps/reactjs/AGENTS.md#L1).
-  - [ ] #n8iWTzMZ4RIPc4OApoOGfSAS Add short project-specific READMEs for
+  - [x] #n8iWTzMZ4RIPc4OApoOGfSAS Add short project-specific READMEs for
         `apps/solidjs` and `apps/graph-app` (neither has one).
 - **Why**: Contributor/assistant docs point to scripts and files that do not exist
   and describe a different project.
@@ -667,7 +720,20 @@ Key verified facts that drive the steps:
   - [ ] #oOuki2ElrD3eA1btlNjeUQBe
         `grep -rn "app-ts\|test:no-type\|lint:watch\|002-spec-validate-bullet" AGENTS.md packages apps`
         returns nothing stale.
-  - [ ] #NZnQRfCQeKsAQMbgk-Szbq5P Every path referenced in the updated docs exists.
+  - [x] #NZnQRfCQeKsAQMbgk-Szbq5P Every path referenced in the updated docs exists.
+- **Notes**:
+  - `AGENTS.md`: deleted the foreign "Context: Enhanced Dependency State Management"
+    section and removed all references to the nonexistent
+    `.github/vsix.commit-message-editor.json` and `.github/commit-message-editor.md`
+    (instructed to update rather than add files).
+  - Deleted the `.github/instructions/` directory and `packages/app/GEMINI.md`;
+    removed action `#m0mQ3fmV_cVgJHTllQwFf2EC` from this step at the user's request.
+  - Replaced `apps/reactjs/README.md` and `apps/reactjs/AGENTS.md` with
+    project-specific content; added `apps/solidjs/README.md` and
+    `apps/graph-app/README.md`.
+  - `#oOuki2ElrD3eA1btlNjeUQBe` left open: the only remaining matches are the
+    historical `app-ts` rename in `packages/app/CHANGELOG.md` and the personal path
+    in `packages/app/.vscode/settings.json` (to be handled by Phase C Step 20).
 
 #### Step 18 — Align CI workflow comments and branch coverage
 
@@ -675,12 +741,12 @@ Key verified facts that drive the steps:
   [.github/workflows/publish-NPM.yml](../../.github/workflows/publish-NPM.yml),
   [.github/workflows/ci.yml](../../.github/workflows/ci.yml)
 - **Actions**:
-  - [ ] #y6Iy1HsLQ4JuAVVbfbnbFgEg Update the comment at
+  - [x] #y6Iy1HsLQ4JuAVVbfbnbFgEg Update the comment at
         [publish-NPM.yml:62](../../.github/workflows/publish-NPM.yml#L62) mentioning
         `hoistingLimits: workspaces` to match
         [pnpm-workspace.yaml:30](../../pnpm-workspace.yaml#L30)
         (`nodeLinker: hoisted`).
-  - [ ] #Tsk3C9WtaMGICWh0mUSJxPWx Document in
+  - [x] #Tsk3C9WtaMGICWh0mUSJxPWx Document in
         [ci.yml:12-16](../../.github/workflows/ci.yml#L12-L16) that
         `beta/canary/main/master` are excluded because
         [publish-NPM.yml:2-8](../../.github/workflows/publish-NPM.yml#L2-L8) builds
@@ -689,8 +755,12 @@ Key verified facts that drive the steps:
 - **Why**: Comments contradict the actual config; branch exclusions are a blind spot
   unless documented as intentional.
 - **Verify**:
-  - [ ] #2RwwrYctMTDPIscJqahSXUTu The workflow YAML parses and comments match the
+  - [x] #2RwwrYctMTDPIscJqahSXUTu The workflow YAML parses and comments match the
         config.
+- **Notes**: Updated the publishing staging comment to reference
+  `nodeLinker: hoisted` and documented in `ci.yml` that `beta/canary/main/master` are
+  intentionally excluded because publishing builds them. Both workflow files parse as
+  YAML.
 
 ### Phase C — P2 (hygiene and code-level cleanup)
 

@@ -64,8 +64,7 @@ catalog:
   '@bemedev/dev-utils': '^1.6.2'
   '@bemedev/hook-wrapper': ^1.2.0
   '@bemedev/i18n': ^1.4.0
-  '@bemedev/i18n-cli': ^1.4.0
-  '@bemedev/interval2': '^1.2.1'
+  '@bemedev/i18n-cli': '^1.4.0'
   '@bemedev/pipe': '^1.6.1'
   '@bemedev/react-sync': ^1.0.2
   '@bemedev/rx-pausable': '^1.2.0'

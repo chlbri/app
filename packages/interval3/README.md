@@ -15,25 +15,9 @@ one, or dispose it.
 
 ## Installation
 
-```bash
-# Using npm
-npm install @bemedev/interval3
-```
-
-```bash
-# Using bun
-bun add @bemedev/interval3
-```
-
-```bash
-# Using pnpm
-pnpm add @bemedev/interval3
-```
-
-```bash
-# Using yarn
-yarn add @bemedev/interval3
-```
+`@bemedev/interval3` is an internal workspace package: it is bundled into
+`@bemedev/app` and is not published on its own. Installing `@bemedev/app` is enough;
+there is no separate install step for this package.
 
 <br/>
 
@@ -196,7 +180,6 @@ Both names reference the same factory.
 | `@bemedev/interval3/timeout`  | `createTimeout3`, `createTimeout`, `create`, `Timeout3`    |
 | `@bemedev/interval3/timer`    | Abstract base class `Timer3`                               |
 | `@bemedev/interval3/types`    | TypeScript type definitions                                |
-| `@bemedev/interval3/helpers`  | Re-export of `@bemedev/sleep`                              |
 
 <br/>
 
