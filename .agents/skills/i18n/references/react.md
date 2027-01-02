@@ -1,7 +1,12 @@
-# React and TanStack wiring
+# React and router wiring
 
-The library has no React bindings. Keep the integration small: a locale context, the
-machine's typed `translate`, and a locale switcher. Do not add a second i18n runtime.
+The library has no React bindings. Keep the integration small: a locale context or a
+locale state, the machine's typed `translate`, and a locale switcher. Do not add a
+second i18n runtime.
+
+`<alias>` below is the path alias discovered from the current repository's
+`tsconfig.json` (for example `@/`, `~` or similar). Replace it and adjust every path
+to match the existing layout of the project you are working in.
 
 ## Locale type
 
@@ -9,21 +14,22 @@ Derive the union from the composed machine so adding a locale updates the type
 automatically:
 
 ```ts
-// src/i18n/quiz.ts
+// <alias>/i18n/profile.ts
 export type Locale = (typeof i18n)['locales'][number];
 ```
 
 If several machines share the same locales, define the union once (for example in
-`src/i18n/locales.ts`) and reuse it. Keep the machine's `locales` list and the union
-in sync.
+`<src>/i18n/locales.ts`) and reuse it. Keep the machine's `locales` list and the
+union in sync.
 
-## Locale as an `@bemedev/app` state machine (preferred)
+## Locale as an `@bemedev/app` state machine (preferred when the app already uses it)
 
 When the app already uses `@bemedev/app`, do **not** add a React context provider.
-Model the locale as machine states and put the service in the router context.
+Model the locale as machine states and expose the service through the app's existing
+router/service context.
 
 ```ts
-// src/machines/locale.ts
+// <alias>/machines/locale.ts
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
 
@@ -60,16 +66,16 @@ export const localeMachine = createMachine(
 }));
 ```
 
-Create one service in the root route context, then expose a `useLocale` hook:
+Create one service in the root route/component context, start it with the runtime
+helper the app already uses, and expose a `useLocale` hook. The router calls below
+are illustrative; adapt them to the router installed in the project.
 
 ```tsx
-// src/i18n/locale.tsx
+import { LOCALE_EVENT, LOCALES, type Locale } from '<alias>/machines/locale';
+// <alias>/i18n/locale.tsx
 import { useService } from '@bemedev/app-reactjs';
 import { useRouteContext } from '@tanstack/react-router';
 import { useCallback, useEffect } from 'react';
-
-import { LOCALE_EVENT, LOCALES, type Locale } from '#/machines/locale';
-import { useStartMachine } from '#/ui/helpers';
 
 const readCookieLocale = (): Locale => {
   const match = document.cookie.match(/(?:^|;\s*)locale=([^;]+)/);
@@ -99,9 +105,10 @@ export const LocaleSync = () => {
     from: '__root__',
     select: s => s.localeService,
   });
-  useStartMachine(service);
-
+  // Use the app's existing helper for starting a service, if one exists.
+  // Otherwise start it here with the runtime's start API.
   useEffect(() => {
+    service.start?.();
     const stored = readCookieLocale();
     if (stored !== service.value) service.send(LOCALE_EVENT[stored]);
   }, [service]);
@@ -111,10 +118,9 @@ export const LocaleSync = () => {
 ```
 
 ```tsx
-// src/routes/__root.tsx
+// <src>/routes/__root.tsx
 context: () => ({
-  docsService: createDocsService(),
-  localeService: createLocaleService(),
+  localeService: createLocaleService(), // service made from `localeMachine`
 }),
 
 shellComponent: RootShell,
@@ -139,8 +145,8 @@ Rules:
 - `LocaleSync` starts the service and replays the cookie after hydration, so SSR and
   the first client render agree. Read the cookie in `beforeLoad` and seed the service
   only if server-rendered language is required.
-- If the app does already have an `@bemedev/app` runtime, do not mix in a second
-  locale state carried by React context.
+- Only adopt the state-machine shape if the app already has an `@bemedev/app`
+  runtime; do not mix in a second locale state carried by React context.
 
 ## Locale context (fallback when there is no state-machine runtime)
 
@@ -148,7 +154,7 @@ A context that stores only the locale is enough. Pages keep using the machine's 
 `translate`:
 
 ```tsx
-// src/i18n/locale.tsx
+// <alias>/i18n/locale.tsx
 import {
   createContext,
   useCallback,
@@ -159,7 +165,7 @@ import {
 } from 'react';
 
 // Use './locales' instead when several machines share the same union.
-import type { Locale } from './quiz';
+import type { Locale } from './profile';
 
 const LOCALE_COOKIE = 'locale';
 
@@ -197,17 +203,17 @@ export function useLocale() {
 Then a page uses the fully typed call:
 
 ```tsx
-import { useLocale } from '#/i18n/locale';
-import { translate } from '#/i18n/quiz';
+import { useLocale } from '<alias>/i18n/locale';
+import { translate } from '<alias>/i18n/profile';
 
-export function Intro() {
+export function AccountForm() {
   const { locale } = useLocale();
 
   return (
     <section>
-      <h1>{translate('intro.title').to(locale)}</h1>
-      <button>{translate('intro.start').to(locale)}</button>
-      <p>{translate('intro.progress', { current: 3, total: 15 }).to(locale)}</p>
+      <h1>{translate('form.title').to(locale)}</h1>
+      <button>{translate('form.submit').to(locale)}</button>
+      <p>{translate('form.progress', { current: 1, total: 3 }).to(locale)}</p>
     </section>
   );
 }
@@ -235,8 +241,8 @@ reject it.
 ## Locale switcher
 
 ```tsx
-import { useLocale } from '#/i18n/locale';
-import type { Locale } from '#/i18n/quiz';
+import { useLocale } from '<alias>/i18n/locale';
+import type { Locale } from '<alias>/i18n/profile';
 
 const LOCALES: ReadonlyArray<{ value: Locale; label: string }> = [
   { value: 'en', label: 'English' },
@@ -276,14 +282,13 @@ export function LocaleSwitcher() {
 Client-only locale detection causes hydration mismatches and bad SEO. Prefer a cookie
 read on the server.
 
-Generic shape:
+Generic shape (adapt to the router and root-route API installed in the project):
 
 ```tsx
-// src/routes/__root.tsx (adapt to the router version)
+import { LocaleProvider } from '<alias>/i18n/locale';
+import { readLocaleCookie } from '<alias>/i18n/server';
+// <src>/routes/__root.tsx
 import { createRootRoute, Outlet } from '@tanstack/react-router';
-
-import { LocaleProvider } from '#/i18n/locale';
-import { readLocaleCookie } from '#/i18n/server';
 
 export const Route = createRootRoute({
   beforeLoad: async () => ({ locale: await readLocaleCookie() }),
@@ -303,7 +308,7 @@ function Root() {
 
 - `readLocaleCookie` is a server function that reads the `locale` cookie and
   validates it against the supported locales.
-- The returned value is a string, so it is serializable through `beforeLoad`.
+- The returned value is a string, so it is serializable through route context.
 - Set `<html lang={locale}>` in the root document/shell. Some routers expose a
   `shellComponent`; adapt the attribute there.
 - When the user switches locale, update the cookie and
@@ -327,10 +332,11 @@ Route metadata is user-facing but not JSX. The scanner does not see it.
 - `document.title` assignments in effects must use a translated key and the current
   locale. Do not concatenate translated fragments.
 
-Conceptual example (adapt the `head` signature to the router version):
+Conceptual example (adapt the route factory and `head` signature to the router
+version installed in the project):
 
 ```tsx
-export const Route = createFileRoute('/quiz/')({
+export const Route = createFileRoute('/<page>/')({
   loader: () => ({ locale: readLocaleCookie() }),
   head: ({ loaderData }) => ({
     meta: [

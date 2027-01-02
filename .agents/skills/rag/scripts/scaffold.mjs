@@ -8,12 +8,39 @@
  * Without `--force`, existing files are kept untouched. Uses Node built-ins only.
  */
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_ROOT = path.resolve(__dirname, '../../../..');
+
+function findRepoRoot(start) {
+  let dir = path.resolve(start);
+  while (true) {
+    for (const marker of [
+      'pnpm-workspace.yaml',
+      'pnpm-workspace.yml',
+      'lerna.json',
+      'rush.json',
+      '.git',
+    ]) {
+      if (existsSync(path.join(dir, marker))) return dir;
+    }
+    const pkgPath = path.join(dir, 'package.json');
+    if (existsSync(pkgPath)) {
+      try {
+        if (JSON.parse(readFileSync(pkgPath, 'utf8')).workspaces) return dir;
+      } catch {
+        // Keep walking up.
+      }
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) return path.resolve(start);
+    dir = parent;
+  }
+}
+
+const DEFAULT_ROOT = findRepoRoot(__dirname);
 
 const args = process.argv.slice(2);
 function getArg(name, fallback) {
@@ -54,7 +81,7 @@ const FILES = {
 
 ## Dependency conventions
 
-<!-- TODO: catalog:, workspace:^, overrides, settings -->
+<!-- TODO: workspace:, catalog:, overrides, settings (only those actually used) -->
 
 ## Placeholders to update
 
@@ -76,31 +103,27 @@ const FILES = {
 
 ## \`package.json\`
 
-<!-- TODO: scripts table, engines, packageManager -->
+<!-- TODO: scripts table, packageManager, workspaces -->
 
 ## \`tsconfig.json\`
 
 <!-- TODO: important compiler options -->
 
-## \`vite.config.ts\`
+## Build configuration
 
-<!-- TODO: fmt, lint, run tasks, test projects, coverage -->
+<!-- TODO: formatter/linter/bundler config (for example vite.config.ts) -->
 
-## \`.size-limit.ts\`
+## Test configuration
 
-<!-- TODO: globs and limits -->
+<!-- TODO: test runner and coverage config -->
 
-## \`vitest.setup.ts\`
+## Workspace configuration
 
-<!-- TODO: global setup/teardown -->
-
-## \`pnpm-workspace.yaml\`
-
-<!-- TODO: globs, catalog, overrides, settings -->
+<!-- TODO: workspace globs and settings (pnpm-workspace.yaml, package.json workspaces, lerna.json, …) -->
 `,
   'dot-folders.md': `# Dot-folders and parameter folders
 
-<!-- TODO: one "##" per folder with its files and purpose -->
+<!-- TODO: one "##" per folder present; remove headings that do not exist -->
 
 ## \`.github/\`
 
@@ -128,13 +151,13 @@ const FILES = {
 
 <!-- TODO: pre-commit and commit-msg behavior -->
 
-## GitHub Actions
+## CI workflows
 
-<!-- TODO: ci, publish, upgrade workflows -->
+<!-- TODO: CI, publish and release workflows -->
 
 ## Commit convention
 
-<!-- TODO: summary of the AGENTS.md charter -->
+<!-- TODO: summary of the repository's commit convention, if any -->
 `,
 };
 

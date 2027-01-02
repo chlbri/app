@@ -43,8 +43,9 @@ VIOLATION L12→L15: gap=2 expected=1 (multi → single)
 ## When to use
 
 Run this after editing or reorganising any `*.test.ts` file to ensure blank-line
-spacing between tests conforms to the project conventions (see
-`.agents/instructions/organize-tests.instructions.md` § 3).
+spacing between tests conforms to the project conventions. See the `organize-tests`
+skill and its `references/conventions.md` for the full rules (prefer any
+project-specific conventions file if the repo defines one).
 
 Fix every reported violation, then re-run until the output is
 `No spacing violations found.`

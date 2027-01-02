@@ -47,8 +47,9 @@ what was actually done.
    in the plan may have shifted since the plan was written. Apply changes at the
    current location and fix the plan's line link if it moved.
 8. **Follow repository conventions** — match the style of the code you touch; use the
-   project's toolchain (`vp` commands, Vite+ formatting/linting) and its test, JSDoc
-   and i18n conventions.
+   project's own toolchain (read the available formatting, linting and check commands
+   from its `package.json` scripts or toolchain config) and its test, documentation
+   and i18n conventions as found in the repository.
 9. **Validate each step** — run the step's `Verify` checks when feasible; at the end
    run the plan's `Validation` commands or the closest scoped equivalents. Report
    failing commands and errors honestly; never claim validation you did not run.
@@ -86,24 +87,24 @@ what was actually done.
 Ticking an action:
 
 ```markdown
-- [x] #V1StGXR8_Z5jdHi6B-myTqP Add `'docs/tan-react/vite.config.ts'` to
-      `test.projects` at `vite.config.ts:265-279`.
+- [x] #V1StGXR8_Z5jdHi6B-myTqP Add `'path/to/entry'` to `<config key>` at
+      `config.ts:265-279`.
 ```
 
 Recording a deviation or note under the step, after its `Verify` list:
 
 ```markdown
 - **Notes**:
-  - Edited `vite.config.ts` (projects list) and `docs/tan-react/vite.config.ts`
-    (`name: 'docs'`); docs tests now run under `vp test`.
-- **Deviation**: the docs project failed collection with `nitro` in test mode, so the
-  `isTest` guard was extended to skip the heavy plugins.
+  - Edited `config.ts` (projects list) and `<other file>` (`name: '<project>'`); the
+    affected tests now run under `<test command>`.
+- **Deviation**: the project failed collection in test mode, so the guard was
+  extended to skip the heavy plugins.
 ```
 
 For a blocked action, leave the box open and add:
 
 ```markdown
-- **Blocked**: `@bemedev/app-solidjs` typecheck fails on `<...>`; awaiting decision.
+- **Blocked**: `<package>` typecheck fails on `<...>`; awaiting decision.
 ```
 
 ## Partial implementation

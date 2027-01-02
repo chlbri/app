@@ -1,5 +1,11 @@
 #!/usr/bin/env node
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,13 +57,37 @@ const fail = message => {
   process.exit(1);
 };
 
+const REPO_MARKERS = [
+  'pnpm-workspace.yaml',
+  'pnpm-workspace.yml',
+  'lerna.json',
+  'rush.json',
+];
+
+const hasWorkspacesField = dir => {
+  const path = join(dir, 'package.json');
+  if (!existsSync(path)) return false;
+  try {
+    const { workspaces } = JSON.parse(readFileSync(path, 'utf8'));
+    return Boolean(workspaces);
+  } catch {
+    return false;
+  }
+};
+
 const findRepoRoot = () => {
   let dir = dirname(SCRIPT_PATH);
   while (dir !== dirname(dir)) {
-    if (existsSync(join(dir, 'pnpm-workspace.yaml'))) return dir;
+    if (
+      REPO_MARKERS.some(marker => existsSync(join(dir, marker))) ||
+      hasWorkspacesField(dir) ||
+      existsSync(join(dir, '.git'))
+    ) {
+      return dir;
+    }
     dir = dirname(dir);
   }
-  fail('could not locate the repository root (pnpm-workspace.yaml not found)');
+  fail('could not locate the repository root');
 };
 
 const parseArgs = argv => {
@@ -203,18 +233,265 @@ const computeNext = (current, { mode, override, branch }) => {
   return applyBranch(base, branch);
 };
 
+const IGNORED_SEGMENTS = new Set([
+  'node_modules',
+  '.git',
+  '.hg',
+  '.svn',
+  '.turbo',
+  '.next',
+  '.nuxt',
+  '.output',
+  '.cache',
+  '.coverage',
+  'coverage',
+  'dist',
+  'build',
+  'out',
+  'tmp',
+  'temp',
+  '.venv',
+  'venv',
+  '__tests__',
+  '__mocks__',
+  '__snapshots__',
+  'fixtures',
+  '__fixtures__',
+  'examples',
+  'example',
+  'demo',
+  'docs',
+]);
+
+const isIgnoredPath = rel =>
+  rel
+    .split('/')
+    .some(segment => segment.startsWith('.') || IGNORED_SEGMENTS.has(segment));
+
+const stripQuotes = value => value.replace(/^["']|["']$/g, '').trim();
+
+const parseWorkspaceYaml = text => {
+  const globs = [];
+  let inPackages = false;
+
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/\s+#.*$/, '');
+    if (!line.trim()) continue;
+
+    const top = line.match(/^([A-Za-z0-9_.-]+)\s*:\s*(.*)$/);
+    if (top) {
+      inPackages = top[1] === 'packages';
+      if (inPackages) {
+        const inline = top[2].trim();
+        if (inline.startsWith('[')) {
+          inline
+            .replace(/^\[|\]$/g, '')
+            .split(',')
+            .map(stripQuotes)
+            .filter(Boolean)
+            .forEach(entry => globs.push(entry));
+          inPackages = false;
+        }
+      }
+      continue;
+    }
+
+    if (!inPackages) continue;
+
+    const item = line.match(/^\s*-\s*(.+)$/);
+    if (item) globs.push(stripQuotes(item[1]));
+    else if (!/^\s/.test(line)) inPackages = false;
+  }
+
+  return globs;
+};
+
+const readWorkspaceGlobs = root => {
+  for (const file of ['pnpm-workspace.yaml', 'pnpm-workspace.yml']) {
+    const path = join(root, file);
+    if (!existsSync(path)) continue;
+    const globs = parseWorkspaceYaml(readFileSync(path, 'utf8'));
+    if (globs.length) return globs;
+  }
+
+  const packagePath = join(root, 'package.json');
+  if (existsSync(packagePath)) {
+    try {
+      const { workspaces } = JSON.parse(readFileSync(packagePath, 'utf8'));
+      if (Array.isArray(workspaces) && workspaces.length) return workspaces;
+      if (
+        workspaces &&
+        Array.isArray(workspaces.packages) &&
+        workspaces.packages.length
+      ) {
+        return workspaces.packages;
+      }
+    } catch {
+      // Fall through to lerna.json.
+    }
+  }
+
+  const lernaPath = join(root, 'lerna.json');
+  if (existsSync(lernaPath)) {
+    try {
+      const { packages } = JSON.parse(readFileSync(lernaPath, 'utf8'));
+      if (Array.isArray(packages) && packages.length) return packages;
+    } catch {
+      // No usable lerna configuration.
+    }
+  }
+
+  return [];
+};
+
+const escapeRegExp = value => value.replace(/[.+^${}()|[\]\\]/g, '\\$&');
+
+const globToRegExp = glob => {
+  const normalized = glob
+    .replace(/\\/g, '/')
+    .replace(/^\.\//, '')
+    .replace(/\/+$/, '');
+  if (normalized === '' || normalized === '.') return /^\.?$/;
+
+  let pattern = '';
+  for (let index = 0; index < normalized.length; index++) {
+    const char = normalized[index];
+
+    if (char === '*') {
+      if (normalized[index + 1] === '*') {
+        index += 1;
+        if (normalized[index + 1] === '/') {
+          index += 1;
+          pattern += '(?:.*/)?';
+        } else {
+          pattern += '.*';
+        }
+      } else {
+        pattern += '[^/]*';
+      }
+      continue;
+    }
+
+    if (char === '?') {
+      pattern += '[^/]';
+      continue;
+    }
+
+    pattern += escapeRegExp(char);
+  }
+
+  return new RegExp(`^${pattern}$`);
+};
+
+const walkDirs = (base, output, depth = 0, maxDepth = 8) => {
+  if (depth > maxDepth) return;
+  let entries;
+  try {
+    entries = readdirSync(base, { withFileTypes: true });
+  } catch {
+    return;
+  }
+
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    if (entry.name.startsWith('.') || IGNORED_SEGMENTS.has(entry.name)) {
+      continue;
+    }
+    const dir = join(base, entry.name);
+    output.push(dir);
+    walkDirs(dir, output, depth + 1, maxDepth);
+  }
+};
+
+const expandWorkspaceGlobs = (root, globs) => {
+  const dirs = new Set();
+
+  for (const glob of globs) {
+    const regex = globToRegExp(glob);
+    const normalized = glob
+      .replace(/\\/g, '/')
+      .replace(/^\.\//, '')
+      .replace(/\/+$/, '');
+    const prefixParts = [];
+    for (const part of normalized.split('/')) {
+      if (/[*?]/.test(part)) break;
+      prefixParts.push(part);
+    }
+    const prefix = prefixParts.join('/');
+    const base = prefix ? join(root, prefix) : root;
+
+    if (!existsSync(base) || !statSync(base).isDirectory()) continue;
+
+    const candidates = [];
+    if (!/[*?]/.test(glob)) {
+      candidates.push(base);
+    } else {
+      if (prefix === '') candidates.push(root);
+      walkDirs(base, candidates);
+    }
+
+    for (const dir of candidates) {
+      const rel = relative(root, dir).split('\\').join('/') || '.';
+      if (regex.test(rel)) dirs.add(rel);
+    }
+  }
+
+  return [...dirs];
+};
+
+const findPackageDirs = (root, base, output, depth = 0, maxDepth = 6) => {
+  if (depth > maxDepth) return;
+  let entries;
+  try {
+    entries = readdirSync(base, { withFileTypes: true });
+  } catch {
+    return;
+  }
+
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    if (entry.name.startsWith('.') || IGNORED_SEGMENTS.has(entry.name)) {
+      continue;
+    }
+    const dir = join(base, entry.name);
+    if (existsSync(join(dir, 'package.json'))) output.push(dir);
+    findPackageDirs(root, dir, output, depth + 1, maxDepth);
+  }
+};
+
+/**
+ * Discover main package directories for any repository layout:
+ * 1. direct subdirectories of `packages/` when present (conventional layout),
+ * 2. workspace globs from pnpm-workspace.yaml, package.json `workspaces`, or lerna.json,
+ * 3. otherwise every directory containing a `package.json`.
+ */
 const discoverPackages = root => {
   const packagesDir = join(root, 'packages');
-  if (!existsSync(packagesDir)) fail('no packages/ directory found');
+  const discovered = [];
 
-  return readdirSync(packagesDir, { withFileTypes: true })
-    .filter(entry => entry.isDirectory())
-    .map(entry => `packages/${entry.name}`)
-    .filter(
-      dir =>
-        !dir.split('/').some(part => part.startsWith('.') || part === '__tests__') &&
-        existsSync(join(root, dir, 'package.json')),
-    )
+  if (existsSync(packagesDir) && statSync(packagesDir).isDirectory()) {
+    for (const entry of readdirSync(packagesDir, { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      if (entry.name.startsWith('.') || entry.name === '__tests__') continue;
+      const rel = `packages/${entry.name}`;
+      if (existsSync(join(root, rel, 'package.json'))) discovered.push(rel);
+    }
+    if (discovered.length) return discovered.sort();
+  }
+
+  const globs = readWorkspaceGlobs(root);
+  if (globs.length) {
+    const dirs = expandWorkspaceGlobs(root, globs).filter(
+      rel => !isIgnoredPath(rel) && existsSync(join(root, rel, 'package.json')),
+    );
+    if (dirs.length) return [...new Set(dirs)].sort();
+  }
+
+  const found = [];
+  findPackageDirs(root, root, found);
+  return found
+    .map(dir => relative(root, dir).split('\\').join('/') || '.')
+    .filter(rel => !isIgnoredPath(rel))
     .sort();
 };
 

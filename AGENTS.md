@@ -1,3 +1,10 @@
+## Project Constraints
+
+- **Self-transitions**: WE WILL NOT FOR NOW add a SELF-TRANSITION. A transition
+  targeting its own state stays internal: `after` does not re-arm and `always` is not
+  re-evaluated. Do not introduce self-transition handling until this decision is
+  revisited.
+
 ## Commit Charter
 
 ### General Rules

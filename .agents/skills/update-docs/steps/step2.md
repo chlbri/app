@@ -10,11 +10,11 @@ Keep the package scope explicit for the full step:
 
 ## Script
 
-Run [`../scripts/find-diff.sh`](../scripts/find-diff.sh):
+Run [`../scripts/find-diff.sh`](../scripts/find-diff.sh) from `${PACKAGE_DIR}`:
 
 ```bash
 cd "$PACKAGE_DIR"
-bash ../../.agents/skills/update-docs/scripts/find-diff.sh
+bash <skill-dir>/scripts/find-diff.sh
 ```
 
 ## Fallback — deep reasoning

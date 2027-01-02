@@ -33,14 +33,14 @@ Decision table:
   language", "type-only", "one file per locale" → `--light`.
 
 Locale codes and file scope are not flags. Read them from the request (`French`,
-`fr-FR`, `src/routes/quiz`). If the base locale or target locales are not stated,
+`fr-FR`, `<src>/routes/<page>`). If the base locale or target locales are not stated,
 infer them from the project; ask only when the answer changes the output
 substantially.
 
 Invocation examples:
 
-- `i18n --full src/routes/quiz en fr-FR de-DE`
-- `i18n --light src/routes/machines en fr-FR`
+- `i18n --full <src>/routes/<page> en fr-FR de-DE`
+- `i18n --light <src>/routes/<page2> en fr-FR`
 
 The extra words are scope and locale inputs, not required flags.
 
@@ -67,18 +67,29 @@ Out of scope:
 
 ## Step 0 — Recon
 
-1. Find the project root and the package manager (`pnpm-lock.yaml`,
-   `package-lock.json`, `yarn.lock`, `bun.lockb`).
-2. Confirm the dependencies:
+Discover everything from the current repository; never reuse paths, aliases or
+commands from another project or from the examples here.
+
+1. Find the project root (nearest directory with `package.json` or a workspace
+   manifest) and the package manager from the lockfile at the root (any of the
+   well-known lockfile names — `package-lock.json`, `yarn.lock`, `bun.lockb` or their
+   equivalents). Use that package manager for every command below.
+2. Confirm the dependencies in the package that owns the pages:
    - `@bemedev/i18n` in `dependencies`;
    - `@bemedev/i18n-cli` in `devDependencies`. Add either with the project's package
      manager if it is missing.
 3. Read the existing i18n setup before writing:
-   - `*.i18n.ts`, `i18n.gen.ts`, locale providers/hooks, `__root.tsx`;
-   - existing route/component conventions and aliases (`#/`, `@/`). Extend the
-     existing structure; never create a parallel i18n system.
+   - any existing `*.i18n.ts`, `i18n.gen.ts`, locale providers/hooks and root
+     route/entry files;
+   - the `tsconfig.json` in the relevant package: `include`, `baseUrl` and `paths`
+     aliases (for example `@/` or a hash-prefixed alias — use whichever the current
+     repo actually defines);
+   - existing route/component/folder conventions (`-` prefixed folders, co-located
+     `-i18n` folders, feature folders, etc.). Extend the existing structure; never
+     create a parallel i18n system.
 4. List the target `.tsx` files. Default scope is the page, route or folder the user
-   named, not the whole repository.
+   named, not the whole repository. Locate the source root (`<src>`) from the repo
+   layout (`src`, `app`, workspace package folder, ...).
 5. Identify the base locale and the target locales. Use BCP 47 codes (`en`, `en-US`,
    `fr-FR`, `de-DE`). The base locale is the language currently written in the JSX.
 6. Make sure `i18n.gen.ts` is inside the TypeScript program (through
@@ -99,24 +110,24 @@ instead.
 It accepts a folder or a single `.tsx` file. Then **read each target file from top to
 bottom**. The scanner sees JSX text and user-facing attributes; it cannot see:
 
-- data arrays/objects rendered by the page (`TIERS`, `MACHINES`, `-data.ts` imported
+- data arrays/objects rendered by the page (constants or `.ts` data modules imported
   into the `.tsx`);
-- `document.title = ...`, `head: () => ({ meta: [...] })`, toasts, validation errors
-  and status strings stored in state;
+- `document.title = ...`, route metadata (`head: () => ({ meta: [...] })` or the
+  router's equivalent), toasts, validation errors and status strings stored in state;
 - sentences composed with `+`, multi-line template literals, or adjacent JSX
   fragments;
 - strings inside `<code>`, `<pre>` or Markdown (intentionally skipped).
 
 Build a key map before writing any code:
 
-| File                       | Line | Current text              | Key                 | Params       | Notes        |
-| -------------------------- | ---- | ------------------------- | ------------------- | ------------ | ------------ |
-| `routes/quiz/-Quiz.tsx`    | 42   | `Question {n} of {total}` | `quiz.progress`     | `n`, `total` | numbers      |
-| `ui/components/Header.tsx` | 10   | `Primary`                 | `header.primaryNav` | —            | `aria-label` |
+| File                             | Line | Current text          | Key                 | Params       | Notes        |
+| -------------------------------- | ---- | --------------------- | ------------------- | ------------ | ------------ |
+| `<src>/routes/<page>/<Page>.tsx` | 42   | `Step {n} of {total}` | `form.progress`     | `n`, `total` | numbers      |
+| `<src>/components/Header.tsx`    | 10   | `Primary`             | `header.primaryNav` | —            | `aria-label` |
 
 Key and message rules are detailed in `references/extraction.md`. The short version:
 
-- Semantic, stable keys: `hero.title`, `quiz.progress`, `errors.required`.
+- Semantic, stable keys: `hero.title`, `form.progress`, `errors.required`.
 - Prefer nested objects over English text as keys.
 - One message = one full sentence; never concatenate translated fragments.
 - Parameterize values: `{name}`, `{count:number}`, `{date:date}`, `{count:plural}`,
@@ -131,39 +142,39 @@ Key and message rules are detailed in `references/extraction.md`. The short vers
 ### `--full`
 
 ```text
-src/i18n/
-  quiz.i18n.ts      # named machine: base locale + every other locale, one file
+<src>/i18n/
+  profile.i18n.ts   # named machine: base locale + every other locale, one file
   i18n.gen.ts       # generated by i18n-cli
 ```
 
 Use one machine per page or cohesive domain. Give it a unique, stable registry name:
-`quiz`, `home`, `machine-gallery`.
+`profile`, `home`, `settings`.
 
-The machine may also live next to its page. A `-` prefixed folder is ignored by the
-router, so this is safe:
+The machine may also live next to its page, for example in a folder your router
+ignores (some routers ignore `-`-prefixed folders; check the current project):
 
 ```text
-src/routes/(home)/
+<src>/routes/<page>/
   index.tsx
   -i18n/
-    home.i18n.ts
+    <page>.i18n.ts
     i18n.gen.ts
 ```
 
-Then point the CLI at that folder: `--cwd "src/routes/(home)/-i18n"`. Do not add a
-broad `routeFileIgnorePattern` to compensate; the `-` prefix is already the routing
+Then point the CLI at that folder: `--cwd "<src>/routes/<page>/-i18n"`. Do not add a
+broad route-ignore pattern to compensate if the router already ignores that folder
 convention.
 
 ### `--light`
 
 ```text
-src/i18n/
-  quiz.i18n.ts             # base machine (en) + exported types
-  quiz.ts                  # composition: attach every locale
+<src>/i18n/
+  profile.i18n.ts           # base machine (en) + exported types
+  profile.ts                # composition: attach every locale
   translations/
-    quiz.fr.ts             # translation.fromMachine<QuizMachine>
-    quiz.de.ts
-  i18n.gen.ts              # generated by i18n-cli
+    profile.fr.ts           # translation.fromMachine<ProfileMachine>
+    profile.de.ts
+  i18n.gen.ts               # generated by i18n-cli
 ```
 
 The base machine is the **only** file the CLI discovers. Locale files import **only
@@ -180,31 +191,31 @@ Full templates: `references/full-mode.md` and `references/light-mode.md`.
 import { create } from '@bemedev/i18n';
 
 export const machine = create(
-  'quiz',
+  'profile',
   dt => ({
     localee: 'en',
-    intro: {
-      title: 'State Machine IQ',
-      start: 'Start the quiz',
-      progress: dt('Question {current:number} of {total:number}'),
+    form: {
+      title: 'Account settings',
+      submit: 'Save changes',
+      progress: dt('Step {current:number} of {total:number}'),
     },
   }),
   'en',
 )
   .provideTranslation('fr-FR', dt => ({
     localee: 'fr-FR',
-    intro: {
-      title: 'QI des machines à états',
-      start: 'Commencer le quiz',
-      progress: dt('Question {current:number} sur {total:number}'),
+    form: {
+      title: 'Paramètres du compte',
+      submit: 'Enregistrer les modifications',
+      progress: dt('Étape {current:number} sur {total:number}'),
     },
   }))
   .provideTranslation('de-DE', dt => ({
     localee: 'de-DE',
-    intro: {
-      title: 'State-Machine-IQ',
-      start: 'Quiz starten',
-      progress: dt('Frage {current:number} von {total:number}'),
+    form: {
+      title: 'Kontoeinstellungen',
+      submit: 'Änderungen speichern',
+      progress: dt('Schritt {current:number} von {total:number}'),
     },
   }));
 ```
@@ -223,22 +234,22 @@ The named `create` overload returns `NamedI18n<Name, LanguageMessages, ...>`. It
 literal config type and a machine-shaped type alias from the base file:
 
 ```ts
-// src/i18n/quiz.i18n.ts
+// <src>/i18n/profile.i18n.ts
 import { create, type DefineTransition_F, type I18n } from '@bemedev/i18n';
 
 const config = (dt: DefineTransition_F) => ({
   localee: 'en',
-  intro: {
-    title: 'State Machine IQ',
-    start: 'Start the quiz',
-    progress: dt('Question {current:number} of {total:number}'),
+  form: {
+    title: 'Account settings',
+    submit: 'Save changes',
+    progress: dt('Step {current:number} of {total:number}'),
   },
 });
 
-export type QuizConfig = ReturnType<typeof config>;
-export type QuizMachine = I18n<QuizConfig, ['en']>;
+export type ProfileConfig = ReturnType<typeof config>;
+export type ProfileMachine = I18n<ProfileConfig, ['en']>;
 
-export const machine = create('quiz', config, 'en');
+export const machine = create('profile', config, 'en');
 ```
 
 Use the same fallback tuple in `I18n<...>` as the one passed to `create`; usually
@@ -251,18 +262,18 @@ conditionals, spreads from imported values, or other runtime work.
 Locale files import only the type:
 
 ```ts
-// src/i18n/translations/quiz.fr.ts
+// <src>/i18n/translations/profile.fr.ts
 import { translation } from '@bemedev/i18n';
 
-import type { QuizMachine } from '../quiz.i18n';
+import type { ProfileMachine } from '../profile.i18n';
 
-export const fr = translation.fromMachine<QuizMachine>(
+export const fr = translation.fromMachine<ProfileMachine>(
   dt => ({
     localee: 'fr-FR',
-    intro: {
-      title: 'QI des machines à états',
-      start: 'Commencer le quiz',
-      progress: dt('Question {current:number} sur {total:number}'),
+    form: {
+      title: 'Paramètres du compte',
+      submit: 'Enregistrer les modifications',
+      progress: dt('Étape {current:number} sur {total:number}'),
     },
   }),
   'fr-FR',
@@ -273,10 +284,10 @@ export const fr = translation.fromMachine<QuizMachine>(
 compile error. Attach locales in a composition module:
 
 ```ts
-// src/i18n/quiz.ts
-import { machine } from './quiz.i18n';
-import { de } from './translations/quiz.de';
-import { fr } from './translations/quiz.fr';
+// <src>/i18n/profile.ts
+import { machine } from './profile.i18n';
+import { de } from './translations/profile.de';
+import { fr } from './translations/profile.fr';
 
 export const i18n = machine
   .provideTranslation('fr-FR', fr.config)
@@ -298,15 +309,17 @@ CLI **before** wiring components or running the typechecker:
 
 ```bash
 cd <package-with-the-cli>
-pnpm exec i18n-cli generate --cwd src/i18n
+<pm> exec i18n-cli generate --cwd <src>/i18n
 ```
+
+`<pm>` is the package manager discovered in Step 0.
 
 Expected output: `[i18n-cli] Written: i18n.gen.ts (1 machine(s))`.
 
 Without this step:
 
-- `create('home', ...)` does not type-check;
-- `translate('hero.title')` loses key and argument checking;
+- `create('<name>', ...)` does not type-check;
+- `translate('<key>')` loses key and argument checking;
 - a stale registry keeps deleted keys alive.
 
 Re-run after adding or renaming a machine, and after changing keys or parameters.
@@ -317,21 +330,23 @@ Step 5 covers the full CLI options and package scripts.
 ## Step 4 — Replace strings in `.tsx`
 
 The registry from Step 3 must already exist. Import from the composed module (full
-mode: the machine file; light mode: `quiz.ts`), never from an individual locale file.
+mode: the machine file; light mode: `<page>.ts`), never from an individual locale
+file. Use the path alias discovered from the project's `tsconfig.json` (`<alias>`
+below — for example `@/` or whatever the repo defines).
 
 Minimal, fully typed usage:
 
 ```tsx
-import { useLocale } from '#/i18n/locale';
-import { translate } from '#/i18n/quiz';
+import { useLocale } from '<alias>/i18n/locale';
+import { translate } from '<alias>/i18n/profile';
 
-export function Intro() {
+export function AccountForm() {
   const { locale } = useLocale(); // the app's existing hook, or references/react.md
   return (
     <section>
-      <h1>{translate('intro.title').to(locale)}</h1>
-      <button>{translate('intro.start').to(locale)}</button>
-      <p>{translate('intro.progress', { current: 3, total: 15 }).to(locale)}</p>
+      <h1>{translate('form.title').to(locale)}</h1>
+      <button>{translate('form.submit').to(locale)}</button>
+      <p>{translate('form.progress', { current: 1, total: 3 }).to(locale)}</p>
     </section>
   );
 }
@@ -346,8 +361,8 @@ Rules:
   `href` or `src`.
 - Do not build sentences by concatenation. Move the whole sentence into one key.
 - When translating a whole object or array, key the arguments relative to the
-  requested path (for example `translate('intro', { title: { name: 'Ada' } })`). Full
-  dot-paths remain accepted as a fallback.
+  requested path (for example `translate('form', { progress: { current: 1 } })`).
+  Full dot-paths remain accepted as a fallback.
 - Replace ternaries, manual plural checks and `toLocaleString` calls with the
   formatting markers.
 - Rich text with links/`<strong>` cannot be one translated string: split at the
@@ -369,25 +384,24 @@ Add scripts to the **package that owns the `.tsx` files** (the one with
 ```json
 {
   "scripts": {
-    "i18n:generate": "i18n-cli generate --cwd src/i18n",
-    "i18n:watch": "i18n-cli watch --cwd src/i18n"
+    "i18n:generate": "i18n-cli generate --cwd <src>/i18n",
+    "i18n:watch": "i18n-cli watch --cwd <src>/i18n"
   }
 }
 ```
 
-Then run from that package:
+Then run from that package with the project's package manager (the one discovered in
+Step 0; `<pm>` stands for the manager's `exec` form, with `--` where that manager
+requires it):
 
 ```bash
 cd <package-with-the-cli>
-pnpm exec i18n-cli generate --cwd src/i18n
-# npm: npm exec i18n-cli -- generate --cwd src/i18n
-# yarn: yarn i18n-cli generate --cwd src/i18n
-# bun: bunx i18n-cli generate --cwd src/i18n
+<pm> exec i18n-cli generate --cwd <src>/i18n
 ```
 
-In a pnpm workspace you can also use
-`pnpm --filter <package-name> exec i18n-cli generate --cwd src/i18n` from the root.
-Keep `--cwd` relative to the directory you actually run from.
+In a workspace, run from the package that owns the pages, or use your package
+manager's workspace filter (for example a filter flag on `exec`) from the root. Keep
+`--cwd` relative to the directory you actually run from.
 
 Notes:
 
@@ -412,13 +426,15 @@ Notes:
 
 ## Step 6 — Validate
 
-Run the project's own commands, not invented ones. Typical order:
+Run the project's own commands, not invented ones. Discover them from `package.json`
+scripts and the toolchain config in the current repo, and invoke them with the
+package manager found in Step 0 (`<pm>` below). Typical order:
 
 ```bash
-pnpm exec tsc --noEmit          # or the repo's typecheck script
-pnpm exec vp check              # format + lint + typecheck, when available
-pnpm test                       # focused test first, then the full suite
-pnpm run build                  # if the project builds
+<pm> exec tsc --noEmit          # or the repo's typecheck script
+<pm> run lint                   # or the repo's format + lint script, when available
+<pm> test                       # focused test first, then the full suite
+<pm> run build                  # if the project builds
 ```
 
 Also:
@@ -437,8 +453,8 @@ Also:
       alone.
 - [ ] One semantic machine per page/domain, with a unique, stable CLI name.
 - [ ] `--full`: every locale is chained in the same machine file.
-- [ ] `--light`: the base machine exports `Config` and `Machine` types; locale files
-      import only the type and call `translation.fromMachine`.
+- [ ] `--light`: the base machine exports `<Page>Config` and `<Page>Machine` types;
+      locale files import only the type and call `translation.fromMachine`.
 - [ ] Locale files pass `.config` to `provideTranslation`.
 - [ ] Every parameter in a message has an argument at the call site, and no extra
       arguments are passed.

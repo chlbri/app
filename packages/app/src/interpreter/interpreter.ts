@@ -2994,6 +2994,7 @@ export class Interpreter<
     from: string;
     id: string;
     generation: number;
+    aborted?: boolean;
     abort?: () => void;
   }[] = [];
 
@@ -3017,9 +3018,17 @@ export class Interpreter<
    */
   private __promiseSource = (source: PromiseFunction<Ct, any>, id: string) => {
     const timeouts = this.longRuns ? [] : [DEFAULT_MAX_TIME_PROMISE];
-    const guarded = asyncfy(() => source(this.__cloneState));
+    const controller = new AbortController();
+    const guarded = asyncfy(() => source(this.__cloneState, controller.signal));
     const out = withTimeout(guarded, id, ...timeouts);
-    return { run: out, abort: out.abort };
+
+    return {
+      run: out,
+      abort: () => {
+        controller.abort();
+        out.abort();
+      },
+    };
   };
 
   /**
@@ -3083,14 +3092,20 @@ export class Interpreter<
       this.__status === 'paused';
     if (unavailable) return;
 
-    const current = this.__collectedPromises.some(
+    const current = this.__collectedPromises.find(
       entry =>
         entry.from === from &&
         entry.id === promise.id &&
         entry.generation === generation,
     );
-    if (!current) return;
+    if (!current || current.aborted) return;
     if (!this.__isInsideValue(from)) return;
+
+    this.__collectedPromises.forEach(entry => {
+      if (entry === current || entry.from !== from || entry.aborted) return;
+      entry.aborted = true;
+      entry.abort?.();
+    });
 
     try {
       const event = _any({ type: `${promise.id}::${kind}`, payload }) as EventObject;

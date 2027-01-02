@@ -57,8 +57,9 @@ The plan always starts with a numbered title heading:
    [step format](#step-format): files to touch (or create), checkbox actions, why it
    is needed, checkbox verification.
 5. **Validation** — checkbox list (each with an id) of commands to run after
-   implementation (e.g. `vp check`, `vp test`, or the closest `package.json`
-   scripts).
+   implementation. Use the project's own validation commands, read from the closest
+   `package.json` scripts or toolchain config (e.g. its check and test commands);
+   never hardcode a specific toolchain.
 6. **Risks & rollback** — what could break and how to revert.
 7. **Out of scope** — what the plan deliberately excludes.
 
@@ -110,13 +111,12 @@ Link lines from the plan file with relative markdown links and GitHub-style line
 anchors, so the plan stays portable and every remark points at the exact code:
 
 - Single line: `[README.md:8](../../README.md#L8)`.
-- Range: `[vite.config.ts:265-279](../../vite.config.ts#L265-L279)`.
-- Line list:
-  `[home.i18n.ts:79,189](../../docs/tan-react/src/routes/%28home%29/-i18n/home.i18n.ts#L79)`
-  (link to the first line and name the others in the label).
+- Range: `[path/to/config.ts:265-279](../../path/to/config.ts#L265-L279)`.
+- Line list: `[file.ts:79,189](../../src/%28group%29/file.ts#L79)` (link to the first
+  line and name the others in the label).
 - Paths are relative to the plan file (`.agents/plans/` → prefix `../../`).
 - Percent-encode parentheses and other URL-significant characters in the path
-  (`(home)` → `%28home%29`).
+  (`(group)` → `%28group%29`).
 - Get real line numbers from `grep -n`/`read_file`; never guess them. If a remark
   concerns a symbol, link its declaration or the first concerned line.
 - A line link belongs wherever the file is cited: **Context** remarks, each step's

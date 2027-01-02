@@ -14,10 +14,11 @@ files.
 ## Core Rules & Constraints
 
 1. **NEVER Modify Existing Files**:
-   - Do NOT use file modification tools (`replace_file_content`,
-     `multi_replace_file_content`, etc.) on existing source, configuration,
-     documentation, or asset files.
-   - Do NOT overwrite existing workspace files using `write_to_file`.
+   - Do NOT use file-modification tools (e.g. `replace_file_content`,
+     `multi_replace_file_content`, `edit_file`, or equivalents) on existing source,
+     configuration, documentation, or asset files.
+   - Do NOT overwrite existing workspace files using write tools (e.g.
+     `write_to_file`, `write_file`).
    - Preserve all existing files in their exact current state.
 
 2. **Temporary Files Only (If Needed)**:
@@ -27,7 +28,7 @@ files.
      artifacts/scratch or temporary paths) and should not pollute source directories.
 
 3. **Read-Only Analysis & Explanation**:
-   - Use investigation and inspection tools (`view_file`, `grep_search`, `list_dir`,
-     etc.) to analyze code.
+   - Use inspection and search tools (e.g. `view_file`, `read_file`, `grep_search`,
+     `list_dir`, `list_directory`) to analyze code.
    - Provide answers through clear markdown explanations, code snippets, diff
      illustrations, and tables in the chat response.

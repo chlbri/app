@@ -14,8 +14,10 @@ Enforce complete, rich, and clean JSDoc documentation across TypeScript source f
 
 - **Run Lint Verification**: After adding or modifying JSDoc comments on any file,
   check the closest `package.json` (relative to the target file or workspace
-  directory). If a `lint` script exists in that `package.json`, run it (e.g.
-  `pnpm run lint`) to validate code quality, formatting, and linting standards.
+  directory). If a `lint` script exists in that `package.json`, run the project's
+  lint script/command (using the package manager defined by the repository, e.g.
+  `npm run lint`, `pnpm run lint`, `yarn lint`) to validate code quality, formatting,
+  and linting standards.
 
 ## Rules
 
@@ -41,12 +43,12 @@ Enforce complete, rich, and clean JSDoc documentation across TypeScript source f
   `{@linkcode ...}`:
   - Prefix with ` type`, ` class`, or ` interface` before the `{@linkcode ...}`
     reference.
-  - Example: type {@linkcode Error}
-  - Example: class {@linkcode CommonScheduler}
-  - Example: interface {@linkcode SchedulerConfig}
+  - Example: type {@linkcode MyType}
+  - Example: class {@linkcode MyClass}
+  - Example: interface {@linkcode MyInterface}
 - **Property/Method Exception:** If the `{@linkcode ...}` reference points to a
-  property or method of a class, interface, or type (e.g. `CommonScheduler.stop`),
-  **do NOT prefix with `-- type`, `-- class`, or `-- interface`**.
+  property or method of a class, interface, or type (e.g. `MyClass.method`), **do NOT
+  prefix with `-- type`, `-- class`, or `-- interface`**.
 
 ### 4. `@template` Parameter Typing with `{@linkcode}`
 
@@ -59,25 +61,23 @@ Example:
 
 ```ts
 /**
- * Function type signature for adding options to an async machine configuration.
+ * Function type signature for adding options to a configuration object.
  *
  * @template E - Event object type.
  * @template Pc - Private context type.
- * @template | {@linkcode PrimitiveObject} `Tc` - Public context type.
- * @template Ta - State tag string type.
- * @template Mo - Simple machine options type.
+ * @template | {@linkcode MyType} `Tc` - Public context type.
+ * @template Ta - Tag string type.
+ * @template Mo - Configuration options type.
  * @template L - Existing options type.
  */
-export type AsyncAddOptions_F<
+export type AddOptions_F<
   E extends EventObject = EventObject,
   Pc = any,
-  Tc extends PrimitiveObject = PrimitiveObject,
+  Tc extends MyType = MyType,
   Ta extends string = string,
-  Mo extends SimpleMachineOptions2 = SimpleMachineOptions2,
-  L extends SimpleMachineOptions2 = SimpleMachineOptions2,
-> = <const T extends Mo>(
-  option: AsyncAddOptionsParam_F<E, Pc, Tc, Ta, T, L>,
-) => L & T;
+  Mo extends MyConfig = MyConfig,
+  L extends MyConfig = MyConfig,
+> = <const T extends Mo>(option: AddOptionsParam_F<E, Pc, Tc, Ta, T, L>) => L & T;
 ```
 
 ### 5. `@see` section
@@ -99,16 +99,16 @@ relevant tokens
 
 - **Only one `@see` tag per JSDoc block.** Combine multiple references into a single
   `@see` tag line.
-- Example: `@see -- type {@linkcode Error}`
-- Example: `@see {@linkcode CommonScheduler.stop}` (no `-- class` prefix because
-  `.stop` is a property/method).
+- Example: `@see -- type {@linkcode MyType}`
+- Example: `@see {@linkcode MyClass.method}` (no `-- class` prefix because `.method`
+  is a property/method).
 - When referencing a top-level **type**, **interface**, or **class** with
   `{@linkcode ...}`:
   - Prefix with `-- type`, `-- class`, or `-- interface` before the `{@linkcode ...}`
     reference.
-  - Example: -- type {@linkcode Error}
-  - Example: -- class {@linkcode CommonScheduler}
-  - Example: -- interface {@linkcode SchedulerConfig}
+  - Example: -- type {@linkcode MyType}
+  - Example: -- class {@linkcode MyClass}
+  - Example: -- interface {@linkcode MyInterface}
 
 ### 8. Functions with Multiple Signatures (Overloads)
 
@@ -120,78 +120,61 @@ Example:
 
 ````ts
 /**
- * React hook that subscribes to any type {@linkcode Subscribable} source and returns
- * a reactive selected value, re-rendering only when the selected slice changes.
+ * Reads a key from a {@linkcode Store} and returns a reactive value,
+ * re-rendering only when the selected slice changes.
  *
- * Internally delegates to {@linkcode useSync} from `@bemedev/react-sync`, which wraps
- * `useSyncExternalStore` with a memoized selector and equality check — making it
- * safe for React concurrent mode.
+ * Internally delegates to {@linkcode useSync}, which wraps
+ * `useSyncExternalStore` with a memoized selector and equality check.
  *
  * @example
- *   ```tsx
- *   import { BehaviorSubject } from 'rxjs';
- *   import { useSubscriber } from '@bemedev/react-subscriber';
- *
- *   const counter$ = new BehaviorSubject(0);
- *
- *   function Counter() {
- *     const count = useSubscriber(counter$);
- *     return <span>{count}</span>;
- *   }
+ *   ```ts
+ *   const store = new Store({ count: 0 });
+ *   const count = readValue(store, 'count');
  *   ```;
  *
- * @template T - Type emitted by the subscribable source.
- * @template R - Type of the selected value, defaults to `T`.
+ * @template T - Type of the stored object.
+ * @template K - Key of the selected value.
  *
- * @param subscribable - Source subscribable of type {@linkcode Subscribable}.
+ * @param store - Source store of type {@linkcode Store}.
+ * @param key - Key of the value to read.
  * @param options - Configuration options.
- * @param options.selector - Optional selector function of type
- *   {@linkcode Selector_F}.
  * @param options.equals - Optional equality comparator function of type
  *   {@linkcode Equals_F}.
  *
- * @returns The current selected value of type `R | undefined`.
+ * @returns The current selected value of type `T[K] | undefined`.
  */
-export function useSubscriber<T, R = T>(
-  subscribable: Subscribable<T>,
-  options?: { selector?: Selector_F<T, R>; equals?: Equals_F<NoInfer<R>> },
-): R | undefined;
+export function readValue<T, K extends keyof T>(
+  store: Store<T>,
+  key: K,
+  options?: { equals?: Equals_F<T[K]> },
+): T[K] | undefined;
 
 /**
- * React hook that subscribes to any type {@linkcode Subscribable} source and returns
- * a reactive selected value of type `R`, initialized with `defaultValue`.
+ * Reads a key from a {@linkcode Store} and returns a reactive value of type
+ * `T[K]`, initialized with `defaultValue`.
  *
- * @template T - Type emitted by the subscribable source.
- * @template R - Type of the selected value, defaults to `T`.
+ * @template T - Type of the stored object.
+ * @template K - Key of the selected value.
  *
- * @param subscribable - Source subscribable of type {@linkcode Subscribable}.
+ * @param store - Source store of type {@linkcode Store}.
+ * @param key - Key of the value to read.
  * @param options - Configuration options including mandatory `defaultValue`.
- * @param options.selector - Optional selector function of type
- *   {@linkcode Selector_F}.
- * @param options.equals - Optional equality comparator function of type
- *   {@linkcode Equals_F}.
- * @param options.defaultValue - Initial value for the subscriber of type `R`.
+ * @param options.defaultValue - Initial value for the subscriber of type `T[K]`.
  *
- * @returns The current selected value of type `R`.
+ * @returns The current selected value of type `T[K]`.
  */
-export function useSubscriber<T, R = T>(
-  subscribable: Subscribable<T>,
-  options: {
-    selector?: Selector_F<T, R>;
-    equals?: Equals_F<NoInfer<R>>;
-    defaultValue: R;
-  },
-): R;
+export function readValue<T, K extends keyof T>(
+  store: Store<T>,
+  key: K,
+  options: { equals?: Equals_F<T[K]>; defaultValue: T[K] },
+): T[K];
 
 // Implementation below is not documented with JSDoc
-export function useSubscriber<T, R = T>(
-  subscribable: Subscribable<T>,
-  options: {
-    selector?: Selector_F<T, R>;
-    equals?: Equals_F<NoInfer<R>>;
-    defaultValue?: R;
-  } = {},
-): R | undefined {
+export function readValue<T, K extends keyof T>(
+  store: Store<T>,
+  key: K,
+  options: { equals?: Equals_F<T[K]>; defaultValue?: T[K] } = {},
+): T[K] | undefined {
   // ...The implementation you want
 }
 ````
@@ -205,16 +188,16 @@ so this :
 ```ts
 //before
 //****
-export type SubscriberBuilder<T, R = T> = SubscriberBuilderClass<T, R>;
+export type MyAlias<T, R = T> = MyClass<T, R>;
 
 //after
 //****
 /**
- * Type alias for -- class SubscriberBuilderClass<T, R>.
+ * Type alias for -- class MyClass<T, R>.
  *
- * @template {unknown} T - The type of the stream to subscribe to.
+ * @template {unknown} T - The type of the source.
  * @template {unknown} R - The result type of the operator, defaults to T.
  */
 
-export type SubscriberBuilder<T, R = T> = SubscriberBuilderClass<T, R>;
+export type MyAlias<T, R = T> = MyClass<T, R>;
 ```

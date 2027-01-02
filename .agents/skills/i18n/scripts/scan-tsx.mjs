@@ -93,26 +93,33 @@ const USER_ATTRIBUTES = new Set([
   'tooltip',
 ]);
 
-const requireFromProject = createRequire(path.join(root, 'package.json'));
-
 /**
- * Loads the TypeScript compiler used by the target project, falling back to one
- * resolvable from this script.
+ * Loads the TypeScript compiler used by the target project, walking up from the
+ * scanned path to the nearest project that has TypeScript installed, then falling
+ * back to one resolvable from this script.
  *
  * @returns {typeof import('typescript')}
  */
 const loadTypeScript = () => {
-  try {
-    return requireFromProject('typescript');
-  } catch {
+  let directory = path.resolve(root);
+
+  while (true) {
     try {
-      return createRequire(import.meta.url)('typescript');
+      return createRequire(path.join(directory, 'package.json'))('typescript');
     } catch {
-      console.error(
-        '[scan-tsx] Cannot resolve `typescript`. Run this script from a project that has TypeScript installed.',
-      );
-      process.exit(2);
+      const parent = path.dirname(directory);
+      if (parent === directory) break;
+      directory = parent;
     }
+  }
+
+  try {
+    return createRequire(import.meta.url)('typescript');
+  } catch {
+    console.error(
+      '[scan-tsx] Cannot resolve `typescript`. Run this script from a project that has TypeScript installed.',
+    );
+    process.exit(2);
   }
 };
 

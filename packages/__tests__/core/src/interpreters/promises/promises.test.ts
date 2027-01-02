@@ -1202,4 +1202,110 @@ describe('#01 => promise actors', () => {
 
     test('#19 => value is done', () => expect(service.value).toBe('done'));
   });
+
+  describe('#25 => multiple promises race and the fastest one wins', () => {
+    beforeAll(() => vi.useFakeTimers());
+    afterAll(() => vi.useRealTimers());
+
+    const order: string[] = [];
+    const source = (name: string, delay: number) =>
+      vi.fn(async (_state: any, signal?: AbortSignal) => {
+        order.push(`start:${name}`);
+        await new Promise<void>(resolve => {
+          if (signal?.aborted) return;
+          const timer = setTimeout(resolve, delay);
+          signal?.addEventListener('abort', () => clearTimeout(timer), {
+            once: true,
+          });
+        });
+        order.push(`resolved:${name}`);
+        return name;
+      });
+    const slow = source('slow', 100);
+    const fast = source('fast', 10);
+    const medium = source('medium', 50);
+
+    const machine = createMachine(
+      {
+        initial: 'loading',
+        states: {
+          loading: {
+            actors: {
+              slow: { then: '/doneSlow' },
+              fast: { then: '/doneFast' },
+              medium: { then: '/doneMedium' },
+            },
+          },
+          doneSlow: {},
+          doneFast: {},
+          doneMedium: {},
+        },
+      },
+      {
+        actorsMap: type({
+          promises: {
+            slow: { then: 'string' },
+            fast: { then: 'string' },
+            medium: { then: 'string' },
+          },
+        }),
+      },
+    ).provideOptions(() => ({ actors: { promises: { slow, fast, medium } } }));
+
+    const service = interpret(machine);
+
+    test('#01 => start', service.start);
+    test('#02 => value is loading', () => expect(service.value).toBe('loading'));
+
+    test('#03 => slow source is called once', () =>
+      expect(slow).toHaveBeenCalledOnce());
+    test('#04 => fast source is called once', () =>
+      expect(fast).toHaveBeenCalledOnce());
+    test('#05 => medium source is called once', () =>
+      expect(medium).toHaveBeenCalledOnce());
+    test('#06 => all three sources started in order', () =>
+      expect(order).toEqual(['start:slow', 'start:fast', 'start:medium']));
+
+    test('#07 => advance timers by 10 ms', async () => {
+      await vi.advanceTimersByTimeAsync(10);
+    });
+
+    test('#08 => value is doneFast', () => expect(service.value).toBe('doneFast'));
+    test('#09 => only the fastest source resolved', () =>
+      expect(order).toEqual([
+        'start:slow',
+        'start:fast',
+        'start:medium',
+        'resolved:fast',
+      ]));
+
+    test('#10 => advance timers by 200 ms', async () => {
+      await vi.advanceTimersByTimeAsync(200);
+    });
+
+    test('#11 => value stays doneFast', () =>
+      expect(service.value).toBe('doneFast'));
+
+    test('#12 => only the fastest source resolved', () =>
+      expect(order).toEqual([
+        'start:slow',
+        'start:fast',
+        'start:medium',
+        'resolved:fast',
+      ]));
+
+    test('#13 => advance timers by 20_000 ms', async () => {
+      await vi.advanceTimersByTimeAsync(20_000);
+    });
+
+    test('#14 => only the fastest source resolved', () =>
+      expect(order).toEqual([
+        'start:slow',
+        'start:fast',
+        'start:medium',
+        'resolved:fast',
+      ]));
+
+    test('#15 => stop', service.stop);
+  });
 });

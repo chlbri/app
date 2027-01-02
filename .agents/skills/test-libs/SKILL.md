@@ -12,7 +12,7 @@ description:
 
 # Test Libraries
 
-Validates the packages this repository publishes by installing their packed tarballs
+Validates the packages a repository publishes by installing their packed tarballs
 into throwaway consumer projects and importing every export.
 
 For each library, each package manager (`npm`, `yarn`, `pnpm`, `bun`) runs one
@@ -54,14 +54,17 @@ safe to edit by hand.
 
 ```json
 {
-  "buildCommand": "vp run -r pack",
-  "packages": [{ "name": "@bemedev/app", "dir": "packages/app" }]
+  "buildCommand": "<pack dir command>",
+  "packages": [{ "name": "@scope/my-lib", "dir": "packages/my-lib" }]
 }
 ```
 
 - `dir` is the package directory relative to the repository root.
 - `name` is informational; the script re-reads each `package.json`.
 - `buildCommand` is optional. When present, run it once before spawning sub-agents.
+
+`packages.json` is a per-repository registry: each repository adopting the skill
+keeps its own list of packages and build command.
 
 ### First run (no `packages.json`)
 
@@ -133,10 +136,9 @@ Run the repository's pack task once before spawning sub-agents. Use `buildComman
 from `packages.json` when present; otherwise detect a `pack`, `build` or `compile`
 task.
 
-```bash
-# this repository
-vp run -r pack
-```
+`<pack dir command>` is the repository's recursive pack task, for example
+`pnpm -r pack`, `npm run pack --workspaces`, or `yarn workspaces run pack`. Store it
+in `packages.json` as `buildCommand`.
 
 Do not let each sub-agent rebuild: it is redundant and can race.
 
@@ -147,7 +149,7 @@ independent and can run in parallel.
 
 ### Testing a single library or a subset
 
-When the user names specific libraries (for example "test only the vitest lib"), do
+When the user names specific libraries (for example "test only the my-cli lib"), do
 not run the whole registry. Match the request against `name` or `dir` in
 `packages.json`, then spawn one sub-agent per selected entry. Do not edit
 `packages.json` just to filter a run.
@@ -156,7 +158,7 @@ The harness can also be run directly for one package:
 
 ```bash
 node .agents/skills/test-libs/scripts/test-lib.mjs \
-  --root . --package packages/vitest --out "$OUT" --pms npm,yarn,pnpm,bun
+  --root . --package packages/my-lib --out "$OUT" --pms npm,yarn,pnpm,bun
 ```
 
 Create one results directory **outside the repository** and share it:
@@ -219,7 +221,7 @@ Warnings:
 
 ### Running the sub-agents
 
-- Use `spawn_agent` once per library, with a label such as `Testing @bemedev/app`.
+- Use `spawn_agent` once per library, with a label such as `Testing @scope/my-lib`.
 - Send all `spawn_agent` calls in the same message when the machine can handle the
   parallel installs; otherwise batch 3–4 libraries at a time.
 - Each sub-agent has its own `work/` directory, so there are no write conflicts.
@@ -261,18 +263,18 @@ sub-agents finish:
 2. Print one table with a `Warnings` column. Number every warning once and repeat its
    marker on every library / package-manager row it applies to:
 
-   | Library                | npm  | yarn | pnpm | bun  | Warnings | Verdict            |
-   | ---------------------- | ---- | ---- | ---- | ---- | -------- | ------------------ |
-   | `@bemedev/app`         | PASS | PASS | PASS | PASS | —        | PASS               |
-   | `@bemedev/app-reactjs` | PASS | PASS | PASS | PASS | (1), (2) | PASS_WITH_WARNINGS |
+   | Library               | npm  | yarn | pnpm | bun  | Warnings | Verdict            |
+   | --------------------- | ---- | ---- | ---- | ---- | -------- | ------------------ |
+   | `@scope/my-lib`       | PASS | PASS | PASS | PASS | —        | PASS               |
+   | `@scope/my-lib-react` | PASS | PASS | PASS | PASS | (1), (2) | PASS_WITH_WARNINGS |
 
 3. Below the table, add a **Warnings** legend that expands every marker with the full
    detail (scope, message and the raw peer-warning / import-error lines):
 
-   | Marker | Scope          | Detail                                                                                     |
-   | ------ | -------------- | ------------------------------------------------------------------------------------------ |
-   | (1)    | `npm/install`  | `ERESOLVE`: `react@^19.3.1` conflicts with `@bemedev/react-sync` requiring `react@^18.3.1` |
-   | (2)    | `yarn/install` | `YN0086`: peer requirements are incorrectly met by the consumer project                    |
+   | Marker | Scope          | Detail                                                                                  |
+   | ------ | -------------- | --------------------------------------------------------------------------------------- |
+   | (1)    | `npm/install`  | `ERESOLVE`: `react@^19.3.1` conflicts with `@scope/other-lib` requiring `react@^18.3.1` |
+   | (2)    | `yarn/install` | `YN0086`: peer requirements are incorrectly met by the consumer project                 |
 
    Identical warnings shared by several package managers may use one marker.
 

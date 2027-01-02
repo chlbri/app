@@ -359,13 +359,17 @@ export type EmittersMap<Ct extends ContractLike = ContractLike> = RecordS<
 /**
  * Promise factory function.
  *
+ * The optional `signal` is aborted when the actor leaves its state or when a
+ * sibling promise actor settles first, allowing the source to cancel its own
+ * asynchronous work.
+ *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template `R` - Resolved value type.
  */
-export type PromiseFunction<Ct extends ContractLike = ContractLike, R = any> = FnR<
-  Ct,
-  Promise<R>
->;
+export type PromiseFunction<Ct extends ContractLike = ContractLike, R = any> = (
+  state: StateExtended<Ct>,
+  signal?: AbortSignal,
+) => Promise<R>;
 
 /**
  * Map of promise names to promise factories.

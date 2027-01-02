@@ -1,102 +1,87 @@
 # Session notes — ASCII schemas → inline SVG
 
-This is the detailed record behind the `statechart-svg` skill. Read it when you need
-to reproduce or extend one of the diagrams that already exist in the docs.
+This is the detailed background behind the `statechart-svg` skill. Read it when you
+need to reproduce or extend a diagram.
 
 ## Goal
 
-The docs at `docs/tan-react/markdown/` contained hand-drawn ASCII schemas (box
-drawing, arrows, tree branches). They looked misaligned on the rendered page because
-the prose `line-height` and proportional layout do not match the monospace grid.
+Hand-drawn ASCII schemas (box drawing, arrows, tree branches) look misaligned on a
+rendered page because the prose `line-height` and proportional layout do not match
+the monospace grid.
 
-First attempt: realign the ASCII art by hand. That did not work in the rendered docs.
-Second attempt, adopted: replace each schema with an inline SVG inside the markdown.
+First attempt: realign the ASCII art by hand. That does not survive the rendered
+page. Second attempt, adopted: replace each schema with an inline SVG inside the
+markdown.
 
-## Why inline SVG works here
+## Why inline SVG works
 
-`docs/tan-react/content-collections.ts` compiles markdown with
-`allowDangerousHtml: true`; `@content-collections/markdown` then enables
-`rehype-raw`. Raw HTML is therefore parsed into the HAST and serialized instead of
-being escaped. The route injects the compiled HTML through `dangerouslySetInnerHTML`
-in `docs/tan-react/src/ui/components/Markdown.tsx`, so inline `<svg>` and its scoped
-`<style>` run in the page.
+When a markdown pipeline compiles with raw HTML enabled (for example
+`allowDangerousHtml: true`, which enables `rehype-raw` in content-collections), raw
+HTML is parsed into the HAST and serialized instead of being escaped. If the route
+injects the compiled HTML through `dangerouslySetInnerHTML`, the inline `<svg>` and
+its scoped `<style>` run in the page.
 
 A `<figure>` wrapper is used because `rehype-raw` would otherwise wrap an inline SVG
 in a `<p>`.
 
-## Diagrams converted
-
-| Markdown file                 | SVG id           | Kind          | ViewBox       |
-| ----------------------------- | ---------------- | ------------- | ------------- |
-| `guide/first-machine.md`      | `diagram-fm`     | state graph   | `0 0 680 360` |
-| `guide/flow-authoring.md`     | `diagram-fa`     | pipeline      | `0 0 760 470` |
-| `guide/flow-react.md`         | `diagram-fr`     | loop          | `0 0 560 450` |
-| `guide/flow-time.md`          | `diagram-ft`     | loop          | `0 0 500 210` |
-| `guide/machines/character.md` | `diagram-char`   | hierarchy     | `0 0 720 220` |
-| `guide/machines/coffee.md`    | `diagram-coffee` | hierarchy     | `0 0 540 200` |
-| `guide/states.md`             | `diagram-states` | compound path | `0 0 620 200` |
-| `guide/why-statecharts.md`    | `diagram-why`    | split graph   | `0 0 700 230` |
-| `how-it-works.md`             | `diagram-hiw`    | pipeline      | `0 0 800 500` |
-| `statechart.md`               | `diagram-sc`     | split graph   | `0 0 700 230` |
+Confirm both the raw-HTML compile step and the HTML-injecting renderer exist in the
+target repository before relying on this technique.
 
 ## Pattern details
 
-### State graph (`first-machine`)
+### State graph
 
 - Rounded state boxes, `rx=10`.
-- Events are orange labels above or beside the connector.
-- `RESET`/`CANCEL` return paths share a left-hand rail that ends in a single arrow
-  into `idle`.
-- `RETRY` and `FAIL` are parallel vertical connectors between `loading` and `error`.
-- The success `RESET` runs down the right side and joins the bottom rail.
+- Events are accent-colored labels above or beside the connector.
+- Return paths can share a left-hand rail that ends in a single arrow into the
+  initial state.
+- Parallel vertical connectors can carry two events between a pair of states.
+- A success reset can run down the right side and join the bottom rail.
 
-### Pipeline (`flow-authoring`, `how-it-works`)
+### Pipeline
 
 - One wide rounded box per stage, stacked vertically with `40px` gaps.
-- A stage is either centered text (`domain sentence`) or a `source → result` pair.
+- A stage is either centered text or a `source → result` pair.
 - The arrow is drawn, not written as glyphs, so it stays crisp.
-- The final stage branches into two output boxes with a centered split.
-- `how-it-works` uses wider offsets so long code expressions fit: `source_end=-20`,
-  `arrow_start=0`, `arrow_end=76`, `result_start=100` relative to the box center. Its
-  first stage carries the note `app-cli generate --contract`.
+- The final stage can branch into output boxes with a centered split.
+- For long code expressions use wider offsets, e.g. `source_end=-20`,
+  `arrow_start=0`, `arrow_end=76`, `result_start=100` relative to the box center.
+- A `note` adds a small annotation above a stage arrow.
 
-### Loop (`flow-react`, `flow-time`)
+### Loop
 
 - Boxes at the corners of a cycle.
 - Arrows follow the cycle direction; the return path is a three- or four-segment
   polyline.
-- The twin-state diagram labels the forward edge `(TICK)` and the return edge
-  `(always)`.
+- A twin-state loop labels the forward edge `(TICK)` and the return edge `(always)`.
 
-### Hierarchy (`character`, `coffee`)
+### Hierarchy
 
 - Root box centered over a row of children.
 - Vertical trunk to a horizontal bar, then an arrow down into each child.
-- `character` also has a separate `dead` root with no children.
-- `coffee` has one root (`brewing`) with three children in order.
+- A hierarchy may have more than one root, some with children and some without.
 
-### Compound path (`states`)
+### Compound path
 
-- Outer rounded rectangle for the parent (`alive`).
-- Inner rectangle for the active child (`attacking`).
+- Outer rounded rectangle for the parent state.
+- Inner rectangle for the active child state.
 - Annotation lines point at the parent and the child.
-- **Important fix:** the child line starts at the child's right edge
-  (`M 300 114 H 362`), not at the parent's edge (`M 340 114 H 362`). The line crosses
-  the parent border, which is correct: the child is inside the parent.
+- **Important fix:** the child line starts at the child's right edge, not at the
+  parent's outer edge. The line crosses the parent border, which is correct: the
+  child is inside the parent.
 
-### Split graph (`why-statecharts`, `statechart`)
+### Split graph
 
-- `loading` branches into `success` and `error` through a shared vertical bus.
-- The combined event label (`SUCCESS / FAILURE` or `SUCCESS / ERROR`) sits above the
-  bus.
-- `CANCEL` returns to `idle` on a lower rail.
+- One state branches into two through a shared vertical bus.
+- The combined event label (`FAILURE / SUCCESS`) sits above the bus.
+- `CANCEL` returns to the initial state on a lower rail.
 
 ## Styling
 
 Each SVG owns a scoped `<style>` block. The selectors are prefixed with `#<id>` so
 multiple diagrams on one page cannot affect each other.
 
-Palette (with fallbacks):
+Illustrative palette (use the discovered site theme tokens with fallbacks):
 
 | Token                       | Fallback  | Use                   |
 | --------------------------- | --------- | --------------------- |
@@ -113,7 +98,8 @@ Text uses `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` and
 
 1. Every inline `<svg>` extracted from the markdown parses with
    `xml.etree.ElementTree`.
-2. The markdown was compiled with the same stack used by content-collections:
+2. The markdown was compiled with an equivalent stack to confirm the output contains
+   `<figure>` and `<svg>` and not escaped `&lt;svg`:
 
    ```js
    unified()
@@ -126,20 +112,17 @@ Text uses `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` and
      .process(markdown);
    ```
 
-   Confirmed the output contains `<figure>` and `<svg>` and not escaped `&lt;svg`.
-
 3. Each diagram was rendered to PNG with macOS `qlmanage` and inspected.
 4. `git diff --check` passes.
 
-## Remaining text diagrams
+## Diagram types that stay as text
 
-- `guide/flow-time.md` → “A complete timer trace” is still a ` ```text ` tree. It is
-  a chronological runtime trace, not a state schema; keep it as text unless the user
-  explicitly asks for an SVG.
-- `guide/machines/desk-lamp.md` → `off → low → medium → high → max → off` is a
-  single-line sequence; no alignment problem, no SVG needed.
-- Root `README.md` contains a similar pipeline block. Do **not** convert it: GitHub
-  sanitizes inline SVG in markdown. Keep GitHub-facing diagrams as text.
+- A chronological runtime trace (timed log of what fired and when) is not a state
+  schema; keep it as a ` ```text ` tree unless the user explicitly asks for an SVG.
+- A single-line sequence such as `off → low → medium → high → max → off` has no
+  alignment problem; no SVG needed.
+- GitHub-facing markdown (for example a root `README.md`) sanitizes inline SVG. Keep
+  GitHub-facing diagrams as text.
 
 ## Reuse checklist
 

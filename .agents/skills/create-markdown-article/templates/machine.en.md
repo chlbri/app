@@ -3,7 +3,7 @@ title: 'Machine name'
 summary: 'One or two sentences describing the machine and the lesson it teaches.'
 group: machines
 order: 1
-machine: machine-slug
+machine: <machine-slug>
 tags:
   - guards
   - after
@@ -47,5 +47,5 @@ decision makes the machine correct.
 
 ## Read the code
 
-- [Live machine](/machines/machine-slug)
-- [Related concept](/docs/states)
+- [Live machine](/machines/<machine-slug>)
+- [Related concept](<docs-base>/<concept-slug>)
