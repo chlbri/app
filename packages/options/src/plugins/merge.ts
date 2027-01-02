@@ -126,8 +126,8 @@ type MergeRecord<A, B> = [A] extends [never]
 
 /**
  * Merges two machine options types by concatenating the keys of their
- * `actions`, `guards`, `delays`, `actors.children` and `actors.emitters`
- * records.
+ * `actions`, `guards`, `delays`, `actors.children`, `actors.emitters` and
+ * `actors.promises` records.
  *
  * Each group keeps the value types of both sides, and the incoming options `U`
  * override `T` on key collisions. Groups absent from both sides become empty
@@ -145,6 +145,7 @@ type MergeRecord<A, B> = [A] extends [never]
  * // Merged['actions'] is { inc: () => void } & { dec: () => void }
  * // Merged['delays'] is { DELAY: 100 }
  * // Merged['actors']['children'] is { child: any }
+ * // Merged['actors']['promises'] is a merged record of promise sources
  * ```
  */
 export type MergeOptions<

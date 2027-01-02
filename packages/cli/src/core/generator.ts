@@ -1,4 +1,4 @@
-import { existsSync, unlinkSync } from 'fs';
+import { existsSync, readFileSync, unlinkSync } from 'fs';
 import { writeFile } from 'fs/promises';
 import { relative, resolve } from 'node:path';
 
@@ -13,7 +13,11 @@ import {
   LIB,
   MACHINE_GLOB,
 } from './constants';
-import { emitRegisterEntry, extractMachineInfo } from './helpers';
+import {
+  emitRegisterEntry,
+  extractMachineInfo,
+  parseGeneratedEntries,
+} from './helpers';
 
 /**
  * Generate machine and contract type declarations.
@@ -123,11 +127,14 @@ export const generator = async (options: {
 
   const entries: string[] = [];
   const names = new Set<string>();
+  const previous = existsSync(outputPath)
+    ? parseGeneratedEntries(readFileSync(outputPath, 'utf-8'))
+    : {};
 
   // #region TS morph work
   /* v8 ignore start -- @preserve */
   for (const f of sources.sort()) {
-    const info = extractMachineInfo(f, project);
+    const info = extractMachineInfo(f, project, previous);
     if (!info) {
       console.warn(`[app] Skipping: ${relative(cwd, f)}`);
       continue;

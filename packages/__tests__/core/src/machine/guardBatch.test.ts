@@ -2,7 +2,7 @@ import { createConfig, createMachine, interpret } from '@bemedev/app';
 import { type } from '@bemedev/typings';
 import { describe, expect, test } from 'vite-plus/test';
 
-describe('SyncMachine - guardBatch', () => {
+describe('Machine - guardBatch', () => {
   const config = createConfig({
     initial: 'idle',
     states: {

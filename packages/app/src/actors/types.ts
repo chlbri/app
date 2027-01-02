@@ -89,6 +89,26 @@ export type NoExtraKeysChildConfig<T extends ChildConfig> = T & {
 };
 
 /**
+ * Enforces no extra keys on a single activity map entry.
+ *
+ * @template `T` - Activity map type.
+ */
+export type NoExtraKeysActivityMap<T> = T extends string
+  ? T
+  : T extends object
+    ? T & Record<Exclude<keyof T, 'guards' | 'actions'>, never>
+    : T;
+
+/**
+ * Enforces no extra keys on an activity configuration, single or list.
+ *
+ * @template `T` - Activity array or map type.
+ */
+export type NoExtraKeysActivityArray<T> = T extends readonly unknown[]
+  ? { readonly [K in keyof T]: NoExtraKeysActivityMap<T[K]> }
+  : NoExtraKeysActivityMap<T>;
+
+/**
  * Enforces no extra keys on promise actor configurations.
  *
  * @template | {@linkcode PromiseConfig} `T` - Promise config type.
@@ -96,7 +116,9 @@ export type NoExtraKeysChildConfig<T extends ChildConfig> = T & {
 export type NoExtraKeysPromiseConfig<T extends PromiseConfig> = {
   readonly then?: NoExtraKeysTransitionConfigSoA<T['then']>;
   readonly catch?: NoExtraKeysTransitionConfigSoA<T['catch']>;
-  readonly finally?: T['finally'];
+  readonly finally?: 'finally' extends keyof T
+    ? NoExtraKeysActivityArray<NonNullable<T['finally']>>
+    : never;
 };
 
 /**

@@ -8,7 +8,7 @@ import { toArray } from '@bemedev/app-contract/bemedev';
 
 import { toAction } from '#actions';
 import { toPredicate } from '#guards';
-import type { AsyncTransition } from '#transitions';
+import type { Transition } from '#transitions';
 
 /**
  * Function signature for converting transition config into structured transition object.
@@ -22,13 +22,13 @@ import type { AsyncTransition } from '#transitions';
  * @param options - Machine options object.
  * @param events - List of machine event names.
  *
- * @returns Structured transition instance of type {@linkcode AsyncTransition}.
+ * @returns Structured transition instance of type {@linkcode Transition}.
  */
 export type ToTransition_F = <Ct extends Contract = Contract>(
   config: TransitionConfig,
   options: Pick<ContractOptionsOf<Ct>, 'actions' | 'guards'> | undefined,
   ...events: string[]
-) => AsyncTransition<Ct>;
+) => Transition<Ct>;
 
 /**
  * Converts a transition configuration to a structured transition object with all functions.
@@ -42,7 +42,7 @@ export type ToTransition_F = <Ct extends Contract = Contract>(
  */
 export const toTransition: ToTransition_F = (config, options, ...events) => {
   const isString = typeof config === 'string';
-  if (isString) return { target: config };
+  if (isString) return { target: config, actions: [], guards: [] };
   const { target } = config;
 
   const actions = toArray<string>(config.actions).map(action =>

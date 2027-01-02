@@ -19,6 +19,8 @@ export type ExtractedTypes = {
   eventsMapType: string;
   /** Serialized actors map type (`actorsMap`). */
   actorsMapType: string;
+  /** Serialized tags union preserved from a previous register entry. */
+  tagsType?: string;
 };
 
 /** Default types when the source declares no schema. */
@@ -280,6 +282,10 @@ export const extractTypes = (typingsArg: any, sourceFile: any): ExtractedTypes =
 
     const node = resolveNode(typingsArg, sourceFile);
     if (!node || node.getKindName?.() !== 'ObjectLiteralExpression') {
+      const text = typingsArg.getText?.() ?? '<unknown>';
+      console.warn(
+        `[app] Unresolved types identifier (${text}); falling back to default types`,
+      );
       return out;
     }
 

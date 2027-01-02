@@ -9,11 +9,11 @@ import { toArray } from '@bemedev/app-contract/bemedev';
 
 import { toTransition } from '#transitions';
 
-import type { AsyncEmitter } from '../types';
+import type { Emitter } from '../types';
 import { toEmitterSrc } from './src';
 
 /**
- * Function signature for converting emitter config to an type {@linkcode AsyncEmitter} object.
+ * Function signature for converting emitter config to an type {@linkcode Emitter} object.
  *
  * @template `Pc` - Private context type.
  * @template | {@linkcode PrimitiveObject} `Tc` - Internal context type.
@@ -25,13 +25,13 @@ import { toEmitterSrc } from './src';
  * @param options - Machine options object.
  * @param events - List of machine event strings.
  *
- * @returns Configured type {@linkcode AsyncEmitter} instance.
+ * @returns Configured type {@linkcode Emitter} instance.
  */
 export type ToEmitter_F = <Ct extends Contract = Contract, R = any>(
   emitter: EmitterConfig & { __id: string },
   options: ContractOptionsOf<Ct> | undefined,
   ...events: string[]
-) => AsyncEmitter<Ct, R>;
+) => Emitter<Ct, R>;
 
 /**
  * Converts an emitter config to an emitter object with a source and transitions.
@@ -60,7 +60,7 @@ export const toEmitter: ToEmitter_F = (emitter, options, ...events) => {
     return toTransition({ actions: config }, options, ...events);
   });
 
-  const out = { src, resolves: next, catch: error, finally: complete } as any;
+  const out = { src, next, error, complete } as any;
 
   return out;
 };

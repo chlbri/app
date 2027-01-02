@@ -189,7 +189,11 @@ export type PromiseConfig<Paths = string> = {
   readonly then?: TransitionConfig<Paths>;
   readonly catch?: TransitionConfig<Paths>;
   readonly finally?: ActivityArray;
-};
+} & (
+  | { readonly then: TransitionConfig<Paths> }
+  | { readonly catch: TransitionConfig<Paths> }
+  | { readonly finally: ActivityArray }
+);
 
 /**
  * Actor configuration (emitter, child or promise actor).

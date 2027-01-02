@@ -34,12 +34,11 @@ export type * from './inferers';
 export type * from './types';
 
 export type {
-  GuardUnion as AsyncGuardUnion,
   DefinedValue,
   Fn,
   FnMapFilterArray,
   FnMapFilterObject,
-  GuardUnion as SyncGuardUnion,
+  GuardUnion,
   ValueDefined,
   ValueIs,
 };
@@ -138,16 +137,6 @@ export type Addons<
   /** Stops a timer. */
   stopTimer: TimeHelper;
 };
-
-/**
- * @deprecated There is a single runtime now: alias of {@linkcode Addons}.
- */
-export type SyncAddons<Ct extends Contract = Contract> = Addons<Ct>;
-
-/**
- * @deprecated There is a single runtime now: alias of {@linkcode Addons}.
- */
-export type AsyncAddons<Ct extends Contract = Contract> = Addons<Ct>;
 
 /** Contract-agnostic helper surface used by the options builder. */
 export type AddonsSurface = Addons<Contract>;

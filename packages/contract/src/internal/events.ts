@@ -126,10 +126,47 @@ type _PromiseConfigR<T extends PromiseConfigMap> =
     ? U extends any
       ? (
           | { type: `${keyof U & string}::then`; payload: U[keyof U]['then'] }
-          | { type: `${keyof U & string}::catch`; payload: U[keyof U]['catch'] }
+          | (U[keyof U] extends { catch: infer E }
+              ? { type: `${keyof U & string}::catch`; payload: E }
+              : never)
         ) & { __internal?: EventStrings }
       : never
     : never;
+
+/**
+ * Resolved value type of the promise actor `K` of actors map `A`.
+ *
+ * @template `K` - Promise actor key.
+ * @template | {@linkcode ActorsConfigMap} `A` - Actors configuration map.
+ */
+export type PromiseReturn<
+  K extends string,
+  A extends ActorsConfigMap = ActorsConfigMap,
+> = NotUndefined<A['promises']>[K] extends { then: infer T } ? T : never;
+
+/**
+ * Rejected value type of the promise actor `K` of actors map `A`.
+ *
+ * @template `K` - Promise actor key.
+ * @template | {@linkcode ActorsConfigMap} `A` - Actors configuration map.
+ */
+export type PromiseError<
+  K extends string,
+  A extends ActorsConfigMap = ActorsConfigMap,
+> = NotUndefined<A['promises']>[K] extends { catch: infer E } ? E : never;
+
+/**
+ * Union of event names exposed by the machine runtime for an event union `E`.
+ *
+ * Internal lifecycle event strings (`machine$$init`, `machine$$always`,
+ * `machine$$after`) are excluded because they never appear in `eventsList`.
+ *
+ * @template | {@linkcode EventObject} `E` - Union of event objects.
+ */
+export type EventListOf<E extends EventObject = EventObject> = Exclude<
+  E['type'],
+  EventStrings
+>[];
 
 /**
  * Internal helper constructing child actor event union types.

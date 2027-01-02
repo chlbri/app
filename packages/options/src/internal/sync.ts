@@ -6,14 +6,10 @@ import type { Contract } from '@bemedev/app-contract';
 import bool from '@bemedev/boolean-recursive';
 import { recompose } from '@bemedev/decompose';
 
-import type { Addons } from '../addons';
 import { type UtilityMap } from '../plugins';
 import { reduceFnMap } from '../plugins/internal';
 import { createCommonHelpers } from './common';
 import { merge2 } from './merge2';
-
-/** Option helpers surface. */
-export type SyncHelpers = Addons;
 
 /**
  * Builds the synchronous descriptor map of every mode-specific helper.
@@ -23,7 +19,7 @@ export type SyncHelpers = Addons;
  *
  * @returns Synchronous utilities, keyed by helper name.
  */
-export const createSyncUtilities = (
+export const createUtilities = (
   contract: Contract,
   common = createCommonHelpers(contract),
 ): UtilityMap => {

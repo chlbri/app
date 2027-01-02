@@ -39,7 +39,7 @@ const _machine = createMachine(
 
 const createTestMachine = () => _machine.renew;
 
-describe('SyncMachine - _while & _doWhile', () => {
+describe('Machine - _while & _doWhile', () => {
   describe('#01 => _while with a context predicate', () => {
     const predicate = vi.fn(({ context }: any) => context.count < 3);
 

@@ -87,3 +87,51 @@ describe('#02 => stale discovery', () => {
     }
   });
 });
+
+describe('#03 => previous register entries', () => {
+  test('#01 => preserves the typed entry when the third argument is absent', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'app-cli-preserve-'));
+    writeFileSync(join(dir, 'sample.machine.ts'), MACHINE_CONTENT);
+    writeFileSync(
+      join(dir, 'app.gen.ts'),
+      `declare module '${CONTRACT_LIB}' {
+  interface Register {
+    'sample-machine': {
+      paths: { map: never; all: never };
+      events: never;
+      options: {
+        children: never;
+        emitters: never;
+        promises: never;
+        tags:     'tagged';
+        actions:  never;
+        delays:   never;
+        guards:   never;
+      };
+      context: { count: number };
+      eventMap: { GO: never };
+      actorsMap: { promises: { load: { then: number } } };
+      tags: 'tagged';
+      pContext: { token: string };
+    };
+  }
+}
+`,
+    );
+
+    try {
+      const result = await run(generate, ['-c', dir, '--dry-run']);
+      const content = (result as string[]).join('\n');
+
+      expect(content).toContain('context: { count: number };');
+      expect(content).toContain('eventMap: { GO: never };');
+      expect(content).toContain(
+        'actorsMap: { promises: { load: { then: number } } };',
+      );
+      expect(content).toContain("tags: 'tagged';");
+      expect(content).toContain('pContext: { token: string };');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

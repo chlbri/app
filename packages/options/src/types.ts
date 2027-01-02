@@ -12,7 +12,7 @@ import type {
   ContractOptionsOf,
 } from '@bemedev/app-contract';
 
-import { type Addons, AsyncAddons, SyncAddons } from './addons';
+import type { Addons } from './addons';
 import { MergeOptions } from './plugins/merge';
 import type { LegacyOptions } from './plugins/plugin';
 
@@ -24,24 +24,6 @@ export type { LegacyOptions } from './plugins/plugin';
  * @template | {@linkcode Contract} `C` - Contract type.
  */
 export type ResolveHelpers<C extends Contract> = Addons<C>;
-
-/**
- * Synchronous helper surface of a contract.
- *
- * @template | {@linkcode Contract} `C` - Contract type.
- *
- * @deprecated Use {@linkcode Addons} instead.
- */
-export type SyncOptionsHelpers<C extends Contract> = SyncAddons<C>;
-
-/**
- * Asynchronous helper surface of a contract.
- *
- * @template | {@linkcode Contract} `C` - Contract type.
- *
- * @deprecated There is a single runtime now: use {@linkcode Addons}.
- */
-export type AsyncOptionsHelpers<C extends Contract> = AsyncAddons<C>;
 
 /**
  * Options helper callback of a contract.

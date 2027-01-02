@@ -13,6 +13,7 @@ import type {
   ContractTagsOf,
   DescriptionProps,
   EmptyO,
+  EventListOf,
   PredicateS,
 } from '@bemedev/app-contract';
 import {
@@ -116,8 +117,11 @@ export class Machine<
 
   /**
    * Protected event name list.
+   *
+   * Includes custom event names plus the event names derived from actors
+   * (emitters, children and promises), matching the runtime list.
    */
-  protected readonly __eventsList: Extract<keyof ContractEventsMapOf<Ct>, string>[];
+  protected readonly __eventsList: EventListOf<ContractEventsOf<Ct>>;
 
   /**
    * List of event name strings getter.
@@ -521,8 +525,7 @@ export class Machine<
    * @returns The current public context object of type `Tc`.
    */
   get context() {
-    const out = this.__elements.context;
-    return out;
+    return this.__context;
   }
 
   /**
@@ -531,8 +534,7 @@ export class Machine<
    * @returns The current private context object of type `Pc`.
    */
   get pContext() {
-    const out = this.__elements.pContext;
-    return out;
+    return this.__pContext;
   }
 
   /**
@@ -737,11 +739,11 @@ export class Machine<
    */
   createOptions: CreateOptions2_F<Ct, L> = helper => {
     const _legacy = Object.freeze({
-      actions: this.__elements.actions,
-      guards: this.__elements.guards,
-      delays: this.__elements.delays,
-      actors: this.__elements.actors,
-      plugins: this.__elements.plugins,
+      actions: this._actions,
+      guards: this._guards,
+      delays: this._delays,
+      actors: this._actors,
+      plugins: this._plugins,
     }) as any;
 
     const helpers = createHelpers(this.contract) as any;
@@ -794,8 +796,8 @@ export class Machine<
 
     const out = new Machine<Ct, L>(this.contract);
 
-    out.__pContext = pContext;
-    out.__context = context;
+    out.__pContext = structuredClone(pContext);
+    out.__context = structuredClone(context);
 
     out._addOptions(() => ({ guards, actions, delays, actors, plugins }) as any);
 
@@ -840,12 +842,16 @@ export class Machine<
   /**
    * Get all meaningful elements of the machine.
    *
-   * @returns The cloned configuration along with contexts and registered options.
+   * Getters stay cheap: the configuration and contexts are returned by
+   * reference. Callers needing isolation clone them explicitly (see
+   * {@linkcode Machine.__renew}).
+   *
+   * @returns The configuration along with contexts and registered options.
    */
   protected get __elements(): CommonElements<Ct> {
-    const config = structuredClone(this.config);
+    const config = this.config;
     const pContext = this.__pContext;
-    const context = structuredClone(this.__context);
+    const context = this.__context;
     const actions = this._actions;
     const guards = this._guards;
     const delays = this._delays;
@@ -942,8 +948,6 @@ export type CommonMachine<
   Ct extends Contract = Contract,
   L extends AnyMachineOptions = EmptyO,
 > = Machine<Ct, L>;
-
-export { Machine as AsyncMachine, Machine as SyncMachine };
 
 /**
  * Creates a new state machine instance.

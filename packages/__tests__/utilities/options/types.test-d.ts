@@ -1,9 +1,5 @@
 import { createContract } from '@bemedev/app-contract';
-import {
-  createOptions,
-  type AsyncAddons,
-  type SyncAddons,
-} from '@bemedev/app-options';
+import { createOptions, type Addons } from '@bemedev/app-options';
 
 const config = {
   initial: 'idle',
@@ -12,9 +8,7 @@ const config = {
 
 const syncContract = createContract(config, {});
 
-expectTypeOf<SyncAddons<typeof syncContract>['assign']>().toBeFunction();
-
-expectTypeOf<AsyncAddons<typeof syncContract>['assign']>().toBeFunction();
+expectTypeOf<Addons<typeof syncContract>['assign']>().toBeFunction();
 
 createOptions(syncContract)(({ assign }) => {
   expectTypeOf(assign).toBeFunction();

@@ -1,5 +1,4 @@
 export type * from '#exports/types.types';
-export type * from '#machine/functions/types';
 export type * from '#machine/types.types';
 export type * from './actions.types';
 export * from './primitives';
@@ -56,7 +55,7 @@ export type {
 } from '#delays';
 
 export type {
-  AsyncEmitter,
+  Emitter,
   EmitterConfigMap,
   EmitterDef,
   EmitterFunction,
@@ -67,7 +66,6 @@ export type {
   Pausable,
   Subscribable,
   Subscriber,
-  SyncEmitter,
   ToEmitterSrc_F,
   ToEmitter_F,
 } from '#emitters';
@@ -211,38 +209,23 @@ export type {
   SimpleScheduler,
 } from '#interpreter/types';
 
-export type { AsyncAddons, AsyncMachine, AsyncProvideOptions_F } from '#machine';
-
 export type {
   Interpreter,
   InterpreterFrom,
   Interpreter_F,
 } from '#interpreter/interpreter';
 
-export type {
-  SyncCollectedService,
-  SyncPerformAction_F,
-  SyncPerformAlway_F,
-  SyncPerformPredicate_F,
-  SyncPerformTransition_F,
-  SyncPerformTransitions_F,
-  SyncProvideMachineOptions_F,
-  SyncToPredicate_F,
-} from '#interpreter/options.types';
+export type {} from '#interpreter/options.types';
 
 export type {
   ChildFunction2,
   Machine,
   MachineOptions2,
   SimpleMachineOptions,
-  SyncMachine,
-  SyncProvideOptions_F,
 } from '#machine';
 
-export type { AsyncProvideMachineOptions_F } from '#interpreter/options.types';
-
 export type {
-  AsyncPromise,
+  PromiseActor,
   PromiseConfig,
   PromiseConfigMap,
   PromiseDef,
@@ -273,13 +256,11 @@ export type {
 export type {
   AlwaysConfig,
   ArrayTransitions,
-  AsyncTransition,
-  AsyncTransitions,
   DelayedTransitions,
   SingleOrArrayT,
-  SyncTransition,
-  SyncTransitions,
   ToTransition_F,
+  Transition,
+  Transitions,
   TransitionConfig,
   TransitionConfigA,
   TransitionConfigF,
@@ -291,12 +272,10 @@ export type {
 } from '#transitions';
 
 export type {
+  Action,
   Action2,
   ActionResult,
-  AsyncAction,
-  AsyncActionMap,
+  ActionMap,
   FromActionConfig,
-  SyncAction,
-  SyncActionMap,
   ToAction_F,
 } from '#actions';

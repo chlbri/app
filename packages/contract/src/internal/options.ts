@@ -2,13 +2,15 @@
  * Vendored machine options types.
  *
  * Every machine-dependent type is contract-first: events, contexts, tags and
- * the sync flag are read from the contract carried as the first type parameter.
+ * registered option names are read from the contract carried as the first type
+ * parameter.
  */
 
 import type { StateValue } from '@bemedev/app-utils-bemedev';
 
 import type { RegisterOptions } from '../registry.types';
 import type {
+  ContractActorsMapOf,
   ContractContextOf,
   ContractEventsMapOf,
   ContractEventsOf,
@@ -16,7 +18,7 @@ import type {
   ContractPContextOf,
   ContractTagsOf,
 } from './contractLike';
-import type { EventArgObject, EventStrings } from './events';
+import type { EventArgObject, EventStrings, PromiseReturn } from './events';
 import type { AnyRecord, RecordS } from './primitives';
 /**
  * Merger descriptor accepted by an action result.
@@ -256,8 +258,8 @@ export type FnMap<
 /**
  * Action function.
  *
- * The synchronous or asynchronous shape is resolved from the contract `sync`
- * flag through {@linkcode ActionResult}.
+ * Actions are synchronous and return a result of type
+ * {@linkcode _ActionResult}.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
@@ -368,17 +370,35 @@ export type PromiseFunction<Ct extends ContractLike = ContractLike, R = any> = F
 /**
  * Map of promise names to promise factories.
  *
+ * Each declared promise key `K` is typed with the resolved value type of the
+ * matching actor definition in the contract actors map. Unregistered keys keep
+ * a loose `Promise<any>` signature so untyped contracts stay usable.
+ *
+ * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
+ * @template `Keys` - Promise actor key union.
+ */
+export type PromiseSourcesMap<
+  Ct extends ContractLike = ContractLike,
+  Keys extends string = string,
+> = Partial<{
+  [K in Keys]: PromiseFunction<Ct, PromiseReturn<K, ContractActorsMapOf<Ct>>>;
+}> &
+  Partial<Record<string, PromiseFunction<Ct, any>>>;
+
+/**
+ * Map of promise names to promise factories.
+ *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */
-export type PromisesMap<Ct extends ContractLike = ContractLike> = RecordS<
-  PromiseFunction<Ct>
+export type PromisesMap<Ct extends ContractLike = ContractLike> = PromiseSourcesMap<
+  Ct,
+  Extract<keyof NonNullable<ContractActorsMapOf<Ct>['promises']>, string>
 >;
 
 /**
  * Child machine factory.
  *
- * The synchronous or asynchronous shape is resolved from the contract `sync`
- * flag through {@linkcode MaybePromise2}.
+ * Child factories are synchronous and return the child machine instance.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template `R` - Child machine type.
@@ -403,8 +423,8 @@ export type ExtendedRecord<S extends string, R = any> = Partial<Record<string, R
 /**
  * Machine options registered with a type {@linkcode RegisterOptions} entry.
  *
- * A single shape covers synchronous and asynchronous machines: the contract
- * `sync` flag selects action, predicate, child and emitter return types.
+ * A single shape covers every machine. Promise sources are correlated with
+ * the promise definition of the contract actors map.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template | {@linkcode RegisterOptions} `O` - Registered option identifiers.
@@ -419,7 +439,7 @@ export type MachineOptions2<
   actors: Partial<{
     children: ExtendedRecord<O['children'], ChildFunction2<Ct, any>>;
     emitters: ExtendedRecord<O['emitters'], EmitterFunction<Ct, any>>;
-    promises: ExtendedRecord<O['promises'], PromiseFunction<Ct, any>>;
+    promises: PromiseSourcesMap<Ct, O['promises']>;
   }>;
   plugins: Record<string, any>;
 }>;
@@ -462,7 +482,7 @@ export type AnyMachineOptions = {
 };
 
 /**
- * Machine options surface matching the contract `sync` flag.
+ * Machine options surface of a contract.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template | {@linkcode RegisterOptions} `O` - Registered option identifiers.
@@ -473,7 +493,7 @@ export type ContractMachineOptions<
 > = MachineOptions2<Ct, O>;
 
 /**
- * Simple machine options surface matching the contract `sync` flag.
+ * Simple machine options surface of a contract.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  */

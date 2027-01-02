@@ -24,16 +24,11 @@ import type {
 } from '@bemedev/app-contract/bemedev';
 import type { Identify, ReduceArray } from '~types';
 
-import type {
-  AsyncAction,
-  FromActionConfig,
-  NoExtraKeysActionSoa,
-  SyncAction,
-} from '#actions';
-import type { AsyncEmitter } from '#emitters';
+import type { Action, FromActionConfig, NoExtraKeysActionSoa } from '#actions';
+import type { Emitter } from '#emitters';
 import type { FromGuard, NoExtraKeysGuardConfigSoA, Predicate } from '#guards';
 import type { CommonChild } from '#machine/types';
-import type { AsyncPromise } from '#promises';
+import type { PromiseActor } from '#promises';
 
 export type {
   _TransitionConfigMap,
@@ -501,26 +496,16 @@ export type ExtractChildKeysFromTransitions<T extends TransitionsConfig> =
   ExtractChildKeysFromActors<NotUndefined<T['actors']>>;
 
 /**
- * Represents a transition in a state machine with full defined functions.
+ * Represents a resolved transition in a state machine with full defined
+ * functions.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  *
- * @see -- type {@linkcode AsyncAction}, -- type {@linkcode Predicate}
+ * @see -- type {@linkcode Action}, -- type {@linkcode Predicate}
  */
-export type AsyncTransition<Ct extends Contract = Contract> = {
+export type Transition<Ct extends Contract = Contract> = {
   readonly target?: string;
-  readonly actions: AsyncAction<Ct>[];
-  readonly guards: Predicate<Ct>[];
-};
-
-/**
- * Represents a synchronous transition configuration in a state machine.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- */
-export type SyncTransition<Ct extends Contract = Contract> = {
-  readonly target?: string;
-  readonly actions: SyncAction<Ct>[];
+  readonly actions: Action<Ct>[];
   readonly guards: Predicate<Ct>[];
 };
 
@@ -529,28 +514,13 @@ export type SyncTransition<Ct extends Contract = Contract> = {
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  *
- * @see -- type {@linkcode AsyncTransition}, -- type {@linkcode Identify}
+ * @see -- type {@linkcode Transition}, -- type {@linkcode Identify}
  */
-export type AsyncTransitions<Ct extends Contract = Contract> = {
-  on: Identify<AsyncTransition<Ct>>[];
-  always: AsyncTransition<Ct>[];
-  after: Identify<AsyncTransition<Ct>>[];
-  emitters: AsyncEmitter<Ct>[];
+export type Transitions<Ct extends Contract = Contract> = {
+  on: Identify<Transition<Ct>>[];
+  always: Transition<Ct>[];
+  after: Identify<Transition<Ct>>[];
+  emitters: Emitter<Ct>[];
   children: CommonChild<Ct>[];
-  promises: AsyncPromise<Ct>[];
-};
-
-/**
- * Represents all synchronous transitions inside a state config with fully
- * defined functions.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- */
-export type SyncTransitions<Ct extends Contract = Contract> = {
-  on: Identify<SyncTransition<Ct>>[];
-  always: SyncTransition<Ct>[];
-  after: Identify<SyncTransition<Ct>>[];
-  emitters: AsyncEmitter<Ct>[];
-  children: CommonChild<Ct>[];
-  promises: AsyncPromise<Ct>[];
+  promises: PromiseActor<Ct>[];
 };

@@ -6,7 +6,6 @@ import type {
   ContractOptionsOf,
   ContractPContextOf,
   FnR,
-  MaybePromise,
 } from '@bemedev/app-contract';
 import type { Fn, Identify, NotUndefined } from '@bemedev/app-contract/bemedev';
 import type {
@@ -25,7 +24,7 @@ import type { RecordS } from '~types';
 
 import type { NoExtraKeysActorConfig } from '#actors';
 import type { FlatMapN } from '#states';
-import type { AsyncTransition, NoExtraKeysTransitionConfigSoA } from '#transitions';
+import type { Transition, NoExtraKeysTransitionConfigSoA } from '#transitions';
 
 export type { DecomposeC };
 
@@ -199,15 +198,15 @@ export type CommonChildFunction<
 > = FnMap<Ct, R, `${string}::on::${string}`>;
 
 /**
- * Child machine single function signature returning maybe promise of `R`.
+ * Child machine single function signature returning a child machine of `R`.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- * @template `R` - Machine return type.
+ * @template `R` - Child machine return type.
  */
 export type CommonChildFunction2<
   Ct extends Contract = Contract,
   R extends { eventsMap: any } = { eventsMap: any },
-> = FnR<Ct, MaybePromise<R>>;
+> = FnR<Ct, R>;
 
 /**
  * Extract child event payload type by child key `K`.
@@ -264,6 +263,6 @@ export type CommonChild<
 > = {
   src: CommonChildFunction2<Ct, R>;
   id: string;
-  on: Identify<RecordS<AsyncTransition<Ct>>>[];
+  on: Identify<RecordS<Transition<Ct>>>[];
   contexts: string[];
 };

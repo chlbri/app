@@ -40,21 +40,11 @@ export type NoExtraKeysActionSoa<T> =
 export type FromActionConfig<T> = T;
 
 /**
- * Async action function map.
+ * Action function map.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
-export type AsyncAction<Ct extends Contract = Contract> = FnMap<
-  Ct,
-  ActionResult<Ct>
->;
-
-/**
- * Synchronous action function map.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- */
-export type SyncAction<Ct extends Contract = Contract> = FnMap<Ct, ActionResult<Ct>>;
+export type Action<Ct extends Contract = Contract> = FnMap<Ct, ActionResult<Ct>>;
 
 /**
  * Represents a collection of actions, where each action is identified by a
@@ -62,15 +52,6 @@ export type SyncAction<Ct extends Contract = Contract> = FnMap<Ct, ActionResult<
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
-export type AsyncActionMap<Ct extends Contract = Contract> = Partial<
-  Record<string, AsyncAction<Ct>>
->;
-
-/**
- * Sync action configuration map.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- */
-export type SyncActionMap<Ct extends Contract = Contract> = Partial<
-  Record<string, SyncAction<Ct>>
+export type ActionMap<Ct extends Contract = Contract> = Partial<
+  Record<string, Action<Ct>>
 >;

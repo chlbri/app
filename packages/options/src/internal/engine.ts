@@ -11,7 +11,7 @@
 import type { AnyRecord, Contract } from '@bemedev/app-contract';
 
 import { createCommonHelpers } from './common';
-import { createSyncUtilities } from './sync';
+import { createUtilities } from './sync';
 
 /**
  * Builds the helper surface of a contract.
@@ -27,6 +27,6 @@ export const createHelpers = <Ct extends Contract = Contract>(
   contract: Ct,
 ): AnyRecord => {
   const common = createCommonHelpers(contract);
-  const utilities = createSyncUtilities(contract, common);
+  const utilities = createUtilities(contract, common);
   return { ...common.utilities, ...utilities };
 };

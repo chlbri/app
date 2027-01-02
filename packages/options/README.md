@@ -119,10 +119,8 @@ synchronous. The callback injects the same helper names as the machine:
 - activities and timers: `pauseActivity`, `resumeActivity`, `stopActivity`,
   `pauseTimer`, `resumeTimer`, `stopTimer`
 
-Action helpers no longer accept async functions or the `AsyncOptions` (`max`, `then`,
-`catch`) object; asynchronous work belongs to promise actors (`actors.promises`).
-`SyncAddons`/`AsyncAddons` and `UtilityPair`, `UtilityMode`, `ResolveUtilities` are
-kept as deprecated type aliases only.
+Action helpers no longer accept async functions or an options object; asynchronous
+work belongs to promise actors (`actors.promises`).
 
 ### Applying the options
 
@@ -136,7 +134,7 @@ import { counterContract } from './counter.contract';
 import { counterOptions } from './counter.options';
 
 const machine = createMachine(counterContract);
-machine.addOptions(() => counterOptions);
+const wired = machine.provideOptions(() => counterOptions);
 ```
 
 ---
@@ -189,24 +187,20 @@ The runtime dependencies of the helpers are re-exported, so consumers of
 
 ## Exports
 
-| Export                | Kind | Description                                                 |
-| --------------------- | ---- | ----------------------------------------------------------- |
-| `createOptions`       | Fn   | Curried contract options factory.                           |
-| `CreateOptions_F`     | Type | Function signature of `createOptions`.                      |
-| `CreateOptionsWith`   | Type | Curried callable accumulating the provided options.         |
-| `Addons`              | Type | Built-in helper map, re-exported from `./plugins/addons`.   |
-| `SyncAddons`          | Type | Deprecated alias of `Addons`.                               |
-| `AsyncAddons`         | Type | Deprecated alias of `Addons`.                               |
-| `OptionsHelpers`      | Type | Alias of `ResolveHelpers`.                                  |
-| `SyncOptionsHelpers`  | Type | Deprecated alias of `Addons`.                               |
-| `AsyncOptionsHelpers` | Type | Deprecated alias of `Addons`.                               |
-| `OptionsHelper`       | Type | Callback signature of the options helpers.                  |
-| `LegacyOptions`       | Type | `_legacy` accessor passed as the second callback argument.  |
-| `UtilityPair`         | Type | Deprecated pair type (sync/async helpers are identical).    |
-| `UtilityMap`          | Type | Map of utility names to descriptors.                        |
-| `UtilityMode`         | Type | Deprecated `'sync'                                          | 'async'` mode alias. |
-| `ResolveUtilities`    | Type | Deprecated alias returning the helper map directly.         |
-| _contract exports_    | All  | Every export of `@bemedev/app-contract`, re-exported as-is. |
+| Export              | Kind | Description                                                 |
+| ------------------- | ---- | ----------------------------------------------------------- |
+| `createOptions`     | Fn   | Curried contract options factory.                           |
+| `CreateOptions_F`   | Type | Function signature of `createOptions`.                      |
+| `CreateOptionsWith` | Type | Curried callable accumulating the provided options.         |
+| `Addons`            | Type | Built-in helper map, re-exported from `./plugins/addons`.   |
+| `OptionsHelpers`    | Type | Alias of `ResolveHelpers`.                                  |
+| `OptionsHelper`     | Type | Callback signature of the options helpers.                  |
+| `LegacyOptions`     | Type | `_legacy` accessor passed as the second callback argument.  |
+| `UtilityPair`       | Type | Deprecated pair type (sync/async helpers are identical).    |
+| `UtilityMap`        | Type | Map of utility names to descriptors.                        |
+| `UtilityMode`       | Type | Deprecated `'sync'                                          | 'async'` mode alias. |
+| `ResolveUtilities`  | Type | Deprecated alias returning the helper map directly.         |
+| _contract exports_  | All  | Every export of `@bemedev/app-contract`, re-exported as-is. |
 
 ## License
 

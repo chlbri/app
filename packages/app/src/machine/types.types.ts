@@ -1,16 +1,9 @@
 import type {
-  AlwaysConfig,
-  BaseConfig,
   ChildFunction2,
   Contract,
   ContractActorsMapOf,
-  DelayedTransitions,
-  FnMap,
-  RecordS,
-  StateType,
-  TargetDef,
 } from '@bemedev/app-contract';
-import type { Equals, Identify, Keys } from '@bemedev/app-contract/bemedev';
+import type { Equals, Keys } from '@bemedev/app-contract/bemedev';
 import type {
   Action2,
   ActivityConfig,
@@ -27,10 +20,8 @@ import type { ConfigFrom, KeyU } from '@bemedev/app-options/plugins/addons';
 import type { Recompose } from '@bemedev/decompose';
 import type { ReduceArray } from '~types';
 
-import type { FromActionConfig, SyncAction } from '#actions';
-import type { ActorConfig } from '#actor';
+import type { FromActionConfig } from '#actions';
 import type { EmitterReturn } from '#emitters';
-import type { Predicate } from '#guards';
 import type { PromiseReturn } from '#promises';
 import type {
   ExtractActionsFromActivity,
@@ -40,7 +31,6 @@ import type {
   FlatMapN,
 } from '#states';
 import type {
-  AsyncTransition,
   ExtractActionKeysFromTransitions,
   ExtractChildKeysFromTransitions,
   ExtractDelayKeysFromTransitions,
@@ -49,178 +39,14 @@ import type {
   ExtractPromiseSrcKeyFromTransitions,
 } from '#transitions';
 
-import type {
-  ChildEvents,
-  GetEventsFromConfig,
-  NoExtraKeysTargetDef,
-} from './types';
-
-/**
- * Transitions configuration container for synchronous state machines.
- *
- * @template `Paths` - State path union.
- */
-export type SyncTransitionsConfig<Paths extends string = string> = {
-  readonly on?: DelayedTransitions<Paths>;
-  readonly always?: AlwaysConfig<Paths>;
-  readonly actors?: RecordS<ActorConfig<Paths>>;
-};
-
-/**
- * Common node configuration options for synchronous state nodes.
- *
- * @template `Paths` - State path union.
- */
-export type SyncCommonNodeConfig<Paths extends string = string> = BaseConfig &
-  SyncTransitionsConfig<Paths>;
-
-/**
- * State node configuration structure for synchronous state machines.
- *
- * @template `Paths` - State path union.
- */
-export type SyncNodeConfig<Paths extends string = string> =
-  SyncCommonNodeConfig<Paths> &
-    (
-      | {
-          readonly type?: 'atomic';
-          readonly initial?: never;
-          readonly states?: never;
-        }
-      | {
-          readonly type?: 'compound';
-          readonly initial: string;
-          readonly states: RecordS<SyncNodeConfig<Paths>>;
-        }
-      | {
-          readonly type: 'parallel';
-          readonly initial?: never;
-          readonly states: RecordS<SyncNodeConfig<Paths>>;
-        }
-    );
-
-/**
- * Type representing the main JSON node config of a sync state machine.
- *
- * @template `Paths` - Target definitions.
- */
-export type SyncConfig<
-  Paths extends NoExtraKeysTargetDef<TargetDef> = NoExtraKeysTargetDef<TargetDef>,
-> = SyncNodeConfig<Paths['targets']> & {
-  readonly strict?: boolean;
-  readonly __longRuns?: boolean;
-};
-
-/**
- * Represents a transition in a state machine with full defined functions.
- *
- * @template | {@linkcode EventObject} `E` - Event object type.
- * @template `Pc` - Private context type.
- * @template `T` - State path string type.
- *
- * @see -- type {@linkcode SyncAction}, -- type {@linkcode Predicate}
- */
-export type SyncTransition<Ct extends Contract = Contract> = {
-  readonly target?: string;
-  readonly actions: SyncAction<Ct>[];
-  readonly guards: Predicate<Ct>[];
-};
-
-/**
- * Synchronous emitter configuration container.
- *
- * @template | {@linkcode EventObject} `E` - Event object type.
- * @template `Pc` - Private context type.
- * @template `T` - State path string type.
- * @template `R` - Return value type.
- */
-export type SyncEmitter<Ct extends Contract = Contract, R = any> = {
-  src: EmitterFunction<Ct, R>;
-  next: SyncTransition<Ct>[];
-  error: SyncTransition<Ct>[];
-  complete: SyncTransition<Ct>[];
-};
-
-/**
- * Synchronous child actor configuration.
- *
- * @template | {@linkcode EventObject} `E` - Event object type.
- * @template `Pc` - Private context type.
- * @template `T` - State path type.
- * @template `R` - Return type.
- */
-export type SyncChild<
-  Ct extends Contract = Contract,
-  R extends { eventsMap: any } = { eventsMap: any },
-> = {
-  src: ChildFunction2<Ct, R>;
-  id: string;
-  on: Identify<RecordS<SyncTransition<Ct>>>[];
-  contexts: string[];
-};
-
-/**
- * Synchronous child function map.
- *
- * @template | {@linkcode EventObject} `E` - Event object type.
- * @template `Pc` - Private context type.
- * @template `T` - State path type.
- * @template `R` - Return type.
- */
-export type SyncChildFunction<
-  Ct extends Contract = Contract,
-  R extends { eventsMap: any } = { eventsMap: any },
-> = FnMap<Ct, R, `${string}::on::${string}`>;
-
-/**
- * Represents all transitions inside a state config with full defined functions.
- *
- * @template | {@linkcode EventObject} `E` - Event object type.
- * @template `Pc` - Private context type.
- * @template `T` - State path string type.
- *
- * @see -- type {@linkcode SyncTransition}, -- type {@linkcode Identify}
- */
-export type SyncTransitions<Ct extends Contract = Contract> = {
-  on: Identify<SyncTransition<Ct>>[];
-  always: SyncTransition<Ct>[];
-  after: Identify<SyncTransition<Ct>>[];
-  emitters: SyncEmitter<Ct>[];
-  children: SyncChild<Ct>[];
-};
-
-/**
- * Synchronous executable state node structure.
- *
- * @template | {@linkcode EventObject} `E` - Event object type.
- * @template `Pc` - Private context type.
- * @template `T` - State path string type.
- */
-export type SyncNode<Ct extends Contract = Contract> = {
-  id?: string;
-  type: StateType;
-  entry: SyncAction<Ct>[];
-  exit: SyncAction<Ct>[];
-  tags: string[];
-  states: Identify<SyncNode<Ct>>[];
-  initial?: string;
-} & SyncTransitions<Ct>;
-
-/**
- * Type representing the main JSON node config of a state machine.
- *
- * @see -- type {@linkcode CommonConfig}
- */
-export type AsyncConfig<
-  Paths extends NoExtraKeysTargetDef<TargetDef> = NoExtraKeysTargetDef<TargetDef>,
-> = CommonConfig<Paths>;
+import type { ChildEvents, GetEventsFromConfig } from './types';
 
 /**
  * Extracts state tags union from an async machine configuration `T`.
  *
- * @template `T` - Async configuration type {@linkcode AsyncConfig}.
+ * @template `T` - Machine configuration type {@linkcode CommonConfig}.
  */
-export type ExtractTagsFromConfig<T extends AsyncConfig> = ExtractTagsFromFlat<
+export type ExtractTagsFromConfig<T extends CommonConfig> = ExtractTagsFromFlat<
   FlatMapN<T>
 >;
 
@@ -378,7 +204,7 @@ export type GetDelaysFromFlat<
  * @see -- type {@linkcode ConfigFrom}, -- type {@linkcode GetEventsFromConfig}
  */
 export type GetEventsFromMachine<T extends KeyU<'config'>> = GetEventsFromConfig<
-  Extract<ConfigFrom<T>, AsyncConfig>
+  Extract<ConfigFrom<T>, CommonConfig>
 >;
 
 /**
@@ -414,11 +240,11 @@ export type GetEmittersSrcFromFlat<
 /**
  * Get all emitters from a machine config.
  *
- * @template | {@linkcode AsyncConfig} `C` - Machine configuration type.
+ * @template | {@linkcode CommonConfig} `C` - Machine configuration type.
  *
  * @see -- type {@linkcode FlatMapN}, -- type {@linkcode GetEmittersSrcKeyFromFlat}
  */
-export type GetEmittersSrcFromConfig<C extends AsyncConfig> =
+export type GetEmittersSrcFromConfig<C extends CommonConfig> =
   GetEmittersSrcKeyFromFlat<FlatMapN<C>>;
 
 /**
@@ -429,7 +255,7 @@ export type GetEmittersSrcFromConfig<C extends AsyncConfig> =
  * @see -- type {@linkcode ConfigFrom}, -- type {@linkcode GetEmittersSrcFromConfig}
  */
 export type GetEmittersSrcFromMachine<T extends KeyU<'config'>> =
-  GetEmittersSrcFromConfig<Extract<ConfigFrom<T>, AsyncConfig>>;
+  GetEmittersSrcFromConfig<Extract<ConfigFrom<T>, CommonConfig>>;
 
 /**
  * Record type mapping promise source keys to promise definitions.
@@ -460,9 +286,9 @@ export type GetPromisesSrcFromFlat<
 /**
  * Get all promises from a machine config.
  *
- * @template | {@linkcode AsyncConfig} `C` - Machine configuration type.
+ * @template | {@linkcode CommonConfig} `C` - Machine configuration type.
  */
-export type GetPromisesSrcFromConfig<C extends AsyncConfig> =
+export type GetPromisesSrcFromConfig<C extends CommonConfig> =
   GetPromisesSrcKeyFromFlat<FlatMapN<C>>;
 
 /**
@@ -471,7 +297,7 @@ export type GetPromisesSrcFromConfig<C extends AsyncConfig> =
  * @template `T` - Machine type exposing a `config` member.
  */
 export type GetPromisesSrcFromMachine<T extends KeyU<'config'>> =
-  GetPromisesSrcFromConfig<Extract<ConfigFrom<T>, AsyncConfig>>;
+  GetPromisesSrcFromConfig<Extract<ConfigFrom<T>, CommonConfig>>;
 
 /**
  * Extracts child machine source keys mapping to their events record.
@@ -536,11 +362,11 @@ export type GetChildrenSrcFromFlat<
 /**
  * Get all child machines from a machine config.
  *
- * @template | {@linkcode AsyncConfig} `C` - Machine configuration type.
+ * @template | {@linkcode CommonConfig} `C` - Machine configuration type.
  *
  * @see -- type {@linkcode FlatMapN}, -- type {@linkcode GetChildrenSrcKeysFromFlat}
  */
-export type GetChildrenSrcFromConfig<C extends AsyncConfig> =
+export type GetChildrenSrcFromConfig<C extends CommonConfig> =
   GetChildrenSrcKeysFromFlat<FlatMapN<C>>;
 
 /**
@@ -551,7 +377,7 @@ export type GetChildrenSrcFromConfig<C extends AsyncConfig> =
  * @see -- type {@linkcode ConfigFrom}, -- type {@linkcode GetChildrenSrcFromConfig}
  */
 export type GetChildrenSrcFromMachine<T extends KeyU<'config'>> =
-  GetChildrenSrcFromConfig<Extract<ConfigFrom<T>, AsyncConfig>>;
+  GetChildrenSrcFromConfig<Extract<ConfigFrom<T>, CommonConfig>>;
 
 /**
  * Structure containing all children and emitters from a flat map.
@@ -575,7 +401,7 @@ export type GetActorsFromFlat<
 /**
  * Structure containing all actors from a machine configuration `C`.
  *
- * @template `C` - Machine configuration type {@linkcode AsyncConfig}.
+ * @template `C` - Machine configuration type {@linkcode CommonConfig}.
  * @template `E` - Event object type.
  * @template `A` - Actors config map type.
  * @template `Pc` - Private context type.
@@ -583,7 +409,7 @@ export type GetActorsFromFlat<
  * @template `T` - State tag string type.
  */
 export type GetActorsFromConfig<
-  C extends AsyncConfig,
+  C extends CommonConfig,
   Ct extends Contract = Contract,
 > = GetActorsFromFlat<FlatMapN<C>, Ct>;
 
@@ -600,7 +426,7 @@ export type GetActorsFromConfig<
 export type GetActorsFromMachine<
   M extends KeyU<'config'>,
   Ct extends Contract = Contract,
-> = GetActorsFromConfig<Extract<ConfigFrom<M>, AsyncConfig>, Ct>;
+> = GetActorsFromConfig<Extract<ConfigFrom<M>, CommonConfig>, Ct>;
 
 /**
  * Actor source keys structure extracted from a flat map.
@@ -647,18 +473,17 @@ export type GetActorsSrcKeysFromFlat2<
 /**
  * Actor keys extracted from machine configuration `C`.
  *
- * @template `C` - Machine configuration type {@linkcode AsyncConfig}.
+ * @template `C` - Machine configuration type {@linkcode CommonConfig}.
  */
-export type GetActorKeysFromConfig<C extends AsyncConfig> = GetActorsSrcKeysFromFlat<
-  FlatMapN<C>
->;
+export type GetActorKeysFromConfig<C extends CommonConfig> =
+  GetActorsSrcKeysFromFlat<FlatMapN<C>>;
 
 /**
  * Detailed actor keys extracted from machine configuration `C`.
  *
- * @template `C` - Machine configuration type {@linkcode AsyncConfig}.
+ * @template `C` - Machine configuration type {@linkcode CommonConfig}.
  */
-export type GetActorKeysFromConfig2<C extends AsyncConfig> =
+export type GetActorKeysFromConfig2<C extends CommonConfig> =
   GetActorsSrcKeysFromFlat2<FlatMapN<C>>;
 
 /**
@@ -667,26 +492,7 @@ export type GetActorKeysFromConfig2<C extends AsyncConfig> =
  * @template `T` - Machine type.
  */
 export type GetActorKeysFromMachine<T extends KeyU<'config'>> =
-  GetActorKeysFromConfig<Extract<ConfigFrom<T>, AsyncConfig>>;
-
-/**
- * Structure representing an async child machine definition.
- *
- * @template `E` - Event object type.
- * @template `Pc` - Private context type.
- * @template `Tc` - Context type.
- * @template `T` - State tag string type.
- * @template `R` - Result type.
- */
-export type AsyncChild<
-  Ct extends Contract = Contract,
-  R extends { eventsMap: any } = { eventsMap: any },
-> = {
-  src: ChildFunction2<Ct, R>;
-  id: string;
-  on: Identify<RecordS<AsyncTransition<Ct>>>[];
-  contexts: string[];
-};
+  GetActorKeysFromConfig<Extract<ConfigFrom<T>, CommonConfig>>;
 
 /**
  * Extracts context keys from child machine object `T`.

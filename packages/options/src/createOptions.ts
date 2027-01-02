@@ -4,12 +4,10 @@ import { createHelpers } from './internal';
 import type { CreateOptionsWith } from './types';
 
 export type {
-  AsyncOptionsHelpers,
   CreateOptionsWith,
   LegacyOptions,
   OptionsHelper_F as OptionsHelper,
   ResolveHelpers as OptionsHelpers,
-  SyncOptionsHelpers,
 } from './types';
 
 export * from '@bemedev/app-contract';

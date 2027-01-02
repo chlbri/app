@@ -157,7 +157,7 @@ describe('Coverage => promise actors', () => {
       actors: { promises: { load: async () => 1 } },
     }));
 
-    const service = interpret(machine);
+    const service = interpret(machine, { mode: 'normal' });
 
     test('#01 => the settlement failure is recorded', async () => {
       service.start();
@@ -191,7 +191,7 @@ describe('Coverage => promise actors', () => {
       actors: { promises: { load: async () => 1 } },
     }));
 
-    const service = interpret(machine);
+    const service = interpret(machine, { mode: 'normal' });
 
     test('#01 => the finally failure is recorded', async () => {
       service.start();

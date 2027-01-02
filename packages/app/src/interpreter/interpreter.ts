@@ -75,11 +75,11 @@ import { decomposeSV, deepEqual, isStringEmpty, replaceAll } from '#utils';
 import { getEntries, getExits, type Machine } from '../machine';
 import type {
   InterpreterProvideMachineOptions_F,
-  SyncPerformAction_F,
-  SyncPerformPredicate_F,
-  SyncPerformTransition_F,
-  SyncPerformTransitions_F,
-  _SyncSend_F,
+  PerformAction_F,
+  PerformPredicate_F,
+  PerformTransition_F,
+  PerformTransitions_F,
+  _Send_F,
 } from './options.types';
 import { createSubscriber, type Subscriber } from './subscriber';
 import type {
@@ -487,7 +487,7 @@ export class Interpreter<
    * registered.
    */
   private __uncache = (args: { id: string; stop: () => any }[]) => {
-    this.__subscribe(
+    const subscriber = this.__subscribe(
       () => {
         args.forEach(({ id, stop }) => {
           const from = this.__getFrom(id);
@@ -497,8 +497,14 @@ export class Interpreter<
       },
       { equals: (prev, next) => deepEqual(prev.value, next.value) },
     );
+    this.__uncacheSubscriptions.push(subscriber);
     return args;
   };
+
+  /**
+   * Internal subscriptions registered by {@linkcode __uncache}.
+   */
+  private __uncacheSubscriptions: Subscriber<Ct>[] = [];
 
   /**
    * Internal initialization helper configuring state machine reference and structures.
@@ -506,11 +512,48 @@ export class Interpreter<
    * @param machine - The state machine instance of interface {@linkcode AnyMachine}.
    * @param mode - The execution mode of type {@linkcode Mode}.
    */
+  /**
+   * Aborts every running promise actor without awaiting its settlement.
+   */
+  private __abortPromises = () => {
+    this.__collectedPromises.forEach(entry => entry.abort?.());
+  };
+
+  /**
+   * Clears every collected actor, timer and subscription, then recreates the
+   * internal schedulers.
+   */
+  private __resetCollections = () => {
+    this.__abortPromises();
+    this.__collectedPromises = [];
+    this.__stopPausables();
+    this.__stopChildren();
+    this.__cachedIntervals.forEach(this.__dispose);
+    this.__cachedIntervals = [];
+    this.__disposeAllTimeouts();
+    this.__uncacheSubscriptions.forEach(subscriber => {
+      (subscriber as any).unsubscribe?.();
+      this.__innerSubscribers.delete(subscriber as any);
+    });
+    this.__uncacheSubscriptions = [];
+    this.__collectedEmitterConfigs = [];
+    this.__collectedChildrenConfig = [];
+    this.__collectedPromiseConfigs = [];
+    this.__selfTransitionsCounter = 0;
+    this.__iterator = 0;
+    this.__initSchedulers();
+  };
+
   private __init = (machine: AnyMachine<Ct>, mode: Mode = 'strict') => {
     this.__machine = machine.renew;
     this.__config = this.__machine.initialConfig;
-    this.__value = nodeToValue(this.__machine.initialConfig);
     this.__mode = mode;
+
+    this.__resetCollections();
+
+    this.__value = nodeToValue(this.__config);
+    this.__node = this.__resolveNode(this.__config);
+    this.__flat = flatMap.low(_any(this.__config), true);
 
     this.__state = {
       status: this.__status,
@@ -529,13 +572,13 @@ export class Interpreter<
   };
 
   /**
-   * Resets the interpreter to its initial state without pausing or stopping background operations.
+   * Resets the interpreter to its initial state, restoring the initial
+   * contexts by value and restarting the actors of the initial state.
    */
   softReset = () => {
-    this.__value = nodeToValue(this.__initialConfig);
-    this.__contexts = this.__initialContexts;
+    this.__contexts = structuredClone(this.__initialContexts);
     this.__init(this.__machine, this.__mode);
-    this.__flush();
+    this._next();
   };
 
   /**
@@ -925,7 +968,9 @@ export class Interpreter<
    */
   private __startChildren = () => {
     this.__collectedChildren.forEach(({ service }) => {
-      service.start();
+      const restart = (service as any).__startService;
+      if (restart) restart.call(service, true);
+      else service.start();
     });
   };
 
@@ -1019,9 +1064,21 @@ export class Interpreter<
   };
 
   /**
-   * Starts the interpreter service, initializing children, pausable services, and entry actions.
+   * Internal start routine shared by {@linkcode start} and the parent-driven
+   * child restart.
+   *
+   * @param force - Whether to restart an already active service.
    */
-  start = () => {
+  private __startService = (force = false) => {
+    const active =
+      this.__status === 'starting' ||
+      this.__status === 'started' ||
+      this.__status === 'working' ||
+      this.__status === 'sending' ||
+      this.__status === 'busy' ||
+      this.__status === 'stopped';
+    if (active && !force) return;
+
     if (!this.__hasStarted) {
       this.__hasStarted = true;
       this.__subscribers.forEach(({ emitInitial }) =>
@@ -1039,6 +1096,17 @@ export class Interpreter<
     this.__startInitialEntries();
     this._next();
     this.__startChildren();
+  };
+
+  /**
+   * Starts the interpreter service, initializing children, pausable services,
+   * and entry actions.
+   *
+   * Calling `start` while the service is already running is ignored, and
+   * `stop` is terminal: a stopped interpreter cannot be started again.
+   */
+  start = () => {
+    this.__startService();
   };
 
   /**
@@ -1124,7 +1192,10 @@ export class Interpreter<
     this.__pauseAllActivities();
     this.__pauseAllTimeouts();
     this.__cachedIntervals.forEach(this.__dispose);
+    this.__cachedIntervals = [];
     this.__disposeAllTimeouts();
+    this.__abortPromises();
+    this.__collectedPromises = [];
     this.__stopPausables();
     this.__stopChildren();
     this.__setStatus('stopped');
@@ -1274,6 +1345,48 @@ export class Interpreter<
    */
   protected _addWarning = (...warnings: string[]) => {
     warnings.forEach(warning => this.__warningsCollector.add(warning));
+  };
+
+  /**
+   * Reports a message either as an error in `'strict'` mode or as a warning in
+   * `'normal'` mode.
+   *
+   * @param messages - Message strings to record.
+   */
+  protected _reportErrorOrWarning = (...messages: string[]) => {
+    const check = this.__mode === 'strict';
+    if (check) this._addError(...messages);
+    else this._addWarning(...messages);
+  };
+
+  /**
+   * Applies the transitions of an actor event: schedules the event, runs the
+   * transitions and applies a returned target string by updating the
+   * configuration and continuing the step loop.
+   *
+   * @param _from - Origin state path of the actor.
+   * @param event - Actor event object of type {@linkcode EventObject}.
+   * @param transitions - Transition configuration or list of configurations.
+   *
+   * @returns The transition target, `undefined` when matched without target,
+   * or `false` when no transition matched.
+   */
+  protected __performActorTransitions = (
+    _from: string,
+    event: EventObject,
+    transitions?: TransitionConfig | readonly TransitionConfig[],
+  ) => {
+    const list = toArray<TransitionConfig>(transitions as any);
+    this.__changeEvent(_any(event) as ContractEventsOf<Ct>);
+    const target = this.__performTransitions(...(list as any));
+
+    if (typeof target === 'string') {
+      this.__performConfig(target);
+      this._next();
+    }
+
+    this.__flush();
+    return target;
   };
 
   /**
@@ -1992,7 +2105,11 @@ export class Interpreter<
 
     const { predicate, errors } = toPredicate<Ct>(guard, guards, ...events);
 
-    return this.__returnWithWarning(predicate, ...errors);
+    const check = isDefined(predicate);
+    if (check) return predicate;
+
+    this._reportErrorOrWarning(...errors);
+    return;
   };
 
   /**
@@ -2063,7 +2180,8 @@ export class Interpreter<
 
   // #region Disposable
   /**
-   * Synchronously disposes resources, stopping timers and subscribers.
+   * Synchronously disposes resources, stopping timers, aborting running
+   * promise actors without awaiting their settlement and disposing subscribers.
    */
   dispose = () => {
     this.stop();
@@ -2078,6 +2196,9 @@ export class Interpreter<
 
   /**
    * Implementation of `AsyncDisposable` symbol contract.
+   *
+   * Aborts running promise actors and cancels timers synchronously without
+   * awaiting settlement of the underlying sources.
    *
    * @returns A promise resolving upon disposal completion.
    */
@@ -2099,11 +2220,9 @@ export class Interpreter<
    * @param mode - The execution mode of the interpreter, defaults to `'strict'`.
    */
   constructor(machine: AnyMachine<Ct>, mode: Mode = 'strict') {
-    this.__init(machine.renew, mode);
+    this.__init(machine, mode);
     this.__initialConfig = this.__machine.initialConfig;
     this.__initialNode = this.__resolveNode(this.__initialConfig);
-    this.__initSchedulers();
-    this.__performConfig(true);
   }
 
   /**
@@ -2212,15 +2331,17 @@ export class Interpreter<
    *
    * @param action - The action function to execute.
    *
-   * @see -- type {@linkcode SyncPerformAction_F}
+   * @see -- type {@linkcode PerformAction_F}
    */
-  protected __executeAction: SyncPerformAction_F<Ct> = action => {
+  protected __executeAction: PerformAction_F<Ct> = action => {
     this.__setStatus('busy');
     this._iterate();
     const raw = (action as any)(this.__cloneState) as any;
 
     if (raw && typeof raw.then === 'function') {
-      this._addWarning('Async actions are not supported; use a promise actor');
+      this._reportErrorOrWarning(
+        'Async actions are not supported; use a promise actor',
+      );
       raw.catch(() => {});
       return;
     }
@@ -2253,14 +2374,16 @@ export class Interpreter<
    *
    * @returns `true` if the predicate condition is met, `false` otherwise.
    *
-   * @see -- type {@linkcode SyncPerformPredicate_F}
+   * @see -- type {@linkcode PerformPredicate_F}
    */
-  private __performPredicate: SyncPerformPredicate_F<Ct> = predicate => {
+  private __performPredicate: PerformPredicate_F<Ct> = predicate => {
     this._iterate();
     const out = predicate(this.__cloneState) as any;
 
     if (out && typeof out.then === 'function') {
-      this._addWarning('Async guards are not supported; use a promise actor');
+      this._reportErrorOrWarning(
+        'Async guards are not supported; use a promise actor',
+      );
       out.catch(() => {});
       return false;
     }
@@ -2275,9 +2398,9 @@ export class Interpreter<
    *
    * @returns `true` if the predicate condition is met, `false` otherwise.
    *
-   * @see -- type {@linkcode SyncPerformPredicate_F}
+   * @see -- type {@linkcode PerformPredicate_F}
    */
-  private __executePredicate: SyncPerformPredicate_F<Ct> = predicate => {
+  private __executePredicate: PerformPredicate_F<Ct> = predicate => {
     this.__setStatus('busy');
     const out = this.__performPredicate(predicate);
     this.__setStatus('working');
@@ -2293,11 +2416,15 @@ export class Interpreter<
    */
   private __performPredicates = (...guards: GuardConfig[]) => {
     if (guards.length < 1) return true;
-    return guards
-      .map(this.toPredicateFn)
-      .filter(isDefined)
-      .map(this.__executePredicate)
-      .every(b => b);
+
+    for (const guard of guards) {
+      const predicate = this.toPredicateFn(guard);
+      if (!isDefined(predicate)) return false;
+      const result = this.__executePredicate(predicate);
+      if (!result) return false;
+    }
+
+    return true;
   };
 
   /**
@@ -2307,9 +2434,9 @@ export class Interpreter<
    *
    * @returns The target state path string if the transition succeeded, or `false` if it failed.
    *
-   * @see -- type {@linkcode SyncPerformTransition_F}
+   * @see -- type {@linkcode PerformTransition_F}
    */
-  protected __performTransition: SyncPerformTransition_F = transition => {
+  protected __performTransition: PerformTransition_F = transition => {
     const check = typeof transition == 'string';
     if (check) {
       const { diffEntries, diffExits } = this.__diffNext(transition);
@@ -2339,9 +2466,9 @@ export class Interpreter<
    *
    * @returns The target state path string if a transition succeeded, or `false` otherwise.
    *
-   * @see -- type {@linkcode SyncPerformTransitions_F}
+   * @see -- type {@linkcode PerformTransitions_F}
    */
-  protected __performTransitions: SyncPerformTransitions_F = (...transitions) => {
+  protected __performTransitions: PerformTransitions_F = (...transitions) => {
     for (const _transition of transitions) {
       const transition = this.__performTransition(_transition);
       const check1 = transition !== false;
@@ -2611,9 +2738,7 @@ export class Interpreter<
               next: payload => {
                 const event = { type: `${id}::next`, payload } satisfies EventObject;
 
-                this.__changeEvent(_any(event));
-                const transitions = toArray<TransitionConfig>(next);
-                this.__performTransitions(...transitions);
+                this.__performActorTransitions(from, event, next as any);
               },
               error: payload => {
                 const event = {
@@ -2621,9 +2746,7 @@ export class Interpreter<
                   payload,
                 } satisfies EventObject;
 
-                this.__changeEvent(_any(event));
-                const transitions = toArray<TransitionConfig>(error);
-                this.__performTransitions(...transitions);
+                this.__performActorTransitions(from, event, error as any);
               },
               complete: () => this.__performFinally(complete),
             });
@@ -2658,7 +2781,7 @@ export class Interpreter<
    *
    * @returns The computed next state configuration, or `undefined` if unchanged.
    */
-  protected __presend: _SyncSend_F<Ct> = event => {
+  protected __presend: _Send_F<Ct> = event => {
     this.__sent = true;
     this.__changeEvent(event);
     this.__setStatus('sending');
@@ -2685,7 +2808,7 @@ export class Interpreter<
   };
 
   /**
-   * Performs all self transitions and activities of this class {@linkcode SyncInterpreter} service.
+   * Performs all self transitions and activities of this class {@linkcode Interpreter} service.
    *
    * @throws type {@linkcode Error} Throw if the number of self transitions exceeds {@linkcode DEFAULT_MAX_SELF_TRANSITIONS}.
    */
@@ -2712,7 +2835,7 @@ export class Interpreter<
   };
 
   /**
-   * Sends an event without precondition checking to the current class {@linkcode SyncInterpreter} service.
+   * Sends an event without precondition checking to the current class {@linkcode Interpreter} service.
    *
    * @param _event - The event argument object of type {@linkcode EventArgObject}.
    */
@@ -2779,10 +2902,11 @@ export class Interpreter<
                   payload,
                 } satisfies EventObject;
 
-                this.__changeEvent(_any(event));
-                const transitions = toArray<TransitionConfig>(on?.[type]);
-
-                return this.__performTransitions(...transitions);
+                return this.__performActorTransitions(
+                  from,
+                  event,
+                  on?.[type] as any,
+                );
               },
               { equals: (a, b) => a.event.type === b.event.type, id: `${id}::on` },
             );
@@ -2853,7 +2977,7 @@ export class Interpreter<
     const instance = child(this.__cloneState) as any;
 
     if (instance && typeof instance.then === 'function') {
-      this._addWarning(
+      this._reportErrorOrWarning(
         'Async child factories are not supported; use a promise actor',
       );
       instance.catch(() => {});
@@ -2952,6 +3076,12 @@ export class Interpreter<
     kind: 'then' | 'catch',
     payload: any,
   ) => {
+    const unavailable =
+      this.__status === 'stopped' ||
+      this.__status === 'idle' ||
+      this.__status === 'paused';
+    if (unavailable) return;
+
     const current = this.__collectedPromises.some(
       entry =>
         entry.from === from &&
@@ -2963,26 +3093,18 @@ export class Interpreter<
 
     try {
       const event = _any({ type: `${promise.id}::${kind}`, payload }) as EventObject;
-      this.__changeEvent(event as any);
-
-      const transitions = toArray.typed((promise as any)[kind]);
-      const target = this.__performTransitions(...(transitions as any));
-
-      if (typeof target === 'string') {
-        this.__performConfig(target);
-        this._next();
-      }
-
-      this.__flush();
+      this.__performActorTransitions(from, event, (promise as any)[kind]);
     } catch (error) {
-      this._addWarning(`Promise (${promise.id}) settlement failed: ${error}`);
+      this._reportErrorOrWarning(
+        `Promise (${promise.id}) settlement failed: ${error}`,
+      );
     }
 
     try {
-      const finallyActivities = toArray.typed(promise.finally);
+      const finallyActivities = toArray.typed(promise.finally as any);
       this.__executeActivity(from, finallyActivities as any)();
     } catch (error) {
-      this._addWarning(`Promise (${promise.id}) finally failed: ${error}`);
+      this._reportErrorOrWarning(`Promise (${promise.id}) finally failed: ${error}`);
     }
   };
 

@@ -90,7 +90,7 @@ describe('typed overloads', () => {
     createOptions(fetcher)(({ assign }) => {
       assign('status', ({ context }) => context.status);
       assign(() => ({ status: 'idle' }));
-      // @ts-expect-error - AsyncOptions argument was removed
+      // @ts-expect-error - extra options argument is rejected
       assign('status', () => 'error', { max: 100 });
       return {};
     });

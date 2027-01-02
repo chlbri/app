@@ -23,11 +23,6 @@ export type {
 export type MachineAddons<Ct extends Contract = Contract> = Addons<Ct>;
 
 /**
- * @deprecated There is a single runtime now: use {@linkcode Addons}.
- */
-export type AsyncAddons<Ct extends Contract = Contract> = Addons<Ct>;
-
-/**
  * Function type signature for providing options to a machine class
  * {@linkcode Machine}.
  *
@@ -43,19 +38,3 @@ export type ProvideOptions_F<
 > = <const T extends ContractOptionsOf<Ct>>(
   option: OptionsHelper_F<Ct, T, L>,
 ) => Machine<Ct, MergeOptions<L, T>>;
-
-/**
- * @deprecated There is a single runtime now: use {@linkcode ProvideOptions_F}.
- */
-export type SyncProvideOptions_F<
-  Ct extends Contract = Contract,
-  L extends AnyMachineOptions = AnyMachineOptions,
-> = ProvideOptions_F<Ct, L>;
-
-/**
- * @deprecated There is a single runtime now: use {@linkcode ProvideOptions_F}.
- */
-export type AsyncProvideOptions_F<
-  Ct extends Contract = Contract,
-  L extends AnyMachineOptions = AnyMachineOptions,
-> = ProvideOptions_F<Ct, L>;

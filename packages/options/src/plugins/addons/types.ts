@@ -23,10 +23,12 @@ export type KeyU<S extends string, R = unknown> = Record<S, R>;
 /**
  * Synchronous and asynchronous variants of a single utility.
  *
+ * When only one type argument is provided both variants share it.
+ *
  * @template `S` - Synchronous implementation type.
  * @template `A` - Asynchronous implementation type.
  */
-export type UtilityPair<S = Fn, A = Fn> = { sync: S; async: A };
+export type UtilityPair<S = Fn, A = S> = { sync: S; async: A };
 
 /**
  * Decomposed context paths of type `Tc`, excluding array index segments.

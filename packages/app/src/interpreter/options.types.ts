@@ -4,6 +4,7 @@ import type {
   ContractEventsOf,
   ContractOptionsOf,
   GuardConfig,
+  NodeConfig2,
   PredicateS2,
   PredicateS3,
 } from '@bemedev/app-contract';
@@ -15,7 +16,6 @@ import type {
 import type { MergeOptions } from '@bemedev/app-options/plugins';
 import type { OptionsHelper_F } from '@bemedev/app-options/types';
 
-import type { SyncNodeConfig } from '../machine/types.types';
 import type { Interpreter } from './interpreter';
 import type { AnyInterpreter } from './types';
 
@@ -38,11 +38,6 @@ export type CollectedService = {
 };
 
 /**
- * @deprecated There is a single runtime now: use {@linkcode CollectedService}.
- */
-export type SyncCollectedService = CollectedService;
-
-/**
  * Function type signature for performing an action.
  *
  * @param action - Action configuration type {@linkcode Action2}.
@@ -50,12 +45,6 @@ export type SyncCollectedService = CollectedService;
 export type PerformAction_F<Ct extends Contract = Contract> = (
   action: Action2<Ct>,
 ) => void;
-
-/**
- * @deprecated There is a single runtime now: use {@linkcode PerformAction_F}.
- */
-export type SyncPerformAction_F<Ct extends Contract = Contract> =
-  PerformAction_F<Ct>;
 
 /**
  * Function type signature for building a predicate guard.
@@ -69,11 +58,6 @@ export type ToPredicateFn_F<Ct extends Contract = Contract> = (
 ) => PredicateS2<Ct>;
 
 /**
- * @deprecated There is a single runtime now: use {@linkcode ToPredicateFn_F}.
- */
-export type SyncToPredicate_F<Ct extends Contract = Contract> = ToPredicateFn_F<Ct>;
-
-/**
  * Function type signature for evaluating a predicate guard.
  *
  * @param predicate - Predicate guard type {@linkcode PredicateS3}.
@@ -83,13 +67,6 @@ export type SyncToPredicate_F<Ct extends Contract = Contract> = ToPredicateFn_F<
 export type PerformPredicate_F<Ct extends Contract = Contract> = (
   predicate: PredicateS3<Ct>,
 ) => boolean;
-
-/**
- * @deprecated There is a single runtime now: use
- * {@linkcode PerformPredicate_F}.
- */
-export type SyncPerformPredicate_F<Ct extends Contract = Contract> =
-  PerformPredicate_F<Ct>;
 
 /**
  * Function type signature for evaluating a transition.
@@ -103,12 +80,6 @@ export type PerformTransition_F = (
 ) => string | false | undefined;
 
 /**
- * @deprecated There is a single runtime now: use
- * {@linkcode PerformTransition_F}.
- */
-export type SyncPerformTransition_F = PerformTransition_F;
-
-/**
  * Function type signature for evaluating multiple candidate transitions.
  *
  * @param transitions - Variadic transition configurations type {@linkcode TransitionConfig}.
@@ -120,12 +91,6 @@ export type PerformTransitions_F = (
 ) => string | false | undefined;
 
 /**
- * @deprecated There is a single runtime now: use
- * {@linkcode PerformTransitions_F}.
- */
-export type SyncPerformTransitions_F = PerformTransitions_F;
-
-/**
  * Function type signature for performing an always transition.
  *
  * @param always - Always transition configuration type {@linkcode AlwaysConfig}.
@@ -135,26 +100,16 @@ export type SyncPerformTransitions_F = PerformTransitions_F;
 export type PerformAlway_F = (always: AlwaysConfig) => string | false | undefined;
 
 /**
- * @deprecated There is a single runtime now: use {@linkcode PerformAlway_F}.
- */
-export type SyncPerformAlway_F = PerformAlway_F;
-
-/**
  * Internal event dispatcher function type.
  *
  * @template `Ct` - Contract of the machine.
  * @param event - Event instance of type {@linkcode ContractEventsOf}.
  *
- * @returns State node configuration type {@linkcode SyncNodeConfig} or `undefined`.
+ * @returns State node configuration type {@linkcode NodeConfig2} or `undefined`.
  */
 export type _Send_F<Ct extends Contract = Contract> = (
   event: ContractEventsOf<Ct>,
-) => SyncNodeConfig | undefined;
-
-/**
- * @deprecated There is a single runtime now: use {@linkcode _Send_F}.
- */
-export type _SyncSend_F<Ct extends Contract = Contract> = _Send_F<Ct>;
+) => NodeConfig2 | undefined;
 
 /**
  * Function type signature for providing machine options to an interpreter
@@ -172,21 +127,3 @@ export type InterpreterProvideMachineOptions_F<
 > = <const T extends ContractOptionsOf<Ct>>(
   option: OptionsHelper_F<Ct, T, L>,
 ) => Interpreter<Ct, MergeOptions<L, T>>;
-
-/**
- * @deprecated There is a single runtime now: use
- * {@linkcode InterpreterProvideMachineOptions_F}.
- */
-export type SyncProvideMachineOptions_F<
-  Ct extends Contract = Contract,
-  L extends AnyMachineOptions = AnyMachineOptions,
-> = InterpreterProvideMachineOptions_F<Ct, L>;
-
-/**
- * @deprecated There is a single runtime now: use
- * {@linkcode InterpreterProvideMachineOptions_F}.
- */
-export type AsyncProvideMachineOptions_F<
-  Ct extends Contract = Contract,
-  L extends AnyMachineOptions = AnyMachineOptions,
-> = InterpreterProvideMachineOptions_F<Ct, L>;

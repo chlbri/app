@@ -1,19 +1,11 @@
-import type { Fn } from '@bemedev/app-contract/bemedev';
-
 export type * from './addons';
+
+export type { UtilityPair } from './addons/types';
 
 /**
  * @deprecated There is a single runtime now. Kept for one release.
  */
 export type UtilityMode = 'sync' | 'async';
-
-/**
- * @deprecated Synchronous and asynchronous helpers are now identical. Kept for
- * one release.
- *
- * @template `T` - Helper type of both variants.
- */
-export type UtilityPair<T = Fn> = { sync: T; async: T };
 
 /**
  * @deprecated Use the helper map directly. Kept for one release.

@@ -1,5 +1,5 @@
 import type { Contract, ContractOptionsOf } from '@bemedev/app-contract';
-import { _any, identify } from '@bemedev/app-contract/bemedev';
+import { _any } from '@bemedev/app-contract/bemedev';
 
 import { toTransition } from '#transitions';
 
@@ -49,7 +49,10 @@ export const toChild: ToChild_F = (child, options, ...events) => {
 
   const src = toChildSrc(child.__id, options?.actors?.children, ...events);
 
-  const on = identify(child.on).map(tMapper);
+  const on = Object.entries<any>(child.on ?? {}).map(([__id, config]) => ({
+    __id,
+    ...tMapper(config),
+  }));
   const contexts = Object.keys(child.contexts || {});
 
   return _any({ src, on, contexts }) as any;

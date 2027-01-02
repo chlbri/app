@@ -14,8 +14,7 @@ export type { CreateInterpreter_F, OutInterpreter } from './types.types';
  * @see -- type {@linkcode CreateInterpreter_F}
  */
 const interpretImpl = (machine: any, config?: any) => {
-  const { sync: _, ...rest } = { sync: undefined, ...config };
-  return run(machine, rest as any) as any;
+  return run(machine, config ?? {}) as any;
 };
 
 export const interpret = interpretImpl as CreateInterpreter_F;

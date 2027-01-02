@@ -90,6 +90,7 @@ export const emitRegisterEntry = (
   types: ExtractedTypes,
 ): string => {
   const configPathsType = configPathsToType(tree.paths.map, 6);
+  const tags = types.tagsType ?? setToUnion(tree.tags);
 
   return [
     `    '${name}': {`,
@@ -102,7 +103,7 @@ export const emitRegisterEntry = (
     `        children: ${setToUnion(tree.children)};`,
     `        emitters: ${setToUnion(tree.emitters)};`,
     `        promises: ${setToUnion(tree.promises)};`,
-    `        tags:     ${setToUnion(tree.tags)};`,
+    `        tags:     ${tags};`,
     `        actions:  ${setToUnion(tree.actions)};`,
     `        delays:   ${setToUnion(tree.delays)};`,
     `        guards:   ${setToUnion(tree.guards)};`,
@@ -110,7 +111,7 @@ export const emitRegisterEntry = (
     `      context: ${types.contextType};`,
     `      eventMap: ${types.eventsMapType};`,
     `      actorsMap: ${types.actorsMapType};`,
-    `      tags: ${setToUnion(tree.tags)};`,
+    `      tags: ${tags};`,
     `      pContext: ${types.pContextType};`,
     `    };`,
   ].join('\n');

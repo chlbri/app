@@ -47,7 +47,8 @@ const isContract = (value: any): boolean =>
  *
  * A contract can be passed as the first argument: its `config` and `types` are
  * forwarded to the machine builder. Options built by `@bemedev/app-options`
- * are attached afterwards with `machine.addOptions(() => options)`.
+ * are attached afterwards with `machine.provideOptions(() => options)`, which
+ * returns a new machine instance.
  *
  * @param nameOrConfig - Contract, machine name registered in interface {@linkcode Register}, or state machine configuration object.
  * @param configOrTypes - Machine configuration object or type definitions map.

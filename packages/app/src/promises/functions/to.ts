@@ -7,12 +7,12 @@ import { toArray } from '@bemedev/app-contract/bemedev';
 
 import { toTransition } from '#transitions';
 
-import type { AsyncPromise } from '../types';
+import type { PromiseActor } from '../types';
 import { toPromiseSrc } from './src';
 
 /**
  * Function signature for converting a promise actor config to an
- * {@linkcode AsyncPromise} object.
+ * {@linkcode PromiseActor} object.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  * @template `R` - Resolved value type.
@@ -21,13 +21,13 @@ import { toPromiseSrc } from './src';
  * @param options - Machine options object.
  * @param events - List of machine event strings.
  *
- * @returns Configured {@linkcode AsyncPromise} instance.
+ * @returns Configured {@linkcode PromiseActor} instance.
  */
 export type ToPromise_F = <Ct extends Contract = Contract, R = any>(
   config: PromiseConfig & { __id: string },
   options: ContractOptionsOf<Ct> | undefined,
   ...events: string[]
-) => AsyncPromise<Ct, R>;
+) => PromiseActor<Ct, R>;
 
 /**
  * Converts a promise config to a promise object with a source and transitions.
@@ -46,7 +46,7 @@ export const toPromise: ToPromise_F = (config, options, ...events) => {
 
   const then = toArray.typed(config.then).map(mapper);
   const _catch = toArray.typed(config.catch).map(mapper);
-  const _finally = toArray.typed(config.finally);
+  const _finally = toArray.typed(config.finally as any);
 
   const out = { src, then, catch: _catch, finally: _finally } as any;
 

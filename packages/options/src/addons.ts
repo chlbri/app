@@ -8,13 +8,4 @@
  * @module addons
  */
 
-export type {
-  Addons,
-  AsyncAddons,
-  AsyncGuardUnion,
-  Fn,
-  SyncAddons,
-  SyncGuardUnion,
-  ValueDefined,
-  ValueIs,
-} from './plugins';
+export type { Addons, Fn, GuardUnion, ValueDefined, ValueIs } from './plugins';

@@ -15,7 +15,7 @@ import type { ConstructTestsResult, Option } from './types';
  * @template `Ps` - Plugins attached to the tested service.
  * @template `T` - Custom helper return type extending `object`.
  *
- * @param service - Interpreter service instance (type {@linkcode SyncInterpreter} or type {@linkcode AsyncInterpreter}).
+ * @param service - Interpreter service instance of type {@linkcode Interpreter}.
  * @param helper - Optional helper builder callback receiving type {@linkcode Option}.
  * @param startIndex - Optional initial test step index.
  *

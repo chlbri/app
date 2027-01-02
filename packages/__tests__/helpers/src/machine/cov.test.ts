@@ -1,6 +1,6 @@
 import path from 'path';
 
-import { AsyncMachine, deepEqual, interpret } from '@bemedev/app';
+import { deepEqual, interpret, type Machine } from '@bemedev/app';
 import { nothing } from '@bemedev/app-options/plugins/internal';
 import { constructTests } from '@bemedev/app-vitest';
 import { tupleOf } from '@bemedev/app/bemedev';
@@ -353,7 +353,7 @@ describe('#02 => Typings', () => {
     '__machine',
     'actorsMap',
     'eventsMap',
-  ] as const satisfies (keyof AsyncMachine)[];
+  ] as const satisfies (keyof Machine)[];
 
   array.forEach((key, index) => {
     const invite = `#${index < 10 ? '0' + index : index} => ${key}`;

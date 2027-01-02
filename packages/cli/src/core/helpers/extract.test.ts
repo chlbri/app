@@ -95,3 +95,147 @@ export default createContract('auth', config, types);
     });
   });
 });
+
+describe('#02 => named calls without a third types argument', () => {
+  const source = `import { createContract } from '@bemedev/app-contract';
+export default createContract('kept', {
+  initial: 'idle',
+  states: { idle: {} },
+});
+`;
+
+  test('#01 => preserves the previous register entry', () => {
+    const project = createProject();
+    const path = '/virtual/kept.fsm.ts';
+    project.createSourceFile(path, source);
+
+    const previous = {
+      kept: {
+        contextType: '{ count: number }',
+        pContextType: '{ token: string }',
+        eventsMapType: '{ GO: never }',
+        actorsMapType: '{ promises: { load: { then: number } } }',
+        tagsType: "'tagged'",
+      },
+    };
+
+    expect(extractMachineInfo(path, project, previous)).toEqual({
+      name: 'kept',
+      config: { initial: 'idle', states: { idle: {} } },
+      contextType: '{ count: number }',
+      pContextType: '{ token: string }',
+      eventsMapType: '{ GO: never }',
+      actorsMapType: '{ promises: { load: { then: number } } }',
+      tagsType: "'tagged'",
+    });
+  });
+
+  test('#02 => warns and uses defaults when no previous entry exists', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const project = createProject();
+      const path = '/virtual/fresh.fsm.ts';
+      project.createSourceFile(path, source.replace("'kept'", "'fresh'"));
+
+      expect(extractMachineInfo(path, project)).toEqual({
+        name: 'fresh',
+        config: { initial: 'idle', states: { idle: {} } },
+        contextType: 'any',
+        pContextType: 'any',
+        eventsMapType: '{}',
+        actorsMapType: '{}',
+      });
+
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining(
+          "No third types argument and no previous register entry for 'fresh'",
+        ),
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});
+
+describe('#03 => static config and types evaluation', () => {
+  test('#01 => resolves imported config and imported types', () => {
+    const project = createProject();
+    project.createSourceFile(
+      '/virtual/shared.ts',
+      `import { type } from '@bemedev/app-contract/typings';
+export const config = { initial: 'idle', states: { idle: {} } } as const;
+export const types = {
+  context: type({ count: 'number' }),
+  actorsMap: type({ promises: { load: { then: 'number' } } }),
+};
+`,
+    );
+    const path = '/virtual/imported.fsm.ts';
+    project.createSourceFile(
+      path,
+      `import { createContract } from '@bemedev/app-contract';
+import { config, types } from './shared';
+export default createContract('imported', config, types);
+`,
+    );
+
+    expect(extractMachineInfo(path, project)).toEqual({
+      name: 'imported',
+      config: { initial: 'idle', states: { idle: {} } },
+      contextType: '{ count: number }',
+      pContextType: 'any',
+      eventsMapType: '{}',
+      actorsMapType: '{ promises: { load: { then: number } } }',
+    });
+  });
+
+  test('#02 => evaluates a satisfies config expression', () => {
+    const project = createProject();
+    const path = '/virtual/satisfies.machine.ts';
+    project.createSourceFile(
+      path,
+      `import { createMachine } from '@bemedev/app';
+const config = { initial: 'idle', states: { idle: {} } } as const satisfies Record<string, unknown>;
+export default createMachine('satisfies', config);
+`,
+    );
+
+    expect(extractMachineInfo(path, project)).toEqual({
+      name: 'satisfies',
+      config: { initial: 'idle', states: { idle: {} } },
+      contextType: 'any',
+      pContextType: 'any',
+      eventsMapType: '{}',
+      actorsMapType: '{}',
+    });
+  });
+
+  test('#03 => warns and falls back to defaults on an unresolved types identifier', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const project = createProject();
+      const path = '/virtual/unknown.fsm.ts';
+      project.createSourceFile(
+        path,
+        `import { createContract } from '@bemedev/app-contract';
+export default createContract('unknown', { initial: 'idle', states: { idle: {} } }, unknownTypes);
+`,
+      );
+
+      expect(extractMachineInfo(path, project)).toEqual({
+        name: 'unknown',
+        config: { initial: 'idle', states: { idle: {} } },
+        contextType: 'any',
+        pContextType: 'any',
+        eventsMapType: '{}',
+        actorsMapType: '{}',
+      });
+
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('Unresolved types identifier'),
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+});

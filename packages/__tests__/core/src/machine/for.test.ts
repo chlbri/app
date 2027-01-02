@@ -49,7 +49,7 @@ const typings = {
 
 const createTestMachine = () => createMachine(config, { ...typings });
 
-describe('SyncMachine - for', () => {
+describe('Machine - for', () => {
   describe('#01 => for a static count', () => {
     const machine = createTestMachine().provideOptions(({ _for, assign }) => ({
       actions: {

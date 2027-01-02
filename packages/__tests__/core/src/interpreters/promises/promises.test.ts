@@ -418,4 +418,138 @@ describe('#01 => promise actors', () => {
       vi.useRealTimers();
     }
   });
+
+  test('#10 => softReset restarts an initial-state promise and ignores stale settlements', async () => {
+    const resolvers: ((value: number) => void)[] = [];
+    const source = vi.fn(
+      () =>
+        new Promise<number>(resolve => {
+          resolvers.push(resolve);
+        }),
+    );
+
+    const machine = createMachine(
+      {
+        initial: 'loading',
+        states: { loading: { actors: { load: { then: '/done' } } }, done: {} },
+      },
+      { actorsMap: type({ promises: { load: { then: 'number' } } }) },
+    ).provideOptions(() => ({ actors: { promises: { load: source } } }));
+
+    const service = interpret(machine);
+    service.start();
+    expect(source).toHaveBeenCalledTimes(1);
+
+    service.softReset();
+    expect(service.value).toBe('loading');
+    expect(source).toHaveBeenCalledTimes(2);
+
+    // The first source was aborted and its settlement ignored.
+    resolvers[0](1);
+    await flush();
+    expect(service.value).toBe('loading');
+
+    resolvers[1](2);
+    await flush();
+    expect(service.value).toBe('done');
+  });
+
+  test('#11 => repeated softReset restores the initial context and send still works', () => {
+    const machine = createMachine(
+      {
+        initial: 'idle',
+        states: {
+          idle: { on: { GO: { target: '/done', actions: 'set' } } },
+          done: { on: { BACK: '/idle' } },
+        },
+      },
+      {
+        context: type({ count: 'number' }),
+        eventsMap: type({ GO: 'never', BACK: 'never' }),
+      },
+    ).provideOptions(({ assign }) => ({
+      actions: { set: assign('count', () => 5) },
+    }));
+
+    const service = interpret(machine, { context: { count: 0 } });
+    service.start();
+    service.send('GO');
+    expect(service.value).toBe('done');
+    expect(service.context.count).toBe(5);
+
+    service.softReset();
+    expect(service.value).toBe('idle');
+    expect(service.context.count).toBe(0);
+
+    service.send('GO');
+    expect(service.value).toBe('done');
+    expect(service.context.count).toBe(5);
+
+    service.softReset();
+    expect(service.context.count).toBe(0);
+  });
+
+  test('#12 => a settlement after stop is ignored', async () => {
+    let resolveSource!: (value: number) => void;
+    const source = vi.fn(
+      () =>
+        new Promise<number>(resolve => {
+          resolveSource = resolve;
+        }),
+    );
+
+    const machine = createMachine(
+      {
+        initial: 'loading',
+        states: { loading: { actors: { load: { then: '/done' } } }, done: {} },
+      },
+      { actorsMap: type({ promises: { load: { then: 'number' } } }) },
+    ).provideOptions(() => ({ actors: { promises: { load: source } } }));
+
+    const service = interpret(machine);
+    service.start();
+    expect(service.value).toBe('loading');
+
+    service.stop();
+    resolveSource(1);
+    await flush();
+    expect(service.value).toBe('loading');
+  });
+
+  test('#13 => a self-target transition does not restart the promise', () => {
+    const source = vi.fn(() => new Promise<number>(() => {}));
+
+    const machine = createMachine(
+      {
+        initial: 'loading',
+        states: {
+          loading: {
+            actors: { load: { then: '/done' } },
+            on: { STAY: '/loading', LEAVE: '/other' },
+          },
+          other: { on: { BACK: '/loading' } },
+          done: {},
+        },
+      },
+      {
+        eventsMap: type({ STAY: 'never', LEAVE: 'never', BACK: 'never' }),
+        actorsMap: type({ promises: { load: { then: 'number' } } }),
+      },
+    ).provideOptions(() => ({ actors: { promises: { load: source } } }));
+
+    const service = interpret(machine);
+    service.start();
+    expect(source).toHaveBeenCalledTimes(1);
+
+    service.send('STAY');
+    expect(service.value).toBe('loading');
+    expect(source).toHaveBeenCalledTimes(1);
+
+    service.send('LEAVE');
+    service.send('BACK');
+    expect(service.value).toBe('loading');
+    expect(source).toHaveBeenCalledTimes(2);
+
+    service.stop();
+  });
 });

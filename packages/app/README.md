@@ -28,7 +28,7 @@ transitions, guard names, action names. It never calls external code, never impo
 side-effects. You can serialise, clone, inspect, and test it in complete isolation.
 
 ```
-Machine config           provideOptions / addOptions
+Machine config           provideOptions / provide
 ─────────────            ────────────────────────────
 states: {                actions: {
   idle: {                  fetchUser: assign(...),
@@ -423,7 +423,8 @@ const machine = createMachine(
 
 The source starts on state entry, after all entry actions have run, and never blocks
 the machine while pending. Settlements after the state has been left are ignored;
-re-entering the state restarts the source.
+leaving the state path and entering it again restarts the source (a self-target
+transition is not a re-entry and does not restart it).
 
 ### Strict Configuration Type Checking (`NoExtraKeysConfig`)
 
@@ -561,7 +562,8 @@ service.mode; // 'strict' | 'normal'
 service.pause();
 service.resume();
 
-// Stop the service (async — waits for all promises)
+// Dispose the service: aborts running promise timers/entries and timers
+// without awaiting the source settlement
 await service[Symbol.asyncDispose]();
 // or synchronously:
 service.dispose();
@@ -569,25 +571,26 @@ service.dispose();
 
 ### Adding options at runtime
 
-`addOptions` **mutates** the service (useful for dynamic wiring):
+On a machine, `provideOptions` (alias `provide`) returns a **new** machine:
 
 ```typescript
-service.addOptions(({ assign }) => ({
+const enrichedMachine = machine.provideOptions(({ assign }) => ({
   actions: { storeData: assign('context.items', ({ event }) => event.payload.data) },
 }));
 ```
 
-`provideOptions` returns a **new** service (immutable):
+On an interpreter, `provideOptions` (alias `provide`) **mutates the service in
+place** and returns the same instance:
 
 ```typescript
-const enrichedService = service.provideOptions(({ action }) => ({
+service.provideOptions(({ action }) => ({
   actions: { log: action(() => console.log('state changed')) },
 }));
 ```
 
 Options accumulate across `provideOptions` calls: `MergeOptions` concatenates the
-keys of every `actions`, `guards`, `delays`, `actors.children` and `actors.emitters`
-record, and the options provided last win on key collisions.
+keys of every `actions`, `guards`, `delays`, `actors.children`, `actors.emitters` and
+`actors.promises` record, and the options provided last win on key collisions.
 
 ### Plugin records
 
@@ -678,9 +681,9 @@ sub.close();
 
 Actions are **side-effects** that run during transitions. They are always declared by
 name in the config and implemented using options helpers in `createOptions`,
-`provideOptions`, or `addOptions`. The library provides a rich set of **action
-helpers** that cover state mutation, side-effects, event sending, and activity/timer
-management.
+`provideOptions` (or its alias `provide`). The library provides a rich set of
+**action helpers** that cover state mutation, side-effects, event sending, and
+activity/timer management.
 
 All helpers are injected as parameters of the options helper callback:
 
@@ -703,7 +706,7 @@ const options = machine.createOptions(({
 > same options surface is also available without a machine instance through
 > `createOptions` from [`@bemedev/app-options`](../options):
 > `createOptions(contract)(helper)`. Attach them with
-> `machine.addOptions(() => options)`.
+> `machine.provideOptions(() => options)`.
 >
 > `@bemedev/app` depends only on `@bemedev/app-options`. Every contract and option
 > type is re-exported from `@bemedev/app/contract` (contracts) and
@@ -985,11 +988,14 @@ actions: {
 - It never blocks the machine: other events continue to transition while pending.
 - On settlement the runtime sends the internal `load::then` or `load::catch` event,
   applies the matching transition, and runs `finally` on both paths.
-- Settlements after the state has been left are ignored; re-entering restarts it.
+- Settlements after the state has been left are ignored. Leaving a state path and
+  entering it again restarts the source; a self-target transition does not re-enter
+  and does not restart it.
 - `actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } })`
   types the `load::then` / `load::catch` payloads.
-- An action, guard or child factory that returns a promise is ignored with a warning
-  (`Async actions are not supported; use a promise actor`).
+- An action, guard or child factory that returns a promise is ignored and reported as
+  a warning (`Async actions are not supported; use a promise actor`) in `'normal'`
+  mode, or as an error in `'strict'` mode.
 - `AsyncOptions` (`max`, `then`, `catch`) is removed along with async actions.
 
 <br/>
@@ -1048,8 +1054,10 @@ machine.provideOptions(({ isValue }) => ({
 ```
 
 > **Guards are synchronous.** Predicates are evaluated sequentially and short-circuit
-> on the first `false` (fail-fast). A predicate returning a promise is ignored with a
-> warning. When a check needs a network call, perform it in a promise actor instead.
+> on the first `false` (fail-fast): later guards are not evaluated. A missing guard
+> evaluates to `false` and is reported as an error in `'strict'` mode or a warning in
+> `'normal'` mode. A predicate returning a promise is ignored and reported the same
+> way. When a check needs a network call, perform it in a promise actor instead.
 
 ### 6.3 Guard Batching (`guardBatch`)
 
@@ -1486,12 +1494,19 @@ actions: {
 3. On settlement the runtime sends the internal `load::then` or `load::catch` event,
    applies the matching transition, and then runs `finally`.
 4. `actorsMap.promises` types the `load::then` and `load::catch` payloads.
-5. A missing source records the warning `Promise (load) is not defined`; a settlement
-   arriving after the state was left is ignored, and re-entry restarts the source.
-6. A source that exceeds `DEFAULT_MAX_TIME_PROMISE` rejects into `catch` with
-   `Timed out after <ms> ms.`. Declare `__longRuns: true` on the machine to run
-   promise sources without that limit; leaving the state aborts the running source's
-   timer.
+5. A missing source records `Promise (load) is not defined` as a warning in
+   `'normal'` mode or an error in `'strict'` mode. A settlement arriving after the
+   state was left, or while the service is paused/stopped, is ignored. Leaving a
+   state path and entering it again restarts the source; a self-target transition
+   does not re-enter and does not restart it. `softReset()` / `reset()` reinitialize
+   the machine and restart promises defined on the initial state.
+6. A source that exceeds `DEFAULT_MAX_TIME_PROMISE` rejects into `catch` with the
+   string `Timed out after <ms> ms.` (aborting rejects with `Aborted.`). Declare
+   `__longRuns: true` on the machine to remove `DEFAULT_MAX_TIME_PROMISE`; the
+   absolute `MAX_TIMEOUT` cap from `withTimeout` still applies. Leaving the state or
+   stopping/disposing aborts the running source's timer. Settlement and `finally`
+   failures are reported as errors in `'strict'` mode and warnings in `'normal'` mode
+   without leaving unhandled rejections.
 
 <br/>
 
@@ -1764,9 +1779,9 @@ console.log(Object.keys(MACHINES));
 
 ## 13. Legacy Options (\_legacy)
 
-Both `provideOptions` and `addOptions` receive a second parameter `{ _legacy }`
-containing **all options defined in previous calls**. This enables safe composition
-without manual cross-referencing.
+Both `provideOptions` and its alias `provide` receive a second parameter
+`{ _legacy }` containing **all options defined in previous calls**. This enables safe
+composition without manual cross-referencing.
 
 ### Composing on a Machine
 
@@ -1790,11 +1805,11 @@ const machine = createMachine(config, types)
 ```typescript
 const service = interpret(machine, { context: 0 });
 
-service.addOptions(({ assign }) => ({
+service.provideOptions(({ assign }) => ({
   actions: { add5: assign('context', ({ context }) => context + 5) },
 }));
 
-service.addOptions(({ batch }, { _legacy }) => ({
+service.provideOptions(({ batch }, { _legacy }) => ({
   actions: { add10: batch(_legacy.actions.add5!, _legacy.actions.add5!) },
 }));
 ```
@@ -1940,10 +1955,10 @@ Returns a typed config object (no `Machine` instance created).
 
 ### Machine methods
 
-| Method                | Mutates | Returns        | Description                        |
-| --------------------- | ------- | -------------- | ---------------------------------- |
-| `.provideOptions(cb)` | No      | New `Machine`  | Wire implementations (immutable)   |
-| `.addOptions(cb)`     | **Yes** | Options object | Add / overwrite options at runtime |
+| Method                | Mutates | Returns       | Description               |
+| --------------------- | ------- | ------------- | ------------------------- |
+| `.provideOptions(cb)` | No      | New `Machine` | Wire implementations      |
+| `.provide(cb)`        | No      | New `Machine` | Alias of `provideOptions` |
 
 ### Utility helper exports
 
@@ -1996,11 +2011,12 @@ The root package now re-exports a small set of generic utility helpers from
 | `subscribe(subscriber)`                | Subscribe to state changes                       |
 | `pause()`                              | Pause activities and timers                      |
 | `resume()`                             | Resume after pause                               |
-| `stop()`                               | Stop the service                                 |
-| `addOptions(cb)`                       | Mutate the service with new options              |
-| `provideOptions(cb)`                   | Return a **new** service with additional options |
+| `stop()`                               | Stop the service (terminal)                      |
+| `softReset()`                          | Reset state/context and restart initial promises |
+| `reset()`                              | `softReset()` then `pause()`                     |
+| `provideOptions(cb)` / `provide(cb)`   | Mutate the service options in place              |
 | `dispose()`                            | Synchronous disposal                             |
-| `await service[Symbol.asyncDispose]()` | Async disposal (waits for in-flight promises)    |
+| `await service[Symbol.asyncDispose]()` | Aborts promise timers/entries without awaiting   |
 
 ### State configuration shape
 
