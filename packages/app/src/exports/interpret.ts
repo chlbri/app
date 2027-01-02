@@ -1,13 +1,10 @@
-import type { Fn } from '@bemedev/app-contract/bemedev';
-
-import { interpretAsync } from '../async/interpreter/interpreter';
-import { interpretSync } from '../sync/interpreter';
+import { interpret as run } from '../interpreter';
 import type { CreateInterpreter_F } from './types.types';
 
-export type { CreateInterpreter_F, OutInterpreter } from './types.types';
+export type { CreateInterpreter_F } from './types.types';
 
 /**
- * Creates and starts an interpreter instance for a given machine (sync or async).
+ * Creates and starts an interpreter instance for a given machine.
  *
  * @param machine - The state machine instance to interpret.
  * @param config - Options and implementations required by the interpreter.
@@ -16,10 +13,16 @@ export type { CreateInterpreter_F, OutInterpreter } from './types.types';
  *
  * @see -- type {@linkcode CreateInterpreter_F}
  */
-// @ts-expect-error - This file is meant to be used in both sync and async contexts, so some types may not align perfectly.
-export const interpret: CreateInterpreter_F = (machine, config) => {
-  const check = machine.TYPE === 'sync';
-  const { sync: _, ...rest } = { sync: undefined, ...config };
-  const fn: Fn = check ? interpretSync : interpretAsync;
-  return fn(machine, rest);
+const interpretImpl = (machine: any, config?: any) => {
+  return run(machine, config ?? {}) as any;
 };
+
+/**
+ * Creates and starts an interpreter instance for a given machine.
+ *
+ * Typed entry point aliasing the internal implementation to the
+ * {@linkcode CreateInterpreter_F} signature.
+ *
+ * @see -- type {@linkcode CreateInterpreter_F}
+ */
+export const interpret = interpretImpl as CreateInterpreter_F;

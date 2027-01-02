@@ -14,18 +14,12 @@ Updates the `version` field of the registered main packages in one shot.
 
 ## Registry
 
-The list of main packages lives in `.agents/skills/bump-versions/packages.json`:
+The list of main packages lives in `packages.json`, next to this `SKILL.md`. It is a
+per-repository registry created for each repository that adopts the skill:
 
 ```json
 {
-  "packages": [
-    "packages/app",
-    "packages/cli",
-    "packages/reactjs",
-    "packages/solidjs",
-    "packages/valibot",
-    "packages/vitest"
-  ]
+  "packages": ["packages/my-package", "packages/my-cli", "packages/my-react-binding"]
 }
 ```
 
@@ -43,8 +37,10 @@ asks the user, and only then saves.
    node .agents/skills/bump-versions/scripts/bump.mjs --recheck
    ```
 
-   It prints the discovered main packages (top-level directories under `packages/`
-   that contain a `package.json`) and does **not** write anything.
+   It prints the discovered main packages and does **not** write anything. Discovery
+   looks for direct subdirectories of `packages/` containing a `package.json`, then
+   workspace globs (pnpm-workspace, `package.json` workspaces, lerna), then any
+   directory containing a `package.json`.
 
 2. Show the list to the user and ask whether these are the right packages, using the
    `ask_user` tool. Mention that the list can be edited later in `packages.json`.
@@ -160,7 +156,8 @@ no `pnpm-lock.yaml`, no dependency installation, no git commit or tag.
 1. Follow the first-run flow if `packages.json` is missing.
 2. Run the command with the desired mode or override, plus `--branch` when the
    release targets a channel.
-3. Show the result of `git diff -- 'packages/*/package.json'`.
+3. Show the result of `git diff` for the registered `package.json` files, for example
+   `git --no-pager diff -- '<package-dir>/package.json'`.
 4. Stop there unless the user explicitly asks for changelog, lockfile, or commit
    updates.
 

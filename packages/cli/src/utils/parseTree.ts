@@ -19,6 +19,7 @@ type Output = {
   guards: BetterSet<string>;
   emitters: BetterSet<string>;
   children: BetterSet<string>;
+  promises: BetterSet<string>;
   delays: BetterSet<string>;
   allPaths: BetterSet<string>;
   targets: BetterSet<string>;
@@ -54,6 +55,7 @@ export const parseTree: ParseTree_F = config => {
     guards: createBetterSet<string>(),
     emitters: createBetterSet<string>(),
     children: createBetterSet<string>(),
+    promises: createBetterSet<string>(),
     delays: createBetterSet<string>(),
     allPaths: createBetterSet<string>(),
     targets: createBetterSet<string>(),

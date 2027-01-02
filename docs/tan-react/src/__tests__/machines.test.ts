@@ -25,93 +25,98 @@ describe('#01 => docsMachine — the home page playground', () => {
     };
   });
 
-  test('#00 => initial state is idle, FETCH is allowed', () => {
-    expect(result.current.value).toBe('idle');
-    expect(result.current.attempts).toBe(0);
-    expect(result.current.canFetch).toBe(true);
-    expect(result.current.canCancel).toBe(false);
-    expect(result.current.canRetry).toBe(false);
-  });
+  test('#00 => initial value is idle', () =>
+    expect(result.current.value).toBe('idle'));
 
-  test('#01 => starts the service', () => act(() => service.start()));
+  test('#01 => initial attempts is 0', () =>
+    expect(result.current.attempts).toBe(0));
 
-  test('#02 => sends FETCH', () => act(() => service.send('FETCH')));
+  test('#02 => initial canFetch is true', () =>
+    expect(result.current.canFetch).toBe(true));
 
-  test('#03 => transitions to loading, attempts increments', () => {
-    expect(result.current.value).toBe('loading');
-    expect(result.current.attempts).toBe(1);
-    expect(result.current.canCancel).toBe(true);
-    expect(result.current.canFail).toBe(true);
-  });
+  test('#03 => initial canCancel is false', () =>
+    expect(result.current.canCancel).toBe(false));
 
-  test('#04 => sends FAIL — short-circuits the delayed transition', () =>
-    act(() => service.send('FAIL')));
+  test('#04 => initial canRetry is false', () =>
+    expect(result.current.canRetry).toBe(false));
 
-  test('#05 => transitions to error', () => {
-    expect(result.current.value).toBe('error');
-    expect(result.current.canRetry).toBe(true);
-    expect(result.current.canReset).toBe(true);
-    expect(result.current.canCancel).toBe(false);
-  });
+  test('#05 => starts the service', () => act(() => service.start()));
+  test('#06 => sends FETCH', () => act(() => service.send('FETCH')));
 
-  test('#06 => sends RETRY', () => act(() => service.send('RETRY')));
+  test('#07 => value is loading', () =>
+    expect(result.current.value).toBe('loading'));
 
-  test('#07 => back to loading, attempts is 2', () => {
-    expect(result.current.value).toBe('loading');
-    expect(result.current.attempts).toBe(2);
-  });
+  test('#08 => attempts is 1', () => expect(result.current.attempts).toBe(1));
 
-  test('#08 => sends CANCEL — leaves loading, timer discarded', () =>
+  test('#09 => canCancel is true', () =>
+    expect(result.current.canCancel).toBe(true));
+
+  test('#10 => canFail is true', () => expect(result.current.canFail).toBe(true));
+  test('#11 => sends FAIL', () => act(() => service.send('FAIL')));
+  test('#12 => value is error', () => expect(result.current.value).toBe('error'));
+  test('#13 => canRetry is true', () => expect(result.current.canRetry).toBe(true));
+  test('#14 => canReset is true', () => expect(result.current.canReset).toBe(true));
+
+  test('#15 => canCancel is false', () =>
+    expect(result.current.canCancel).toBe(false));
+
+  test('#16 => sends RETRY', () => act(() => service.send('RETRY')));
+
+  test('#17 => value is loading again', () =>
+    expect(result.current.value).toBe('loading'));
+
+  test('#18 => attempts is 2', () => expect(result.current.attempts).toBe(2));
+  test('#19 => sends CANCEL', () => act(() => service.send('CANCEL')));
+
+  test('#20 => value is idle again', () =>
+    expect(result.current.value).toBe('idle'));
+
+  test('#21 => canFetch is still true', () =>
+    expect(result.current.canFetch).toBe(true));
+
+  test('#22 => sends FETCH for the last allowed attempt', () =>
+    act(() => service.send('FETCH')));
+
+  test('#23 => sends CANCEL after the last allowed attempt', () =>
     act(() => service.send('CANCEL')));
 
-  test('#09 => back to idle, FETCH still allowed', () => {
-    expect(result.current.value).toBe('idle');
-    expect(result.current.canFetch).toBe(true);
-  });
+  test('#24 => attempts is 3', () => expect(result.current.attempts).toBe(3));
 
-  test('#10 => fetches the last allowed attempt, then cancels', () => {
-    act(() => service.send('FETCH'));
-    act(() => service.send('CANCEL'));
-    expect(result.current.attempts).toBe(3);
-  });
+  test('#25 => canFetch stays true', () =>
+    expect(result.current.canFetch).toBe(true));
 
-  test('#11 => can(FETCH) stays true: can is structural', () => {
-    // canEvents only checks that the active state declares the event.
-    // Whether the guard lets it fire is decided when the event is sent.
-    expect(result.current.canFetch).toBe(true);
-  });
+  test('#26 => sends FETCH while refused', () => act(() => service.send('FETCH')));
+  test('#27 => value stays idle', () => expect(result.current.value).toBe('idle'));
+  test('#28 => attempts stays 3', () => expect(result.current.attempts).toBe(3));
+  test('#29 => sends RESET', () => act(() => service.send('RESET')));
+  test('#30 => attempts is cleared', () => expect(result.current.attempts).toBe(0));
 
-  test('#12 => FETCH is refused by the guard, no action runs', () => {
-    act(() => service.send('FETCH'));
-    expect(result.current.value).toBe('idle');
-    expect(result.current.attempts).toBe(3);
-  });
+  test('#31 => canFetch is true after reset', () =>
+    expect(result.current.canFetch).toBe(true));
 
-  test('#13 => RESET clears the attempts counter', () => {
-    act(() => service.send('RESET'));
-    expect(result.current.attempts).toBe(0);
-    expect(result.current.canFetch).toBe(true);
-  });
+  test('#32 => sends FETCH before the delay', () =>
+    act(() => service.send('FETCH')));
 
-  test('#14 => after RESOLVE fires automatically once the delay elapses', async () => {
-    act(() => service.send('FETCH'));
-
+  test('#33 => waits for the RESOLVE delay', async () => {
     await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise(resolve => setTimeout(resolve, 5_200));
     });
-
-    expect(result.current.value).toBe('success');
-    expect(result.current.result).toContain('RESOLVE fired');
   });
 
-  test('#15 => RESET from success returns to idle', () => {
-    act(() => service.send('RESET'));
-    expect(result.current.value).toBe('idle');
-    expect(result.current.attempts).toBe(0);
-    expect(result.current.result).toBe('');
-  });
+  test('#34 => value is success', () =>
+    expect(result.current.value).toBe('success'));
 
-  test('#16 => stops the service', () => act(() => service.stop()));
+  test('#35 => result contains RESOLVE fired', () =>
+    expect(result.current.result).toContain('RESOLVE fired'));
+
+  test('#36 => sends RESET from success', () => act(() => service.send('RESET')));
+
+  test('#37 => value returns to idle', () =>
+    expect(result.current.value).toBe('idle'));
+
+  test('#38 => attempts is 0 again', () => expect(result.current.attempts).toBe(0));
+  test('#39 => result is cleared', () => expect(result.current.result).toBe(''));
+  test('#40 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#02 => roadmapMachine — the roadmap stepper', () => {
@@ -125,54 +130,46 @@ describe('#02 => roadmapMachine — the roadmap stepper', () => {
     };
   });
 
-  test('#00 => initial stage is contract, no transition observed', () => {
-    expect(result.current.stage).toBe('contract');
-    expect(result.current.ticks).toBe(0);
-  });
+  test('#00 => initial stage is contract', () =>
+    expect(result.current.stage).toBe('contract'));
 
-  test('#01 => starts the service', () => act(() => service.start()));
+  test('#01 => initial ticks is 0', () => expect(result.current.ticks).toBe(0));
+  test('#02 => starts the service', () => act(() => service.start()));
+  test('#03 => sends NEXT', () => act(() => service.send('NEXT')));
 
-  test('#02 => NEXT moves to generate', () => act(() => service.send('NEXT')));
+  test('#04 => stage is generate', () =>
+    expect(result.current.stage).toBe('generate'));
 
-  test('#03 => stage is generate, ticks counted', () => {
-    expect(result.current.stage).toBe('generate');
-    expect(result.current.ticks).toBe(1);
-  });
+  test('#05 => ticks is 1', () => expect(result.current.ticks).toBe(1));
+  test('#06 => sends second NEXT', () => act(() => service.send('NEXT')));
 
-  test('#04 => NEXT moves to options', () => act(() => service.send('NEXT')));
+  test('#07 => stage is options', () =>
+    expect(result.current.stage).toBe('options'));
 
-  test('#05 => stage is options', () => {
-    expect(result.current.stage).toBe('options');
-    expect(result.current.ticks).toBe(2);
-  });
+  test('#08 => ticks is 2', () => expect(result.current.ticks).toBe(2));
+  test('#09 => sends PREV', () => act(() => service.send('PREV')));
 
-  test('#06 => PREV moves back to generate', () => act(() => service.send('PREV')));
+  test('#10 => stage is generate again', () =>
+    expect(result.current.stage).toBe('generate'));
 
-  test('#07 => stage is generate again, ticks counted', () => {
-    expect(result.current.stage).toBe('generate');
-    expect(result.current.ticks).toBe(3);
-  });
+  test('#11 => ticks is 3', () => expect(result.current.ticks).toBe(3));
+  test('#12 => sends first PREV', () => act(() => service.send('PREV')));
+  test('#13 => sends second PREV', () => act(() => service.send('PREV')));
+  test('#14 => stage wraps to app', () => expect(result.current.stage).toBe('app'));
+  test('#15 => ticks is 5', () => expect(result.current.ticks).toBe(5));
+  test('#16 => sends PREV from app', () => act(() => service.send('PREV')));
 
-  test('#08 => PREV twice wraps around to app', () => {
-    act(() => service.send('PREV'));
-    act(() => service.send('PREV'));
-    expect(result.current.stage).toBe('app');
-    expect(result.current.ticks).toBe(5);
-  });
+  test('#17 => stage is service', () =>
+    expect(result.current.stage).toBe('service'));
 
-  test('#09 => PREV from app moves back to service', () => {
-    act(() => service.send('PREV'));
-    expect(result.current.stage).toBe('service');
-    expect(result.current.ticks).toBe(6);
-  });
+  test('#18 => ticks is 6', () => expect(result.current.ticks).toBe(6));
+  test('#19 => sends NEXT from service', () => act(() => service.send('NEXT')));
+  test('#20 => stage is app again', () => expect(result.current.stage).toBe('app'));
+  test('#21 => sends NEXT from app', () => act(() => service.send('NEXT')));
 
-  test('#10 => NEXT returns to app, then wraps to contract', () => {
-    act(() => service.send('NEXT'));
-    expect(result.current.stage).toBe('app');
-    act(() => service.send('NEXT'));
-    expect(result.current.stage).toBe('contract');
-    expect(result.current.ticks).toBe(8);
-  });
+  test('#22 => stage wraps to contract', () =>
+    expect(result.current.stage).toBe('contract'));
 
-  test('#11 => stops the service', () => act(() => service.stop()));
+  test('#23 => ticks is 8', () => expect(result.current.ticks).toBe(8));
+  test('#24 => stops the service', () => act(() => service.stop()));
 });

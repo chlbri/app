@@ -1,25 +1,21 @@
-import type { UtilityPair } from './addons/types';
 export type * from './addons';
 
-/** Execution mode a utility can be resolved for. */
+export type { UtilityPair } from './addons/types';
+
+/**
+ * @deprecated There is a single runtime now. Kept for one release.
+ */
 export type UtilityMode = 'sync' | 'async';
 
 /**
- * Projects a descriptor map to one execution mode.
- *
- * @template `U` - Descriptor map to project.
- * @template | {@linkcode UtilityMode} `M` - Execution mode to project on.
+ * @deprecated Use the helper map directly. Kept for one release.
  */
-export type ResolveUtilities<U, M extends UtilityMode> = {
-  [K in keyof U]: U[K] extends Record<M, infer R> ? R : never;
-};
+export type ResolveUtilities<U, _M extends UtilityMode = UtilityMode> = U;
 
 /**
- * Map of utility names to their synchronous and asynchronous implementations.
- *
- * @see -- type {@linkcode UtilityPair}
+ * Map of helper names to their implementations.
  */
-export type UtilityMap = Record<string, UtilityPair>;
+export type UtilityMap = Record<string, any>;
 
 /**
  * Key-less object used when a context is absent.

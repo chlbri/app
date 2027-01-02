@@ -124,7 +124,6 @@ export const vendingMachine = createMachine(
       CANCEL: 'never',
       ACK: 'never',
     }),
-    sync: true,
   },
 );
 ```
@@ -135,9 +134,9 @@ est déclarée.
 ## Étape 3 — laisser les types suivre
 
 Les schémas de l'étape 2 sont les seules déclarations de types. `eventsMap` type
-`send`, `context` type chaque assignation et chaque garde, et `sync: true` rend
-`send` synchrone. N'ajoutez pas d'`interface Context` parallèle ni d'union
-d'événements écrite à la main ; cela créerait une seconde source de vérité.
+`send`, `context` type chaque assignation et chaque garde, et le runtime rend `send`
+synchrone. N'ajoutez pas d'`interface Context` parallèle ni d'union d'événements
+écrite à la main ; cela créerait une seconde source de vérité.
 
 ## Étape 4 — implémenter les noms
 

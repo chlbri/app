@@ -8,6 +8,79 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Breaking changes
+
+- **Sync/async aliases removed**: `AsyncAddons`, `SyncAddons`, `AsyncGuardUnion`,
+  `SyncGuardUnion`, `AsyncOptionsHelpers` and `SyncOptionsHelpers` are removed;
+  `Addons`, `GuardUnion` and `OptionsHelpers` are the single surfaces.
+
+### Fixes
+
+- **Event list deduplication**: `constructEventsMap` removes duplicate event names
+  while preserving first-seen order across nested states.
+
+### Refactor
+
+- **Single options engine**: rename `createSyncUtilities` to `createUtilities` and
+  drop the remaining async/sync helpers.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
+## **[5.0.0-beta] - 02/01/2027** => _02:24_
+
+</summary>
+
+### Breaking changes
+
+- **Promise actors replace async work**: async actions, guards, predicates and child
+  factories are removed. Async work is declared as a `promises` actor on a state with
+  `{ then, catch, finally }` and typed under `actorsMap.promises`.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into a single `Machine` and
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **Whole-machine `Register`**: `Register` entries now carry `context`, `pContext`,
+  `eventMap`, `actorsMap`, `tags`, `paths`, `events` and `options`, so named
+  `createMachine('name', config)` calls are fully typed without the third `types`
+  argument.
+- **Simplified typings**: fewer generic parameters must be named explicitly.
+
+### Refactor
+
+- **Sync-only options engine**: remove `internal/async.ts` and `AsyncOptions`; action
+  and guard signatures are synchronous and async work belongs to promise actors.
+- **Promise plugin surface**: update addon and plugin types to expose the `promises`
+  actor kind and its registered option names.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.5.2] - 31/12/2026** => _18:27_
 
 </summary>

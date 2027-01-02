@@ -49,7 +49,7 @@ machine.provideOptions(({ _doWhile }) => ({
 Cada iteración ve el contexto producido por la anterior.
 
 - Pasar `undefined` como acción no produce ningún efecto.
-- En una máquina asíncrona, el predicado puede devolver una promesa.
+- Los predicados son síncronos; el trabajo asíncrono pertenece a los actores promesa.
 - El runtime no impone un límite de iteraciones: asegúrese de que la acción lleve el
   predicado hacia `false`.
 

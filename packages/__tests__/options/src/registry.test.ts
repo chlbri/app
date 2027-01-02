@@ -44,29 +44,39 @@ describe('#01 => generated contract register', () => {
     >().toEqualTypeOf<{ name: string }>();
   });
 
-  test('#05 => marks sync contracts', () => {
-    expectTypeOf<ContractSyncOf<typeof counter>>().toEqualTypeOf<true>();
-    expectTypeOf<ContractSyncOf<typeof parallel>>().toEqualTypeOf<true>();
+  test('#05 => counter sync is undefined', () => {
+    expectTypeOf<ContractSyncOf<typeof counter>>().toEqualTypeOf<undefined>();
   });
 
-  test('#06 => marks async contracts', () => {
+  test('#06 => parallel sync is undefined', () => {
+    expectTypeOf<ContractSyncOf<typeof parallel>>().toEqualTypeOf<undefined>();
+  });
+
+  test('#07 => auth sync is undefined', () => {
     expectTypeOf<ContractSyncOf<typeof auth>>().toEqualTypeOf<undefined>();
+  });
+
+  test('#08 => asyncGuards sync is undefined', () => {
     expectTypeOf<ContractSyncOf<typeof asyncGuards>>().toEqualTypeOf<undefined>();
   });
 
-  test('#07 => resolves the private context', () => {
+  test('#09 => resolves the private context', () => {
     expectTypeOf<ContractPContextOf<typeof auth>>().toEqualTypeOf<{
       token: string;
     }>();
   });
 
-  test('#08 => resolves the tags declared by a contract', () => {
+  test('#10 => counter declares the counting tag', () => {
     expectTypeOf<ContractTagsOf<typeof counter>>().toEqualTypeOf<'counting'>();
+  });
+
+  test('#11 => auth declares no tags', () => {
     expectTypeOf<ContractTagsOf<typeof auth>>().toEqualTypeOf<never>();
   });
 
-  test('#09 => keeps contracts frozen at runtime', () => {
+  test('#12 => counter is frozen', () => {
     expect(Object.isFrozen(counter)).toBe(true);
-    expect(Object.isFrozen(auth)).toBe(true);
   });
+
+  test('#13 => auth is frozen', () => expect(Object.isFrozen(auth)).toBe(true));
 });

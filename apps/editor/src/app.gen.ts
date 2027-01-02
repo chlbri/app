@@ -117,6 +117,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions:
           | 'prepareView'
@@ -150,6 +151,10 @@ declare module '@bemedev/app-contract' {
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: any;
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
   }

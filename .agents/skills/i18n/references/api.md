@@ -6,8 +6,9 @@ Everything below is verified against `@bemedev/i18n` 1.3.x and `@bemedev/i18n-cl
 ## Install
 
 ```bash
-pnpm add @bemedev/i18n
-pnpm add -D @bemedev/i18n-cli
+# Use the package manager discovered from the project's lockfile.
+<pm> add @bemedev/i18n
+<pm> add -D @bemedev/i18n-cli
 ```
 
 `@bemedev/i18n-cli` peers on `@bemedev/i18n`, so both are needed.
@@ -25,7 +26,7 @@ const machine = create(
 
 // Named machine: the CLI registers it and pre-computes its typings.
 const named = create(
-  'quiz',
+  'profile',
   dt => ({ localee: 'en', greeting: dt('Hello {name}!') }),
   'en',
 );
@@ -146,12 +147,12 @@ Requires **every** key of `Config` (after `RequiredTranslations`). Use it when y
 want a complete translation checked against a literal config:
 
 ```ts
-import type { QuizConfig } from './quiz.i18n';
+import type { ProfileConfig } from './profile.i18n';
 
-const fr = translation.derived<QuizConfig>(
+const fr = translation.derived<ProfileConfig>(
   dt => ({
     localee: 'fr-FR',
-    // every key of QuizConfig is required
+    // every key of ProfileConfig is required
   }),
   'fr-FR',
 );
@@ -162,12 +163,12 @@ const fr = translation.derived<QuizConfig>(
 Same completeness rule, but derives the shape from a machine type:
 
 ```ts
-import type { QuizMachine } from './quiz.i18n';
+import type { ProfileMachine } from './profile.i18n';
 
-const fr = translation.fromMachine<QuizMachine>(
+const fr = translation.fromMachine<ProfileMachine>(
   dt => ({
     localee: 'fr-FR',
-    // every key of QuizMachine.config is required
+    // every key of ProfileMachine.config is required
   }),
   'fr-FR',
 );
@@ -188,13 +189,13 @@ the skill:
 ```ts
 const config = (dt: DefineTransition_F) => ({/* literal tree */});
 
-export type QuizConfig = ReturnType<typeof config>;
-export type QuizMachine = I18n<QuizConfig, ['en']>;
+export type ProfileConfig = ReturnType<typeof config>;
+export type ProfileMachine = I18n<ProfileConfig, ['en']>;
 
-export const machine = create('quiz', config, 'en');
+export const machine = create('profile', config, 'en');
 ```
 
-Then `translation.fromMachine<QuizMachine>` keeps literal keys and parameters,
+Then `translation.fromMachine<ProfileMachine>` keeps literal keys and parameters,
 without creating a second runtime machine.
 
 ## Message syntax
@@ -321,36 +322,33 @@ import type { _I18nMessage } from '@bemedev/i18n';
 
 declare module '@bemedev/i18n' {
   interface Register {
-    quiz: {
+    profile: {
       // Every addressable container and leaf path.
       paths:
-        | 'intro'
-        | 'intro.title'
-        | 'intro.start'
-        | 'intro.progress'
-        | 'result'
-        | 'result.score';
+        | 'form'
+        | 'form.title'
+        | 'form.submit'
+        | 'form.progress'
+        | 'status'
+        | 'status.saved';
 
       // Only paths that take parameters.
-      params: {
-        'intro.progress': { current: number; total: number };
-        'result.score': { score: number; total: number };
-      };
+      params: { 'form.progress': { current: number; total: number } };
 
       // The translated value type of every path.
       values: {
-        intro: { title: string; start: string; progress: string };
-        'intro.title': string;
-        'intro.start': string;
-        'intro.progress': string;
-        result: { score: string };
-        'result.score': string;
+        form: { title: string; submit: string; progress: string };
+        'form.title': string;
+        'form.submit': string;
+        'form.progress': string;
+        status: { saved: string };
+        'status.saved': string;
       };
 
       // Partial locale shape used by provideTranslation.
       translation: Partial<{
-        intro: { title: _I18nMessage; start: _I18nMessage; progress: _I18nMessage };
-        result: { score: _I18nMessage };
+        form: { title: _I18nMessage; submit: _I18nMessage; progress: _I18nMessage };
+        status: { saved: _I18nMessage };
       }>;
     };
   }

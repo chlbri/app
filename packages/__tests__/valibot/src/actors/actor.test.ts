@@ -21,6 +21,11 @@ describe('TESTS', () => {
         parameters: [{ next: 'target1' }],
         expected: true,
       },
+      {
+        invite: 'valid promise config => true',
+        parameters: [{ then: 'target1', catch: 'target2' }],
+        expected: true,
+      },
       { invite: 'invalid config => false', parameters: [{}], expected: false },
       {
         invite: 'invalid next target => false',

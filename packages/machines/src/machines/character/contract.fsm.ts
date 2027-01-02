@@ -71,6 +71,5 @@ export default createContract(
       REFILL: 'never',
       REVIVE: 'never',
     }),
-    sync: true,
   },
 );

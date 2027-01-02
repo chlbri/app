@@ -26,12 +26,17 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'dodo';
         delays: never;
         guards: never;
       };
-      pContext: any;
+      context: { count: number };
+      eventMap: { LOGIN: never };
+      actorsMap: {};
+      tags: never;
+      pContext: { token: string };
     };
   }
 }

@@ -28,6 +28,5 @@ export const sampleContract = createContract(
       FAILURE: 'never',
       SIGN_OUT: 'never',
     }),
-    sync: true,
   },
 );

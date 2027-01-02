@@ -64,9 +64,6 @@
       "types": "./lib/types.types.d.ts"
     }
   },
-  "publishConfig": {
-    "access": "public"
-  },
   "scripts": {
     "p-q": "pretty-quick",
     "posttest": "vp fmt",

@@ -15,7 +15,8 @@ sync after a version bump in `package.json`.
 
 Before starting, explicitly define the target package directory.
 
-- Required: `PACKAGE_DIR` (example: `packages/app` or `packages/vitest`)
+- Required: `PACKAGE_DIR` (example: `<package-dir>`, for example
+  `packages/my-package`)
 - The workflow must update docs only in that package:
   - `${PACKAGE_DIR}/CHANGELOG.md`
   - `${PACKAGE_DIR}/README.md`
@@ -24,10 +25,12 @@ Before starting, explicitly define the target package directory.
 
 ## Homepage source of truth
 
-- `.agents/skills/update-docs/homepage.json` holds the shared documentation URL.
+- `.agents/skills/update-docs/homepage.json` (next to this `SKILL.md`) holds the
+  shared documentation URL.
 - When that file changes, [`steps/step0.md`](steps/step0.md) updates the `homepage`
-  field of **every exported package** listed in
-  `.agents/skills/bump-versions/packages.json`.
+  field of **every exported package** listed in the configured registry. By default
+  this is the sibling `../bump-versions/packages.json` when present; otherwise detect
+  the exported packages or ask the user which registry to use.
 - This is the only write allowed outside `${PACKAGE_DIR}`.
 
 ## Flags

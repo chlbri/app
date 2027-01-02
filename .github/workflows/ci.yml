@@ -9,6 +9,9 @@ on:
         type: string
 
   push:
+    # `beta/canary/main/master` are excluded on purpose: publishing runs its own
+    # build in `publish-NPM.yml` (see its `on.push.branches`), so CI would
+    # duplicate that work on those branches.
     branches-ignore:
       - master
       - main

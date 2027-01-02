@@ -68,9 +68,10 @@ El servicio comprueba el estado activo, evalúa las guardas en orden, ejecuta la
 acciones si un candidato coincide y se establece en el destino. Si ningún candidato
 coincide, no ocurre nada: ni error ni acción parcial.
 
-Las máquinas síncronas devuelven `void`; las máquinas asíncronas devuelven una
-promesa. Siempre haga `await` en un envío asíncrono antes de comprobar el siguiente
-estado.
+`send` es síncrono y devuelve `void`: el estado y los suscriptores se actualizan
+antes de que `send` retorne. El trabajo asíncrono ocurre en **actores promesa**,
+declarados en el estado e iniciados después de sus acciones de entrada; consulta
+[Acciones](/docs/actions).
 
 ## Suscripciones
 

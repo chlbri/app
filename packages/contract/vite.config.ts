@@ -13,6 +13,7 @@ const buildPack = () =>
     dts: { generator: 'tsgo' },
     excludesTS: ['src/fixtures.ts'],
     ignoresJS: ['**/*.example.ts', '**/fixtures.ts'],
+    deps: { alwaysBundle: ['@bemedev/app-utils-bemedev'], onlyBundle: false },
   });
 
 export default defineConfig(({ mode }) => ({

@@ -23,30 +23,39 @@ describe('#01 => effect fn subscription', () => {
 
   test('#01 => starts the service', () => act(() => service.start()));
 
-  test('#02 => calls fn with the initial state', () => {
-    expect(fn).toHaveBeenCalled();
+  test('#02 => calls fn with the initial state', () =>
+    expect(fn).toHaveBeenCalled());
 
+  test('#03 => value is "idle"', () => {
     const state = fn.mock.lastCall?.[0];
     expect(state.value).toBe('idle');
+  });
+
+  test('#04 => context is { count: 0 }', () => {
+    const state = fn.mock.lastCall?.[0];
     expect(state.context).toEqual({ count: 0 });
+  });
+
+  test('#05 => tags contain "idle_tag"', () => {
+    const state = fn.mock.lastCall?.[0];
     expect(state.tags).toContain('idle_tag');
   });
 
-  test('#03 => sends START event', () => act(() => service.send('START')));
+  test('#06 => sends START event', () => act(() => service.send('START')));
 
-  test('#04 => calls fn with the active state', () => {
+  test('#07 => calls fn with the active state', () => {
     const state = fn.mock.lastCall?.[0];
     expect(state.value).toEqual({ active: 'speed_low' });
   });
 
-  test('#05 => sends INC event', () => act(() => service.send('INC')));
+  test('#08 => sends INC event', () => act(() => service.send('INC')));
 
-  test('#06 => calls fn with the incremented context', () => {
+  test('#09 => calls fn with the incremented context', () => {
     const state = fn.mock.lastCall?.[0];
     expect(state.context).toEqual({ count: 1 });
   });
 
-  test('#07 => stops the service', () => act(() => service.stop()));
+  test('#10 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#02 => effect receives the initial state once', () => {
@@ -56,30 +65,27 @@ describe('#02 => effect receives the initial state once', () => {
 
   renderHook(() => useService(service).effect(s => s, fn, { equals }));
 
-  test('#00 => does not call fn on mount', () => {
-    expect(fn).not.toHaveBeenCalled();
-  });
-
+  test('#00 => does not call fn on mount', () => expect(fn).not.toHaveBeenCalled());
   test('#01 => starts the service', () => act(() => service.start()));
 
-  test('#02 => calls fn once with the initial idle state', () => {
+  test('#02 => calls fn once with the initial state', () => {
     expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  test('#03 => value is "idle"', () => {
     expect(fn.mock.lastCall?.[0].value).toBe('idle');
   });
 
-  test('#03 => starting again does not replay the initial state', () => {
-    act(() => service.start());
-    expect(fn).toHaveBeenCalledTimes(1);
-  });
+  test('#04 => starts the service again', () => act(() => service.start()));
+  test('#05 => does not call fn again', () => expect(fn).toHaveBeenCalledTimes(1));
+  test('#06 => sends START event', () => act(() => service.send('START')));
+  test('#07 => calls fn again', () => expect(fn).toHaveBeenCalledTimes(2));
 
-  test('#04 => sends START event', () => act(() => service.send('START')));
-
-  test('#05 => calls fn again when the value changes', () => {
-    expect(fn).toHaveBeenCalledTimes(2);
+  test('#08 => value is active.speed_low', () => {
     expect(fn.mock.lastCall?.[0].value).toEqual({ active: 'speed_low' });
   });
 
-  test('#06 => stops the service', () => act(() => service.stop()));
+  test('#09 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#03 => effect equals option', () => {
@@ -101,35 +107,34 @@ describe('#03 => effect equals option', () => {
   });
 
   test('#02 => sends INC (context changes)', () => act(() => service.send('INC')));
+  test('#03 => calls fn once', () => expect(fn).toHaveBeenCalledTimes(1));
 
-  test('#03 => calls fn when equals returns false', () => {
-    expect(fn).toHaveBeenCalledTimes(1);
+  test('#04 => context is { count: 1 }', () => {
     expect(fn.mock.lastCall?.[0].context).toEqual({ count: 1 });
   });
 
-  test('#04 => sends ACCELERATE (value changes, context is unchanged)', () =>
+  test('#05 => sends ACCELERATE (value changes, context is unchanged)', () =>
     act(() => service.send('ACCELERATE')));
 
-  test('#05 => does not call fn when equals returns true', () => {
+  test('#06 => does not call fn when equals returns true', () => {
     expect(fn).toHaveBeenCalledTimes(1);
   });
 
-  test('#06 => sends DECELERATE (value changes, context is unchanged)', () =>
+  test('#07 => sends DECELERATE (value changes, context is unchanged)', () =>
     act(() => service.send('DECELERATE')));
 
-  test('#07 => still does not call fn', () => {
-    expect(fn).toHaveBeenCalledTimes(1);
-  });
+  test('#08 => still does not call fn', () => expect(fn).toHaveBeenCalledTimes(1));
 
-  test('#08 => sends INC again (context changes)', () =>
+  test('#09 => sends INC again (context changes)', () =>
     act(() => service.send('INC')));
 
-  test('#09 => calls fn with the new context', () => {
-    expect(fn).toHaveBeenCalledTimes(2);
+  test('#10 => calls fn twice', () => expect(fn).toHaveBeenCalledTimes(2));
+
+  test('#11 => context is { count: 2 }', () => {
     expect(fn.mock.lastCall?.[0].context).toEqual({ count: 2 });
   });
 
-  test('#10 => stops the service', () => act(() => service.stop()));
+  test('#12 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#04 => effect hook option', () => {
@@ -156,13 +161,17 @@ describe('#04 => effect hook option', () => {
     expect(firstHook).toHaveBeenCalledTimes(1);
   });
 
-  test('#03 => rerenders with a new hook', () => {
+  test('#03 => sets the new hook', () => {
     currentHook = secondHook;
-    rerender();
   });
 
-  test('#04 => calls the new hook and not the previous one', () => {
+  test('#04 => rerenders with the new hook', () => rerender());
+
+  test('#05 => calls the new hook', () => {
     expect(secondHook).toHaveBeenCalledTimes(1);
+  });
+
+  test('#06 => does not call the previous hook again', () => {
     expect(firstHook).toHaveBeenCalledTimes(1);
   });
 });
@@ -173,20 +182,16 @@ describe('#05 => effect cleanup', () => {
   const { unmount } = renderHook(() => useService(service).effect(s => s, fn));
 
   test('#00 => starts the service', () => act(() => service.start()));
+  test('#01 => calls fn while mounted', () => expect(fn).toHaveBeenCalled());
+  test('#02 => unmounts the hook', unmount);
+  test('#03 => clears the fn mock', fn.mockClear);
+  test('#04 => sends START event', () => act(() => service.send('START')));
 
-  test('#01 => calls fn while mounted', () => {
-    expect(fn).toHaveBeenCalled();
-  });
-
-  test('#02 => unmounts the hook', () => unmount());
-
-  test('#03 => stops notifying after unmount', () => {
-    fn.mockClear();
-    act(() => service.send('START'));
+  test('#05 => does not notify after unmount', () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
-  test('#04 => stops the service', () => act(() => service.stop()));
+  test('#06 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#06 => effect fn change', () => {
@@ -200,24 +205,22 @@ describe('#06 => effect fn change', () => {
   );
 
   test('#00 => starts the service', () => act(() => service.start()));
+  test('#01 => calls the first fn', () => expect(firstFn).toHaveBeenCalled());
 
-  test('#01 => calls the first fn', () => {
-    expect(firstFn).toHaveBeenCalled();
-  });
-
-  test('#02 => rerenders with a new fn', () => {
+  test('#02 => sets the new fn', () => {
     currentFn = secondFn;
-    firstFn.mockClear();
-    rerender();
   });
 
-  test('#03 => subscribes the new fn and unsubscribes the previous one', () => {
-    act(() => service.send('START'));
+  test('#03 => clears the first fn mock', firstFn.mockClear);
+  test('#04 => rerenders with the new fn', () => rerender());
+  test('#05 => sends START event', () => act(() => service.send('START')));
+
+  test('#06 => does not call the first fn', () => {
     expect(firstFn).not.toHaveBeenCalled();
-    expect(secondFn).toHaveBeenCalled();
   });
 
-  test('#04 => stops the service', () => act(() => service.stop()));
+  test('#07 => calls the second fn', () => expect(secondFn).toHaveBeenCalled());
+  test('#08 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#07 => effect option forwarding', () => {
@@ -229,21 +232,28 @@ describe('#07 => effect option forwarding', () => {
 
   renderHook(() => useService(service).effect(selector, fn, { equals }));
 
-  test('#00 => subscribes with a selector-aware subscriber and equals', () => {
+  test('#00 => subscribe is called', () => {
     const call = subscribe.mock.calls.at(-1);
-
     expect(call).toBeDefined();
+  });
+
+  test('#01 => subscriber is a function', () => {
+    const call = subscribe.mock.calls.at(-1);
     expect(typeof call?.[0]).toBe('function');
+  });
+
+  test('#02 => equals option is a function', () => {
+    const call = subscribe.mock.calls.at(-1);
     expect(typeof call?.[1]?.equals).toBe('function');
   });
 
-  test('#01 => starts the service', () => act(() => service.start()));
+  test('#03 => starts the service', () => act(() => service.start()));
 
-  test('#02 => calls fn with the selected value', () => {
+  test('#04 => calls fn with the selected value', () => {
     expect(fn).toHaveBeenCalledWith(0);
   });
 
-  test('#03 => stops the service', () => act(() => service.stop()));
+  test('#05 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#08 => effect without options', () => {
@@ -258,9 +268,8 @@ describe('#08 => effect without options', () => {
 
   test('#01 => starts the service', () => act(() => service.start()));
 
-  test('#02 => calls fn with the initial state', () => {
-    expect(fn).toHaveBeenCalled();
-  });
+  test('#02 => calls fn with the initial state', () =>
+    expect(fn).toHaveBeenCalled());
 
   test('#03 => stops the service', () => act(() => service.stop()));
 });
@@ -272,28 +281,22 @@ describe('#09 => effect selector projection', () => {
   renderHook(() => useService(service).effect(s => s.context.count, fn));
 
   test('#00 => starts the service', () => act(() => service.start()));
+  test('#01 => calls fn once', () => expect(fn).toHaveBeenCalledTimes(1));
+  test('#02 => called with 0', () => expect(fn).toHaveBeenLastCalledWith(0));
 
-  test('#01 => calls fn with the selected value', () => {
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn).toHaveBeenLastCalledWith(0);
-  });
-
-  test('#02 => sends START (selected value is unchanged)', () =>
+  test('#03 => sends START (selected value is unchanged)', () =>
     act(() => service.send('START')));
 
-  test('#03 => skips fn when the selected value is equal', () => {
+  test('#04 => skips fn when the selected value is equal', () => {
     expect(fn).toHaveBeenCalledTimes(1);
   });
 
-  test('#04 => sends INC (selected value changes)', () =>
+  test('#05 => sends INC (selected value changes)', () =>
     act(() => service.send('INC')));
 
-  test('#05 => calls fn with the new selected value', () => {
-    expect(fn).toHaveBeenCalledTimes(2);
-    expect(fn).toHaveBeenLastCalledWith(1);
-  });
-
-  test('#06 => stops the service', () => act(() => service.stop()));
+  test('#06 => calls fn twice', () => expect(fn).toHaveBeenCalledTimes(2));
+  test('#07 => called with 1', () => expect(fn).toHaveBeenLastCalledWith(1));
+  test('#08 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#10 => effect stateEquals option', () => {
@@ -312,35 +315,25 @@ describe('#10 => effect stateEquals option', () => {
   );
 
   test('#00 => starts the service', () => act(() => service.start()));
+  test('#01 => calls fn once', () => expect(fn).toHaveBeenCalledTimes(1));
+  test('#02 => called with 0', () => expect(fn).toHaveBeenLastCalledWith(0));
 
-  test('#01 => calls fn with the initial selected value', () => {
-    expect(fn).toHaveBeenCalledTimes(1);
-    expect(fn).toHaveBeenLastCalledWith(0);
-  });
-
-  test('#02 => sends START (raw state changes)', () =>
+  test('#03 => sends START (raw state changes)', () =>
     act(() => service.send('START')));
 
-  test('#03 => calls fn because stateEquals and equals both return false', () => {
-    expect(fn).toHaveBeenCalledTimes(2);
-    expect(fn).toHaveBeenLastCalledWith(0);
-  });
+  test('#04 => calls fn twice', () => expect(fn).toHaveBeenCalledTimes(2));
+  test('#05 => called with 0', () => expect(fn).toHaveBeenLastCalledWith(0));
 
-  test('#04 => sends INC (raw value is unchanged)', () =>
+  test('#06 => sends INC (raw value is unchanged)', () =>
     act(() => service.send('INC')));
 
-  test('#05 => skips fn because stateEquals returns true', () => {
-    expect(fn).toHaveBeenCalledTimes(2);
-    expect(stateEquals).toHaveBeenCalled();
-  });
+  test('#07 => does not call fn again', () => expect(fn).toHaveBeenCalledTimes(2));
+  test('#08 => calls stateEquals', () => expect(stateEquals).toHaveBeenCalled());
 
-  test('#06 => sends ACCELERATE (raw state changes)', () =>
+  test('#09 => sends ACCELERATE (raw state changes)', () =>
     act(() => service.send('ACCELERATE')));
 
-  test('#07 => calls fn with the new selected value', () => {
-    expect(fn).toHaveBeenCalledTimes(3);
-    expect(fn).toHaveBeenLastCalledWith(1);
-  });
-
-  test('#08 => stops the service', () => act(() => service.stop()));
+  test('#10 => calls fn three times', () => expect(fn).toHaveBeenCalledTimes(3));
+  test('#11 => called with 1', () => expect(fn).toHaveBeenLastCalledWith(1));
+  test('#12 => stops the service', () => act(() => service.stop()));
 });

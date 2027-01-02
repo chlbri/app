@@ -242,20 +242,24 @@ export const machine = create(
         why: '`createConfig` only types the config. Use `createMachine` when you need a machine instance.',
       },
       q024: {
-        prompt: 'How do you opt into synchronous event processing?',
-        answer: 'Set `sync: true` in the type schemas',
+        prompt: 'How does a machine handle asynchronous work?',
+        answer: 'With a promise actor declared on the state',
         distractors: [
-          'Call `interpretSync`',
-          "Set `mode: 'sync'`",
-          'Add a `sync` state',
+          'By returning a promise from `send`',
+          'With an `AsyncOptions` object',
+          'With `sync: true`',
         ],
-        why: '`sync: true` selects the synchronous machine flavor. Its `send` is synchronous and it uses `Symbol.dispose` instead of `Symbol.asyncDispose`.',
+        why: 'There is a single synchronous runtime; async work is declared as a promise actor whose source lives in `actors.promises` and whose `then`/`catch` transitions run when it settles.',
       },
       q025: {
-        prompt: 'What is the default runtime flavor?',
-        answer: 'Async',
-        distractors: ['Sync', 'Parallel', 'It depends on the framework binding'],
-        why: 'Async is the default, so actions and guards may await asynchronous work. Sync is opt-in.',
+        prompt: 'What does `send(event)` return?',
+        answer: '`void`; state updates synchronously',
+        distractors: [
+          'A Promise of the next state',
+          'A new machine instance',
+          'A boolean',
+        ],
+        why: '`send` is synchronous in the unified runtime; state and subscribers update before it returns.',
       },
       q026: {
         prompt: 'What does `interpret(machine)` return?',
@@ -629,14 +633,15 @@ export const machine = create(
         why: 'The object form maps event types to updaters and uses `else` for unmatched events.',
       },
       q064: {
-        prompt: 'Which async helper options are available on async machines?',
-        answer: '`max`, `then` and `catch`',
+        prompt: 'How do you declare asynchronous work in a state?',
+        answer:
+          '`actors` with a `load` entry holding `then`, `catch` and `finally`, with the source in `actors.promises`',
         distractors: [
-          '`retry`, `timeout` and `fallback`',
-          '`signal`, `abort` and `queue`',
-          '`sync`, `block` and `yield`',
+          '`AsyncOptions` on `assign`/`action`/`sendTo`',
+          '`sync: true` in the types',
+          'An `async` action function',
         ],
-        why: 'Async `assign`, `action` and `sendTo` accept `max`, `then` and `catch` to control awaited work.',
+        why: 'Async work moved to promise actors; action and guard helpers are synchronous and no longer take `AsyncOptions`.',
       },
       q065: {
         prompt: 'What is a self-transition?',
@@ -957,9 +962,9 @@ export const machine = create(
       },
       q100: {
         prompt: 'How many libraries are published in the `@bemedev/app*` family?',
-        answer: 'Eight',
-        distractors: ['Three', 'Seven', 'Twenty'],
-        why: 'The family ships ten published libraries: core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 and shared helpers.',
+        answer: 'Nine',
+        distractors: ['Seven', 'Eight', 'Ten'],
+        why: 'The family ships nine published libraries: core, contract, options, CLI, React, Solid, Valibot, Vitest and `@bemedev/machines`. `@bemedev/interval3` and `@bemedev/app-utils-bemedev` stay internal.',
       },
     },
   }),
@@ -1200,24 +1205,24 @@ export const machine = create(
         why: '`createConfig` ne fait que typer la configuration. Utilisez `createMachine` lorsque vous avez besoin d’une instance de machine.',
       },
       q024: {
-        prompt: 'Comment activer le traitement synchrone des événements ?',
-        answer: 'Définir `sync: true` dans les schémas de types',
+        prompt: 'Comment une machine gère-t-elle le travail asynchrone ?',
+        answer: 'Avec un acteur promesse déclaré sur l’état',
         distractors: [
-          'Appeler `interpretSync`',
-          "Définir `mode: 'sync'`",
-          'Ajouter un état `sync`',
+          'En renvoyant une promesse depuis `send`',
+          'Avec un objet `AsyncOptions`',
+          'Avec `sync: true`',
         ],
-        why: '`sync: true` sélectionne la variante synchrone de la machine. Son `send` est synchrone et elle utilise `Symbol.dispose` au lieu de `Symbol.asyncDispose`.',
+        why: 'Il existe un seul runtime synchrone ; le travail asynchrone se déclare comme un acteur promesse dont la source vit dans `actors.promises` et dont les transitions `then`/`catch` s’exécutent à la résolution.',
       },
       q025: {
-        prompt: 'Quelle est la variante d’exécution par défaut ?',
-        answer: 'Asynchrone',
+        prompt: 'Que renvoie `send(event)` ?',
+        answer: '`void` ; l’état est mis à jour de façon synchrone',
         distractors: [
-          'Synchrone',
-          'Parallèle',
-          'Cela dépend du binding de framework',
+          'Une Promise de l’état suivant',
+          'Une nouvelle instance de machine',
+          'Un booléen',
         ],
-        why: 'La variante asynchrone est celle par défaut, donc les actions et les gardes peuvent attendre un travail asynchrone. La variante synchrone est optionnelle.',
+        why: '`send` est synchrone dans le runtime unifié ; l’état et les abonnés sont mis à jour avant son retour.',
       },
       q026: {
         prompt: 'Que renvoie `interpret(machine)` ?',
@@ -1607,15 +1612,15 @@ export const machine = create(
         why: 'La forme objet associe les types d’événements à des mises à jour et utilise `else` pour les événements sans correspondance.',
       },
       q064: {
-        prompt:
-          'Quelles options d’assistant asynchrone sont disponibles sur les machines asynchrones ?',
-        answer: '`max`, `then` et `catch`',
+        prompt: 'Comment déclarer un travail asynchrone dans un état ?',
+        answer:
+          '`actors` avec une entrée `load` contenant `then`, `catch` et `finally`, avec la source dans `actors.promises`',
         distractors: [
-          '`retry`, `timeout` et `fallback`',
-          '`signal`, `abort` et `queue`',
-          '`sync`, `block` et `yield`',
+          '`AsyncOptions` sur `assign`/`action`/`sendTo`',
+          '`sync: true` dans les types',
+          'Une fonction d’action `async`',
         ],
-        why: '`assign`, `action` et `sendTo` asynchrones acceptent `max`, `then` et `catch` pour contrôler le travail attendu.',
+        why: 'Le travail asynchrone est passé aux acteurs promesse ; les helpers d’action et de garde sont synchrones et ne prennent plus `AsyncOptions`.',
       },
       q065: {
         prompt: 'Qu’est-ce qu’une transition réflexive ?',
@@ -1946,9 +1951,9 @@ export const machine = create(
       q100: {
         prompt:
           'Combien de bibliothèques sont publiées dans la famille `@bemedev/app*` ?',
-        answer: 'Huit',
-        distractors: ['Trois', 'Sept', 'Vingt'],
-        why: 'La famille fournit dix bibliothèques publiées : core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 et les assistants partagés.',
+        answer: 'Neuf',
+        distractors: ['Sept', 'Huit', 'Dix'],
+        why: 'La famille fournit neuf bibliothèques publiées : core, contract, options, CLI, React, Solid, Valibot, Vitest et `@bemedev/machines`. `@bemedev/interval3` et `@bemedev/app-utils-bemedev` restent internes.',
       },
     },
   }))
@@ -2187,20 +2192,24 @@ export const machine = create(
         why: '`createConfig` solo tipa la configuración. Usa `createMachine` cuando necesites una instancia de máquina.',
       },
       q024: {
-        prompt: '¿Cómo se opta por el procesamiento síncrono de eventos?',
-        answer: 'Establecer `sync: true` en los esquemas de tipos',
+        prompt: '¿Cómo gestiona una máquina el trabajo asíncrono?',
+        answer: 'Con un actor promesa declarado en el estado',
         distractors: [
-          'Llamar a `interpretSync`',
-          "Establecer `mode: 'sync'`",
-          'Añadir un estado `sync`',
+          'Devolviendo una promesa desde `send`',
+          'Con un objeto `AsyncOptions`',
+          'Con `sync: true`',
         ],
-        why: '`sync: true` selecciona la variante síncrona de la máquina. Su `send` es síncrono y usa `Symbol.dispose` en lugar de `Symbol.asyncDispose`.',
+        why: 'Existe un único runtime síncrono; el trabajo asíncrono se declara como un actor promesa cuya fuente vive en `actors.promises` y cuyas transiciones `then`/`catch` se ejecutan al asentarse.',
       },
       q025: {
-        prompt: '¿Cuál es la variante de ejecución predeterminada?',
-        answer: 'Asíncrona',
-        distractors: ['Síncrona', 'Paralela', 'Depende del binding de framework'],
-        why: 'La variante asíncrona es la predeterminada, así que las acciones y las guardas pueden esperar trabajo asíncrono. La síncrona es opcional.',
+        prompt: '¿Qué devuelve `send(event)`?',
+        answer: '`void`; el estado se actualiza de forma síncrona',
+        distractors: [
+          'Una Promise del siguiente estado',
+          'Una nueva instancia de máquina',
+          'Un booleano',
+        ],
+        why: '`send` es síncrono en el runtime unificado; el estado y los suscriptores se actualizan antes de que retorne.',
       },
       q026: {
         prompt: '¿Qué devuelve `interpret(machine)`?',
@@ -2586,15 +2595,15 @@ export const machine = create(
         why: 'La forma de objeto asigna tipos de evento a actualizadores y usa `else` para los eventos sin coincidencia.',
       },
       q064: {
-        prompt:
-          '¿Qué opciones de ayudante asíncrono están disponibles en las máquinas asíncronas?',
-        answer: '`max`, `then` y `catch`',
+        prompt: '¿Cómo declarar trabajo asíncrono en un estado?',
+        answer:
+          '`actors` con una entrada `load` que contiene `then`, `catch` y `finally`, con la fuente en `actors.promises`',
         distractors: [
-          '`retry`, `timeout` y `fallback`',
-          '`signal`, `abort` y `queue`',
-          '`sync`, `block` y `yield`',
+          '`AsyncOptions` en `assign`/`action`/`sendTo`',
+          '`sync: true` en los tipos',
+          'Una función de acción `async`',
         ],
-        why: '`assign`, `action` y `sendTo` asíncronos aceptan `max`, `then` y `catch` para controlar el trabajo en espera.',
+        why: 'El trabajo asíncrono pasó a los actores promesa; los helpers de acción y guarda son síncronos y ya no aceptan `AsyncOptions`.',
       },
       q065: {
         prompt: '¿Qué es una transición reflexiva?',
@@ -2924,9 +2933,9 @@ export const machine = create(
       },
       q100: {
         prompt: '¿Cuántas bibliotecas se publican en la familia `@bemedev/app*`?',
-        answer: 'Ocho',
-        distractors: ['Tres', 'Siete', 'Veinte'],
-        why: 'La familia incluye diez bibliotecas publicadas: core, contract, options, CLI, React, Solid, Valibot, Vitest, interval3 y los ayudantes compartidos.',
+        answer: 'Nueve',
+        distractors: ['Siete', 'Ocho', 'Diez'],
+        why: 'La familia incluye nueve bibliotecas publicadas: core, contract, options, CLI, React, Solid, Valibot, Vitest y `@bemedev/machines`. `@bemedev/interval3` y `@bemedev/app-utils-bemedev` siguen siendo internos.',
       },
     },
   }));

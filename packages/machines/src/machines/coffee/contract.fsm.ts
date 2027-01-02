@@ -68,6 +68,5 @@ export default createContract(
       RESTOCK: 'never',
       DRINK: 'never',
     }),
-    sync: true,
   },
 );

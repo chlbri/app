@@ -86,6 +86,5 @@ export default createContract(
       SET_DELAY: union('number', 'undefined'),
       CHANGE_BANK: array(use(question)),
     })),
-    sync: true,
   },
 );

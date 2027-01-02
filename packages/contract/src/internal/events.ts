@@ -60,6 +60,16 @@ export type EmitterDef = { next: PrimitiveObject; error: PrimitiveObject };
  */
 export type EmitterConfigMap<S extends string = string> = Record<S, EmitterDef>;
 
+/** Definition of a promise actor's then and catch payloads. */
+export type PromiseDef = { then: PrimitiveObject; catch?: PrimitiveObject };
+
+/**
+ * Map of promise actor names to their definitions.
+ *
+ * @template `S` - Promise key union.
+ */
+export type PromiseConfigMap<S extends string = string> = Record<S, PromiseDef>;
+
 /** Child configuration definition (an events map). */
 export type ChildConfigDef = EventsMap;
 
@@ -79,7 +89,12 @@ export type ChildConfigMap<S extends string = string> = Record<S, ChildConfigDef
 export type ActorsConfigMap<
   Sc extends string = string,
   Se extends string = string,
-> = { children?: ChildConfigMap<Sc>; emitters?: EmitterConfigMap<Se> };
+  Sp extends string = string,
+> = {
+  children?: ChildConfigMap<Sc>;
+  emitters?: EmitterConfigMap<Se>;
+  promises?: PromiseConfigMap<Sp>;
+};
 
 /**
  * Internal helper constructing emitter event union types.
@@ -95,6 +110,63 @@ type _EmitterConfigR<T extends EmitterConfigMap> =
         ) & { __internal?: EventStrings }
       : never
     : never;
+
+/**
+ * Internal helper constructing child actor event union types.
+ *
+ * @template `T` - Child configuration map.
+ */
+/**
+ * Internal helper constructing promise actor event union types.
+ *
+ * @template `T` - Promise configuration map.
+ */
+type _PromiseConfigR<T extends PromiseConfigMap> =
+  Unionize<T> extends infer U extends PromiseConfigMap
+    ? U extends any
+      ? (
+          | { type: `${keyof U & string}::then`; payload: U[keyof U]['then'] }
+          | (U[keyof U] extends { catch: infer E }
+              ? { type: `${keyof U & string}::catch`; payload: E }
+              : never)
+        ) & { __internal?: EventStrings }
+      : never
+    : never;
+
+/**
+ * Resolved value type of the promise actor `K` of actors map `A`.
+ *
+ * @template `K` - Promise actor key.
+ * @template | {@linkcode ActorsConfigMap} `A` - Actors configuration map.
+ */
+export type PromiseReturn<
+  K extends string,
+  A extends ActorsConfigMap = ActorsConfigMap,
+> = NotUndefined<A['promises']>[K] extends { then: infer T } ? T : never;
+
+/**
+ * Rejected value type of the promise actor `K` of actors map `A`.
+ *
+ * @template `K` - Promise actor key.
+ * @template | {@linkcode ActorsConfigMap} `A` - Actors configuration map.
+ */
+export type PromiseError<
+  K extends string,
+  A extends ActorsConfigMap = ActorsConfigMap,
+> = NotUndefined<A['promises']>[K] extends { catch: infer E } ? E : never;
+
+/**
+ * Union of event names exposed by the machine runtime for an event union `E`.
+ *
+ * Internal lifecycle event strings (`machine$$init`, `machine$$always`,
+ * `machine$$after`) are excluded because they never appear in `eventsList`.
+ *
+ * @template | {@linkcode EventObject} `E` - Union of event objects.
+ */
+export type EventListOf<E extends EventObject = EventObject> = Exclude<
+  E['type'],
+  EventStrings
+>[];
 
 /**
  * Internal helper constructing child actor event union types.
@@ -122,7 +194,8 @@ type _ChildConfigR<T extends ChildConfigMap> = {
 export type ToEventsR<E extends EventsMap, A extends ActorsConfigMap> =
   | EventsR<E>
   | _EmitterConfigR<NotUndefined<A['emitters']>>
-  | _ChildConfigR<NotUndefined<A['children']>>;
+  | _ChildConfigR<NotUndefined<A['children']>>
+  | _PromiseConfigR<NotUndefined<A['promises']>>;
 
 /**
  * Union of every event accepted by a machine.

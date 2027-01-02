@@ -57,21 +57,13 @@ Les fonctions de prédicat simples et les entrées `undefined` sont également
 acceptées. Une garde `undefined` est ignorée, ce qui permet de composer sans risque
 des gardes facultatives.
 
-## Machines asynchrones
+## Les gardes sont synchrones
 
-Sur une machine asynchrone, les arguments peuvent être des prédicats asynchrones, et
-la garde combinée renvoie une promesse :
-
-```ts
-machine.provideOptions(({ guardBatch }) => ({
-  guards: {
-    canEnter: guardBatch(
-      async ({ context }) => (await checkAccess(context.user)).allowed,
-      ({ context }) => context.verified,
-    ),
-  },
-}));
-```
+Les gardes, y compris les arguments de `guardBatch`, s'exécutent de manière synchrone
+et renvoient un booléen. Lorsqu'une vérification nécessite un appel réseau,
+effectuez-la plutôt dans un acteur promesse — par exemple un acteur `verify` dont les
+transitions `then` et `catch` font évoluer l'état. Voir [Actions](/docs/actions) pour
+les acteurs promesse.
 
 ## Pour continuer
 

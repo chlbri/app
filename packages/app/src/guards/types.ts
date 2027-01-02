@@ -49,7 +49,7 @@ export type NoExtraKeysGuardConfig<T> = T extends string
  * @template | {@linkcode GuardConfig} `T` - Array of guard configurations.
  */
 export type NoExtraKeysGuardConfigArray<T extends ReadonlyArray<GuardConfig>> =
-  T extends [
+  T extends readonly [
     infer S extends GuardConfig,
     ...infer R extends ReadonlyArray<GuardConfig>,
   ]
@@ -99,14 +99,14 @@ export type Predicate<Ct extends Contract = Contract> =
   | PredicateOr<Ct>;
 
 /**
- * Async logical AND predicate wrapper.
+ * Logical AND predicate wrapper.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */
 export type PredicateAnd<Ct extends Contract = Contract> = { and: Predicate<Ct>[] };
 
 /**
- * Async logical OR predicate wrapper.
+ * Logical OR predicate wrapper.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  */

@@ -49,7 +49,8 @@ machine.provideOptions(({ _doWhile }) => ({
 Chaque itération voit le contexte produit par la précédente.
 
 - Passer `undefined` comme action ne produit aucun effet.
-- Sur une machine asynchrone, le prédicat peut renvoyer une promesse.
+- Les prédicats sont synchrones ; le travail asynchrone appartient aux acteurs
+  promesse.
 - Le runtime n'impose aucun plafond d'itérations : assurez-vous que l'action fait
   évoluer le prédicat vers `false`.
 

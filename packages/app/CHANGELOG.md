@@ -8,6 +8,108 @@ this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Breaking changes
+
+- **Sync/async aliases removed**: the remaining `Async*`/`Sync*` type aliases
+  (`AsyncAction`, `SyncAction`, `AsyncActionMap`, `SyncActionMap`, `AsyncEmitter`,
+  `SyncEmitter`, `AsyncTransition`, `SyncTransition`, `AsyncPromise`, `SyncPromise`,
+  `AsyncChild`, `SyncChild`, `AsyncConfig`, `SyncConfig`) are removed in favour of
+  the unified `Action`, `ActionMap`, `Emitter`, `Transition`, `Transitions`,
+  `PromiseActor` and `CommonConfig` types.
+- **`PromiseConfig` requires a handler**: a promise actor must declare at least one
+  of `then`, `catch` or `finally`.
+- **Async functions rejected**: an action, guard or child factory returning a promise
+  is ignored and reported as a warning in `'normal'` mode or an error in `'strict'`
+  mode; asynchronous work belongs to promise actors.
+
+### Features
+
+- **Activity constraints**: add `NoExtraKeysActivityMap` and
+  `NoExtraKeysActivityArray` to constrain the `finally` activities of a promise
+  actor.
+
+### Fixes
+
+- **Promise source sync throws**: the source invocation is wrapped so a synchronous
+  throw becomes a rejection handled by the `catch` transition instead of escaping the
+  actor start.
+- **Guard short-circuit**: predicates are evaluated sequentially and stop after the
+  first `false`.
+- **Actor targets applied**: emitter, child and promise transitions now apply their
+  targets correctly.
+
+### Docs
+
+- **JSDoc**: document the `interpret` export and align action, emitter and promise
+  type docs with the unified runtime.
+
+### Refactor
+
+- **Unified runtime**: collapse the dual sync/async machine layers into a single
+  runtime; remove the `sync` runtime option and the leftover sync-only helpers.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
+## **[5.0.0-beta] - 02/01/2027** => _02:24_
+
+</summary>
+
+### Breaking changes
+
+- **Promise actors replace async work**: async actions, guards, predicates and child
+  factories are removed. Async work is declared as a `promises` actor on a state with
+  `{ then, catch, finally }` and typed under `actorsMap.promises`.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into a single `Machine` and
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **Whole-machine `Register`**: `Register` entries now carry `context`, `pContext`,
+  `eventMap`, `actorsMap`, `tags`, `paths`, `events` and `options`, so named
+  `createMachine('name', config)` calls are fully typed without the third `types`
+  argument.
+- **Simplified typings**: fewer generic parameters must be named explicitly.
+
+### Features
+
+- **Promise actors**: add the `promises` actor kind, started on state entry after
+  entry actions and running non-blocking alongside other transitions.
+- **Promise helpers**: expose the new `promises` module with typed `to` and `src`
+  helpers.
+
+### Refactor
+
+- **Unified module layout**: consolidate the runtime under `machine`, `interpreter`
+  and `promises`; remove the `sync` and `async` entry points.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.5.2] - 31/12/2026** => _18:27_
 
 </summary>

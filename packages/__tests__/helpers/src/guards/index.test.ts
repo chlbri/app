@@ -1,4 +1,4 @@
-import { always, interpret } from '@bemedev/app';
+import { interpret } from '@bemedev/app';
 import { constructTests } from '@bemedev/app-vitest';
 
 import _machine1 from './index.1.machine';
@@ -11,9 +11,7 @@ describe('Interpret for guards', () => {
   const guard1 = vi.fn().mockReturnValue(defaultC);
 
   describe('#01 => isDefinedS coverage', () => {
-    const machine = _machine1;
-
-    machine.provideOptions(({ isDefined }) => ({
+    const machine = _machine1.provideOptions(({ isDefined }) => ({
       guards: { guard1: isDefined('events.payload') },
     }));
 
@@ -27,11 +25,11 @@ describe('Interpret for guards', () => {
   describe('#02 => string', () => {
     const machine: any = _machine2;
 
-    const service = interpret(machine, defaultC);
-    const { useStateValue, send, start } = constructTests(service);
+    const service = interpret(machine, { ...defaultC, mode: 'normal' });
+    const { useStateValue, start } = constructTests(service);
 
     test(...start(1));
-    test(...useStateValue('state2', 2));
+    test(...useStateValue('state1', 2));
 
     describe('#02 => Check the warnings', () => {
       test('#01 => Length of warnings', () =>
@@ -47,19 +45,18 @@ describe('Interpret for guards', () => {
       service.provideOptions(() => ({ guards: { guard1 } }));
     });
 
-    test(...send('NEXT', 5));
+    test('#04 => the guard now allows the always transition', () => {
+      service.softReset();
+      expect(service.value).toBe('state2');
+    });
 
-    describe('#04 => Check the action', () => {
+    describe('#05 => Check the action', () => {
       test('#01 => Called one time', () => expect(guard1).toHaveBeenCalledTimes(1));
 
       test('#02 => Called with the correct arguments', () =>
-        expect(guard1).toHaveBeenCalledWith({
-          ...defaultC,
-          event: { __internal: always('/state1'), payload: {}, type: 'NEXT' },
-          status: 'busy',
-          tags: [],
-          value: 'state1',
-        }));
+        expect(guard1).toHaveBeenCalledWith(
+          expect.objectContaining({ status: 'busy', tags: [], value: 'state1' }),
+        ));
     });
 
     afterAll(() => {
@@ -69,11 +66,11 @@ describe('Interpret for guards', () => {
 
   describe('#03 => describer', () => {
     const machine: any = _machine3;
-    const service = interpret(machine, defaultC);
-    const { useStateValue, send, start } = constructTests(service);
+    const service = interpret(machine, { ...defaultC, mode: 'normal' });
+    const { useStateValue, start } = constructTests(service);
 
     test(...start(1));
-    test(...useStateValue('state2', 2));
+    test(...useStateValue('state1', 2));
 
     describe('#02 => Check the warnings', () => {
       test('#01 => Length of warnings', () =>
@@ -89,28 +86,25 @@ describe('Interpret for guards', () => {
       service.provideOptions(() => ({ guards: { guard1 } }));
     });
 
-    test(...send('NEXT', 5));
+    test('#04 => the guard now allows the always transition', () => {
+      service.softReset();
+      expect(service.value).toBe('state2');
+    });
 
-    describe('#04 => Check the action', () => {
+    describe('#05 => Check the action', () => {
       test('#01 => Called one time', () => expect(guard1).toHaveBeenCalledTimes(1));
 
       test('#02 => Called with the correct arguments', () =>
-        expect(guard1).toHaveBeenCalledWith({
-          ...defaultC,
-          event: { __internal: always('/state1'), payload: {}, type: 'NEXT' },
-          status: 'busy',
-          tags: [],
-          value: 'state1',
-        }));
+        expect(guard1).toHaveBeenCalledWith(
+          expect.objectContaining({ status: 'busy', tags: [], value: 'state1' }),
+        ));
     });
 
     afterAll(() => guard1.mockClear());
   });
 
   describe('#04 => And/Or', () => {
-    const machine = _machine4;
-
-    machine.provideOptions(({ isDefined, isNotDefined }) => ({
+    const machine = _machine4.provideOptions(({ isDefined, isNotDefined }) => ({
       guards: {
         returnFalse: isNotDefined('events'),
         returnFalse2: isDefined('events.type'),

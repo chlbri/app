@@ -5,6 +5,92 @@
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Features
+
+- **Preserve previous register entries**: when a machine or contract call omits the
+  third `types` argument, the generator reuses the matching entry from the existing
+  `app.gen.ts` instead of falling back to default types.
+- **Richer config evaluation**: evaluate `satisfies` and parenthesized expressions
+  and resolve identifiers imported from other modules.
+- **Tags union preserved**: keep the `tags` union from a previous register entry when
+  regenerating.
+
+### Fixes
+
+- **Unresolved types fallback**: warn and fall back to the default types when the
+  types argument cannot be resolved.
+
+### Refactor
+
+- **Dead helper removed**: remove the unused `pContext.ts` helper.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
+## **[5.0.0-beta] - 02/01/2027** => _02:24_
+
+</summary>
+
+### Breaking changes
+
+- **Promise actors replace async work**: async actions, guards, predicates and child
+  factories are removed. Async work is declared as a `promises` actor on a state with
+  `{ then, catch, finally }` and typed under `actorsMap.promises`.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into a single `Machine` and
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **Whole-machine `Register`**: generated `app.gen.ts` entries now carry the full
+  typing surface, so named `createMachine('name', config)` and
+  `createContract('name', config)` calls are fully typed without a third `types`
+  argument.
+- **Simplified typings**: fewer generic parameters must be named explicitly.
+
+### Features
+
+- **Fully-typed `Register` generation**: add `serializeTypes.ts` to emit the
+  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
+  `options` fields of each registry entry.
+- **Promise actor parsing**: add `reducePromise.ts` so `promises` actors declared on
+  states are extracted and emitted in the generated types.
+
+### Fixes
+
+- **Type identifier extraction**: resolve the `types` identifier used by contracts
+  instead of only inline literals when serializing `pContext`.
+
+### Refactor
+
+- **Parse tree**: extend the parse tree and its reducers to carry promise actors.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.5.2] - 31/12/2026** => _18:27_
 
 </summary>

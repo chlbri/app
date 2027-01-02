@@ -88,8 +88,8 @@ Five rules explain most API decisions in the family:
    name statically.
 3. **The contract is the single source of truth.** Events, context, tags, state paths
    and the options surface are all derived from one schema.
-4. **Sync is opt-in.** Async is the default runtime. `sync: true` gives you
-   instantaneous event processing for purely local logic.
+4. **Synchronous core, async actors.** Transitions, actions and guards run
+   synchronously; async work is declared as promise actors.
 5. **Descriptions are metadata.** Human- and agent-facing prose can be attached
    without polluting the executable config.
 
@@ -107,11 +107,7 @@ export const toggleMachine = createMachine(
       on: { tags: ['lit'], on: { TOGGLE: '/off' } },
     },
   },
-  {
-    context: type({ switches: 'number' }),
-    eventsMap: type({ TOGGLE: 'never' }),
-    sync: true,
-  },
+  { context: type({ switches: 'number' }), eventsMap: type({ TOGGLE: 'never' }) },
 ).provideOptions(({ assign }) => ({
   actions: { count: assign('switches', ({ context }) => context.switches + 1) },
 }));

@@ -21,7 +21,6 @@ máquina y acompañan a cada estado.
 const vendingMachine = createMachine(config, {
   context: type({ credit: 'number', product: 'string', message: 'string' }),
   eventsMap: type({ INSERT: 'number', SELECT: { name: 'string', price: 'number' } }),
-  sync: true,
 });
 ```
 

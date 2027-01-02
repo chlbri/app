@@ -22,7 +22,34 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_ROOT = path.resolve(__dirname, '../../../..');
+
+function findRepoRoot(start) {
+  let dir = path.resolve(start);
+  while (true) {
+    for (const marker of [
+      'pnpm-workspace.yaml',
+      'pnpm-workspace.yml',
+      'lerna.json',
+      'rush.json',
+      '.git',
+    ]) {
+      if (existsSync(path.join(dir, marker))) return dir;
+    }
+    const pkgPath = path.join(dir, 'package.json');
+    if (existsSync(pkgPath)) {
+      try {
+        if (JSON.parse(readFileSync(pkgPath, 'utf8')).workspaces) return dir;
+      } catch {
+        // Keep walking up.
+      }
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) return path.resolve(start);
+    dir = parent;
+  }
+}
+
+const DEFAULT_ROOT = findRepoRoot(__dirname);
 
 const args = process.argv.slice(2);
 function getArg(name, fallback) {
@@ -83,11 +110,17 @@ function escapeRegExp(s) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Extract the `packages:` glob list from pnpm-workspace.yaml. */
-function readWorkspaceGlobs() {
-  const file = path.join(root, 'pnpm-workspace.yaml');
-  const text = readText(file);
-  if (text == null) return [];
+/** Return the pnpm workspace file and its contents when present. */
+function readPnpmWorkspace() {
+  for (const name of ['pnpm-workspace.yaml', 'pnpm-workspace.yml']) {
+    const text = readText(path.join(root, name));
+    if (text != null) return { name, text };
+  }
+  return null;
+}
+
+/** Extract the `packages:` glob list from a pnpm workspace file. */
+function parsePnpmGlobs(text) {
   const globs = [];
   let inPackages = false;
   for (const raw of text.split(/\r?\n/)) {
@@ -95,6 +128,16 @@ function readWorkspaceGlobs() {
     if (!line || line.startsWith('#')) continue;
     if (/^packages:\s*$/.test(line)) {
       inPackages = true;
+      continue;
+    }
+    if (/^packages:\s*\[/.test(line)) {
+      line
+        .replace(/^packages:\s*\[|\]\s*$/g, '')
+        .split(',')
+        .map(item => item.trim().replace(/^['"]|['"]$/g, ''))
+        .filter(Boolean)
+        .forEach(item => globs.push(item));
+      inPackages = false;
       continue;
     }
     if (!inPackages) continue;
@@ -112,11 +155,41 @@ function readWorkspaceGlobs() {
   return globs;
 }
 
+/**
+ * Read workspace globs from any common workspace layout:
+ * pnpm-workspace.yaml/yml, package.json `workspaces` (npm/yarn/bun), or lerna.json.
+ */
+function readWorkspaceInfo() {
+  const pnpm = readPnpmWorkspace();
+  if (pnpm) {
+    const globs = parsePnpmGlobs(pnpm.text);
+    if (globs.length) return { source: pnpm.name, globs };
+  }
+
+  const rootPkg = readJson(path.join(root, 'package.json'));
+  if (rootPkg) {
+    const workspaces = rootPkg.workspaces;
+    const globs = Array.isArray(workspaces)
+      ? workspaces
+      : Array.isArray(workspaces?.packages)
+        ? workspaces.packages
+        : [];
+    if (globs.length) return { source: 'package.json workspaces', globs };
+  }
+
+  const lerna = readJson(path.join(root, 'lerna.json'));
+  if (lerna && Array.isArray(lerna.packages) && lerna.packages.length) {
+    return { source: 'lerna.json', globs: lerna.packages };
+  }
+
+  return { source: null, globs: [] };
+}
+
 /** Extract catalog dependency names from pnpm-workspace.yaml. */
 function readCatalogNames() {
-  const file = path.join(root, 'pnpm-workspace.yaml');
-  const text = readText(file);
-  if (text == null) return [];
+  const pnpm = readPnpmWorkspace();
+  if (!pnpm) return [];
+  const text = pnpm.text;
   const names = [];
   let inCatalog = false;
   for (const raw of text.split(/\r?\n/)) {
@@ -139,9 +212,9 @@ function readCatalogNames() {
 
 /** Extract a handful of top-level scalar settings from pnpm-workspace.yaml. */
 function readWorkspaceSettings() {
-  const file = path.join(root, 'pnpm-workspace.yaml');
-  const text = readText(file);
-  if (text == null) return {};
+  const pnpm = readPnpmWorkspace();
+  if (!pnpm) return {};
+  const text = pnpm.text;
   const settings = {};
   for (const key of [
     'nodeLinker',
@@ -163,7 +236,7 @@ function isDir(p) {
   }
 }
 
-/** Expand a simple pnpm-workspace glob (supports `*` and `**`). */
+/** Expand a simple workspace glob (supports `*` and `**`). */
 function expandPattern(pattern) {
   const segments = pattern.split('/').filter(Boolean);
   let current = [''];
@@ -248,12 +321,17 @@ function classifyDeps(pkg) {
   return out;
 }
 
-const workspaceGlobs = readWorkspaceGlobs();
+const workspaceInfo = readWorkspaceInfo();
+const workspaceGlobs = workspaceInfo.globs;
+const workspaceSource = workspaceInfo.source;
 const catalogNames = new Set(readCatalogNames());
 
-const memberDirs = [
-  ...new Set(workspaceGlobs.flatMap(g => expandPattern(g))),
-].sort();
+const memberDirs = workspaceGlobs.length
+  ? [...new Set(workspaceGlobs.flatMap(g => expandPattern(g)))].sort()
+  : walkDirs(root)
+      .map(d => toPosix(path.relative(root, d)) || '.')
+      .filter(rel => existsSync(path.join(root, rel, 'package.json')))
+      .sort();
 
 const members = [];
 const memberNames = new Set();
@@ -309,7 +387,7 @@ for (const member of members) {
   for (const dep of member.deps) {
     if (dep.specifier === 'catalog' && !catalogNames.has(dep.name)) {
       warnings.push(
-        `${member.path} uses "catalog:" for ${dep.name} but it is missing from pnpm-workspace.yaml catalog`,
+        `${member.path} uses "catalog:" for ${dep.name} but it is missing from the workspace catalog`,
       );
     }
     if (dep.specifier === 'workspace' && !memberNames.has(dep.name)) {
@@ -382,6 +460,7 @@ const rootPkg = readJson(path.join(root, 'package.json')) ?? {};
 const inventory = {
   root,
   generatedAt: new Date().toISOString(),
+  workspaceSource,
   workspaceGlobs,
   workspaceSettings: readWorkspaceSettings(),
   catalogDependencyCount: catalogNames.size,
@@ -417,6 +496,9 @@ function toMarkdown(inv) {
   lines.push('');
   lines.push('## Workspace');
   lines.push('');
+  lines.push(
+    `- Source: ${inv.workspaceSource ?? '(none - single package or directory scan)'}`,
+  );
   lines.push(
     `- Globs: ${inv.workspaceGlobs.map(g => `\`${g}\``).join(', ') || '(none)'}`,
   );

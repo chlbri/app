@@ -47,7 +47,8 @@ _for({ LOGIN: () => 2, else: () => 1 }, action);
 - Un número no finito, cero o negativo no produce ningún efecto.
 - Un número fraccionario se trunca.
 - Pasar `undefined` como acción no produce ningún efecto.
-- En una máquina asíncrona, una función de número puede devolver una promesa.
+- Las funciones de recuento son síncronas; el trabajo asíncrono pertenece a los
+  actores promesa.
 
 ## Un bloque completo
 

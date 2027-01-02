@@ -1,15 +1,15 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { AuthMachine } from '@bemedev/machines/auth';
 
 /**
  * Interpreter handle for the authentication machine, carrying its full
  * state and context typing.
  *
- * Derived with type {@linkcode SyncInterpreterFrom} from
+ * Derived with type {@linkcode InterpreterFrom} from
  * {@linkcode AuthMachine}.
  */
-export type AuthService = SyncInterpreterFrom<typeof AuthMachine>;
+export type AuthService = InterpreterFrom<typeof AuthMachine>;
 
 /**
  * Creates a fresh authentication interpreter with no session and an empty

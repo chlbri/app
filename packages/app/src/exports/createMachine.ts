@@ -1,7 +1,6 @@
 import { createContract, type Contract } from '@bemedev/app-contract';
 
-import { createAsyncMachine } from '../async/machine/machine';
-import { createSyncMachine } from '../sync/machine';
+import { createMachineInstance } from '../machine';
 import type { CreateMachine_F } from './types.types';
 export type { ContractMachine, CreateMachine_F } from './types.types';
 
@@ -10,12 +9,10 @@ export type { ContractMachine, CreateMachine_F } from './types.types';
  *
  * @param contract - Contract carrying the configuration and its types.
  *
- * @returns Synchronous or asynchronous state machine instance.
+ * @returns State machine instance.
  */
 const builder = (contract: Contract) => {
-  const check = contract.types?.sync === true;
-  const fn = check ? createSyncMachine : createAsyncMachine;
-  return fn(contract);
+  return createMachineInstance(contract);
 };
 
 /**
@@ -46,17 +43,18 @@ const isContract = (value: any): boolean =>
   !!value && typeof value === 'object' && 'config' in value && 'types' in value;
 
 /**
- * Factory function to instantiate a sync or async state machine.
+ * Factory function to instantiate a state machine.
  *
  * A contract can be passed as the first argument: its `config` and `types` are
  * forwarded to the machine builder. Options built by `@bemedev/app-options`
- * are attached afterwards with `machine.addOptions(() => options)`.
+ * are attached afterwards with `machine.provideOptions(() => options)`, which
+ * returns a new machine instance.
  *
  * @param nameOrConfig - Contract, machine name registered in interface {@linkcode Register}, or state machine configuration object.
  * @param configOrTypes - Machine configuration object or type definitions map.
  * @param types - Optional type definition configuration if machine name was specified.
  *
- * @returns An instance of class {@linkcode SyncMachine} or class {@linkcode AsyncMachine}.
+ * @returns An instance of class {@linkcode Machine}.
  *
  * @see -- type {@linkcode CreateMachine_F}
  */

@@ -67,6 +67,5 @@ export default createContract(
       COOLER: 'never',
       FAN: 'never',
     }),
-    sync: true,
   },
 );

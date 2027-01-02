@@ -84,6 +84,13 @@ type ChildrenOf<O> = RecordAt<ActorsOf<O>, 'children'>;
 type EmittersOf<O> = RecordAt<ActorsOf<O>, 'emitters'>;
 
 /**
+ * Extracts the `actors.promises` record of an options type.
+ *
+ * @template `O` - Options object type.
+ */
+type PromisesOf<O> = RecordAt<ActorsOf<O>, 'promises'>;
+
+/**
  * Extracts the `plugins` record of an options type.
  *
  * @template `O` - Options object type.
@@ -119,8 +126,8 @@ type MergeRecord<A, B> = [A] extends [never]
 
 /**
  * Merges two machine options types by concatenating the keys of their
- * `actions`, `guards`, `delays`, `actors.children` and `actors.emitters`
- * records.
+ * `actions`, `guards`, `delays`, `actors.children`, `actors.emitters` and
+ * `actors.promises` records.
  *
  * Each group keeps the value types of both sides, and the incoming options `U`
  * override `T` on key collisions. Groups absent from both sides become empty
@@ -138,6 +145,7 @@ type MergeRecord<A, B> = [A] extends [never]
  * // Merged['actions'] is { inc: () => void } & { dec: () => void }
  * // Merged['delays'] is { DELAY: 100 }
  * // Merged['actors']['children'] is { child: any }
+ * // Merged['actors']['promises'] is a merged record of promise sources
  * ```
  */
 export type MergeOptions<
@@ -150,6 +158,7 @@ export type MergeOptions<
   actors: {
     children: MergeRecord<ChildrenOf<T>, ChildrenOf<U>>;
     emitters: MergeRecord<EmittersOf<T>, EmittersOf<U>>;
+    promises: MergeRecord<PromisesOf<T>, PromisesOf<U>>;
   };
   plugins: MergeRecord<PluginsOf<T>, PluginsOf<U>>;
 };

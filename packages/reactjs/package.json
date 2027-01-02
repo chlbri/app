@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-reactjs",
-  "version": "4.5.2",
+  "version": "5.0.0-beta-02",
   "description": "Middleware between @bemedev/app and reactjs",
   "keywords": [
     "app",
@@ -40,6 +40,7 @@
     "public"
   ],
   "type": "module",
+  "sideEffects": false,
   "main": "lib/index.js",
   "module": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -79,6 +80,9 @@
       "import": "./lib/wrap.js",
       "types": "./lib/wrap.d.ts"
     }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "p-q": "pretty-quick",

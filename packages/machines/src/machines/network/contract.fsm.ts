@@ -51,6 +51,5 @@ export default createContract(
       DISCONNECT: 'never',
       PING: 'never',
     }),
-    sync: true,
   },
 );

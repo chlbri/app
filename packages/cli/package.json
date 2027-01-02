@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app-cli",
-  "version": "4.5.2",
+  "version": "5.0.0-beta-02",
   "private": false,
   "description": "CLI tool and AST parseTree parser for @bemedev/app",
   "homepage": "https://bemedev-app-docs.vercel.app",
@@ -21,6 +21,7 @@
     "lib"
   ],
   "type": "module",
+  "sideEffects": false,
   "main": "lib/index.js",
   "module": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -29,6 +30,9 @@
       "import": "./lib/index.js",
       "types": "./lib/index.d.ts"
     }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "p-q": "pretty-quick",
@@ -53,6 +57,7 @@
   "devDependencies": {
     "@bemedev/app": "workspace:^",
     "@bemedev/dev-utils": "catalog:",
+    "@bemedev/typings": "catalog:",
     "@size-limit/file": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",

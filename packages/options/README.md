@@ -27,13 +27,38 @@ a single import path covers the options and the contract surface.
 > **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
 > following breaking changes. They are **not** part of the 4.5.x line.
 
-- **Async actions become entry actors**: asynchronous actions are replaced by
-  **actors** that start when the state is **entered**, after all `entry` actions.
-  Async actions no longer exist.
-- **`register` registers the whole machine type**: `register` now registers the full
-  machine type instead of only a subset of helper types.
+- **Async actions become promise actors**: asynchronous actions, guards and child
+  factories are replaced by **promise actors** that start when the state is
+  **entered**, after all `entry` actions. Async actions, `AsyncOptions` and async
+  predicates no longer exist.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **`register` registers the whole machine type**: the `Register` entry now carries
+  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
+  `options`, so named `createContract('name', config)` /
+  `createMachine('name', config)` calls are fully typed without a third argument.
 - **Simplified typings**: the typing surface is simplified, so fewer generic
   parameters have to be named explicitly.
+
+---
+
+## 4.0.0 — Previous breaking changes
+
+> **BREAKING CHANGE**: version **4.0.0** of the `@bemedev/app` family removed
+> descriptions from machine configs.
+
+| Surface     | 3.x                                                          | 4.0.0         |
+| ----------- | ------------------------------------------------------------ | ------------- |
+| Actions     | `'fetchUser'` or `{ name: 'fetchUser', description: '...' }` | `'fetchUser'` |
+| States      | `description?: string`                                       | removed       |
+| Actors      | `description?: string`                                       | removed       |
+| Activities  | `description?: string`                                       | removed       |
+| Transitions | `description?: string`                                       | removed       |
+
+No token accepts `description` anymore — **including actions** — and the
+`{ name, description }` (`Describer`) form is removed. Metadata is attached through
+`describe` on contracts and machines, which returns the machine for chaining.
 
 ---
 
@@ -65,11 +90,7 @@ import { type } from '@bemedev/typings';
 
 export const counterContract = createContract(
   { initial: 'idle', states: { idle: { on: { INC: '/idle' } } } },
-  {
-    context: type({ count: 'number' }),
-    eventsMap: type({ INC: 'never' }),
-    sync: true,
-  },
+  { context: type({ count: 'number' }), eventsMap: type({ INC: 'never' }) },
 );
 ```
 
@@ -87,16 +108,10 @@ export const counterOptions = createOptions(counterContract)(({ assign }) => ({
 `createOptions` is curried: `createOptions(contract)` returns the options callback
 binder, exactly like `machine.createOptions(helper)`.
 
-### Sync versus Async
+### A single helper surface
 
-The `sync` flag declared in the contract `types` decides which surface is injected:
-
-| Contract             | Injected helpers | Options type           |
-| -------------------- | ---------------- | ---------------------- |
-| `sync: true`         | `SyncAddons`     | `SimpleMachineOptions` |
-| absent / `undefined` | `AsyncAddons`    | `SimpleMachineOptions` |
-
-Both surfaces expose the same helper names as the machine:
+There is no mode split: the old `sync` flag is removed and every helper is
+synchronous. The callback injects the same helper names as the machine:
 
 - guards: `isValue`, `isNotValue`, `isDefined`, `isNotDefined`, `guardBatch`
 - actions: `assign`, `action`, `batch`, `_for`, `_while`, `_doWhile`, `filter`,
@@ -104,8 +119,8 @@ Both surfaces expose the same helper names as the machine:
 - activities and timers: `pauseActivity`, `resumeActivity`, `stopActivity`,
   `pauseTimer`, `resumeTimer`, `stopTimer`
 
-Asynchronous helpers additionally accept the `max`, `then` and `catch` options on
-`assign`, `action` and `sendTo`.
+Action helpers no longer accept async functions or an options object; asynchronous
+work belongs to promise actors (`actors.promises`).
 
 ### Applying the options
 
@@ -119,7 +134,7 @@ import { counterContract } from './counter.contract';
 import { counterOptions } from './counter.options';
 
 const machine = createMachine(counterContract);
-machine.addOptions(() => counterOptions);
+const wired = machine.provideOptions(() => counterOptions);
 ```
 
 ---
@@ -130,11 +145,11 @@ Plugins are part of the machine options, not of this package: pass them through 
 `plugins` record carried by `MachineOptions<context>`. The engine builds the default
 helpers only, with no plugin registry and no plugin cache.
 
-A plugin utility is a pair of `sync` and `async` implementations:
+A plugin utility is a plain map of helper implementations:
 
 ```typescript
 const retry = {
-  sync: (times: number, action: () => unknown) => () => {
+  retry: (times: number, action: () => unknown) => () => {
     let last: unknown;
     for (let index = 0; index < times; index++) {
       try {
@@ -144,15 +159,6 @@ const retry = {
       }
     }
     throw last;
-  },
-  async: async (times: number, action: () => Promise<unknown>) => {
-    for (let index = 0; index < times; index++) {
-      try {
-        return await action();
-      } catch {
-        /* retry */
-      }
-    }
   },
 };
 
@@ -181,25 +187,20 @@ The runtime dependencies of the helpers are re-exported, so consumers of
 
 ## Exports
 
-| Export                | Kind | Description                                                 |
-| --------------------- | ---- | ----------------------------------------------------------- |
-| `createOptions`       | Fn   | Curried contract options factory.                           |
-| `CreateOptions_F`     | Type | Function signature of `createOptions`.                      |
-| `CreateOptionsWith`   | Type | Curried callable accumulating the provided options.         |
-| `Addons`              | Type | Built-in helper map, re-exported from `./plugins/addons`.   |
-| `SyncAddons`          | Type | Helper surface of a `sync: true` contract.                  |
-| `AsyncAddons`         | Type | Helper surface of an asynchronous contract.                 |
-| `OptionsHelpers`      | Type | Alias of `ResolveHelpers`.                                  |
-| `SyncOptionsHelpers`  | Type | Deprecated alias of `SyncAddons`.                           |
-| `AsyncOptionsHelpers` | Type | Deprecated alias of `AsyncAddons`.                          |
-| `OptionsHelper`       | Type | Callback signature, selected from the contract `sync` flag. |
-| `AsyncOptions`        | Type | `max`, `then` and `catch` options of async helpers.         |
-| `LegacyOptions`       | Type | `_legacy` accessor passed as the second callback argument.  |
-| `UtilityPair`         | Type | Synchronous and asynchronous variants of one utility.       |
-| `UtilityMap`          | Type | Map of utility names to descriptors.                        |
-| `UtilityMode`         | Type | `'sync'` or `'async'`.                                      |
-| `ResolveUtilities`    | Type | Projects a descriptor map to one mode.                      |
-| _contract exports_    | All  | Every export of `@bemedev/app-contract`, re-exported as-is. |
+| Export              | Kind | Description                                                 |
+| ------------------- | ---- | ----------------------------------------------------------- |
+| `createOptions`     | Fn   | Curried contract options factory.                           |
+| `CreateOptions_F`   | Type | Function signature of `createOptions`.                      |
+| `CreateOptionsWith` | Type | Curried callable accumulating the provided options.         |
+| `Addons`            | Type | Built-in helper map, re-exported from `./plugins/addons`.   |
+| `OptionsHelpers`    | Type | Alias of `ResolveHelpers`.                                  |
+| `OptionsHelper`     | Type | Callback signature of the options helpers.                  |
+| `LegacyOptions`     | Type | `_legacy` accessor passed as the second callback argument.  |
+| `UtilityPair`       | Type | Deprecated pair type (sync/async helpers are identical).    |
+| `UtilityMap`        | Type | Map of utility names to descriptors.                        |
+| `UtilityMode`       | Type | Deprecated `'sync'                                          | 'async'` mode alias. |
+| `ResolveUtilities`  | Type | Deprecated alias returning the helper map directly.         |
+| _contract exports_  | All  | Every export of `@bemedev/app-contract`, re-exported as-is. |
 
 ## License
 

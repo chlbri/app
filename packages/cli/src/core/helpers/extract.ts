@@ -2,7 +2,56 @@ import type { NodeConfig2 } from '@bemedev/app/types';
 import type { Project } from 'ts-morph';
 
 import { evaluateNode } from './evaluate';
-import { extractPContextType } from './pContext';
+import { DEFAULT_TYPES, extractTypes, type ExtractedTypes } from './serializeTypes';
+
+/** Previous serialized type fields of a register entry. */
+export type PreviousEntry = Partial<ExtractedTypes>;
+
+/**
+ * Parses the serialized types of every entry of an existing generated file.
+ *
+ * @param content - Content of the previous `app.gen.ts` file.
+ *
+ * @returns Map of entry name to its serialized types.
+ */
+export const parseGeneratedEntries = (
+  content: string,
+): Record<string, PreviousEntry> => {
+  const entries: Record<string, PreviousEntry> = {};
+  const lines = content.split('\n');
+  let current: string | undefined;
+
+  for (const line of lines) {
+    const start = line.match(/^ {4}'(.+)': \{$/);
+    if (start) {
+      current = start[1];
+      entries[current] = {};
+      continue;
+    }
+
+    if (!current) continue;
+
+    if (/^ {4}\};?$/.test(line)) {
+      current = undefined;
+      continue;
+    }
+
+    const field = line.match(
+      /^ {6}(context|pContext|eventMap|actorsMap|tags): (.*);$/,
+    );
+    if (!field) continue;
+
+    const [, key, value] = field;
+    const entry = entries[current];
+    if (key === 'context') entry.contextType = value;
+    else if (key === 'pContext') entry.pContextType = value;
+    else if (key === 'eventMap') entry.eventsMapType = value;
+    else if (key === 'actorsMap') entry.actorsMapType = value;
+    else if (key === 'tags') entry.tagsType = value;
+  }
+
+  return entries;
+};
 
 /**
  * Names of the factory calls the CLI understands.
@@ -39,8 +88,8 @@ const findMachineCall = (callNode: any): any => {
 };
 
 /**
- * Extracts machine or contract metadata, static config, and protected context
- * typings from a source file.
+ * Extracts machine or contract metadata, static config, and every serialized
+ * type declaration from a source file.
  *
  * @param sourceFilePath - Absolute path to machine or contract source file.
  * @param project - `ts-morph` class {@linkcode Project} instance.
@@ -50,7 +99,8 @@ const findMachineCall = (callNode: any): any => {
 export const extractMachineInfo = (
   sourceFilePath: string,
   project: Project,
-): { name: string; config: NodeConfig2; pContextType: string } | null => {
+  previous: Record<string, PreviousEntry> = {},
+): ({ name: string; config: NodeConfig2 } & ExtractedTypes) | null => {
   try {
     const sourceFile = project.getSourceFile(sourceFilePath);
     if (!sourceFile) return null;
@@ -58,7 +108,18 @@ export const extractMachineInfo = (
     const exportAssignment = sourceFile.getExportAssignments()[0];
     if (!exportAssignment) return null;
 
-    const callExpr = exportAssignment.getExpression();
+    let callExpr: any = exportAssignment.getExpression();
+    if (!callExpr) return null;
+
+    if (callExpr.getKindName?.() === 'Identifier') {
+      const name = callExpr.getText?.();
+      const declarations = sourceFile.getVariableDeclarations?.() ?? [];
+      const declaration = declarations.find(
+        (decl: any) => decl.getName?.() === name,
+      );
+      callExpr = declaration?.getInitializer?.();
+    }
+
     if (!callExpr || callExpr.getKindName?.() !== 'CallExpression') {
       return null;
     }
@@ -92,13 +153,22 @@ export const extractMachineInfo = (
       return null;
     }
 
-    let pContextType = 'any';
+    let types: ExtractedTypes;
     if (args.length >= 3) {
-      const typingsArg = args[2];
-      pContextType = extractPContextType(typingsArg) ?? 'any';
+      types = extractTypes(args[2], sourceFile);
+    } else {
+      const previousEntry = previous[name];
+      if (previousEntry) {
+        types = { ...DEFAULT_TYPES, ...previousEntry };
+      } else {
+        console.warn(
+          `[app] No third types argument and no previous register entry for '${name}' in ${sourceFilePath}; using default types`,
+        );
+        types = { ...DEFAULT_TYPES };
+      }
     }
 
-    return { name, config, pContextType };
+    return { name, config, ...types };
   } catch (_err) {
     console.warn(`[app] Error extracting ${sourceFilePath}:`, _err);
     return null;

@@ -41,5 +41,5 @@ export default createContract(
       },
     },
   },
-  { context, eventsMap: type({ TOGGLE: 'never', OFF: 'never' }), sync: true },
+  { context, eventsMap: type({ TOGGLE: 'never', OFF: 'never' }) },
 );

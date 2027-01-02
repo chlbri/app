@@ -9,5 +9,5 @@ export default createMachine(
       state2: { on: { NEXT: '/state1' } },
     },
   },
-  { sync: true },
+  {},
 );

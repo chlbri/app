@@ -47,7 +47,8 @@ _for({ LOGIN: () => 2, else: () => 1 }, action);
 - Un nombre non fini, nul ou négatif ne produit aucun effet.
 - Un nombre fractionnaire est tronqué.
 - Passer `undefined` comme action ne produit aucun effet.
-- Sur une machine asynchrone, une fonction de nombre peut renvoyer une promesse.
+- Les fonctions de nombre sont synchrones ; le travail asynchrone appartient aux
+  acteurs promesse.
 
 ## Un bloc entier
 

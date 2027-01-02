@@ -1,7 +1,7 @@
 import { interpret } from '@bemedev/app';
 import { createService, createState } from '@bemedev/app-solidjs';
 import { createRoot } from 'solid-js';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vite-plus/test';
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vite-plus/test';
 
 import _machine from './common.machine';
 
@@ -20,16 +20,21 @@ const countSelector = (state: any) => state.context.count;
 const countEquals = (a: number, b: number) => a === b;
 const countStateEquals = (a: any, b: any) => a.context.count === b.context.count;
 
+const useFakeTimers = () => {
+  vi.useFakeTimers();
+};
+
+const cleanupTimers = () => {
+  vi.clearAllTimers();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+};
+
 describe('#01 => Solid throttle and debounce', () => {
-  beforeEach(() => vi.useFakeTimers());
+  describe('#01 => createState with throttle calls immediately then delivers the latest count', () => {
+    beforeAll(useFakeTimers);
+    afterAll(cleanupTimers);
 
-  afterEach(() => {
-    vi.clearAllTimers();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-  });
-
-  test('#01 => createState with throttle calls immediately then delivers the latest count', () => {
     const service = createActiveService();
     let dispose!: () => void;
     let count!: () => number;
@@ -44,23 +49,25 @@ describe('#01 => Solid throttle and debounce', () => {
       });
     });
 
-    expect(count()).toBe(0);
+    test('#00 => initial count is 0', () => expect(count()).toBe(0));
+    test('#01 => sends the first INC', () => service.send('INC'));
+    test('#02 => count is 1', () => expect(count()).toBe(1));
+    test('#03 => sends the second INC', () => service.send('INC'));
+    test('#04 => sends the third INC', () => service.send('INC'));
 
-    service.send('INC');
-    expect(count()).toBe(1);
+    test('#05 => count is still 1 before the throttle window', () =>
+      expect(count()).toBe(1));
 
-    service.send('INC');
-    service.send('INC');
-    expect(count()).toBe(1);
-
-    vi.advanceTimersByTime(100);
-    expect(count()).toBe(3);
-
-    dispose();
-    service.stop();
+    test('#06 => advances timers by 100ms', () => vi.advanceTimersByTime(100));
+    test('#07 => count is 3', () => expect(count()).toBe(3));
+    test('#08 => disposes the root', dispose);
+    test('#09 => stops the service', service.stop);
   });
 
-  test('#02 => createState with debounce waits for the quiet period', () => {
+  describe('#02 => createState with debounce waits for the quiet period', () => {
+    beforeAll(useFakeTimers);
+    afterAll(cleanupTimers);
+
     const service = createActiveService();
     let dispose!: () => void;
     let count!: () => number;
@@ -75,24 +82,23 @@ describe('#01 => Solid throttle and debounce', () => {
       });
     });
 
-    service.send('INC');
-    expect(count()).toBe(0);
-
-    vi.advanceTimersByTime(50);
-    service.send('INC');
-    expect(count()).toBe(0);
-
-    vi.advanceTimersByTime(99);
-    expect(count()).toBe(0);
-
-    vi.advanceTimersByTime(1);
-    expect(count()).toBe(2);
-
-    dispose();
-    service.stop();
+    test('#01 => sends the first INC', () => service.send('INC'));
+    test('#02 => count is still 0', () => expect(count()).toBe(0));
+    test('#03 => advances timers by 50ms', () => vi.advanceTimersByTime(50));
+    test('#04 => sends the second INC', () => service.send('INC'));
+    test('#05 => count is still 0', () => expect(count()).toBe(0));
+    test('#06 => advances timers by 99ms', () => vi.advanceTimersByTime(99));
+    test('#07 => count is still 0', () => expect(count()).toBe(0));
+    test('#08 => advances timers by 1ms', () => vi.advanceTimersByTime(1));
+    test('#09 => count is 2', () => expect(count()).toBe(2));
+    test('#10 => disposes the root', dispose);
+    test('#11 => stops the service', service.stop);
   });
 
-  test('#03 => createState with non-positive options updates on every change', () => {
+  describe('#03 => createState with non-positive options updates on every change', () => {
+    beforeAll(useFakeTimers);
+    afterAll(cleanupTimers);
+
     const service = createActiveService();
     let dispose!: () => void;
     let count!: () => number;
@@ -106,52 +112,79 @@ describe('#01 => Solid throttle and debounce', () => {
       });
     });
 
-    service.send('INC');
-    expect(count()).toBe(1);
-
-    service.send('INC');
-    expect(count()).toBe(2);
-
-    dispose();
-    service.stop();
+    test('#01 => sends the first INC', () => service.send('INC'));
+    test('#02 => count is 1', () => expect(count()).toBe(1));
+    test('#03 => sends the second INC', () => service.send('INC'));
+    test('#04 => count is 2', () => expect(count()).toBe(2));
+    test('#05 => disposes the root', dispose);
+    test('#06 => stops the service', service.stop);
   });
 
-  test('#04 => createState forwards throttle and debounce to subscribe', () => {
+  describe('#04 => createState forwards throttle and debounce to subscribe', () => {
+    beforeAll(useFakeTimers);
+    afterAll(cleanupTimers);
+
     const service = createActiveService();
-    const subscribe = vi.spyOn(service, 'subscribe');
-
-    const firstDispose = createRoot(d => {
-      createState(service, {
-        selector: countSelector,
-        equals: countEquals,
-        throttle: 100,
-      });
-      return d;
+    let subscribe!: ReturnType<typeof vi.spyOn>;
+    beforeAll(() => {
+      subscribe = vi.spyOn(service, 'subscribe');
     });
 
-    const first = subscribe.mock.calls.at(-1)?.[1] as any;
-    expect(first.throttle).toBe(100);
-    expect(first.debounce).toBeUndefined();
-    firstDispose();
+    let firstDispose!: () => void;
+    let secondDispose!: () => void;
 
-    const secondDispose = createRoot(d => {
-      createState(service, {
-        selector: countSelector,
-        equals: countEquals,
-        debounce: 100,
+    test('#01 => creates the first state with throttle', () => {
+      firstDispose = createRoot(d => {
+        createState(service, {
+          selector: countSelector,
+          equals: countEquals,
+          throttle: 100,
+        });
+        return d;
       });
-      return d;
     });
 
-    const second = subscribe.mock.calls.at(-1)?.[1] as any;
-    expect(second.debounce).toBe(100);
-    expect(second.throttle).toBeUndefined();
-    secondDispose();
+    test('#02 => forwards throttle', () => {
+      const first = subscribe.mock.calls.at(-1)?.[1] as any;
+      expect(first.throttle).toBe(100);
+    });
 
-    service.stop();
+    test('#03 => debounce is undefined', () => {
+      const first = subscribe.mock.calls.at(-1)?.[1] as any;
+      expect(first.debounce).toBeUndefined();
+    });
+
+    test('#04 => disposes the first root', () => firstDispose());
+
+    test('#05 => creates the second state with debounce', () => {
+      secondDispose = createRoot(d => {
+        createState(service, {
+          selector: countSelector,
+          equals: countEquals,
+          debounce: 100,
+        });
+        return d;
+      });
+    });
+
+    test('#06 => forwards debounce', () => {
+      const second = subscribe.mock.calls.at(-1)?.[1] as any;
+      expect(second.debounce).toBe(100);
+    });
+
+    test('#07 => throttle is undefined', () => {
+      const second = subscribe.mock.calls.at(-1)?.[1] as any;
+      expect(second.throttle).toBeUndefined();
+    });
+
+    test('#08 => disposes the second root', () => secondDispose());
+    test('#09 => stops the service', service.stop);
   });
 
-  test('#05 => createService.state applies throttle', () => {
+  describe('#05 => createService.state applies throttle', () => {
+    beforeAll(useFakeTimers);
+    afterAll(cleanupTimers);
+
     const service = createActiveService();
     let dispose!: () => void;
     let count!: () => number;
@@ -166,20 +199,20 @@ describe('#01 => Solid throttle and debounce', () => {
       });
     });
 
-    service.send('INC');
-    expect(count()).toBe(1);
-
-    service.send('INC');
-    expect(count()).toBe(1);
-
-    vi.advanceTimersByTime(100);
-    expect(count()).toBe(2);
-
-    dispose();
-    service.stop();
+    test('#01 => sends the first INC', () => service.send('INC'));
+    test('#02 => count is 1', () => expect(count()).toBe(1));
+    test('#03 => sends the second INC', () => service.send('INC'));
+    test('#04 => count is still 1', () => expect(count()).toBe(1));
+    test('#05 => advances timers by 100ms', () => vi.advanceTimersByTime(100));
+    test('#06 => count is 2', () => expect(count()).toBe(2));
+    test('#07 => disposes the root', dispose);
+    test('#08 => stops the service', service.stop);
   });
 
-  test('#06 => createService.state applies debounce', () => {
+  describe('#06 => createService.state applies debounce', () => {
+    beforeAll(useFakeTimers);
+    afterAll(cleanupTimers);
+
     const service = createActiveService();
     let dispose!: () => void;
     let count!: () => number;
@@ -194,29 +227,32 @@ describe('#01 => Solid throttle and debounce', () => {
       });
     });
 
-    service.send('INC');
-    service.send('INC');
-    expect(count()).toBe(0);
-
-    vi.advanceTimersByTime(100);
-    expect(count()).toBe(2);
-
-    dispose();
-    service.stop();
+    test('#01 => sends the first INC', () => service.send('INC'));
+    test('#02 => sends the second INC', () => service.send('INC'));
+    test('#03 => count is still 0', () => expect(count()).toBe(0));
+    test('#04 => advances timers by 100ms', () => vi.advanceTimersByTime(100));
+    test('#05 => count is 2', () => expect(count()).toBe(2));
+    test('#06 => disposes the root', dispose);
+    test('#07 => stops the service', service.stop);
   });
 
-  test('#07 => both positive options throw when subscribing', () => {
+  describe('#07 => both positive options throw when subscribing', () => {
+    beforeAll(useFakeTimers);
+    afterAll(cleanupTimers);
+
     const service = createActiveService();
 
-    expect(() =>
-      createState(service, {
-        selector: countSelector,
-        equals: countEquals,
-        throttle: 100,
-        debounce: 100,
-      } as any),
-    ).toThrow('Cannot set both throttle and debounce');
+    test('#01 => throws when both throttle and debounce are set', () => {
+      expect(() =>
+        createState(service, {
+          selector: countSelector,
+          equals: countEquals,
+          throttle: 100,
+          debounce: 100,
+        } as any),
+      ).toThrow('Cannot set both throttle and debounce');
+    });
 
-    service.stop();
+    test('#02 => stops the service', service.stop);
   });
 });

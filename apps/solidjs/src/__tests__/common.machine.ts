@@ -33,6 +33,5 @@ export default createMachine(
       DECELERATE: 'never',
       INC: 'never',
     }),
-    sync: true,
   },
 );

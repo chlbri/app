@@ -2,6 +2,7 @@
 import type { Register } from '@bemedev/app-contract';
 
 import type { ConfigPaths } from '../../utils/parseTree.types';
+import type { ExtractedTypes } from './serializeTypes';
 
 /**
  * Converts a set of string values into a TypeScript literal union type string.
@@ -72,9 +73,13 @@ const configPathsToType = (cp: ConfigPaths, indent = 0): string => {
 /**
  * Generates a `Register` interface entry string for a machine.
  *
+ * Every member is emitted once: `paths`, `events`, `options` (including the
+ * `promises` actor kind), `context`, `eventMap`, `actorsMap`, `tags` and
+ * `pContext`. The entry is the single typing source for named calls.
+ *
  * @param name - Machine name string.
  * @param tree - Parsed tree context.
- * @param pContextType - Serialized protected context type string.
+ * @param types - Serialized type declarations extracted from the source.
  *
  * @returns Formatted `Register` interface entry string.
  * @see -- type {@linkcode Register}
@@ -82,9 +87,10 @@ const configPathsToType = (cp: ConfigPaths, indent = 0): string => {
 export const emitRegisterEntry = (
   name: string,
   tree: any,
-  pContextType: string,
+  types: ExtractedTypes,
 ): string => {
   const configPathsType = configPathsToType(tree.paths.map, 6);
+  const tags = types.tagsType ?? setToUnion(tree.tags);
 
   return [
     `    '${name}': {`,
@@ -96,12 +102,17 @@ export const emitRegisterEntry = (
     `      options: {`,
     `        children: ${setToUnion(tree.children)};`,
     `        emitters: ${setToUnion(tree.emitters)};`,
-    `        tags:     ${setToUnion(tree.tags)};`,
+    `        promises: ${setToUnion(tree.promises)};`,
+    `        tags:     ${tags};`,
     `        actions:  ${setToUnion(tree.actions)};`,
     `        delays:   ${setToUnion(tree.delays)};`,
     `        guards:   ${setToUnion(tree.guards)};`,
     `      };`,
-    `      pContext: ${pContextType};`,
+    `      context: ${types.contextType};`,
+    `      eventMap: ${types.eventsMapType};`,
+    `      actorsMap: ${types.actorsMapType};`,
+    `      tags: ${tags};`,
+    `      pContext: ${types.pContextType};`,
     `    };`,
   ].join('\n');
 };

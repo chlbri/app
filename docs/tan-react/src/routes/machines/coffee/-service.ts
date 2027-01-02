@@ -1,12 +1,12 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { CoffeeMachine } from '@bemedev/machines/coffee';
 
 /**
  * Reactive interpreter type running {@linkcode CoffeeMachine} and exposing its
  * state and context to React.
  */
-export type CoffeeService = SyncInterpreterFrom<typeof CoffeeMachine>;
+export type CoffeeService = InterpreterFrom<typeof CoffeeMachine>;
 
 /**
  * Creates a coffee service with four units of water and beans, an empty cup

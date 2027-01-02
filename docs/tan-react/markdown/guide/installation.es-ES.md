@@ -70,7 +70,6 @@ export const counterMachine = createMachine(
   {
     context: type({ runs: 'number', message: 'string' }),
     eventsMap: type({ START: 'never', CANCEL: 'never', RESET: 'never' }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {
@@ -92,8 +91,8 @@ export const counterMachine = createMachine(
 
 Hay tres detalles que conviene observar:
 
-- `sync: true` hace que `send` sea síncrono. Es la opción adecuada para la lógica de
-  UI local.
+- `send` es síncrono: el estado y los suscriptores se actualizan de inmediato. El
+  trabajo asíncrono vive en actores promesa.
 - `eventsMap` es la fuente de verdad de los tipos. Cada evento que se envía al
   servicio se comprueba contra ella.
 - `actions`, `guards` y `delays` viven en `provideOptions`, no en la config. La

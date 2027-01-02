@@ -1,52 +1,12 @@
 import {
-  Action2,
-  Contract,
-  ContractContextOf,
-  ContractLike,
-  FnMap,
-  IsSync,
-  MaybePromise2,
+  type Action2,
+  type Contract,
+  type ContractContextOf,
+  type FnMap,
 } from '@bemedev/app-contract';
 import { NotReadonly } from '@bemedev/app-contract/bemedev';
 
 import type { DecomposeC, SingleOrArrayL2 } from '../types';
-
-/**
- * Error handler called when an asynchronous action rejects.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- * @template `Err` - Type of the thrown error.
- *
- * @returns Action receiving the error and building the next result.
- *
- * @see -- type {@linkcode Action2}
- */
-export type ErrorFn<Ct extends Contract = Contract> = <Err>(err: Err) => Action2<Ct>;
-
-/**
- * Extra options accepted by async action helpers.
- *
- * @template | {@linkcode EventObject} `Eo` - Event object type.
- * @template `Pc` - Private context type.
- * @template | {@linkcode PrimitiveObject} `Tc` - Public context type.
- * @template `T` - State tag string type.
- */
-export type AsyncOptions<C extends Contract = Contract> = {
-  /**
-   * Called with the thrown error and current context snapshot when
-   * the async function rejects. Return value is merged as ActionResult.
-   * When omitted, rejection propagates to interpreter's `_addError` channel.
-   *
-   * @see -- type {@linkcode ErrorFn}
-   */
-  catch: ErrorFn<C>;
-
-  /** Optional action executed upon success. */
-  then?: Action2<C>;
-
-  /** Maximum duration in milliseconds before the action is aborted. */
-  max?: number;
-};
 
 /**
  * Internal recursive helper for constructing a tuple type by traversing object property keys.
@@ -75,26 +35,20 @@ export type _TraversableTuple<T, K extends SingleOrArrayL2<keyof T>> =
       : never;
 
 /**
- * Maps the selected keys `K` of type `T` into a traversable tuple, resolved
- * according to the contract syncness.
+ * Maps the selected keys `K` of type `T` into a traversable tuple.
  *
  * @template | {@linkcode ContractLike} `Ct` - Contract of the machine.
  * @template `T` - Source object type.
  * @template `K` - Keys extending type {@linkcode SingleOrArrayL2} of `keyof T`.
- * @template `R` - Traversable tuple of `T` for the selected keys.
- *
- * @see -- type {@linkcode MaybePromise2}
  */
 export type TraversableTuple<
-  Ct extends ContractLike,
   T,
   K extends SingleOrArrayL2<keyof T>,
-  R extends _TraversableTuple<T, K> = _TraversableTuple<T, K>,
-> = MaybePromise2<Ct, R>;
+> = _TraversableTuple<T, K>;
 
 /**
- * Synchronous `assign` overloads: either target context keys with a value
- * mapper, or replace the whole context from a function.
+ * `assign` overloads: either target context keys with a value mapper, or
+ * replace the whole context from a function.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  * @template `D` - Decomposed context paths accepted as keys.
@@ -103,54 +57,26 @@ export type TraversableTuple<
  */
 export type Assign<
   Ct extends Contract = Contract,
-  F2 extends MaybePromise2<Ct, ContractContextOf<Ct>> = MaybePromise2<
-    Ct,
-    ContractContextOf<Ct>
-  >,
+  F2 extends ContractContextOf<Ct> = ContractContextOf<Ct>,
   D = DecomposeC<ContractContextOf<Ct>>,
 > = {
   <
     const K extends SingleOrArrayL2<keyof D>,
-    F extends TraversableTuple<Ct, D, K> = TraversableTuple<Ct, D, K>,
+    F extends TraversableTuple<D, K> = TraversableTuple<D, K>,
   >(
     keys: K,
     fn: FnMap<Ct, F>,
-    ...args: AsyncArgs<F, Ct>
   ): Action2<Ct>;
 
-  <F extends F2>(fn: FnMap<Ct, F>, ...args: AsyncArgs<F, Ct>): Action2<Ct>;
+  <F extends F2>(fn: FnMap<Ct, F>): Action2<Ct>;
 };
 
 /**
- * Conditional rest arguments for async action helpers.
- *
- * Options are required when the handler returns a `Promise` and rejected for
- * synchronous handlers. When the return type cannot be resolved (for example
- * with an unannotated handler parameter), options stay optional instead of
- * being rejected.
- *
- * @template `F` - Handler return type.
- * @template | {@linkcode EventObject} `E` - Event object type.
- * @template `Pc` - Private context type.
- * @template | {@linkcode PrimitiveObject} `Tc` - Public context type.
- * @template `T` - State tag string type.
- */
-export type AsyncArgs<F, Ct extends Contract = Contract> =
-  IsSync<Ct> extends true
-    ? []
-    : unknown extends F
-      ? [AsyncOptions<Ct>?]
-      : F extends Promise<any>
-        ? [AsyncOptions<Ct>]
-        : [];
-
-/**
- * Async action helper accepting optional {@linkcode AsyncOptions}.
+ * Action helper accepting a single handler function map.
  *
  * @template | {@linkcode Contract} `C` - Contract type.
- * @template `F` - Handler return type.
+ * @template `R` - Handler return type.
  */
 export type ActionHelper<C extends Contract, R = any> = <const F extends R>(
   fn: FnMap<C, NoInfer<F>>,
-  ...args: AsyncArgs<F, C>
 ) => Action2<C>;

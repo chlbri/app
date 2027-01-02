@@ -62,41 +62,23 @@ describe('#01 => useService', () => {
     expect(result.current.all).toEqual(expected);
   });
 
-  test('#01 => count should be 0', () => {
-    expect(result.current.count).toBe(0);
-  });
-
-  test('#02 => state is "idle"', () => {
-    expect(result.current.value).toBe('idle');
-  });
-
-  test('#03 => can START is true', () => {
-    expect(result.current.canStart).toBe(true);
-  });
-
-  test('#04 => canAnd is false', () => {
-    expect(result.current.canAnd).toBe(false);
-  });
-
-  test('#05 => canOr is true', () => {
-    expect(result.current.canOr).toBe(true);
-  });
+  test('#01 => count should be 0', () => expect(result.current.count).toBe(0));
+  test('#02 => state is "idle"', () => expect(result.current.value).toBe('idle'));
+  test('#03 => can START is true', () => expect(result.current.canStart).toBe(true));
+  test('#04 => canAnd is false', () => expect(result.current.canAnd).toBe(false));
+  test('#05 => canOr is true', () => expect(result.current.canOr).toBe(true));
 
   test('#06 => canIncAndStop is false', () => {
     expect(result.current.canIncAndStop).toBe(false);
   });
 
-  test('#07 => is idle is true', () => {
-    expect(result.current.isIdle).toBe(true);
-  });
+  test('#07 => is idle is true', () => expect(result.current.isIdle).toBe(true));
 
   test('#08 => state is "idle" or "active"', () => {
     expect(result.current.isOr).toBe(true);
   });
 
-  test('#09 => isAnd is false', () => {
-    expect(result.current.isAnd).toBe(false);
-  });
+  test('#09 => isAnd is false', () => expect(result.current.isAnd).toBe(false));
 
   test('#10 => isSpeedLow is false', () => {
     expect(result.current.isSpeedLow).toBe(false);
@@ -117,37 +99,26 @@ describe('#01 => useService', () => {
     expect(result.current.canStart).toBe(false);
   });
 
-  test('#16 => canOr is true', () => {
-    expect(result.current.canOr).toBe(true);
-  });
+  test('#16 => canOr is true', () => expect(result.current.canOr).toBe(true));
 
   test('#17 => canIncAndStop is true', () => {
     expect(result.current.canIncAndStop).toBe(true);
   });
 
-  test('#18 => is idle is false', () => {
-    expect(result.current.isIdle).toBe(false);
-  });
+  test('#18 => is idle is false', () => expect(result.current.isIdle).toBe(false));
 
   test('#19 => state is "idle" or "active"', () => {
     expect(result.current.isOr).toBe(true);
   });
 
-  test('#20 => isAnd is true', () => {
-    expect(result.current.isAnd).toBe(true);
-  });
-
-  test('#21 => is speed_low', () => {
-    expect(result.current.isSpeedLow).toBe(true);
-  });
+  test('#20 => isAnd is true', () => expect(result.current.isAnd).toBe(true));
+  test('#21 => is speed_low', () => expect(result.current.isSpeedLow).toBe(true));
 
   test('#22 => is speed_high is false', () => {
     expect(result.current.isSpeedHigh).toBe(false);
   });
 
-  test('#23 => sends ACCELERATE event', () => {
-    act(() => service.send('ACCELERATE'));
-  });
+  test('#23 => sends ACCELERATE event', () => act(() => service.send('ACCELERATE')));
 
   test('#24 => state transitions to active.speed_high', () => {
     expect(result.current.value).toEqual({ active: 'speed_high' });
@@ -161,26 +132,16 @@ describe('#01 => useService', () => {
     expect(result.current.isSpeedHigh).toBe(true);
   });
 
-  test('#27 => sends DECELERATE event', () => {
-    act(() => service.send('DECELERATE'));
-  });
+  test('#27 => sends DECELERATE event', () => act(() => service.send('DECELERATE')));
 
   test('#28 => is speed_low is true', () => {
     expect(result.current.isSpeedLow).toBe(true);
   });
 
   test('#29 => sends INC event', () => act(() => service.send('INC')));
-
-  test('#30 => count should be 1', () => {
-    expect(result.current.count).toBe(1);
-  });
-
+  test('#30 => count should be 1', () => expect(result.current.count).toBe(1));
   test('#31 => sends INC event', () => act(() => service.send('INC')));
-
-  test('#32 => count should be 2', () => {
-    expect(result.current.count).toBe(2);
-  });
-
+  test('#32 => count should be 2', () => expect(result.current.count).toBe(2));
   test('#33 => stops the service', () => act(() => service.stop()));
 });
 
@@ -195,18 +156,11 @@ describe('#02 => standalone useState', () => {
     useState(service, { selector: s => s.context.count, equals: (a, b) => a === b }),
   );
 
-  test('#00 => initial count is 10', () => {
-    expect(result.current).toBe(10);
-  });
-
+  test('#00 => initial count is 10', () => expect(result.current).toBe(10));
   test('#01 => starts the service', () => act(() => service.start()));
   test('#02 => sends START event', () => act(() => service.send('START')));
   test('#03 => sends INC event', () => act(() => service.send('INC')));
-
-  test('#04 => count should be 11', () => {
-    expect(result.current).toBe(11);
-  });
-
+  test('#04 => count should be 11', () => expect(result.current).toBe(11));
   test('#05 => stops the service', () => act(() => service.stop()));
 });
 
@@ -229,14 +183,8 @@ describe('#03 => standalone useCan addons', () => {
     expect(result.current.canStart).toBe(true);
   });
 
-  test('#01 => canAnd is false', () => {
-    expect(result.current.canAnd).toBe(false);
-  });
-
-  test('#02 => canOr is true', () => {
-    expect(result.current.canOr).toBe(true);
-  });
-
+  test('#01 => canAnd is false', () => expect(result.current.canAnd).toBe(false));
+  test('#02 => canOr is true', () => expect(result.current.canOr).toBe(true));
   test('#03 => starts the service', () => act(() => service.start()));
   test('#04 => sends START event', () => act(() => service.send('START')));
 
@@ -270,25 +218,12 @@ describe('#04 => standalone useIsInside addons', () => {
     expect(result.current.isIdle).toBe(true);
   });
 
-  test('#01 => isOr is true', () => {
-    expect(result.current.isOr).toBe(true);
-  });
-
-  test('#02 => isAnd is false', () => {
-    expect(result.current.isAnd).toBe(false);
-  });
-
+  test('#01 => isOr is true', () => expect(result.current.isOr).toBe(true));
+  test('#02 => isAnd is false', () => expect(result.current.isAnd).toBe(false));
   test('#03 => starts the service', () => act(() => service.start()));
   test('#04 => sends START event', () => act(() => service.send('START')));
-
-  test('#05 => is idle is false', () => {
-    expect(result.current.isIdle).toBe(false);
-  });
-
-  test('#06 => isAnd is true', () => {
-    expect(result.current.isAnd).toBe(true);
-  });
-
+  test('#05 => is idle is false', () => expect(result.current.isIdle).toBe(false));
+  test('#06 => isAnd is true', () => expect(result.current.isAnd).toBe(true));
   test('#07 => stops the service', () => act(() => service.stop()));
 });
 
@@ -299,7 +234,6 @@ describe('#05 => stateEquals vs equals difference in useState', () => {
 
   const service = interpret(machine, { context: { count: 0 } });
 
-  // 1. Ignores context changes because stateEquals checks only value
   const valueOnly = renderHook(() =>
     useState(service, {
       selector: s => s.context.count,
@@ -309,12 +243,10 @@ describe('#05 => stateEquals vs equals difference in useState', () => {
     }),
   );
 
-  // 2. Normal state tracking
   const defaultState = renderHook(() =>
     useState(service, { selector: s => s.context.count, equals: (a, b) => a === b }),
   );
 
-  // 3. Notifies via stateEquals but equals ignores changes
   const equalsAlwaysTrue = renderHook(() =>
     useState(service, {
       selector: s => s.context.count,
@@ -323,48 +255,67 @@ describe('#05 => stateEquals vs equals difference in useState', () => {
     }),
   );
 
-  test('#00 => initial counts are all 0', () => {
-    expect(valueOnly.result.current).toBe(0);
+  test('#00 => valueOnly is 0', () => expect(valueOnly.result.current).toBe(0));
+
+  test('#01 => defaultState is 0', () =>
+    expect(defaultState.result.current).toBe(0));
+
+  test('#02 => equalsAlwaysTrue is 0', () => {
+    expect(equalsAlwaysTrue.result.current).toBe(0);
+  });
+
+  test('#03 => starts the service', () => act(() => service.start()));
+  test('#04 => sends START event', () => act(() => service.send('START')));
+
+  test('#05 => valueOnly is still 0', () =>
+    expect(valueOnly.result.current).toBe(0));
+
+  test('#06 => defaultState is still 0', () => {
     expect(defaultState.result.current).toBe(0);
+  });
+
+  test('#07 => equalsAlwaysTrue is still 0', () => {
     expect(equalsAlwaysTrue.result.current).toBe(0);
   });
 
-  test('#01 => starts the service', () => act(() => service.start()));
-  test('#02 => sends START event', () => act(() => service.send('START')));
+  test('#08 => sends INC event', () => act(() => service.send('INC')));
 
-  test('#03 => counts remain 0 after START transition', () => {
-    expect(valueOnly.result.current).toBe(0);
-    expect(defaultState.result.current).toBe(0);
+  test('#09 => defaultState is 1', () =>
+    expect(defaultState.result.current).toBe(1));
+
+  test('#10 => valueOnly is still 0', () =>
+    expect(valueOnly.result.current).toBe(0));
+
+  test('#11 => equalsAlwaysTrue is still 0', () => {
     expect(equalsAlwaysTrue.result.current).toBe(0);
   });
 
-  test('#04 => sends INC event', () => act(() => service.send('INC')));
+  test('#12 => sends INC event again', () => act(() => service.send('INC')));
 
-  test('#05 => defaultState is 1, valueOnly is still 0 because value did not change', () => {
-    expect(defaultState.result.current).toBe(1);
-    expect(valueOnly.result.current).toBe(0);
+  test('#13 => defaultState is 2', () =>
+    expect(defaultState.result.current).toBe(2));
+
+  test('#14 => valueOnly is still 0', () =>
+    expect(valueOnly.result.current).toBe(0));
+
+  test('#15 => equalsAlwaysTrue is still 0', () => {
     expect(equalsAlwaysTrue.result.current).toBe(0);
   });
 
-  test('#06 => sends INC event again', () => act(() => service.send('INC')));
+  test('#16 => sends ACCELERATE event', () => act(() => service.send('ACCELERATE')));
 
-  test('#07 => defaultState is 2, valueOnly is still 0', () => {
-    expect(defaultState.result.current).toBe(2);
-    expect(valueOnly.result.current).toBe(0);
-    expect(equalsAlwaysTrue.result.current).toBe(0);
-  });
-
-  test('#08 => sends ACCELERATE event changing state.value', () => {
-    act(() => service.send('ACCELERATE'));
-  });
-
-  test('#09 => valueOnly now updates to 2 because value changed', () => {
+  test('#17 => valueOnly updates to 2', () => {
     expect(valueOnly.result.current).toBe(2);
-    expect(defaultState.result.current).toBe(2);
+  });
+
+  test('#18 => defaultState is 2', () =>
+    expect(defaultState.result.current).toBe(2));
+
+  test('#19 => equalsAlwaysTrue is still 0', () => {
     expect(equalsAlwaysTrue.result.current).toBe(0);
   });
 
-  test('#10 => stops the service', () => act(() => service.stop()));
+  test('#20 => stops the service', () => act(() => service.stop()));
 });
 
 describe('#06 => wrap', () => {

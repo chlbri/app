@@ -19,9 +19,5 @@ export default createContract(
       completed: {},
     },
   },
-  {
-    context: type({ steps: 'number' }),
-    eventsMap: type({ FINISH: 'never' }),
-    sync: true,
-  },
+  { context: type({ steps: 'number' }), eventsMap: type({ FINISH: 'never' }) },
 );

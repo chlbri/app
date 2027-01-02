@@ -49,29 +49,37 @@ machine.provideOptions(({ action }) => ({
 
 ## Effets de bord asynchrones
 
-Sur une machine asynchrone, le gestionnaire peut être asynchrone. Passez l'objet
-`AsyncOptions` facultatif lorsque l'effet doit être attendu, borné par un délai
-d'expiration ou traité après un rejet :
+Les gestionnaires d'action sont synchrones. Lorsqu'un effet doit attendre le réseau,
+déplacez-le dans un acteur promesse ; ses `then`, `catch` et `finally` exécutent des
+actions synchrones :
 
 ```ts
-machine.provideOptions(({ action }) => ({
-  actions: {
-    store: action(
-      async ({ context }) => {
-        await api.save(context.draft);
-      },
-      {
-        max: 3_000,
-        catch: error => action(() => console.error('Save failed', error)),
-        then: action(() => console.log('Saved')),
-      },
-    ),
+// config
+saving: {
+  actors: {
+    save: {
+      then: { target: '/saved', actions: 'onSaved' },
+      catch: { target: '/error', actions: 'onSaveFailed' },
+      finally: ['onSettled'],
+    },
   },
-}));
+}
+
+// options
+actors: {
+  promises: { save: ({ context }) => api.save(context.draft) },
+},
+actions: {
+  onSaved: action(() => console.log('Saved')),
+  onSaveFailed: action(({ payload }) => console.error('Save failed', payload)),
+  onSettled: action(() => console.log('Settled')),
+}
 ```
 
-Sans options, un gestionnaire asynchrone est démarré mais pas attendu. Avec `max`,
-`catch` ou `then`, le runtime l'attend et applique le comportement configuré.
+`save::then` et `save::catch` portent la valeur résolue et le motif du rejet comme
+payloads typés, et `finally` s'exécute sur les deux chemins. L'interpréteur avertit
+et ignore un gestionnaire qui renvoie une promesse ; voir [Actions](/docs/actions)
+pour le cycle de vie de l'acteur promesse.
 
 ## Pour continuer
 

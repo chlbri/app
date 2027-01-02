@@ -123,7 +123,6 @@ export const vendingMachine = createMachine(
       CANCEL: 'never',
       ACK: 'never',
     }),
-    sync: true,
   },
 );
 ```
@@ -134,9 +133,9 @@ declared.
 ## Step 3 — let the types follow
 
 The schemas in step 2 are the only type declarations. `eventsMap` types `send`,
-`context` types every assignment and guard, and `sync: true` makes `send`
-synchronous. Do not add a parallel `interface Context` or a hand-written event union;
-that would create a second source of truth.
+`context` types every assignment and guard, and the runtime makes `send` synchronous.
+Do not add a parallel `interface Context` or a hand-written event union; that would
+create a second source of truth.
 
 ## Step 4 — implement the names
 

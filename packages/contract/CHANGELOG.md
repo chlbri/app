@@ -5,6 +5,93 @@
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Breaking changes
+
+- **`PromiseConfig` requires a handler**: a promise actor must declare at least one
+  of `then`, `catch` or `finally`.
+
+### Features
+
+- **Promise type helpers**: add `PromiseReturn` and `PromiseError` to read the
+  resolved and rejected types of a promise actor, plus `EventListOf` for the runtime
+  event-name union excluding internal lifecycle events.
+- **Typed promise sources**: add `PromiseSourcesMap` and use it for `PromisesMap` so
+  promise sources correlate with the promise definitions in the contract actors map.
+- **`catch` events when declared**: only generate the `::catch` event when the
+  promise config declares a `catch` transition.
+
+### Docs
+
+- **JSDoc**: restore the `ContractTypesFromRegister` doc block and document the
+  registry helper types.
+
+### Refactor
+
+- **Bundled utility dependency**: move `@bemedev/app-utils-bemedev` to runtime
+  dependencies and bundle it into the package.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
+## **[5.0.0-beta] - 02/01/2027** => _02:24_
+
+</summary>
+
+### Breaking changes
+
+- **Promise actors replace async work**: async actions, guards, predicates and child
+  factories are removed. Async work is declared as a `promises` actor on a state with
+  `{ then, catch, finally }` and typed under `actorsMap.promises`.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into a single `Machine` and
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **Whole-machine `Register`**: `Register` entries now carry the full typing surface
+  (`context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events`,
+  `options`), so named `createContract('name', config)` calls are fully typed without
+  the third `types` argument.
+- **Simplified typings**: fewer generic parameters must be named explicitly.
+
+### Features
+
+- **`RegisterType` full surface**: add the `RegisterType` type recording the complete
+  typing surface for each registry entry.
+- **Registered promise actors**: expose `promises` in `RegisterOptions` and in the
+  contract options surface.
+
+### Refactor
+
+- **Single options surface**: derive action and guard signatures directly from a sync
+  contract; drop the `sync` flag from contract types.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.5.2] - 31/12/2026** => _18:27_
 
 </summary>

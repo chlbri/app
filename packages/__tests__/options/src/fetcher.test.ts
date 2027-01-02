@@ -5,41 +5,38 @@ import { interpretContract, machineWithOptions } from './fixtures';
 
 describe('#01 => fetcher', () => {
   const options = createOptions(fetcher)(({ assign }) => ({
-    actions: {
-      load: assign(
-        'status',
-        async () => {
+    actors: {
+      promises: {
+        load: async () => {
           throw new Error('boom');
         },
-        {
-          catch: () => () => ({
-            mergers: [{ key: 'status', source: { status: 'error' } }],
-          }),
-        },
-      ),
+      },
     },
+    actions: { setError: assign('status', () => 'error') },
   }));
 
   const machine = machineWithOptions(fetcher, options);
 
   const service = interpretContract(machine, { context: { status: 'idle' } });
 
-  test('#01 => starts idle', async () => {
-    service.start();
-    expect(service.state.value).toBe('idle');
-  });
+  test('#01 => start the service', service.start);
+  test('#02 => state is idle', () => expect(service.state.value).toBe('idle'));
 
-  test('#02 => FETCH enters loading', async () => {
-    await service.send('FETCH');
+  test('#03 => send FETCH transitions to loading', () => {
+    service.send('FETCH');
     expect(service.state.value).toBe('loading');
   });
 
-  test('#03 => the catch handler updates the context', () => {
+  test('#04 => wait for the promise', async () => {
+    await new Promise(resolve => setTimeout(resolve, 0));
+  });
+
+  test('#05 => state is error', () => expect(service.state.value).toBe('error'));
+
+  test('#06 => status is error', () => {
     expect(service.select('status')).toBe('error');
   });
 
-  test('#04 => RETRY goes back to idle', async () => {
-    await service.send('RETRY');
-    expect(service.state.value).toBe('idle');
-  });
+  test('#07 => send RETRY', () => service.send('RETRY'));
+  test('#08 => state is idle', () => expect(service.state.value).toBe('idle'));
 });

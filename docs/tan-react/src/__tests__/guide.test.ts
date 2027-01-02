@@ -8,57 +8,76 @@ import {
 } from '../content/guide';
 import { MACHINES } from '../routes/machines/-data';
 
-describe('documentation guide', () => {
-  test('registers the two index documents', () => {
-    expect(findGuide('index')?.group).toBe('start');
-    expect(findGuide('machines')?.group).toBe('machines');
-  });
+describe('#01 => documentation guide', () => {
+  const react = findGuide('react');
+  const flowAuthoring = findGuide('flow-authoring');
+  const assign = findGuide('assign');
+  const guardBatch = findGuide('guard-batch');
+  const lastActionHelper = findGuide('stop-timer');
+  const firstGuardHelper = findGuide('is-value');
 
-  test('has one walkthrough for every machine in the gallery', () => {
-    expect(MACHINES).toHaveLength(20);
+  test('#01 => index is in group start', () =>
+    expect(findGuide('index')?.group).toBe('start'));
 
+  test('#02 => machines is in group machines', () =>
+    expect(findGuide('machines')?.group).toBe('machines'));
+
+  test('#03 => there are 20 machines', () => expect(MACHINES).toHaveLength(20));
+
+  test('#04 => every machine has a guide entry', () => {
     for (const machine of MACHINES) {
-      const entry = machineGuide(machine.slug);
-
-      expect(entry, machine.slug).toBeDefined();
-      expect(entry?.machine).toBe(machine.slug);
-      expect(entry?.title).toBe(machine.title);
+      expect(machineGuide(machine.slug), machine.slug).toBeDefined();
     }
   });
 
-  test('every document exposes an outline', () => {
-    expect(GUIDE_ENTRIES.length).toBeGreaterThan(40);
+  test('#05 => every guide entry exposes its machine slug', () => {
+    for (const machine of MACHINES) {
+      expect(machineGuide(machine.slug)?.machine).toBe(machine.slug);
+    }
+  });
 
+  test('#06 => every guide entry exposes its title', () => {
+    for (const machine of MACHINES) {
+      expect(machineGuide(machine.slug)?.title).toBe(machine.title);
+    }
+  });
+
+  test('#07 => there are more than 40 guide entries', () =>
+    expect(GUIDE_ENTRIES.length).toBeGreaterThan(40));
+
+  test('#08 => every guide entry exposes headings', () => {
     for (const entry of GUIDE_ENTRIES) {
       expect(entry.headings.length, entry.basePath).toBeGreaterThan(0);
     }
   });
 
-  test('the helper pages are isolated from the main reading order', () => {
-    const react = findGuide('react');
-    const flowAuthoring = findGuide('flow-authoring');
-    const assign = findGuide('assign');
-    const guardBatch = findGuide('guard-batch');
-    const lastActionHelper = findGuide('stop-timer');
-    const firstGuardHelper = findGuide('is-value');
+  test('#09 => react is defined', () => expect(react).toBeDefined());
 
-    expect(react).toBeDefined();
-    expect(flowAuthoring).toBeDefined();
-    expect(assign).toBeDefined();
-    expect(guardBatch).toBeDefined();
-    expect(lastActionHelper).toBeDefined();
-    expect(firstGuardHelper).toBeDefined();
+  test('#10 => flow-authoring is defined', () =>
+    expect(flowAuthoring).toBeDefined());
 
-    // The main order skips the helpers entirely.
-    expect(guideNeighbours(react!).next?.basePath).toBe('flow-authoring');
-    expect(guideNeighbours(flowAuthoring!).previous?.basePath).toBe('react');
+  test('#11 => assign is defined', () => expect(assign).toBeDefined());
+  test('#12 => guard-batch is defined', () => expect(guardBatch).toBeDefined());
+  test('#13 => stop-timer is defined', () => expect(lastActionHelper).toBeDefined());
+  test('#14 => is-value is defined', () => expect(firstGuardHelper).toBeDefined());
 
-    // The helper island is bounded by the surrounding main pages.
-    expect(guideNeighbours(assign!).previous?.basePath).toBe('react');
-    expect(guideNeighbours(guardBatch!).next?.basePath).toBe('flow-authoring');
+  test('#15 => next after react is flow-authoring', () =>
+    expect(guideNeighbours(react!).next?.basePath).toBe('flow-authoring'));
 
-    // Action and guard helpers form one chain.
-    expect(guideNeighbours(lastActionHelper!).next?.basePath).toBe('is-value');
-    expect(guideNeighbours(firstGuardHelper!).previous?.basePath).toBe('stop-timer');
-  });
+  test('#16 => previous before flow-authoring is react', () =>
+    expect(guideNeighbours(flowAuthoring!).previous?.basePath).toBe('react'));
+
+  test('#17 => previous before assign is react', () =>
+    expect(guideNeighbours(assign!).previous?.basePath).toBe('react'));
+
+  test('#18 => next after guard-batch is flow-authoring', () =>
+    expect(guideNeighbours(guardBatch!).next?.basePath).toBe('flow-authoring'));
+
+  test('#19 => next after stop-timer is is-value', () =>
+    expect(guideNeighbours(lastActionHelper!).next?.basePath).toBe('is-value'));
+
+  test('#20 => previous before is-value is stop-timer', () =>
+    expect(guideNeighbours(firstGuardHelper!).previous?.basePath).toBe(
+      'stop-timer',
+    ));
 });

@@ -1,5 +1,5 @@
 import { eventToType } from '@bemedev/app/events';
-import { createInterval } from '@bemedev/interval2';
+import { createInterval } from '@bemedev/interval3';
 import { faker } from '@faker-js/faker';
 
 import { counterMachine, type Service } from './counter';
@@ -27,8 +27,7 @@ export const TEST_LOGS = ({ canEvents, send }: Service, interval = 100) => {
       index++;
       send(out);
     },
-    interval,
-    exact: true,
+    interval: () => interval,
     maxTicks: 1_000,
   });
 

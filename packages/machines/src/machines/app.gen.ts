@@ -42,6 +42,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'waiting' | 'busy' | 'secure' | 'ready' | 'failed';
         actions:
           | 'welcome'
@@ -58,6 +59,18 @@ declare module '@bemedev/app-contract' {
         delays: 'DISPENSE';
         guards: 'pinOk' | 'willLock' | 'canWithdraw';
       };
+      context: any;
+      eventMap: {
+        INSERT_CARD: never;
+        PIN: number;
+        WITHDRAW: number;
+        DEPOSIT: number;
+        CANCEL: never;
+        EJECT: never;
+        RESET: never;
+      };
+      actorsMap: {};
+      tags: 'waiting' | 'busy' | 'secure' | 'ready' | 'failed';
       pContext: any;
     };
 
@@ -79,6 +92,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'anonymous' | 'busy' | 'authenticated' | 'failed';
         actions:
           | 'setEmail'
@@ -91,6 +105,17 @@ declare module '@bemedev/app-contract' {
         delays: never;
         guards: 'canRetry';
       };
+      context: any;
+      eventMap: {
+        LOGIN: string;
+        SUCCESS: never;
+        FAILURE: never;
+        RETRY: never;
+        CANCEL: never;
+        LOGOUT: never;
+      };
+      actorsMap: {};
+      tags: 'anonymous' | 'busy' | 'authenticated' | 'failed';
       pContext: any;
     };
 
@@ -187,6 +212,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'alive' | 'grounded' | 'airborne' | 'attacking' | 'dead';
         actions:
           | 'kill'
@@ -200,6 +226,20 @@ declare module '@bemedev/app-contract' {
         delays: 'RECOVER';
         guards: 'lethal' | 'canAttack';
       };
+      context: any;
+      eventMap: {
+        MOVE: never;
+        RETURN: never;
+        JUMP: never;
+        LAND: never;
+        ATTACK: never;
+        HIT: never;
+        HEAL: never;
+        REFILL: never;
+        REVIVE: never;
+      };
+      actorsMap: {};
+      tags: 'alive' | 'grounded' | 'airborne' | 'attacking' | 'dead';
       pContext: any;
     };
 
@@ -284,6 +324,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'editing' | 'shopping' | 'busy' | 'done' | 'failed';
         actions:
           | 'reset'
@@ -295,6 +336,18 @@ declare module '@bemedev/app-contract' {
         delays: 'APPROVE';
         guards: 'hasItems';
       };
+      context: any;
+      eventMap: {
+        ADD: number;
+        NEXT: never;
+        BACK: never;
+        PAY: never;
+        FAIL: never;
+        RETRY: never;
+        RESET: never;
+      };
+      actorsMap: {};
+      tags: 'editing' | 'shopping' | 'busy' | 'done' | 'failed';
       pContext: any;
     };
 
@@ -449,6 +502,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'off' | 'ready' | 'busy' | 'drinking' | 'maintenance' | 'failed';
         actions:
           | 'espresso'
@@ -464,6 +518,18 @@ declare module '@bemedev/app-contract' {
         delays: 'RETURN' | 'GRIND' | 'EXTRACT' | 'POUR' | 'WASH';
         guards: 'canBrew' | 'cupFull';
       };
+      context: any;
+      eventMap: {
+        POWER: never;
+        ESPRESSO: never;
+        LATTE: never;
+        CLEAN: never;
+        CANCEL: never;
+        RESTOCK: never;
+        DRINK: never;
+      };
+      actorsMap: {};
+      tags: 'off' | 'ready' | 'busy' | 'drinking' | 'maintenance' | 'failed';
       pContext: any;
     };
 
@@ -486,11 +552,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'dark' | 'lit' | 'bright';
         actions: 'toLow' | 'toMedium' | 'toOff' | 'toHigh' | 'toMax';
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: { TOGGLE: never; OFF: never };
+      actorsMap: {};
+      tags: 'dark' | 'lit' | 'bright';
       pContext: any;
     };
 
@@ -512,6 +583,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'locked' | 'secure' | 'unlocked' | 'open' | 'alarm' | 'failed';
         actions:
           | 'clearAttempts'
@@ -535,6 +607,16 @@ declare module '@bemedev/app-contract' {
           | 'entryCleared'
           | 'entryAppendable';
       };
+      context: any;
+      eventMap: {
+        PRESS: string;
+        OPEN: never;
+        CLOSE: never;
+        LOCK: never;
+        RESET: never;
+      };
+      actorsMap: {};
+      tags: 'locked' | 'secure' | 'unlocked' | 'open' | 'alarm' | 'failed';
       pContext: any;
     };
 
@@ -583,6 +665,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags:
           | 'waiting'
           | 'doors_closed'
@@ -596,6 +679,18 @@ declare module '@bemedev/app-contract' {
         delays: 'ARRIVE' | 'HOLD';
         guards: 'above' | 'below';
       };
+      context: any;
+      eventMap: { CALL: number; CLOSE: never; EMERGENCY: never; RESET: never };
+      actorsMap: {};
+      tags:
+        | 'waiting'
+        | 'doors_closed'
+        | 'moving'
+        | 'up'
+        | 'down'
+        | 'doors_open'
+        | 'failed'
+        | 'maintenance';
       pContext: any;
     };
 
@@ -617,6 +712,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'closed' | 'idle' | 'moving' | 'up' | 'open' | 'down';
         actions:
           | 'startOpening'
@@ -632,6 +728,10 @@ declare module '@bemedev/app-contract' {
         delays: 'ARRIVE';
         guards: never;
       };
+      context: any;
+      eventMap: { OPEN: never; CLOSE: never };
+      actorsMap: {};
+      tags: 'closed' | 'idle' | 'moving' | 'up' | 'open' | 'down';
       pContext: any;
     };
 
@@ -671,6 +771,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'column' | 'backlog' | 'inProgress' | 'blocked' | 'inReview' | 'done';
         actions:
           | 'reset'
@@ -684,6 +785,18 @@ declare module '@bemedev/app-contract' {
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: {
+        START: never;
+        BLOCK: never;
+        UNBLOCK: never;
+        REVIEW: never;
+        APPROVE: never;
+        REOPEN: never;
+        RESET: never;
+      };
+      actorsMap: {};
+      tags: 'column' | 'backlog' | 'inProgress' | 'blocked' | 'inReview' | 'done';
       pContext: any;
     };
 
@@ -712,6 +825,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'transport' | 'stopped' | 'playing' | 'paused';
         actions:
           | 'louder'
@@ -725,6 +839,18 @@ declare module '@bemedev/app-contract' {
         delays: 'TRACK_END';
         guards: never;
       };
+      context: any;
+      eventMap: {
+        PLAY: never;
+        PAUSE: never;
+        STOP: never;
+        NEXT_TRACK: never;
+        PREV_TRACK: never;
+        VOLUME_UP: never;
+        VOLUME_DOWN: never;
+      };
+      actorsMap: {};
+      tags: 'transport' | 'stopped' | 'playing' | 'paused';
       pContext: any;
     };
 
@@ -746,6 +872,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'down' | 'busy' | 'up' | 'failed';
         actions:
           | 'begin'
@@ -759,6 +886,17 @@ declare module '@bemedev/app-contract' {
         delays: 'TIMEOUT';
         guards: 'canRetry';
       };
+      context: any;
+      eventMap: {
+        CONNECT: never;
+        SUCCESS: never;
+        TIMEOUT: never;
+        RETRY: never;
+        DISCONNECT: never;
+        PING: never;
+      };
+      actorsMap: {};
+      tags: 'down' | 'busy' | 'up' | 'failed';
       pContext: any;
     };
 
@@ -791,6 +929,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'warehouse' | 'waiting' | 'busy' | 'transit' | 'done';
         actions:
           | 'reset'
@@ -803,6 +942,10 @@ declare module '@bemedev/app-contract' {
         delays: 'PICK' | 'PACK' | 'SHIP' | 'DELIVER';
         guards: never;
       };
+      context: any;
+      eventMap: { ADVANCE: never; BACK: never; RETURN: never; RESET: never };
+      actorsMap: {};
+      tags: 'warehouse' | 'waiting' | 'busy' | 'transit' | 'done';
       pContext: any;
     };
 
@@ -925,6 +1068,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'idle' | 'focus' | 'counting' | 'break' | 'long' | 'paused';
         actions:
           | 'reset'
@@ -945,6 +1089,16 @@ declare module '@bemedev/app-contract' {
           | 'phaseShort'
           | 'phaseLong';
       };
+      context: any;
+      eventMap: {
+        START: never;
+        PAUSE: never;
+        RESUME: never;
+        SKIP: never;
+        RESET: never;
+      };
+      actorsMap: {};
+      tags: 'idle' | 'focus' | 'counting' | 'break' | 'long' | 'paused';
       pContext: any;
     };
 
@@ -1054,6 +1208,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'sorry' | 'done';
         actions:
           | 'changeBank'
@@ -1075,6 +1230,10 @@ declare module '@bemedev/app-contract' {
           | 'canNext'
           | 'canPrevious';
       };
+      context: any;
+      eventMap: any;
+      actorsMap: {};
+      tags: 'sorry' | 'done';
       pContext: any;
     };
 
@@ -1159,6 +1318,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'ground' | 'busy' | 'countdown' | 'flying' | 'done' | 'failed';
         actions:
           | 'prepare'
@@ -1171,6 +1331,16 @@ declare module '@bemedev/app-contract' {
         delays: 'READY' | 'TICK' | 'LAUNCH' | 'SEPARATE';
         guards: 'readyToLaunch';
       };
+      context: any;
+      eventMap: {
+        PREFLIGHT: never;
+        LAUNCH: never;
+        ABORT: never;
+        SEPARATE: never;
+        RESET: never;
+      };
+      actorsMap: {};
+      tags: 'ground' | 'busy' | 'countdown' | 'flying' | 'done' | 'failed';
       pContext: any;
     };
 
@@ -1193,6 +1363,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'off' | 'comfort' | 'active' | 'heating' | 'cooling' | 'fan';
         actions:
           | 'markIdle'
@@ -1208,6 +1379,17 @@ declare module '@bemedev/app-contract' {
         delays: 'REACHED' | 'SPIN';
         guards: 'needsHeat' | 'needsCool';
       };
+      context: any;
+      eventMap: {
+        POWER: never;
+        HEAT: never;
+        COOL: never;
+        WARMER: never;
+        COOLER: never;
+        FAN: never;
+      };
+      actorsMap: {};
+      tags: 'off' | 'comfort' | 'active' | 'heating' | 'cooling' | 'fan';
       pContext: any;
     };
 
@@ -1292,11 +1474,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'stop' | 'timed' | 'caution' | 'go' | 'emergency';
         actions: 'countSwitch' | 'countEmergency';
         delays: 'CYCLE' | 'BLINK';
         guards: never;
       };
+      context: any;
+      eventMap: { NEXT: never; EMERGENCY: never; RECOVER: never };
+      actorsMap: {};
+      tags: 'stop' | 'timed' | 'caution' | 'go' | 'emergency';
       pContext: any;
     };
 
@@ -1318,6 +1505,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'waiting' | 'paid' | 'busy' | 'failed';
         actions:
           | 'credit'
@@ -1329,6 +1517,15 @@ declare module '@bemedev/app-contract' {
         delays: 'DROP';
         guards: 'canAfford';
       };
+      context: any;
+      eventMap: {
+        INSERT: number;
+        SELECT: { name: string; price: number };
+        CANCEL: never;
+        ACK: never;
+      };
+      actorsMap: {};
+      tags: 'waiting' | 'paid' | 'busy' | 'failed';
       pContext: any;
     };
 
@@ -1351,6 +1548,7 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'idle' | 'door' | 'busy' | 'washing' | 'rinsing' | 'spinning' | 'done';
         actions:
           | 'start'
@@ -1364,6 +1562,10 @@ declare module '@bemedev/app-contract' {
         delays: 'WASH' | 'RINSE' | 'SPIN';
         guards: 'doorClosed';
       };
+      context: any;
+      eventMap: { START: never; STOP: never; TOGGLE_DOOR: never; RESET: never };
+      actorsMap: {};
+      tags: 'idle' | 'door' | 'busy' | 'washing' | 'rinsing' | 'spinning' | 'done';
       pContext: any;
     };
 
@@ -1393,11 +1595,24 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: 'step' | 'identity' | 'contact' | 'role' | 'review' | 'done';
         actions: 'reset' | 'setName' | 'setEmail' | 'setRole' | 'stamp';
         delays: never;
         guards: 'nameValid' | 'emailValid' | 'roleValid' | 'allValid';
       };
+      context: any;
+      eventMap: {
+        SET_NAME: string;
+        SET_EMAIL: string;
+        SET_ROLE: string;
+        NEXT: never;
+        BACK: never;
+        SUBMIT: never;
+        RESET: never;
+      };
+      actorsMap: {};
+      tags: 'step' | 'identity' | 'contact' | 'role' | 'review' | 'done';
       pContext: any;
     };
   }

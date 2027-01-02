@@ -7,7 +7,7 @@ const options = createOptions(asyncGuards)(({ guardBatch, isValue }) => ({
   guards: {
     canRun: guardBatch(
       isValue('context.count', 1),
-      async ({ context }) => context.count > 0,
+      ({ context }) => context.count > 0,
     ),
   },
 }));

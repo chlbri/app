@@ -1,6 +1,6 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 
 /**
  * The playground machine of the documentation home page.
@@ -22,7 +22,6 @@ export const docsMachine = createMachine(
           FETCH: [
             { guards: 'canFetch', target: '/loading', actions: ['tick', 'stamp'] },
             { actions: ['signal'], guards: 'noRetry' },
-            { actions: 'tick' },
           ],
           RESET: { actions: ['clearResult', 'resetAttempts'] },
         },
@@ -47,7 +46,6 @@ export const docsMachine = createMachine(
           RETRY: [
             { target: '/loading', actions: ['tick', 'stamp'], guards: 'canFetch' },
             { actions: ['signal'], guards: 'noRetry' },
-            { actions: 'tick' },
           ],
           RESET: { target: '/idle', actions: ['clearResult', 'resetAttempts'] },
         },
@@ -63,10 +61,10 @@ export const docsMachine = createMachine(
       RETRY: 'never',
       RESET: 'never',
     }),
-    sync: true,
   },
-).provideOptions(({ assign }) => ({
+).provideOptions(({ action, assign }) => ({
   actions: {
+    signal: action(() => {}),
     tick: assign('attempts', ({ context }) => context.attempts + 1),
     stamp: assign('startedAt', () => new Date().toISOString()),
     setResult: assign(
@@ -83,9 +81,9 @@ export const docsMachine = createMachine(
   },
   guards: {
     canFetch: ({ context }) => context.attempts < 3,
-    noRetry: ({ context }) => context.attempts >= 4,
+    noRetry: ({ context }) => context.attempts >= 3,
   },
   delays: { RESOLVE: 5_000 },
 }));
 
-export type DocsService = SyncInterpreterFrom<typeof docsMachine>;
+export type DocsService = InterpreterFrom<typeof docsMachine>;

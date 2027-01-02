@@ -67,8 +67,9 @@ The service checks the active state, evaluates guards in order, runs actions if 
 candidate matches, and settles into the target. If no candidate matches, nothing
 happens — no error, no partial action.
 
-Sync machines return `void`; async machines return a promise. Always `await` an async
-send before asserting the next state.
+`send` is synchronous and returns `void`: state and subscribers are updated before
+`send` returns. Asynchronous work happens in **promise actors**, declared on the
+state and started after its entry actions; see [Actions](/docs/actions).
 
 ## Subscriptions
 

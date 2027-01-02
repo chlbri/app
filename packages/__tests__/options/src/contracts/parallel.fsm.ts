@@ -24,5 +24,5 @@ export default createContract(
       },
     },
   },
-  { eventsMap: type({ TOGGLE: 'never', ADVANCE: 'never' }), sync: true },
+  { eventsMap: type({ TOGGLE: 'never', ADVANCE: 'never' }) },
 );

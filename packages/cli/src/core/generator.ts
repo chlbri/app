@@ -1,5 +1,5 @@
-import { existsSync, unlinkSync } from 'fs';
-import { writeFile } from 'fs/promises';
+import { existsSync, readFileSync, unlinkSync } from 'fs';
+import { rename, writeFile } from 'fs/promises';
 import { relative, resolve } from 'node:path';
 
 import fg from 'fast-glob';
@@ -13,7 +13,11 @@ import {
   LIB,
   MACHINE_GLOB,
 } from './constants';
-import { emitRegisterEntry, extractMachineInfo } from './helpers';
+import {
+  emitRegisterEntry,
+  extractMachineInfo,
+  parseGeneratedEntries,
+} from './helpers';
 
 /**
  * Generate machine and contract type declarations.
@@ -123,11 +127,14 @@ export const generator = async (options: {
 
   const entries: string[] = [];
   const names = new Set<string>();
+  const previous = existsSync(outputPath)
+    ? parseGeneratedEntries(readFileSync(outputPath, 'utf-8'))
+    : {};
 
   // #region TS morph work
   /* v8 ignore start -- @preserve */
   for (const f of sources.sort()) {
-    const info = extractMachineInfo(f, project);
+    const info = extractMachineInfo(f, project, previous);
     if (!info) {
       console.warn(`[app] Skipping: ${relative(cwd, f)}`);
       continue;
@@ -141,7 +148,7 @@ export const generator = async (options: {
     names.add(info.name);
 
     const tree = parseTree(info.config);
-    entries.push(emitRegisterEntry(info.name, tree, info.pContextType));
+    entries.push(emitRegisterEntry(info.name, tree, info));
   }
 
   if (entries.length === 0) {
@@ -184,10 +191,13 @@ export const generator = async (options: {
   }
 
   /* v8 ignore start -- @preserve */
-  return writeFile(outputPath, content, 'utf-8').then(() => {
-    console.log(
-      `[app] Written: ${relative(cwd, outputPath)} (${entries.length} machines)`,
-    );
-  });
+  const temporaryPath = `${outputPath}.${process.pid}.tmp`;
+  return writeFile(temporaryPath, content, 'utf-8')
+    .then(() => rename(temporaryPath, outputPath))
+    .then(() => {
+      console.log(
+        `[app] Written: ${relative(cwd, outputPath)} (${entries.length} machines)`,
+      );
+    });
   /* v8 ignore stop -- @preserve */
 };

@@ -49,7 +49,7 @@ Each iteration sees the context committed by the previous one, so an action that
 shrinks the queue eventually makes the predicate false.
 
 - Passing `undefined` as the action is a no-op.
-- On an async machine, the predicate may return a promise.
+- Predicates are synchronous; async work belongs to promise actors.
 - The runtime does not impose an iteration cap: make sure the action moves the
   predicate toward `false`.
 

@@ -3,14 +3,17 @@
 ## Scope
 
 Only `.tsx` files. Treat `.ts` page data as a **manual** extension when it feeds
-visible copy (a `-data.ts` imported by the page). Never scan Markdown.
+visible copy (a data module imported by the page). Never scan Markdown.
 
 ## Inventory with the scanner
 
 ```bash
-node .agents/skills/i18n/scripts/scan-tsx.mjs src/routes/quiz
-node .agents/skills/i18n/scripts/scan-tsx.mjs src/routes/quiz/-Quiz.tsx --json
+node .agents/skills/i18n/scripts/scan-tsx.mjs <path>
+node .agents/skills/i18n/scripts/scan-tsx.mjs <path>/<Page>.tsx --json
 ```
+
+`<path>` is any folder or `.tsx` file in the current repository (for example a route
+folder such as `<src>/routes/<page>`, a feature folder or a single component).
 
 The scanner reports:
 
@@ -32,27 +35,27 @@ The scanner is only an aid. Read the whole file and catch what it cannot:
 
 - object/array data rendered by the page;
 - `document.title = ...`;
-- TanStack Router `head: () => ({ meta: [...] })`;
+- route metadata (`head: () => ({ meta: [...] })` in TanStack Router or equivalent);
 - state values used as messages (`setError('...')`, toast payloads);
 - multi-line template literals and concatenations;
 - strings imported from `.ts` files.
 
 ## Translate or skip
 
-| Kind                                                 | Action    | Examples                                                         |
-| ---------------------------------------------------- | --------- | ---------------------------------------------------------------- |
-| JSX text                                             | Translate | `<h1>Welcome</h1>`, `<>Save changes</>`                          |
-| User-facing attributes                               | Translate | `aria-label='Close'`, `placeholder='Search'`, `alt='Team photo'` |
-| Visible string literals in expressions               | Translate | `{loading ? 'Loading…' : 'Done'}`, `{name                        |     | 'Anonymous'}` |
-| Form labels, help text, empty states, errors, toasts | Translate | `No results`, `Invalid email`, `Saved`                           |
-| `title`/`description` in route metadata              | Manual    | `head: () => ({ meta: [{ title: '...' }] })`                     |
-| Brand/product names                                  | Decide    | `bemedev`, `GitHub`, `TanStack` — keep unless the user asks      |
-| Code, commands, file names, URLs                     | Skip      | `pnpm add`, `src/app.tsx`, `https://...`                         |
-| Route paths, query keys, event names                 | Skip      | `/machines`, `?challenge=`, `START`, `SELECT`                    |
-| CSS classes, IDs, data/test attributes               | Skip      | `className`, `id`, `data-testid`, `key`                          |
-| `role`, `aria-hidden`, `aria-controls`, `tabIndex`   | Skip      | Structural attributes                                            |
-| Numbers, dates and counts that are only data         | Skip      | A chart value; translate only its label                          |
-| Markdown prose                                       | Skip      | `.md`, `.mdx`, content collections                               |
+| Kind                                                 | Action    | Examples                                                           |
+| ---------------------------------------------------- | --------- | ------------------------------------------------------------------ |
+| JSX text                                             | Translate | `<h1>Welcome</h1>`, `<>Save changes</>`                            |
+| User-facing attributes                               | Translate | `aria-label='Close'`, `placeholder='Search'`, `alt='Team photo'`   |
+| Visible string literals in expressions               | Translate | `{loading ? 'Loading…' : 'Done'}`, `{name \|\| 'Anonymous'}`       |
+| Form labels, help text, empty states, errors, toasts | Translate | `No results`, `Invalid email`, `Saved`                             |
+| `title`/`description` in route metadata              | Manual    | `head: () => ({ meta: [{ title: '...' }] })`                       |
+| Brand/product names                                  | Decide    | Real brand names and third-party logos — keep unless the user asks |
+| Code, commands, file names, URLs                     | Skip      | `<pm> add`, `src/app.tsx`, `https://...`                           |
+| Route paths, query keys, event names                 | Skip      | `/settings`, `?challenge=`, `START`, `SELECT`                      |
+| CSS classes, IDs, data/test attributes               | Skip      | `className`, `id`, `data-testid`, `key`                            |
+| `role`, `aria-hidden`, `aria-controls`, `tabIndex`   | Skip      | Structural attributes                                              |
+| Numbers, dates and counts that are only data         | Skip      | A chart value; translate only its label                            |
+| Markdown prose                                       | Skip      | `.md`, `.mdx`, content collections                                 |
 
 If a string is ambiguous, look at how it is rendered and ask: "Would a user read this
 as language?" If yes, translate it.
@@ -64,15 +67,15 @@ Use semantic keys, grouped by section:
 ```ts
 dt => ({
   hero: {
-    title: 'Build state machines',
+    title: 'Build better forms',
     subtitle: 'Model behaviour instead of tracking flags.',
     primaryCta: 'Get started',
     secondaryCta: 'Read the docs',
   },
-  quiz: {
-    progress: dt('Question {current:number} of {total:number}'),
-    submit: 'Submit answer',
-    result: dt('You scored {score:number} out of {total:number}'),
+  form: {
+    progress: dt('Step {current:number} of {total:number}'),
+    submit: 'Save changes',
+    saved: dt('Saved {count:number} of {total:number} fields'),
   },
   errors: {
     required: 'This field is required',
@@ -84,7 +87,7 @@ dt => ({
 Rules:
 
 1. **Stable**: changing the copy must not change the key.
-2. **Semantic**: `hero.primaryCta`, not `text1` or `buildStateMachines`.
+2. **Semantic**: `hero.primaryCta`, not `text1` or `buildBetterForms`.
 3. **Scoped**: one machine per page/domain, so the root can be omitted. Prefix shared
    sections (`header.nav.home`, `footer.license`).
 4. **Consistent casing**: `camelCase` segments; dots only as path separators.
@@ -128,7 +131,7 @@ Guidelines:
 - Secondary locales may omit nested object properties and array elements; the runtime
   merges translations recursively and falls back to parent or main locales.
 - When translating a whole object or array, argument keys are relative to the
-  requested path (for example `translate('quiz', { progress: { current: 1 } })`).
+  requested path (for example `translate('form', { progress: { current: 1 } })`).
 
 ## JSX patterns
 
@@ -136,10 +139,10 @@ Guidelines:
 
 ```tsx
 // Before
-<h1>State Machine IQ</h1>
+<h1>Account settings</h1>
 
 // After
-<h1>{translate('intro.title').to(locale)}</h1>
+<h1>{translate('form.title').to(locale)}</h1>
 ```
 
 ### Adjacent text and inline elements
@@ -218,9 +221,7 @@ Never pass translated HTML through `dangerouslySetInnerHTML`.
 A `.tsx` page often renders copy from a local array:
 
 ```tsx
-const TIERS = [
-  { name: 'Statechart Architect', blurb: 'Impossible states never ship.' },
-];
+const PLANS = [{ name: 'Pro plan', blurb: 'Everything you need to ship faster.' }];
 ```
 
 The scanner will not see this because it is not JSX. Options:

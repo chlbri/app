@@ -1,7 +1,7 @@
 ---
 title: 'Cómo funciona la biblioteca'
 summary:
-  'El pipeline del contrato a la aplicación: las 10 bibliotecas, las 3 capas, la
+  'El pipeline del contrato a la aplicación: las nueve bibliotecas, las 3 capas, la
   generación de código de la CLI y el ciclo de vida del intérprete.'
 kind: guide
 level: intermediate
@@ -21,7 +21,7 @@ Una idea impulsa toda la familia `@bemedev/app*`:
 > separado, generar los tipos automáticamente.**
 
 Este documento recorre ese pipeline de principio a fin — desde un archivo de contrato
-hasta una aplicación React en funcionamiento — y explica cómo encajan las diez
+hasta una aplicación React en funcionamiento — y explica cómo encajan las nueve
 bibliotecas.
 
 ---
@@ -83,7 +83,7 @@ config.
 
 ---
 
-## 2. Las ocho bibliotecas publicadas
+## 2. Las nueve bibliotecas publicadas
 
 | Paquete                 | Rol                                                                                                                                     |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -95,6 +95,7 @@ config.
 | `@bemedev/app-solidjs`  | Primitivas de Solid: `createService`, `createState`, `createCan`, `createIsInside`.                                                     |
 | `@bemedev/app-valibot`  | Esquemas de Valibot que validan las configs de máquina antes de la instanciación.                                                       |
 | `@bemedev/app-vitest`   | Generador de secuencias de prueba declarativas (`constructTests`).                                                                      |
+| `@bemedev/machines`     | Catálogo de máquinas de ejemplo: veinte máquinas listas para usar, 21 subrutas exportadas y un binario `machines`.                      |
 
 Dos paquetes del workspace los sostienen sin publicarse por separado:
 
@@ -224,9 +225,8 @@ import { createMachine } from '@bemedev/app';
 export const authMachine = createMachine(authContract).addOptions(() => options);
 ```
 
-Como `types.sync` no estaba definido, se trata de una `AsyncMachine`. Con
-`sync: true` obtienes una `SyncMachine` cuyo `send` es síncrono. La máquina sigue
-siendo inerte — es un contenedor de config tipado con una superficie de opciones.
+La máquina es una única clase `Machine` con un `send` síncrono. Sigue siendo inerte —
+es un contenedor de config tipado con una superficie de opciones.
 
 ### Paso 5 — el intérprete
 
@@ -237,7 +237,7 @@ import { interpret } from '@bemedev/app';
 
 const service = interpret(authMachine, { context: { count: 0 } });
 service.start();
-await service.send('LOGIN');
+service.send('LOGIN');
 service.value; // → 'authenticated'
 ```
 
@@ -277,8 +277,8 @@ import { constructTests } from '@bemedev/app-vitest';
    arrancan los actores y actividades ligados al estado, se arman los temporizadores
    `after` y se evalúan las transiciones `always`.
 3. **`send(event, payload?)`** — la única forma de desencadenar trabajo. Las guardas
-   y acciones se ejecutan de forma síncrona (máquinas síncronas) o como una cadena de
-   promesas (máquinas asíncronas).
+   y acciones se ejecutan de forma síncrona; el trabajo asíncrono se declara como
+   actores promesa, temporizadores, emisores e hijos.
 4. **`stop()`** — cancela temporizadores y actividades, libera los actores. El estado
    sigue siendo legible; `start()` puede reactivar el servicio.
 5. **`Symbol.asyncDispose`** — la forma estructurada de terminar un servicio dentro
@@ -303,9 +303,9 @@ de API:
 3. **El contrato es la única fuente de verdad.** Cada clase de máquina e intérprete
    se parametriza solo con el contrato — ninguna clase declara su propio parámetro de
    tipo `Events`, `Tags` o de contexto.
-4. **Lo síncrono es opcional.** Lo asíncrono es el runtime por defecto; `sync: true`
-   cambia actores asíncronos y awaits por un procesamiento de eventos síncrono e
-   instantáneo.
+4. **Núcleo síncrono, actores asíncronos.** Las transiciones, acciones y guardas son
+   síncronas; el trabajo asíncrono se declara como actores promesa, temporizadores,
+   emisores e hijos.
 5. **Las descripciones son metadatos, no config.** Desde 4.0.0, `describe(...)`
    asocia prosa para humanos y agentes sin contaminar los datos puros — el enfoque de
    la familia en los agentes de IA como consumidores de primera clase de las

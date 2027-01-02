@@ -1,7 +1,7 @@
 import { createMachine } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
 import { eventToType } from '@bemedev/app/events';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 
 export const counterMachine = createMachine(
   {
@@ -61,7 +61,6 @@ export const counterMachine = createMachine(
       RESET: 'never',
       TOGGLE_LOG_EXPAND: 'string',
     }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {
@@ -101,4 +100,4 @@ export const counterMachine = createMachine(
   },
 }));
 
-export type Service = SyncInterpreterFrom<typeof counterMachine>;
+export type Service = InterpreterFrom<typeof counterMachine>;

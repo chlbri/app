@@ -8,7 +8,7 @@ describe('#01 => utility added to options', () => {
     states: { idle: { on: { START: '/done' } }, done: {} },
   } as const;
 
-  const syncContract = createContract(config, { sync: true });
+  const syncContract = createContract(config, {});
   const asyncContract = createContract(config, {});
 
   test('#03 => contract helpers stay available', () => {

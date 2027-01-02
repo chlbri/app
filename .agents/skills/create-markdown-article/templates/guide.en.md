@@ -27,11 +27,12 @@ Explain the concept, with a table or a short list when it helps.
 const example = 'code fences keep their fence language';
 ```
 
-Link to other guide pages with absolute site paths:
+Link to other guide pages with absolute site paths (adjust the base to your docs
+routes):
 
-- [States](/docs/states)
-- [Machine walkthroughs](/docs/machines)
+- [States](<docs-base>/<page-slug>)
+- [Machine walkthroughs](<docs-base>/machines)
 
 ## See also
 
-- [Related chapter](/docs/related-chapter)
+- [Related chapter](<docs-base>/<related-slug>)

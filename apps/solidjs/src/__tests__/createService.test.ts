@@ -239,7 +239,6 @@ describe('TESTS', () => {
 
     const service = interpret(machine, { context: { count: 0 } });
 
-    // 1. Ignores context changes because stateEquals checks only value
     const valueOnly = createState(service, {
       selector: s => s.context.count,
       stateEquals: (prev, next) =>
@@ -247,61 +246,52 @@ describe('TESTS', () => {
       equals: (a, b) => a === b,
     });
 
-    // 2. Normal state tracking
     const defaultState = createState(service, {
       selector: s => s.context.count,
       equals: (a, b) => a === b,
     });
 
-    // 3. Notifies via stateEquals but equals ignores changes
     const equalsAlwaysTrue = createState(service, {
       selector: s => s.context.count,
-      // stateEquals: () => false,
       equals: () => true,
     });
 
-    test('#00 => initial counts are all 0', () => {
-      expect(valueOnly()).toBe(0);
-      expect(defaultState()).toBe(0);
+    test('#00 => initial valueOnly is 0', () => expect(valueOnly()).toBe(0));
+    test('#01 => initial defaultState is 0', () => expect(defaultState()).toBe(0));
+
+    test('#02 => initial equalsAlwaysTrue is 0', () => {
       expect(equalsAlwaysTrue()).toBe(0);
     });
 
-    test('#01 => starts the service', service.start);
-    test('#02 => sends START event', () => service.send('START'));
+    test('#03 => starts the service', service.start);
+    test('#04 => sends START event', () => service.send('START'));
+    test('#05 => valueOnly stays 0', () => expect(valueOnly()).toBe(0));
+    test('#06 => defaultState stays 0', () => expect(defaultState()).toBe(0));
 
-    test('#03 => counts remain 0 after START transition', () => {
-      expect(valueOnly()).toBe(0);
-      expect(defaultState()).toBe(0);
-      expect(equalsAlwaysTrue()).toBe(0);
-    });
+    test('#07 => equalsAlwaysTrue stays 0', () =>
+      expect(equalsAlwaysTrue()).toBe(0));
 
-    test('#04 => sends INC event', () => service.send('INC'));
+    test('#08 => sends INC event', () => service.send('INC'));
+    test('#09 => defaultState is 1', () => expect(defaultState()).toBe(1));
+    test('#10 => valueOnly is still 0', () => expect(valueOnly()).toBe(0));
 
-    test('#05 => defaultState is 1, valueOnly is still 0 because value did not change', () => {
-      expect(defaultState()).toBe(1);
-      expect(valueOnly()).toBe(0);
-      expect(equalsAlwaysTrue()).toBe(0);
-    });
+    test('#11 => equalsAlwaysTrue stays 0', () =>
+      expect(equalsAlwaysTrue()).toBe(0));
 
-    test('#06 => sends INC event again', () => service.send('INC'));
+    test('#12 => sends INC event again', () => service.send('INC'));
+    test('#13 => defaultState is 2', () => expect(defaultState()).toBe(2));
+    test('#14 => valueOnly is still 0', () => expect(valueOnly()).toBe(0));
 
-    test('#07 => defaultState is 2, valueOnly is still 0', () => {
-      expect(defaultState()).toBe(2);
-      expect(valueOnly()).toBe(0);
-      expect(equalsAlwaysTrue()).toBe(0);
-    });
+    test('#15 => equalsAlwaysTrue stays 0', () =>
+      expect(equalsAlwaysTrue()).toBe(0));
 
-    test('#08 => sends ACCELERATE event changing state.value', () => {
-      service.send('ACCELERATE');
-    });
+    test('#16 => sends ACCELERATE event', () => service.send('ACCELERATE'));
+    test('#17 => valueOnly updates to 2', () => expect(valueOnly()).toBe(2));
+    test('#18 => defaultState is 2', () => expect(defaultState()).toBe(2));
 
-    test('#09 => valueOnly now updates to 2 because value changed', () => {
-      expect(valueOnly()).toBe(2);
-      expect(defaultState()).toBe(2);
-      expect(equalsAlwaysTrue()).toBe(0);
-    });
+    test('#19 => equalsAlwaysTrue stays 0', () =>
+      expect(equalsAlwaysTrue()).toBe(0));
 
-    test('#10 => stops the service', service.stop);
-    // test('#11 => dispose root', dispose);
+    test('#20 => stops the service', service.stop);
   });
 });

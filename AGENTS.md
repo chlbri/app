@@ -1,3 +1,10 @@
+## Project Constraints
+
+- **Self-transitions**: WE WILL NOT FOR NOW add a SELF-TRANSITION. A transition
+  targeting its own state stays internal: `after` does not re-arm and `always` is not
+  re-evaluated. Do not introduce self-transition handling until this decision is
+  revisited.
+
 ## Commit Charter
 
 ### General Rules
@@ -158,12 +165,6 @@ code --install-extension adam-bender.commit-message-editor
 
 1. Command palette: `Commit Message Editor: Open Editor`
 2. Icon in the SCM bar
-3. Automatic configuration via `.github/vsix.commit-message-editor.json`
-
-#### Configuration Files
-
-- **Documentation**: `.github/commit-message-editor.md`
-- **Configuration**: `.github/vsix.commit-message-editor.json`
 
 ### Commit Validation
 
@@ -256,35 +257,6 @@ feat: add 15 new features and fix 10 bugs
 
 - [Conventional Commits](https://www.conventionalcommits.org/)
 - [VS Code Extension](https://marketplace.visualstudio.com/items?itemName=adam-bender.commit-message-editor)
-- [Project Configuration](vsix.commit-message-editor.json)
-- [Full Documentation](commit-message-editor.md)
-
-## Context: Enhanced Dependency State Management
-
-**Current Feature**: 002-spec-validate-bullet - Enhanced dependency state management
-and rollback mechanism
-
-**Tech Stack**:
-
-- Language: TypeScript 5.x with Node.js >= 22
-- Framework: cmd-ts, execa, semver parsing utilities
-- Storage: In-memory state management during the upgrade process (no persistent
-  storage)
-- Project Type: Single library - CLI tool with service-layer architecture
-
-**Key Components**:
-
-- DependencyStateManager: Central state management service
-- PackageManagerAdapter: Abstraction for npm/yarn/pnpm/bun
-- ScriptConfig: Typed configuration for script execution
-- Rollback mechanism: Atomic operations with full restoration
-
-**Recent Changes**:
-
-- Added dependency state tracking with semver operator preservation
-- Implemented automatic rollback on script execution failure
-- Enhanced CLI with configurable test/build/lint script support
-- Added package manager adapter pattern for multi-PM compatibility
 
 <!--VITE PLUS START-->
 

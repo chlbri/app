@@ -50,6 +50,5 @@ export default createContract(
       CANCEL: 'never',
       ACK: 'never',
     }),
-    sync: true,
   },
 );

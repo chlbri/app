@@ -1,6 +1,6 @@
 import { createMachine, interpret } from '@bemedev/app';
 import { type } from '@bemedev/app-contract/typings';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 
 /**
  * The scroll-spy machine of the `/docs` outline.
@@ -18,7 +18,6 @@ export const outlineMachine = createMachine(
   {
     context: type({ page: 'string', active: 'string' }),
     eventsMap: type({ SET: { page: 'string', active: 'string' } }),
-    sync: true,
   },
 ).provideOptions(({ assign }) => ({
   actions: {
@@ -27,7 +26,7 @@ export const outlineMachine = createMachine(
   },
 }));
 
-export type OutlineService = SyncInterpreterFrom<typeof outlineMachine>;
+export type OutlineService = InterpreterFrom<typeof outlineMachine>;
 
 /**
  * Creates the outline machine service owned by the `/docs` layout route.

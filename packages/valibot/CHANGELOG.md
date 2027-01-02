@@ -5,6 +5,65 @@
 <details>
 <summary>
 
+## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
+
+</summary>
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta-02` to align with the
+  workspace release. No runtime change.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
+## **[5.0.0-beta] - 02/01/2027** => _02:24_
+
+</summary>
+
+### Breaking changes
+
+- **Promise actors replace async work**: async actions, guards, predicates and child
+  factories are removed. Async work is declared as a `promises` actor on a state with
+  `{ then, catch, finally }` and typed under `actorsMap.promises`.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into a single `Machine` and
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **Whole-machine `Register`**: `Register` entries now carry the full typing surface,
+  so named `createMachine('name', config)` calls are fully typed without the third
+  `types` argument.
+- **Simplified typings**: fewer generic parameters must be named explicitly.
+
+### Features
+
+- **Promise actor schemas**: add `actors/promise.ts` to validate `promises` actors
+  and export it from the actors entry point.
+
+### Refactor
+
+- **Actor schema**: align the actor schema with the unified promise actor
+  configuration.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0-beta` to align with the
+  workspace release.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[4.5.2] - 31/12/2026** => _18:27_
 
 </summary>

@@ -19,7 +19,34 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_ROOT = path.resolve(__dirname, '../../../..');
+
+function findRepoRoot(start) {
+  let dir = path.resolve(start);
+  while (true) {
+    for (const marker of [
+      'pnpm-workspace.yaml',
+      'pnpm-workspace.yml',
+      'lerna.json',
+      'rush.json',
+      '.git',
+    ]) {
+      if (existsSync(path.join(dir, marker))) return dir;
+    }
+    const pkgPath = path.join(dir, 'package.json');
+    if (existsSync(pkgPath)) {
+      try {
+        if (JSON.parse(readFileSync(pkgPath, 'utf8')).workspaces) return dir;
+      } catch {
+        // Keep walking up.
+      }
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) return path.resolve(start);
+    dir = parent;
+  }
+}
+
+const DEFAULT_ROOT = findRepoRoot(__dirname);
 
 const args = process.argv.slice(2);
 function getArg(name, fallback) {

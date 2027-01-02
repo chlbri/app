@@ -17,9 +17,9 @@ import type {
 import type { NoKeys } from '@bemedev/app-options/plugins/types';
 import type { ReduceArray } from '~types';
 
-import type { AsyncAction, FromActionConfig } from '#actions';
+import type { Action, FromActionConfig } from '#actions';
 import type { FromGuard, GuardConfig } from '#guards';
-import type { AsyncTransitions } from '#transitions';
+import type { Transitions } from '#transitions';
 
 export type {
   ActivityArray,
@@ -215,11 +215,11 @@ export type Node<Ct extends Contract = Contract> = {
   /**
    * Entry actions.
    */
-  entry: AsyncAction<Ct>[];
+  entry: Action<Ct>[];
   /**
    * Exit actions.
    */
-  exit: AsyncAction<Ct>[];
+  exit: Action<Ct>[];
   /**
    * Tag strings.
    */
@@ -232,4 +232,4 @@ export type Node<Ct extends Contract = Contract> = {
    * Default initial child state name.
    */
   initial?: string;
-} & AsyncTransitions<Ct>;
+} & Transitions<Ct>;

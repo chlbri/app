@@ -46,25 +46,35 @@ une faute de frappe ou un payload manquant devient une erreur de compilation.
 
 ## sendTo asynchrone
 
-Sur une machine async, la fonction peut renvoyer une promesse. Passez `AsyncOptions`
-comme dernier paramètre du second appel pour la borner et reprendre après un rejet :
+Les fonctions `sendTo` sont synchrones. Lorsque le payload doit être préparé de façon
+asynchrone, faites-le dans un acteur promesse et envoyez depuis la transition `then`
+de l'acteur, dont l'entrée de map d'événements restreint `payload` :
 
 ```ts
-machine.provideOptions(({ action, sendTo }) => ({
-  actions: {
-    dispatch: sendTo()(
-      async ({ context }) => ({
-        to: 'worker',
-        event: { type: 'PROCESS', payload: await prepare(context) },
-      }),
-      {
-        max: 3_000,
-        catch: error => action(() => console.error('Dispatch failed', error)),
-      },
-    ),
+// config
+preparing: {
+  actors: {
+    prepare: { then: { target: '/ready', actions: 'dispatch' } },
   },
-}));
+}
+
+// options
+actors: {
+  promises: { prepare: ({ context }) => prepare(context) },
+},
+actions: {
+  dispatch: sendTo()({
+    'prepare::then': ({ payload }) => ({
+      to: 'worker',
+      event: { type: 'PROCESS', payload },
+    }),
+  }),
+}
 ```
+
+L'acteur promesse ne bloque jamais la machine ; l'enfant reçoit l'événement lorsque
+la source se résout. Voir [Actions](/docs/actions) pour le cycle de vie de l'acteur
+promesse.
 
 ## Pour continuer
 

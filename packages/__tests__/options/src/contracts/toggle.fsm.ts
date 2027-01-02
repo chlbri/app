@@ -19,6 +19,5 @@ export default createContract(
   {
     context: type({ enabled: 'boolean', changes: 'number' }),
     eventsMap: type({ TOGGLE: 'never' }),
-    sync: true,
   },
 );

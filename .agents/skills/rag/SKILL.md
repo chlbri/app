@@ -23,34 +23,39 @@ of this task.
 
 Produce at least these files (split further only if the repo is large):
 
-| File                 | Content                                                                                                                          |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `rag/README.md`      | Short overview of the repo + index linking the other files                                                                       |
-| `rag/monorepo.md`    | Is it a monorepo? Workspace globs, package graph, inter-package rules                                                            |
-| `rag/packages.md`    | One section per package/app: name, role, entry points, deps, scripts                                                             |
-| `rag/root-config.md` | Root config files: `package.json`, `tsconfig.json`, `vite.config.ts`, `.size-limit.ts`, `vitest.setup.ts`, `pnpm-workspace.yaml` |
-| `rag/dot-folders.md` | Every dot-folder and its purpose (`.github`, `.husky`, `.zed`, `.vscode`, `.devcontainer`, `.agents`, …)                         |
-| `rag/workflows.md`   | Root scripts, CI workflow, publish flow, common commands                                                                         |
+| File                 | Content                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `rag/README.md`      | Short overview of the repo + index linking the other files                                                          |
+| `rag/monorepo.md`    | Is it a monorepo? Workspace globs, package graph, inter-package rules                                               |
+| `rag/packages.md`    | One section per package/app: name, role, entry points, deps, scripts                                                |
+| `rag/root-config.md` | Root config files actually present (for example `package.json`, `tsconfig.json`, build/test config, workspace file) |
+| `rag/dot-folders.md` | Every dot-folder and its purpose (`.github`, `.husky`, `.zed`, `.vscode`, `.devcontainer`, `.agents`, …)            |
+| `rag/workflows.md`   | Root scripts, CI workflow, publish flow, common commands                                                            |
 
 ## Discovery steps (do these before writing)
 
-1. Read `pnpm-workspace.yaml` to get the workspace `packages` globs, the `catalog`,
-   and any workspace settings (`nodeLinker`, `overrides`, `skills`).
+1. Identify how the repository declares packages. Check in order:
+   `pnpm-workspace.yaml`/`.yml`, `package.json` `workspaces` (npm/yarn/bun),
+   `lerna.json`, `rush.json`; if none exist, treat the repo as a single package (root
+   `package.json`). Read the workspace globs and any workspace-level settings or
+   shared version configuration (for example a pnpm `catalog`).
 2. Read the root `package.json` for `name`, `private`, `scripts`, `engines`,
-   `packageManager`, and shared `devDependencies`.
-3. Read root `tsconfig.json` and `vite.config.ts` (the `fmt`, `lint`, `run.tasks` and
-   `test.projects` sections matter most).
-4. List `apps/` and `packages/` and read every nested `package.json` and
-   `vite.config.ts`. Prefer `find` / `list_directory` over guessing paths.
+   `packageManager`, `workspaces`, and shared `devDependencies`.
+3. Read the root tool config files that exist (`tsconfig.json`, build/bundler config,
+   lint/format config, test config). Do not assume any particular tooling.
+4. Expand the workspace globs (or list the package directories for a single package)
+   and read every nested `package.json` and tool config. Prefer `find` /
+   `list_directory` over guessing paths.
 5. Inspect the package graph: which workspace packages depend on which (look for
-   `workspace:` and package names in dependencies). Check whether a dependency uses
-   `catalog:` and explain that convention.
-6. Enumerate the dot-folders with `ls -la`, then open their files
-   (`.github/workflows/*.yml`, `.husky/*`, `.zed/settings.json`, `.vscode/*.json`,
+   workspace protocol specifiers such as `workspace:` and known package names in
+   dependencies). If the repo uses a shared version convention (for example
+   `catalog:`), explain how it works.
+6. Enumerate the dot-folders with `ls -la`, then open their files (for example
+   `.github/workflows/*.yml`, `.husky/*`, `.zed/settings.json`, `.vscode/*.json`,
    `.devcontainer/devcontainer.json`, `.agents/skills/*`) and summarize what each one
-   actually does.
-7. List source files under each package/app `src/` and note entry points (`main`,
-   `types`, `exports`, `src/index.ts`).
+   that exists actually does.
+7. List source files under each package `src/` and note entry points (`main`,
+   `types`, `exports`, `bin`, `src/index.ts`).
 
 ## Helper scripts
 
@@ -70,11 +75,12 @@ node .agents/skills/rag/scripts/scaffold.mjs --force
 node .agents/skills/rag/scripts/validate.mjs
 ```
 
-- `scan.mjs [--root <dir>] [--out <file>] [--md]` — reads `pnpm-workspace.yaml`
-  (workspace globs + catalog), expands workspace members, reads each `package.json`,
-  classifies dependencies (`catalog` / `workspace` / `version`), lists `src/` files,
-  dot-folders, root files, TODO placeholders and catalog/workspace mismatches. Use
-  its JSON or `--md` output as the source of truth before writing prose.
+- `scan.mjs [--root <dir>] [--out <file>] [--md]` — discovers workspace globs from
+  pnpm-workspace, `package.json` `workspaces`, lerna or a single-package fallback,
+  expands workspace members, reads each `package.json`, classifies dependencies
+  (`catalog` / `workspace` / `version`), and lists `src/` files, dot-folders, root
+  files, TODO placeholders and workspace/catalog mismatches. Use its JSON or `--md`
+  output as the source of truth before writing prose.
 - `scaffold.mjs [--root <dir>] [--force]` — creates `rag/` with the six required
   files filled with section headings and `<!-- TODO: -->` markers.
 - `validate.mjs [--root <dir>]` — checks required files exist and are non-empty,
@@ -116,10 +122,12 @@ node .agents/skills/rag/scripts/validate.mjs
 
 `rag/monorepo.md`
 
-- State whether the repo is a monorepo and how workspaces are declared.
+- State whether the repo is a monorepo (and how workspaces are declared) or a single
+  package.
 - Table of workspace members with type (library app test) and path.
 - Mermaid graph of dependencies.
-- Dependency conventions: `catalog:`, `workspace:^`, placeholders to edit.
+- Dependency conventions actually in use (for example `workspace:`, `catalog:`,
+  overrides) and placeholders to edit.
 
 `rag/packages.md`
 
@@ -128,16 +136,17 @@ node .agents/skills/rag/scripts/validate.mjs
 
 `rag/root-config.md`
 
-- Root `package.json` summary (scripts table, engines, packageManager).
-- `tsconfig.json` important compiler options.
-- `vite.config.ts` — format, lint, tasks, test projects, coverage.
-- `.size-limit.ts`, `vitest.setup.ts`, `pnpm-workspace.yaml` settings.
+- Root `package.json` summary (scripts table, engines, packageManager, workspaces).
+- Important compiler options from `tsconfig.json`.
+- Build, lint and test configuration files present (name the real config files).
+- Workspace configuration file and its globs/settings (for example
+  `pnpm-workspace.yaml`, `package.json` workspaces, `lerna.json`).
 
 `rag/dot-folders.md`
 
-- One `##` per folder with its files and purpose. Always cover `.github`, `.husky`,
-  `.zed`; also cover `.vscode`, `.devcontainer`, `.agents` and any other parameter
-  folders present.
+- One `##` per folder that exists, with its files and purpose. Common examples:
+  `.github`, `.husky`, `.zed`, `.vscode`, `.devcontainer`, `.agents`; cover any other
+  parameter folders present and omit folders that do not exist.
 
 `rag/workflows.md`
 

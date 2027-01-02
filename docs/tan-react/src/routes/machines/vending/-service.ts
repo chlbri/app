@@ -1,11 +1,11 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { VendingMachine } from '@bemedev/machines/vending';
 
 /**
  * Interpreter service type for the {@linkcode VendingMachine}.
  */
-export type VendingService = SyncInterpreterFrom<typeof VendingMachine>;
+export type VendingService = InterpreterFrom<typeof VendingMachine>;
 
 /**
  * Creates a fresh vending interpreter with no credit, no selection and no

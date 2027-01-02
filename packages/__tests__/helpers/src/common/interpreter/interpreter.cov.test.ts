@@ -14,7 +14,7 @@ describe('TESTS', () => {
         },
       },
     },
-    { context: type({ count: 'number' }), sync: true },
+    { context: type({ count: 'number' }) },
   ).provideOptions(({ assign }) => ({
     actions: { inc: assign('count', ({ context }) => (context?.count ?? 0) + 1) },
   }));

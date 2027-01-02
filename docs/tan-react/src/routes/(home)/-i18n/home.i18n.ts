@@ -27,7 +27,7 @@ export const machine = create(
       esmOnly: 'ESM-only',
       primaryCta: 'From contract to app',
       repository: 'Repository',
-      moreLibraries: '+ 7 more libraries',
+      moreLibraries: '+ 6 more libraries',
       visualAria:
         'Diagram: a contract describes a state machine, and an interpreter runs it',
     },
@@ -76,7 +76,7 @@ export const machine = create(
 
     family: {
       kicker: '// 03 — the family',
-      title: 'Eight published libraries, three layers',
+      title: 'Nine published libraries, three layers',
       internal: 'internal',
       layers: {
         foundation: 'Foundation',
@@ -102,6 +102,7 @@ export const machine = create(
           'Solid signals — createService, createState, createCan, createIsInside.',
         valibot: 'Valibot schemas validating machine configs before instantiation.',
         vitest: 'Declarative Vitest sequences with constructTests.',
+        machines: 'Example machine catalog built with @bemedev/app.',
         utils: 'Internal type and helper kit, bundled into the contract.',
         interval3: 'Cancellable interval, recomputed on every pass.',
       },
@@ -186,7 +187,7 @@ export const machine = create(
       },
       layers: {
         kicker: '// the structure, read bottom-up',
-        title: 'Three layers, eight published libraries',
+        title: 'Three layers, nine published libraries',
         roles: {
           foundation: [
             'the config and every derived type',
@@ -245,7 +246,7 @@ export const machine = create(
         },
         machine: {
           title: 'The machine',
-          lead: '`createMachine` accepts the contract directly and attaches the options — a `SyncMachine` or `AsyncMachine`, inert but fully typed.',
+          lead: '`createMachine` accepts the contract directly and attaches the options — a `Machine`, inert but fully typed.',
         },
         service: {
           title: 'The interpreter',
@@ -278,7 +279,7 @@ export const machine = create(
       esmOnly: 'ESM uniquement',
       primaryCta: 'Du contrat à l’application',
       repository: 'Dépôt',
-      moreLibraries: '+ 7 bibliothèques',
+      moreLibraries: '+ 6 bibliothèques',
       visualAria:
         'Diagramme : un contrat décrit une machine à états et un interpréteur l’exécute',
     },
@@ -326,7 +327,7 @@ export const machine = create(
 
     family: {
       kicker: '// 03 — la famille',
-      title: 'Huit bibliothèques publiées, trois couches',
+      title: 'Neuf bibliothèques publiées, trois couches',
       internal: 'interne',
       layers: {
         foundation: 'Fondation',
@@ -355,6 +356,7 @@ export const machine = create(
         valibot:
           'Schémas Valibot validant les configurations avant l’instanciation.',
         vitest: 'Séquences Vitest déclaratives avec constructTests.',
+        machines: 'Catalogue de machines d’exemple construit avec @bemedev/app.',
         utils: 'Kit interne de types et d’assistances, intégré au contrat.',
         interval3: 'Intervalle annulable, recalculé à chaque passage.',
       },
@@ -439,7 +441,7 @@ export const machine = create(
       },
       layers: {
         kicker: '// la structure, lue de bas en haut',
-        title: 'Trois couches, huit bibliothèques publiées',
+        title: 'Trois couches, neuf bibliothèques publiées',
         roles: {
           foundation: [
             'la configuration et chaque type dérivé',
@@ -500,7 +502,7 @@ export const machine = create(
         },
         machine: {
           title: 'La machine',
-          lead: '`createMachine` accepte directement le contrat et attache les options — un `SyncMachine` ou `AsyncMachine`, inerte mais entièrement typé.',
+          lead: '`createMachine` accepte directement le contrat et attache les options — une `Machine`, inerte mais entièrement typé.',
         },
         service: {
           title: 'L’interpréteur',
@@ -530,7 +532,7 @@ export const machine = create(
       esmOnly: 'solo ESM',
       primaryCta: 'Del contrato a la aplicación',
       repository: 'Repositorio',
-      moreLibraries: '+ 7 bibliotecas',
+      moreLibraries: '+ 6 bibliotecas',
       visualAria:
         'Diagrama: un contrato describe una máquina de estados y un intérprete la ejecuta',
     },
@@ -578,7 +580,7 @@ export const machine = create(
 
     family: {
       kicker: '// 03 — la familia',
-      title: 'Ocho bibliotecas publicadas, tres capas',
+      title: 'Nueve bibliotecas publicadas, tres capas',
       internal: 'interno',
       layers: {
         foundation: 'Fundación',
@@ -607,6 +609,7 @@ export const machine = create(
         valibot:
           'Esquemas de Valibot que validan configuraciones antes de la instanciación.',
         vitest: 'Secuencias Vitest declarativas con constructTests.',
+        machines: 'Catálogo de máquinas de ejemplo construido con @bemedev/app.',
         utils: 'Kit interno de tipos y ayudantes, incluido en el contrato.',
         interval3: 'Intervalo cancelable, recalculado en cada pasada.',
       },
@@ -691,7 +694,7 @@ export const machine = create(
       },
       layers: {
         kicker: '// la estructura, leída de abajo hacia arriba',
-        title: 'Tres capas, ocho bibliotecas publicadas',
+        title: 'Tres capas, nueve bibliotecas publicadas',
         roles: {
           foundation: [
             'la configuración y cada tipo derivado',
@@ -752,7 +755,7 @@ export const machine = create(
         },
         machine: {
           title: 'La máquina',
-          lead: '`createMachine` acepta directamente el contrato y adjunta las opciones — un `SyncMachine` o `AsyncMachine`, inerte pero totalmente tipado.',
+          lead: '`createMachine` acepta directamente el contrato y adjunta las opciones — una `Machine`, inerte pero totalmente tipado.',
         },
         service: {
           title: 'El intérprete',

@@ -50,7 +50,6 @@ export const trafficMachine = createMachine(
       speed: 'number',
     })),
     eventsMap: type({ NEXT: 'never', ACCELERATE: 'never', SLOW_DOWN: 'never' }),
-    sync: true,
   },
 ).provideOptions(({ assign, action }) => ({
   actions: {

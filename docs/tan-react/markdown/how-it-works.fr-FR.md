@@ -1,7 +1,7 @@
 ---
 title: 'Comment fonctionne la bibliothèque'
 summary:
-  "Le pipeline du contrat à l'application : les 10 bibliothèques, les 3 couches, la
+  "Le pipeline du contrat à l'application : les neuf bibliothèques, les 3 couches, la
   génération de code par la CLI et le cycle de vie de l'interpréteur."
 kind: guide
 level: intermediate
@@ -21,7 +21,7 @@ Une idée sous-tend toute la famille `@bemedev/app*` :
 > séparément, générer automatiquement les types.**
 
 Ce document déroule ce pipeline de bout en bout — d'un fichier de contrat jusqu'à une
-application React en fonctionnement — et explique comment les dix bibliothèques
+application React en fonctionnement — et explique comment les neuf bibliothèques
 s'articulent.
 
 ---
@@ -83,7 +83,7 @@ jamais la config.
 
 ---
 
-## 2. Les huit bibliothèques publiées
+## 2. Les neuf bibliothèques publiées
 
 | Paquet                  | Rôle                                                                                                                                       |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -95,6 +95,7 @@ jamais la config.
 | `@bemedev/app-solidjs`  | Primitives Solid : `createService`, `createState`, `createCan`, `createIsInside`.                                                          |
 | `@bemedev/app-valibot`  | Schémas Valibot validant les configs de machine avant l'instanciation.                                                                     |
 | `@bemedev/app-vitest`   | Générateur de séquences de test déclaratives (`constructTests`).                                                                           |
+| `@bemedev/machines`     | Catalogue de machines d’exemple : vingt machines prêtes à l’emploi, 21 sous-chemins exportés et un binaire `machines`.                     |
 
 Deux paquets du workspace les prennent en charge sans être publiés séparément :
 
@@ -225,9 +226,8 @@ import { createMachine } from '@bemedev/app';
 export const authMachine = createMachine(authContract).addOptions(() => options);
 ```
 
-Comme `types.sync` n'était pas défini, il s'agit d'une `AsyncMachine`. Avec
-`sync: true`, vous obtenez une `SyncMachine` dont `send` est synchrone. La machine
-reste inerte — c'est un conteneur de config typé doté d'une surface d'options.
+La machine est une unique classe `Machine` avec un `send` synchrone. Elle reste
+inerte — c'est un conteneur de config typé doté d'une surface d'options.
 
 ### Étape 5 — l'interpréteur
 
@@ -238,7 +238,7 @@ import { interpret } from '@bemedev/app';
 
 const service = interpret(authMachine, { context: { count: 0 } });
 service.start();
-await service.send('LOGIN');
+service.send('LOGIN');
 service.value; // → 'authenticated'
 ```
 
@@ -278,8 +278,8 @@ import { constructTests } from '@bemedev/app-vitest';
    les acteurs et activités liés à l'état démarrent, les minuteurs `after` s'arment,
    les transitions `always` sont évaluées.
 3. **`send(event, payload?)`** — le seul moyen de déclencher du travail. Les gardes
-   et les actions s'exécutent de façon synchrone (machines synchrones) ou sous forme
-   de chaîne de promesses (machines asynchrones).
+   et les actions s'exécutent de façon synchrone ; le travail asynchrone se déclare
+   comme acteurs promesse, minuteurs, émetteurs et enfants.
 4. **`stop()`** — annule les minuteurs et les activités, libère les acteurs. L'état
    reste lisible ; `start()` peut relancer le service.
 5. **`Symbol.asyncDispose`** — la manière structurée de terminer un service dans des
@@ -304,9 +304,9 @@ Ces règles valent pour tous les paquets et expliquent la plupart des décisions
 3. **Le contrat est la source de vérité unique.** Chaque classe de machine et
    d'interpréteur est paramétrée uniquement par le contrat — aucune classe ne déclare
    son propre paramètre de type `Events`, `Tags` ou contexte.
-4. **Le synchrone est optionnel.** L'asynchrone est le runtime par défaut ;
-   `sync: true` échange les acteurs asynchrones et les awaits contre un traitement
-   synchrone et instantané des événements.
+4. **Cœur synchrone, acteurs asynchrones.** Les transitions, actions et gardes
+   s'exécutent de façon synchrone ; le travail asynchrone se déclare comme acteurs
+   promesse, minuteurs, émetteurs et enfants.
 5. **Les descriptions sont des métadonnées, pas de la config.** Depuis 4.0.0,
    `describe(...)` attache une prose destinée aux humains et aux agents sans polluer
    les données pures — l'accent mis par la famille sur les agents IA comme

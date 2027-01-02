@@ -1,12 +1,12 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { ElevatorMachine } from '@bemedev/machines/elevator';
 
 /**
  * Reactive interpreter type running {@linkcode ElevatorMachine} and
  * exposing its state and context to React.
  */
-export type ElevatorService = SyncInterpreterFrom<typeof ElevatorMachine>;
+export type ElevatorService = InterpreterFrom<typeof ElevatorMachine>;
 
 /**
  * Creates an elevator service idle at floor one with no trips recorded.

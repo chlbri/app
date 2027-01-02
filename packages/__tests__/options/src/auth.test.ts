@@ -16,19 +16,27 @@ describe('#01 => auth', () => {
     pContext: { token: 'secret' },
   });
 
-  test('#01 => starts anonymous', async () => {
-    service.start();
+  test('#01 => start the service', service.start);
+
+  test('#02 => state is anonymous', () => {
     expect(service.state.value).toBe('anonymous');
   });
 
-  test('#02 => LOGIN awaits the async assign', async () => {
+  test('#03 => send LOGIN', async () => {
     await service.send({ type: 'LOGIN', payload: { name: 'bri' } });
-    expect(service.state.value).toBe('authenticated');
-    expect(service.select('user')).toBe('bri');
   });
 
-  test('#03 => LOGOUT returns to anonymous', async () => {
+  test('#04 => state is authenticated', () => {
+    expect(service.state.value).toBe('authenticated');
+  });
+
+  test('#05 => user is bri', () => expect(service.select('user')).toBe('bri'));
+
+  test('#06 => send LOGOUT', async () => {
     await service.send('LOGOUT');
+  });
+
+  test('#07 => state is anonymous', () => {
     expect(service.state.value).toBe('anonymous');
   });
 });
@@ -45,10 +53,15 @@ describe('#02 => auth without a token', () => {
     pContext: {} as any,
   });
 
-  test('#01 => the guard blocks the transition', async () => {
-    service.start();
+  test('#01 => start the service', service.start);
+
+  test('#02 => send LOGIN', async () => {
     await service.send({ type: 'LOGIN', payload: { name: 'bri' } });
-    expect(service.state.value).toBe('anonymous');
-    expect(service.select('user')).toBe('');
   });
+
+  test('#03 => state is anonymous', () => {
+    expect(service.state.value).toBe('anonymous');
+  });
+
+  test('#04 => user is empty', () => expect(service.select('user')).toBe(''));
 });

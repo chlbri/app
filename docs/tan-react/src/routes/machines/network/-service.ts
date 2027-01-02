@@ -1,11 +1,11 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { NetworkMachine } from '@bemedev/machines/network';
 
 /**
  * Interpreter service type for the {@linkcode NetworkMachine} handshake.
  */
-export type NetworkService = SyncInterpreterFrom<typeof NetworkMachine>;
+export type NetworkService = InterpreterFrom<typeof NetworkMachine>;
 
 /**
  * Creates a fresh network interpreter seeded in the offline state.

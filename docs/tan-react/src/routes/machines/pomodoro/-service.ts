@@ -1,11 +1,11 @@
 import { interpret } from '@bemedev/app';
-import type { SyncInterpreterFrom } from '@bemedev/app/types';
+import type { InterpreterFrom } from '@bemedev/app/types';
 import { PomodoroMachine } from '@bemedev/machines/pomodoro';
 
 /**
  * Interpreter service type for the {@linkcode PomodoroMachine} timer.
  */
-export type PomodoroService = SyncInterpreterFrom<typeof PomodoroMachine>;
+export type PomodoroService = InterpreterFrom<typeof PomodoroMachine>;
 
 /**
  * Creates a fresh pomodoro interpreter seeded with the initial timer context.

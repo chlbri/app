@@ -5,17 +5,18 @@ Compare the version in `package.json` against the last version documented in
 
 Target scope is mandatory:
 
-- Define `PACKAGE_DIR` first (for example `packages/app`)
+- Define `PACKAGE_DIR` first (for example `<package-dir>`)
 - Run all checks inside `${PACKAGE_DIR}`
 - Compare `${PACKAGE_DIR}/package.json` and `${PACKAGE_DIR}/CHANGELOG.md`
 
 ## Script
 
-Run [`../scripts/check-version.sh`](../scripts/check-version.sh):
+Run [`../scripts/check-version.sh`](../scripts/check-version.sh) from
+`${PACKAGE_DIR}`:
 
 ```bash
 cd "$PACKAGE_DIR"
-bash ../../.agents/skills/update-docs/scripts/check-version.sh
+bash <skill-dir>/scripts/check-version.sh
 ```
 
 ## Decision

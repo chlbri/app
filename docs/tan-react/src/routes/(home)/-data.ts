@@ -95,6 +95,12 @@ export const FAMILY = [
     href: 'https://github.com/chlbri/app/tree/main/packages/vitest',
   },
   {
+    id: 'machines',
+    name: '@bemedev/machines',
+    layer: 'tooling',
+    href: 'https://github.com/chlbri/app/tree/main/packages/machines',
+  },
+  {
     id: 'utils',
     name: '@bemedev/app-utils-bemedev',
     layer: 'foundation',
@@ -178,7 +184,7 @@ export const PLAYGROUND_CONFIG = `const docsMachine = createMachine(
       error: { tags: ['failed'], on: { RETRY: '/loading', RESET: '/idle' } },
     },
   },
-  { context: type({ attempts: 'number' }), sync: true },
+  { context: type({ attempts: 'number' }) },
 ).provideOptions(({ assign }) => ({
   actions: { tick: assign('attempts', ({ context }) => context.attempts + 1) },
   guards: { canFetch: ({ context }) => context.attempts < 3 },

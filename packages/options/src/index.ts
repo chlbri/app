@@ -1,4 +1,4 @@
-export type { Addons, AsyncAddons, SyncAddons } from './addons';
+export type { Addons } from './addons';
 export * from './createOptions';
 
 export type { LegacyOptions } from './plugins/plugin';

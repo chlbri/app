@@ -166,18 +166,48 @@ acción es legal en todos los estados de transporte y nunca cambia el transporte
 [proceso de pago](/docs/machines/checkout) usa un `RESET` raíz para volver al carrito
 desde cualquier paso.
 
-## Síncrono y asíncrono
+## Runtime síncrono y actores promesa
 
-La bandera `sync: true` selecciona la variante del runtime:
+Existe un único runtime: las transiciones, acciones y guardas son síncronas. `send`
+actualiza el estado y sus suscriptores de inmediato y devuelve `void`.
 
-| Variante | `send`               | Acciones y guardas | Liberación            |
-| -------- | -------------------- | ------------------ | --------------------- |
-| Sync     | síncrono             | solo síncronas     | `Symbol.dispose`      |
-| Async    | devuelve una promesa | sync o async       | `Symbol.asyncDispose` |
+El trabajo asíncrono se declara como un **actor promesa** en el estado. La fuente del
+actor se proporciona en las opciones bajo `actors.promises`:
 
-Cada máquina de la galería usa `sync: true` porque las páginas son simulaciones
-locales. Una máquina asíncrona es la elección correcta cuando una acción debe esperar
-a la red, una guarda debe llamar a un servicio o un actor hijo produce con el tiempo.
+```ts
+// config
+loading: {
+  actors: {
+    fetch: {
+      then: { target: '/done', actions: 'onLoaded' },
+      catch: { target: '/failed', actions: 'onFailed' },
+      finally: ['onFinally'],
+    },
+  },
+}
+
+// types
+actorsMap: type({ promises: { fetch: { then: 'number', catch: 'string' } } })
+
+// options
+actors: {
+  promises: {
+    fetch: ({ context }) => fetchUser(context.id),
+  },
+}
+```
+
+La fuente se inicia al entrar en el estado, después de ejecutar todas las acciones
+`entry`, y no bloquea la máquina mientras está pendiente. Al resolverse o rechazarse,
+el runtime envía el evento interno `fetch::then` o `fetch::catch`, aplica la
+transición correspondiente (sus acciones, guardas y destino) y ejecuta `finally` en
+ambos caminos. Los asentamientos que llegan después de salir del estado se ignoran;
+volver a entrar en el estado reinicia la fuente.
+
+Cada máquina de la galería usa este runtime síncrono porque las páginas son
+simulaciones locales. Recurre a un actor promesa cuando el trabajo deba esperar a la
+red. Consulta [Tipado y contratos](/docs/typing) para el mapa de actores y
+[Servicios](/docs/services) para el ciclo de vida del intérprete.
 
 ## Los efectos secundarios pertenecen al borde
 

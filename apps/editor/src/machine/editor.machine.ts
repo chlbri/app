@@ -160,7 +160,6 @@ export const machine = createMachine(
     context: EditorMachineContext,
     pContext: EditorPrivateContext,
     eventsMap: EditorEvents,
-    sync: true,
   },
 )
   .provideOptions(({ assign }) => ({

@@ -124,7 +124,6 @@ export const vendingMachine = createMachine(
       CANCEL: 'never',
       ACK: 'never',
     }),
-    sync: true,
   },
 );
 ```
@@ -135,7 +134,7 @@ declarado.
 ## Paso 3 — dejar que los tipos sigan
 
 Los esquemas del paso 2 son las únicas declaraciones de tipos. `eventsMap` tipa
-`send`, `context` tipa cada asignación y cada guarda, y `sync: true` hace que `send`
+`send`, `context` tipa cada asignación y cada guarda, y el runtime hace que `send`
 sea síncrono. No añadas una `interface Context` en paralelo ni una unión de eventos
 escrita a mano; eso crearía una segunda fuente de verdad.
 

@@ -45,25 +45,35 @@ una errata o un payload ausente es un error en tiempo de compilación.
 
 ## sendTo asíncrono
 
-En una máquina async, la función puede devolver una promesa. Pasa `AsyncOptions` como
-último parámetro de la segunda llamada para acotarla y recuperarte de un rechazo:
+Las funciones de `sendTo` son síncronas. Cuando el payload deba prepararse de forma
+asíncrona, hazlo en un actor promesa y envía desde la transición `then` del actor,
+cuyo mapa de eventos estrecha `payload`:
 
 ```ts
-machine.provideOptions(({ action, sendTo }) => ({
-  actions: {
-    dispatch: sendTo()(
-      async ({ context }) => ({
-        to: 'worker',
-        event: { type: 'PROCESS', payload: await prepare(context) },
-      }),
-      {
-        max: 3_000,
-        catch: error => action(() => console.error('Dispatch failed', error)),
-      },
-    ),
+// config
+preparing: {
+  actors: {
+    prepare: { then: { target: '/ready', actions: 'dispatch' } },
   },
-}));
+}
+
+// options
+actors: {
+  promises: { prepare: ({ context }) => prepare(context) },
+},
+actions: {
+  dispatch: sendTo()({
+    'prepare::then': ({ payload }) => ({
+      to: 'worker',
+      event: { type: 'PROCESS', payload },
+    }),
+  }),
+}
 ```
+
+El actor promesa nunca bloquea la máquina; el hijo recibe el evento cuando la fuente
+se resuelve. Consulta [Acciones](/docs/actions) para el ciclo de vida del actor
+promesa.
 
 ## Siguientes pasos
 

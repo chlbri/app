@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/machines",
-  "version": "4.5.2",
+  "version": "5.0.0-beta-02",
   "description": "A store of custom state machines built with @bemedev/app",
   "keywords": [
     "state machines",
@@ -143,7 +143,7 @@
     "posttest": "vp fmt",
     "pretest": "vp run build",
     "build": "vp run pack && chmod +x lib/scripts/cli/index.js",
-    "generate": "vp dlx @bemedev/app-cli generate --cwd src/machines",
+    "generate": "vpx app-cli generate --cwd src/machines && vp fmt ./src/machines/app.gen.ts",
     "publish:first": "vp run pretest && pnpm publish --access public --no-git-checks",
     "rm:lib": "vp dlx rimraf ./lib",
     "test:coverage": "vp test run",

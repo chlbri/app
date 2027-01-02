@@ -1,0 +1,111 @@
+import { interpret } from '@bemedev/app';
+import { createMachine } from '@bemedev/app';
+import { createConfig } from '@bemedev/app';
+import { type } from '@bemedev/app-contract/typings';
+import { notU } from '@bemedev/app/utils';
+
+import { DELAY } from './constants';
+import { fakeDB } from './fakeDB';
+import { machine1 } from './machine1.fsm';
+
+// #region machine21
+
+export const emptyActionFn = () => () => ({});
+
+export const config21 = createConfig({
+  initial: 'idle',
+  states: {
+    idle: { activities: { DELAY: 'inc' }, on: { NEXT: '/working' } },
+    working: {
+      type: 'parallel',
+      activities: { DELAY2: 'inc2' },
+      on: { SEND: { actions: 'send' } },
+      states: {
+        fetch: {
+          initial: 'idle',
+          states: {
+            idle: {
+              activities: { DELAY: 'sendPanelToUser' },
+              on: { FETCH: '/working/fetch/fetch' },
+            },
+            fetch: { entry: 'insertData', always: '/working/fetch/idle' },
+          },
+        },
+        ui: {
+          initial: 'idle',
+          states: {
+            idle: {
+              on: { WRITE: { actions: 'write', target: '/working/ui/input' } },
+            },
+            input: {
+              activities: {
+                DELAY: { guards: 'isInputEmpty', actions: 'askUsertoInput' },
+              },
+              on: {
+                WRITE: [
+                  {
+                    guards: 'isInputNotEmpty',
+                    actions: 'write',
+                    target: '/working/ui/idle',
+                  },
+                  '/working/ui/idle',
+                ],
+              },
+            },
+            final: {},
+          },
+        },
+      },
+    },
+    final: {},
+  },
+});
+
+export const machine21 = createMachine(
+  {
+    actors: { machine1: { on: {}, contexts: { iterator: 'iterator' } } },
+    ...config21,
+  },
+  {
+    eventsMap: type({
+      NEXT: 'never',
+      FETCH: 'never',
+      WRITE: { value: 'string' },
+      SEND: 'never',
+    }),
+
+    context: type(({ array }) => ({
+      iterator: 'number',
+      input: 'string',
+      data: array('string'),
+    })),
+
+    pContext: type({ iterator: 'number' }),
+
+    actorsMap: type({ children: { machine1: { NEXT: 'never' } } }),
+  },
+).provideOptions(({ isNotValue, isValue, assign, action, sendTo }) => ({
+  actions: {
+    inc: assign('iterator', ({ context }) => notU(context?.iterator) + 1),
+    inc2: assign('iterator', ({ context }) => notU(context?.iterator) + 4),
+    sendPanelToUser: action(() => console.log('sendPanelToUser')),
+    askUsertoInput: action(() => console.log('Input, please !!')),
+    write: assign('input', { WRITE: ({ payload: { value } }) => value }),
+    send: sendTo(machine1)(() => ({ to: 'machine1', event: 'NEXT' })),
+    insertData: assign('data', ({ context }) =>
+      fakeDB
+        .filter(item => item.name.includes(context?.input ?? ''))
+        .map(item => item.name),
+    ),
+  },
+  guards: {
+    isInputEmpty: isValue('context.input', ''),
+    isInputNotEmpty: isNotValue('context.input', ''),
+  },
+  actors: {
+    children: { machine1: () => interpret(machine1, { context: { iterator: 0 } }) },
+  },
+  delays: { DELAY, DELAY2: 2 * DELAY },
+}));
+
+// #endregion

@@ -3,7 +3,6 @@ import type {
   ContractContextOf,
   ContractPContextOf,
   FnR,
-  MaybePromise,
   PredicateS,
 } from '@bemedev/app-contract';
 import type { Equals, NotUndefined } from '@bemedev/app-contract/bemedev';
@@ -70,10 +69,9 @@ export type DefinedValue<Ct extends Contract = Contract> =
  *
  * @see -- type {@linkcode DefinedValue}, -- type {@linkcode FnR}
  */
-export type ValueDefined<Ct extends Contract = Contract> = {
-  sync: (path: DefinedValue<Ct>) => FnR<Ct, boolean>;
-  async: (path: DefinedValue<Ct>) => FnR<Ct, MaybePromise<boolean>>;
-};
+export type ValueDefined<Ct extends Contract = Contract> = (
+  path: DefinedValue<Ct>,
+) => FnR<Ct, boolean>;
 
 /**
  * Guard checking that a path of the machine matches one of the supplied values.
@@ -82,16 +80,13 @@ export type ValueDefined<Ct extends Contract = Contract> = {
  *
  * @see -- type {@linkcode DefinedValue}, -- type {@linkcode FnR}
  */
-export type ValueIs<Ct extends Contract = Contract> = {
-  sync: (path: DefinedValue<Ct>, ...values: any[]) => FnR<Ct, boolean>;
-  async: (
-    path: DefinedValue<Ct>,
-    ...values: any[]
-  ) => FnR<Ct, MaybePromise<boolean>>;
-};
+export type ValueIs<Ct extends Contract = Contract> = (
+  path: DefinedValue<Ct>,
+  ...values: any[]
+) => FnR<Ct, boolean>;
 
 /**
- * An asynchronous guard accepted by {@linkcode Addons.guardBatch}.
+ * A guard accepted by {@linkcode Addons.guardBatch}.
  *
  * Guards combine through `and` and `or` objects and may be omitted.
  *

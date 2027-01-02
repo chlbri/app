@@ -5,7 +5,7 @@ import type {
 } from '@bemedev/app-contract';
 import type { NotUndefined } from '@bemedev/app-options/bemedev';
 
-import { AsyncTransition } from '#transitions';
+import type { Transition } from '#transitions';
 
 export type {
   EmitterConfigMap,
@@ -40,53 +40,28 @@ export type Subscribable = {
 export type EmitterSrcConfig = string;
 
 /**
- * Asynchronous emitter configuration structure.
+ * Resolved emitter structure: an optional source function and its transitions.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  * @template `R` - Return value type.
  */
-export type AsyncEmitter<Ct extends Contract = Contract, R = any> = {
+export type Emitter<Ct extends Contract = Contract, R = any> = {
   /**
-   * Source function returning a pausable stream.
+   * Source function returning a pausable stream, when defined.
    */
-  src: EmitterFunction<Ct, R>;
-  /**
-   * Transitions triggered on next emission.
-   */
-  next: AsyncTransition<Ct>[];
-  /**
-   * Transitions triggered on error emission.
-   */
-  error: AsyncTransition<Ct>[];
-  /**
-   * Transitions triggered on completion.
-   */
-  complete: AsyncTransition<Ct>[];
-};
-
-/**
- * Synchronous emitter configuration structure.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- * @template `R` - Return value type.
- */
-export type SyncEmitter<Ct extends Contract = Contract, R = any> = {
-  /**
-   * Source function returning a pausable stream.
-   */
-  src: EmitterFunction<Ct, R>;
+  src?: EmitterFunction<Ct, R>;
   /**
    * Transitions triggered on next emission.
    */
-  next: AsyncTransition<Ct>[];
+  next: Transition<Ct>[];
   /**
    * Transitions triggered on error emission.
    */
-  error: AsyncTransition<Ct>[];
+  error: Transition<Ct>[];
   /**
    * Transitions triggered on completion.
    */
-  complete: AsyncTransition<Ct>[];
+  complete: Transition<Ct>[];
 };
 
 /**

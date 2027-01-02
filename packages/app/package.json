@@ -1,6 +1,6 @@
 {
   "name": "@bemedev/app",
-  "version": "4.5.2",
+  "version": "5.0.0-beta-02",
   "description": "A reprogramming method to code better",
   "keywords": [
     "state machines",
@@ -32,10 +32,10 @@
     "url": "https://github.com/chlbri/app"
   },
   "files": [
-    "lib",
-    "public"
+    "lib"
   ],
   "type": "module",
+  "sideEffects": false,
   "main": "lib/index.js",
   "module": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -105,6 +105,9 @@
       "types": "./lib/utils/index.d.ts"
     }
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "p-q": "pretty-quick",
     "posttest": "vp fmt",
@@ -131,8 +134,6 @@
   },
   "devDependencies": {
     "@bemedev/dev-utils": "catalog:",
-    "@bemedev/rx-pausable": "catalog:",
-    "@bemedev/sequence": "catalog:",
     "@size-limit/file": "catalog:",
     "@types/clone-deep": "catalog:",
     "@types/node": "catalog:",
@@ -142,7 +143,6 @@
     "glob": "catalog:",
     "globals": "catalog:",
     "husky": "catalog:",
-    "is-online": "catalog:",
     "onchange": "catalog:",
     "pretty-quick": "catalog:",
     "rimraf": "catalog:",
@@ -150,8 +150,7 @@
     "tslib": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
-    "vite-plus": "catalog:",
-    "zx": "catalog:"
+    "vite-plus": "catalog:"
   },
   "bundleDependencies": [
     "@bemedev/interval3"

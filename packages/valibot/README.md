@@ -23,7 +23,7 @@ guards, and actor configurations before machine instantiation.
   - [2. Transitions & Edges (`Transitions_Schema`, `TransitionConfig_Schema`)](#2-transitions--edges-transitions_schema-transitionconfig_schema)
   - [3. Actions (`ActionConfig_Schema`)](#3-actions-actionconfig_schema)
   - [4. Guards & Logical Trees (`GuardConfig_Schema`, `UnionGuard_Schema`)](#4-guards--logical-trees-guardconfig_schema-unionguard_schema)
-  - [5. Actors & Emitters (`ActorConfig_Schema`, `ChildConfig_Schema`, `EmitterConfig_Schema`)](#5-actors--emitters-actorconfig_schema-childconfig_schema-emitterconfig_schema)
+  - [5. Actors (`ActorConfig_Schema`, `ChildConfig_Schema`, `EmitterConfig_Schema`, `PromiseConfig_Schema`)](#5-actors-actorconfig_schema-childconfig_schema-emitterconfig_schema-promiseconfig_schema)
 - [License](#license)
 
 ---
@@ -33,13 +33,38 @@ guards, and actor configurations before machine instantiation.
 > **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
 > following breaking changes. They are **not** part of the 4.5.x line.
 
-- **Async actions become entry actors**: asynchronous actions are replaced by
-  **actors** that start when the state is **entered**, after all `entry` actions.
-  Async actions no longer exist.
-- **`register` registers the whole machine type**: `register` now registers the full
-  machine type instead of only a subset of helper types.
+- **Async actions become promise actors**: asynchronous actions, guards and child
+  factories are replaced by **promise actors** that start when the state is
+  **entered**, after all `entry` actions. Async actions, `AsyncOptions` and async
+  predicates no longer exist.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **`register` registers the whole machine type**: the `Register` entry now carries
+  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
+  `options`, so named `createContract('name', config)` /
+  `createMachine('name', config)` calls are fully typed without a third argument.
 - **Simplified typings**: the typing surface is simplified, so fewer generic
   parameters have to be named explicitly.
+
+---
+
+## 4.0.0 — Previous breaking changes
+
+> **BREAKING CHANGE**: version **4.0.0** of the `@bemedev/app` family removed
+> descriptions from machine configs.
+
+| Surface     | 3.x                                                          | 4.0.0         |
+| ----------- | ------------------------------------------------------------ | ------------- |
+| Actions     | `'fetchUser'` or `{ name: 'fetchUser', description: '...' }` | `'fetchUser'` |
+| States      | `description?: string`                                       | removed       |
+| Actors      | `description?: string`                                       | removed       |
+| Activities  | `description?: string`                                       | removed       |
+| Transitions | `description?: string`                                       | removed       |
+
+No token accepts `description` anymore — **including actions** — and the
+`{ name, description }` (`Describer`) form is removed. Metadata is attached through
+`describe` on contracts and machines, which returns the machine for chaining.
 
 ---
 
@@ -186,15 +211,18 @@ Guards control whether a transition can trigger:
 
 ---
 
-### 5. Actors & Emitters (`ActorConfig_Schema`, `ChildConfig_Schema`, `EmitterConfig_Schema`)
+### 5. Actors (`ActorConfig_Schema`, `ChildConfig_Schema`, `EmitterConfig_Schema`, `PromiseConfig_Schema`)
 
-Validates invoked actors and stream emitters attached to state nodes:
+Validates invoked actors, stream emitters and promise actors attached to state nodes:
 
 - **`ChildConfig_Schema`**: Spawns sub-state machines with context mappings
   (`contexts`) and event handlers (`on`).
 - **`EmitterConfig_Schema`**: Manages observables/reactive streams with `next`
   emission handlers, `error` failure handlers, and `complete` (`FinallyConfigSchema`)
   completion handlers.
+- **`PromiseConfig_Schema`**: Validates promise actors with optional `then` / `catch`
+  transitions (`TransitionConfig`) and a `finally` activity array; at least one of
+  the three must be declared.
 - **`FinallyConfigSchema`**: Validates final action and guard pipelines executed upon
   actor completion.
 

@@ -49,29 +49,37 @@ machine.provideOptions(({ action }) => ({
 
 ## Efectos secundarios asíncronos
 
-En una máquina asíncrona, el manejador puede ser asíncrono. Pase el objeto
-`AsyncOptions` opcional cuando el efecto deba esperarse, limitarse con un tiempo de
-espera o recuperarse de un rechazo:
+Los manejadores de acciones son síncronos. Cuando un efecto deba esperar a la red,
+muévelo a un actor promesa; su `then`, `catch` y `finally` ejecutan acciones
+síncronas:
 
 ```ts
-machine.provideOptions(({ action }) => ({
-  actions: {
-    store: action(
-      async ({ context }) => {
-        await api.save(context.draft);
-      },
-      {
-        max: 3_000,
-        catch: error => action(() => console.error('Save failed', error)),
-        then: action(() => console.log('Saved')),
-      },
-    ),
+// config
+saving: {
+  actors: {
+    save: {
+      then: { target: '/saved', actions: 'onSaved' },
+      catch: { target: '/error', actions: 'onSaveFailed' },
+      finally: ['onSettled'],
+    },
   },
-}));
+}
+
+// options
+actors: {
+  promises: { save: ({ context }) => api.save(context.draft) },
+},
+actions: {
+  onSaved: action(() => console.log('Saved')),
+  onSaveFailed: action(({ payload }) => console.error('Save failed', payload)),
+  onSettled: action(() => console.log('Settled')),
+}
 ```
 
-Sin opciones, un manejador asíncrono se inicia pero no se espera. Con `max`, `catch`
-o `then`, el runtime lo espera y aplica el comportamiento configurado.
+`save::then` y `save::catch` llevan el valor resuelto y el motivo del rechazo como
+payloads tipados, y `finally` se ejecuta en ambos caminos. El intérprete avisa e
+ignora un manejador que devuelva una promesa; consulta [Acciones](/docs/actions) para
+el ciclo de vida del actor promesa.
 
 ## Siguientes pasos
 

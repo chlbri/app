@@ -2,14 +2,14 @@
 """
 statechart_svg.py — generate inline SVG statechart diagrams for the docs markdown.
 
-This script is the reusable part of the session that replaced the ASCII schemas in
-`docs/tan-react/markdown/` with inline SVG figures. It is dependency-free: only the
-Python standard library is used.
+This script replaces ASCII schemas in markdown with inline SVG figures. It is
+dependency-free: only the Python standard library is used.
 
 Why inline SVG?
-    The docs are compiled by content-collections with `allowDangerousHtml: true`
-    and `rehype-raw`, so raw HTML inside markdown is preserved. Wrapping the SVG in
-    a `<figure>` block keeps it out of a `<p>` and lets it inherit the page theme.
+    When the markdown pipeline allows raw HTML (for example `allowDangerousHtml:
+    true` with `rehype-raw`), raw HTML inside markdown is preserved. Wrapping the
+    SVG in a `<figure>` block keeps it out of a `<p>` and lets it inherit the page
+    theme.
 
 Commands
 --------

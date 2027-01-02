@@ -3,8 +3,8 @@ import type {
   ContractActorsMapOf,
   ContractConfigOf,
   ContractContextOf,
-  ContractEventsOf,
   ContractEventsMapOf,
+  ContractEventsOf,
   ContractOptionsOf,
   ContractPContextOf,
   ContractPathsOf,
@@ -13,7 +13,10 @@ import type {
 import type { Fn, StateValue } from '@bemedev/app-contract/bemedev';
 
 /**
- * Machine category classification (synchronous or asynchronous).
+ * Machine category classification.
+ *
+ * The runtime value is always `'async'`; `'sync'` is kept in the union for
+ * compatibility with consumers typed against the previous two-mode surface.
  */
 export type MachineType = 'sync' | 'async';
 
@@ -44,7 +47,7 @@ export type AnyMachine<Ct extends Contract = Contract> = {
   config: ContractConfigOf<Ct>;
 
   /**
-   * Classification type of the machine ('sync' or 'async').
+   * Classification type of the machine (always `'async'` at runtime).
    */
   readonly TYPE: MachineType;
 

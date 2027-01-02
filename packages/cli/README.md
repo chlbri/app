@@ -8,13 +8,38 @@ CLI tool and AST `parseTree` parser for
 > **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
 > following breaking changes. They are **not** part of the 4.5.x line.
 
-- **Async actions become entry actors**: asynchronous actions are replaced by
-  **actors** that start when the state is **entered**, after all `entry` actions.
-  Async actions no longer exist.
-- **`register` registers the whole machine type**: `register` now registers the full
-  machine type instead of only a subset of helper types.
+- **Async actions become promise actors**: asynchronous actions, guards and child
+  factories are replaced by **promise actors** that start when the state is
+  **entered**, after all `entry` actions. Async actions, `AsyncOptions` and async
+  predicates no longer exist.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
+  `Interpreter`; `sync: true` is removed and `send` is always synchronous.
+- **`register` registers the whole machine type**: the `Register` entry now carries
+  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
+  `options`, so named `createContract('name', config)` /
+  `createMachine('name', config)` calls are fully typed without a third argument.
 - **Simplified typings**: the typing surface is simplified, so fewer generic
   parameters have to be named explicitly.
+
+---
+
+## 4.0.0 — Previous breaking changes
+
+> **BREAKING CHANGE**: version **4.0.0** of the `@bemedev/app` family removed
+> descriptions from machine configs.
+
+| Surface     | 3.x                                                          | 4.0.0         |
+| ----------- | ------------------------------------------------------------ | ------------- |
+| Actions     | `'fetchUser'` or `{ name: 'fetchUser', description: '...' }` | `'fetchUser'` |
+| States      | `description?: string`                                       | removed       |
+| Actors      | `description?: string`                                       | removed       |
+| Activities  | `description?: string`                                       | removed       |
+| Transitions | `description?: string`                                       | removed       |
+
+No token accepts `description` anymore — **including actions** — and the
+`{ name, description }` (`Describer`) form is removed. Metadata is attached through
+`describe` on contracts and machines, which returns the machine for chaining.
 
 ---
 
@@ -60,7 +85,9 @@ files in the workspace.
 2. **Extraction & AST Analysis**: Uses `ts-morph` and the internal `parseTree`
    utility to extract machine names, initial states, target paths, events, options,
    and context types (`pContext`). Both `createMachine` and `createContract`
-   factories are supported.
+   factories are supported. Imported configurations, `satisfies` expressions and
+   parenthesized expressions are evaluated, and when a call omits its third `types`
+   argument the matching entry from the existing `app.gen.ts` is preserved.
 3. **Type Emission**: Generates a strongly typed module declaration in `app.gen.ts`
    augmenting `@bemedev/app-contract`'s `Register` interface.
 4. **Cleanup**: Automatically removes the generated file (`app.gen.ts`) if all

@@ -6,14 +6,10 @@ import type { Contract } from '@bemedev/app-contract';
 import bool from '@bemedev/boolean-recursive';
 import { recompose } from '@bemedev/decompose';
 
-import type { SyncAddons } from '../addons';
 import { type UtilityMap } from '../plugins';
 import { reduceFnMap } from '../plugins/internal';
 import { createCommonHelpers } from './common';
 import { merge2 } from './merge2';
-
-/** Option helpers of a synchronous machine. */
-export type SyncHelpers = SyncAddons;
 
 /**
  * Builds the synchronous descriptor map of every mode-specific helper.
@@ -23,7 +19,7 @@ export type SyncHelpers = SyncAddons;
  *
  * @returns Synchronous utilities, keyed by helper name.
  */
-export const createSyncUtilities = (
+export const createUtilities = (
   contract: Contract,
   common = createCommonHelpers(contract),
 ): UtilityMap => {
@@ -252,13 +248,13 @@ export const createSyncUtilities = (
 
   return {
     ...common.utilities,
-    guardBatch: { sync: guardBatch, async: guardBatch },
-    assign: { sync: assign, async: assign },
-    batch: { sync: batch, async: batch },
-    _for: { sync: _for, async: _for },
-    _while: { sync: _while, async: _while },
-    _doWhile: { sync: _doWhile, async: _doWhile },
-    action: { sync: action, async: action },
-    sendTo: { sync: sendTo, async: sendTo },
+    guardBatch,
+    assign,
+    batch,
+    _for,
+    _while,
+    _doWhile,
+    action,
+    sendTo,
   };
 };

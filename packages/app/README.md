@@ -28,7 +28,7 @@ transitions, guard names, action names. It never calls external code, never impo
 side-effects. You can serialise, clone, inspect, and test it in complete isolation.
 
 ```
-Machine config           provideOptions / addOptions
+Machine config           provideOptions / provide
 ─────────────            ────────────────────────────
 states: {                actions: {
   idle: {                  fetchUser: assign(...),
@@ -63,7 +63,7 @@ import { createContract, createMachine, interpret } from '@bemedev/app';
 
 const contract = createContract(config, types);
 
-// SyncMachine<typeof contract> or AsyncMachine<typeof contract>
+// Machine<typeof contract>
 const machine = createMachine(contract);
 const service = interpret(machine);
 
@@ -85,27 +85,36 @@ config. This is intentional:
 - The CLI code generator can statically extract all names and produce accurate
   TypeScript types
 
-### Actors — two kinds of external work
+### Actors — three kinds of external work
 
-| Actor type | Shape                    | Direction                        | Control      |
-| ---------- | ------------------------ | -------------------------------- | ------------ |
-| `emitters` | `() => Pausable<T>`      | **Source → Machine** (read-only) | None         |
-| `children` | `() => Interpreter<...>` | **Bidirectional**                | `sendTo` API |
+| Actor type | Shape                    | Direction                        | Control        |
+| ---------- | ------------------------ | -------------------------------- | -------------- |
+| `emitters` | `() => Pausable<T>`      | **Source → Machine** (read-only) | None           |
+| `children` | `() => Interpreter<...>` | **Bidirectional**                | `sendTo` API   |
+| `promises` | `(state) => Promise<T>`  | **Async → Machine** (settlement) | `then`/`catch` |
 
 An **emitter** is a pausable stream the machine _listens to_. It never receives
 events from the machine. A **child** is a nested interpreter the parent can _talk
-to_.
+to_. A **promise actor** performs asynchronous work started when a state is entered;
+its settlement applies a `then` or `catch` transition without blocking the machine.
 
 ## 5.0.0 — Upcoming breaking changes
 
 > **BREAKING CHANGE**: version **5.0.0** of the `@bemedev/app` family introduces the
 > following breaking changes. They are **not** part of the 4.5.x line.
 
-- **Async actions become entry actors**: asynchronous actions are replaced by
-  **actors** that start when the state is **entered**, after all `entry` actions.
-  Async actions no longer exist.
-- **`register` registers the whole machine type**: `register` now registers the full
-  machine type instead of only a subset of helper types.
+- **Async actions become promise actors**: asynchronous actions, guards and child
+  factories are replaced by **promise actors** that start when the state is
+  **entered**, after all `entry` actions. Async actions, `AsyncOptions` and async
+  predicates no longer exist.
+- **Unified runtime**: `SyncMachine`/`AsyncMachine` and
+  `SyncInterpreter`/`AsyncInterpreter` collapse into one `Machine` and one
+  `Interpreter` with a synchronous transition engine plus async actors. `sync: true`
+  is removed; `send` is always synchronous and returns `void`.
+- **`register` registers the whole machine type**: the `Register` entry now carries
+  `context`, `pContext`, `eventMap`, `actorsMap`, `tags`, `paths`, `events` and
+  `options`, so named `createContract('name', config)` /
+  `createMachine('name', config)` calls are fully typed without a third argument.
 - **Simplified typings**: the typing surface is simplified, so fewer generic
   parameters have to be named explicitly.
 
@@ -217,7 +226,7 @@ await service[Symbol.asyncDispose]();
 - [Quick Start](#quick-start)
 - [1. Machine Configuration](#1-machine-configuration)
   - [`createConfig(config)`](#createconfigconfig)
-  - [Synchronous vs Asynchronous Machines](#synchronous-vs-asynchronous-machines)
+  - [Synchronous runtime & promise actors](#synchronous-runtime-and-promise-actors)
   - [Strict Configuration Type Checking (`NoExtraKeysConfig`)](#strict-configuration-type-checking-noextrakeysconfig)
 - [2. Typings System](#2-typings-system)
   - [Schema Builders](#schema-builders)
@@ -237,10 +246,10 @@ await service[Symbol.asyncDispose]();
   - [5.5 sendTo](#55-sendto)
   - [5.6 resend & forceSend](#56-resend--forcesend)
   - [5.7 Activity Lifecycle Actions](#57-activity-lifecycle-actions)
-  - [5.8 Async actions & AsyncOptions (AsyncMachine vs SyncMachine)](#58-async-actions--asyncoptions-asyncmachine-vs-syncmachine)
+  - [5.8 Promise actors](#58-promise-actors)
 - [6. Guards](#6-guards)
   - [6.1 Built-in Guard Helpers](#61-built-in-guard-helpers)
-  - [6.2 Custom & Async Predicates](#62-custom--async-predicates)
+  - [6.2 Custom Predicates](#62-custom-predicates)
   - [6.3 Guard Batching (`guardBatch`)](#63-guard-batching-guardbatch)
   - [Using guards in config](#using-guards-in-config)
   - [AND/OR guard composition](#andor-guard-composition)
@@ -249,12 +258,13 @@ await service[Symbol.asyncDispose]();
   - [`after` — timed / delayed](#after--timed--delayed)
   - [`always` — immediate / eventless](#always--immediate--eventless)
 - [8. Activities](#8-activities)
-- [9. Actors: Emitters](#9-actors-emitters)
+- [9. Actors: Emitters & Promise actors](#9-actors-emitters--promise-actors)
   - [9.1 Lifecycle](#91-lifecycle)
   - [9.2 Simple emitter — accumulating values](#92-simple-emitter--accumulating-values)
   - [9.3 Error handling](#93-error-handling)
   - [9.4 State-scoped emitters](#94-state-scoped-emitters)
   - [9.5 Emitters vs Children](#95-emitters-vs-children)
+  - [9.6 Promise actors](#96-promise-actors)
 - [10. Actors: Children](#10-actors-children)
   - [10.1 Sending events to a child](#101-sending-events-to-a-child)
   - [10.2 Context mapping (child → parent `pContext`)](#102-context-mapping-child--parent-pcontext)
@@ -371,27 +381,50 @@ export const myConfig = createConfig({
 });
 ```
 
-### Synchronous vs Asynchronous Machines
+### Synchronous runtime and promise actors
 
-By default, machines are asynchronous (all transitions and actions are wrapped in
-promises to naturally support async operations). If you require strict synchronous
-execution (e.g., for performance or integration with synchronous UI frameworks), you
-can opt into a synchronous machine via the `sync` typings configuration:
+There is a single runtime: transitions, actions and guards run synchronously and
+`send` updates the state and subscribers immediately, returning `void`. There is no
+`sync` flag to set.
+
+Asynchronous work is declared as a **promise actor** on the state. The source is
+provided in options under `actors.promises`; settlement applies `then` / `catch`
+transitions and runs `finally` on both paths:
 
 ```typescript
-const syncMachine = createMachine(
+const machine = createMachine(
   {
     initial: 'idle',
-    states: { idle: {} },
+    states: {
+      idle: { on: { FETCH: '/loading' } },
+      loading: {
+        actors: {
+          load: {
+            then: { target: '/done', actions: 'onLoaded' },
+            catch: { target: '/failed', actions: 'onFailed' },
+            finally: ['onSettled'],
+          },
+        },
+      },
+      done: {},
+      failed: {},
+    },
   },
-  // Setting sync to 'sync' forces synchronous execution
-  { sync: 'sync' }),
-);
+  {
+    context: type({ user: 'string' }),
+    eventsMap: type({ FETCH: 'never' }),
+    actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } }),
+  },
+).provideOptions(() => ({
+  actors: { promises: { load: () => fetchUser() } },
+  actions: { onLoaded: assign('user', { 'load::then': ({ payload }) => payload }) },
+}));
 ```
 
-Synchronous machines throw a type error if you attempt to use async configurations.
-The `interpret` function automatically detects and runs synchronous machines without
-creating promises.
+The source starts on state entry, after all entry actions have run, and never blocks
+the machine while pending. Settlements after the state has been left are ignored;
+leaving the state path and entering it again restarts the source (a self-target
+transition is not a re-entry and does not restart it).
 
 ### Strict Configuration Type Checking (`NoExtraKeysConfig`)
 
@@ -481,9 +514,6 @@ const machine = createMachine(
       SUCCESS: { data: array('string') },
       ERROR: { message: 'string' },
     })),
-
-    // Force synchronous execution if true
-    sync: true,
   },
 );
 ```
@@ -532,7 +562,8 @@ service.mode; // 'strict' | 'normal'
 service.pause();
 service.resume();
 
-// Stop the service (async — waits for all promises)
+// Dispose the service: aborts running promise timers/entries and timers
+// without awaiting the source settlement
 await service[Symbol.asyncDispose]();
 // or synchronously:
 service.dispose();
@@ -540,38 +571,37 @@ service.dispose();
 
 ### Adding options at runtime
 
-`addOptions` **mutates** the service (useful for dynamic wiring):
+On a machine, `provideOptions` (alias `provide`) returns a **new** machine:
 
 ```typescript
-service.addOptions(({ assign }) => ({
+const enrichedMachine = machine.provideOptions(({ assign }) => ({
   actions: { storeData: assign('context.items', ({ event }) => event.payload.data) },
 }));
 ```
 
-`provideOptions` returns a **new** service (immutable):
+On an interpreter, `provideOptions` (alias `provide`) **mutates the service in
+place** and returns the same instance:
 
 ```typescript
-const enrichedService = service.provideOptions(({ action }) => ({
+service.provideOptions(({ action }) => ({
   actions: { log: action(() => console.log('state changed')) },
 }));
 ```
 
 Options accumulate across `provideOptions` calls: `MergeOptions` concatenates the
-keys of every `actions`, `guards`, `delays`, `actors.children` and `actors.emitters`
-record, and the options provided last win on key collisions.
+keys of every `actions`, `guards`, `delays`, `actors.children`, `actors.emitters` and
+`actors.promises` record, and the options provided last win on key collisions.
 
 ### Plugin records
 
 Plugins are part of the machine options: pass them through the `plugins` record
-carried by `MachineOptions<context>`. A plugin utility carries both modes:
+carried by `MachineOptions<context>`. A plugin utility is a plain map of helper
+implementations:
 
 ```typescript
-const retry = {
-  sync: (action: () => unknown) => action,
-  async: async (action: () => Promise<unknown>) => await action(),
-};
+const retry = { retry: (action: () => unknown) => action };
 
-const machine = createMachine(config, { sync: true, plugins: { retry } });
+const machine = createMachine(config, { plugins: { retry } });
 ```
 
 The options package builds the default helpers only; it does not merge plugins or
@@ -651,14 +681,14 @@ sub.close();
 
 Actions are **side-effects** that run during transitions. They are always declared by
 name in the config and implemented using options helpers in `createOptions`,
-`provideOptions`, or `addOptions`. The library provides a rich set of **action
-helpers** that cover state mutation, side-effects, event sending, and activity/timer
-management.
+`provideOptions` (or its alias `provide`). The library provides a rich set of
+**action helpers** that cover state mutation, side-effects, event sending, and
+activity/timer management.
 
 All helpers are injected as parameters of the options helper callback:
 
 ```typescript
-// Create strongly-typed options for Sync or Async machines
+// Create strongly-typed options for the machine
 const options = machine.createOptions(({
   assign, action, batch, filter, erase,
   sendTo, resend, forceSend,
@@ -676,7 +706,7 @@ const options = machine.createOptions(({
 > same options surface is also available without a machine instance through
 > `createOptions` from [`@bemedev/app-options`](../options):
 > `createOptions(contract)(helper)`. Attach them with
-> `machine.addOptions(() => options)`.
+> `machine.provideOptions(() => options)`.
 >
 > `@bemedev/app` depends only on `@bemedev/app-options`. Every contract and option
 > type is re-exported from `@bemedev/app/contract` (contracts) and
@@ -794,7 +824,7 @@ Notes:
   optional `else`).
 - Non-finite, zero, or negative counts produce a no-op; fractional counts are
   truncated.
-- On `AsyncMachine`, the count function may return a `Promise<number>`.
+- The count function is synchronous; async work belongs to promise actors.
 
 **`_while`** repeats a **single** action (which may itself be a `batch`) while a
 predicate holds. The predicate is evaluated **before** each iteration, so the action
@@ -839,7 +869,7 @@ Notes:
   JavaScript.
 - The predicate is a function of the extended state, or a function map keyed by event
   type (with an optional `else`).
-- On `AsyncMachine`, the predicate may return a `Promise<boolean>`.
+- The predicate is synchronous; async work belongs to promise actors.
 
 ### 5.4 filter & erase
 
@@ -923,60 +953,50 @@ actions: {
 }
 ```
 
-### 5.8 Async actions & AsyncOptions (AsyncMachine vs SyncMachine)
+### 5.8 Promise actors
 
-In **`AsyncMachine`** (created via `createAsyncMachine` or `createMachine`), action
-helpers (`assign`, `action`, `sendTo`) accept `async` functions and support an
-optional `AsyncOptions` configuration object as their final parameter:
-
-- `max`: Optional timeout in milliseconds. If execution exceeds `max` ms, it is
-  aborted via a timeout exception (`withTimeout`).
-- `catch`: A curried function `(err) => Action` that captures exceptions and executes
-  a fallback action inline. If omitted, rejections flow to the interpreter's internal
-  error channel.
-- `then`: An optional post-action `(state) => Action` executed sequentially after
-  successful resolution.
-
-> **Note:** In **`SyncMachine`** (`createSyncMachine`), action execution is purely
-> synchronous; `AsyncOptions` (`max`, `catch`, `then`) are not used in synchronous
-> mode.
+Asynchronous work is not an action: actions, guards and child factories are
+synchronous. A **promise actor** is declared on the state with `then`, `catch` and an
+optional `finally` activity, and its source lives in `options.actors.promises`:
 
 ```typescript
-actions: {
-  // Async assign with timeout limit, inline catch, and then chaining
-  loadUser: assign(
-    'context.user',
-    async ({ event }) => {
-      const res = await fetch(`/api/users/${event.payload.id}`);
-      return res.json();
+// config
+loading: {
+  actors: {
+    load: {
+      then: { target: '/done', actions: 'onLoaded' },
+      catch: { target: '/failed', actions: 'onFailed' },
+      finally: ['onSettled'],
     },
-    {
-      // Enforce a 5-second timeout limit
-      max: 5000,
-
-      // Handle rejection by assigning the error message to context
-      catch: (err) => assign('context.error', () => err.message),
-
-      // Chain another action after successful user loading
-      then: action(({ context }) => {
-        console.log(`User ${context.user.name} loaded successfully!`);
-      }),
-    },
-  ),
-
-  // Async sendTo with timeout and error handler
-  dispatchTask: sendTo(
-    async ({ context }) => ({
-      to: 'workerService',
-      event: { type: 'PROCESS', payload: await prepareData(context) },
-    }),
-    {
-      max: 3000,
-      catch: (err) => action(() => console.error('Dispatch failed:', err)),
-    }
-  ),
+  },
 }
+
+// options
+actors: {
+  promises: {
+    load: ({ context }) => fetchUser(context.id),
+  },
+},
+actions: {
+  onLoaded: action({ 'load::then': ({ payload }) => console.log(payload) }),
+  onFailed: action({ 'load::catch': ({ payload }) => console.error(payload) }),
+  onSettled: action(() => console.log('Settled')),
+},
 ```
+
+- The source starts when the state is entered, after all `entry` actions run.
+- It never blocks the machine: other events continue to transition while pending.
+- On settlement the runtime sends the internal `load::then` or `load::catch` event,
+  applies the matching transition, and runs `finally` on both paths.
+- Settlements after the state has been left are ignored. Leaving a state path and
+  entering it again restarts the source; a self-target transition does not re-enter
+  and does not restart it.
+- `actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } })`
+  types the `load::then` / `load::catch` payloads.
+- An action, guard or child factory that returns a promise is ignored and reported as
+  a warning (`Async actions are not supported; use a promise actor`) in `'normal'`
+  mode, or as an error in `'strict'` mode.
+- `AsyncOptions` (`max`, `then`, `catch`) is removed along with async actions.
 
 <br/>
 
@@ -985,7 +1005,7 @@ actions: {
 ## 6. Guards
 
 Guards are **predicates** that gate transitions. They receive the current state
-snapshot and return a `boolean` (or `Promise<boolean>` in async machines).
+snapshot and return a `boolean`.
 
 ### 6.1 Built-in Guard Helpers
 
@@ -1014,12 +1034,12 @@ machine.createOptions(({ isValue, isNotValue, isDefined, isNotDefined }) => ({
 }));
 ```
 
-### 6.2 Custom & Async Predicates
+### 6.2 Custom Predicates
 
 ```typescript
 machine.provideOptions(({ isValue }) => ({
   guards: {
-    // Synchronous custom predicate
+    // Custom predicate
     isAuthenticated: ({ context }) =>
       context.token !== undefined && !isExpired(context.token),
 
@@ -1029,27 +1049,21 @@ machine.provideOptions(({ isValue }) => ({
     // Predicate with event payload
     isValidInput: ({ event }) =>
       event.type === 'SUBMIT' && event.payload.value.length > 0,
-
-    // Async predicate — available in AsyncMachine / AsyncInterpreter
-    // A rejected promise resolves to false (error-safe)
-    hasPermission: async ({ context }) => {
-      const res = await fetch(`/api/permissions/${context.userId}`);
-      return res.ok;
-    },
   },
 }));
 ```
 
-> **Async guards** are fully supported in `AsyncInterpreter`. Predicates are
-> evaluated sequentially and short-circuit on the first `false` (fail-fast). A
-> predicate that throws or rejects is treated as `false`. Sync machines do **not**
-> support async guards.
+> **Guards are synchronous.** Predicates are evaluated sequentially and short-circuit
+> on the first `false` (fail-fast): later guards are not evaluated. A missing guard
+> evaluates to `false` and is reported as an error in `'strict'` mode or a warning in
+> `'normal'` mode. A predicate returning a promise is ignored and reported the same
+> way. When a check needs a network call, perform it in a promise actor instead.
 
 ### 6.3 Guard Batching (`guardBatch`)
 
-`guardBatch` allows you to combine multiple guards and predicates into a single
-composed guard using logical `and` / `or` tree structures, custom predicates, and
-registered guard names:
+`guardBatch` combines multiple guards and predicates into a single composed guard
+using logical `and` / `or` tree structures, custom predicates, and registered guard
+names:
 
 ```typescript
 import { guardBatch } from '@bemedev/app';
@@ -1071,8 +1085,8 @@ machine.provideOptions(({ isValue, isDefined }) => ({
 }));
 ```
 
-`guardBatch` seamlessly evaluates synchronous predicates for `SyncMachine` and
-resolves `Promise`-based predicates for `AsyncMachine`.
+`guardBatch` evaluates synchronous predicates only; async checks belong to promise
+actors.
 
 ### Using guards in config
 
@@ -1239,7 +1253,7 @@ const machine = createMachine(
   },
 ).provideOptions(({ assign, pauseActivity, resumeActivity, stopActivity }) => ({
   actions: {
-    refresh: assign('context.data', async () => (await fetchData()).value),
+    refresh: assign('context.data', () => 'fresh data'),
     // The path '/polling::POLL' identifies the activity (state::delay)
     pausePoll: pauseActivity('/polling::POLL'),
     resumePoll: resumeActivity('/polling::POLL'),
@@ -1284,7 +1298,7 @@ paused and a warning is recorded instead of being armed.
 
 ---
 
-## 9. Actors: Emitters
+## 9. Actors: Emitters & Promise actors
 
 > **Core principle — emitters are NEVER touched during the flow.**
 
@@ -1442,6 +1456,62 @@ states: {
 
 ---
 
+### 9.6 Promise actors
+
+A **promise actor** runs asynchronous work while a state is active. Declare it on the
+state and provide its source in `options.actors.promises`:
+
+```typescript
+// config
+loading: {
+  actors: {
+    load: {
+      then: { target: '/done', actions: 'onLoaded' },
+      catch: { target: '/failed', actions: 'onFailed' },
+      finally: ['onSettled'],
+    },
+  },
+}
+
+// types
+actorsMap: type({ promises: { load: { then: 'string', catch: 'string' } } })
+
+// options
+actors: {
+  promises: { load: ({ context }) => fetchUser(context.id) },
+},
+actions: {
+  onLoaded: action({ 'load::then': ({ payload }) => console.log(payload) }),
+  onFailed: action({ 'load::catch': ({ payload }) => console.error(payload) }),
+  onSettled: action(() => console.log('Settled')),
+},
+```
+
+1. Once the state is active (after all `entry` actions finish and after `always`
+   transitions settle), the interpreter invokes the source `(state) => Promise<R>`. A
+   state left immediately by `always` never starts its source.
+2. The promise runs non-blocking: other events transition while it is pending.
+3. On settlement the runtime sends the internal `load::then` or `load::catch` event,
+   applies the matching transition, and then runs `finally`.
+4. `actorsMap.promises` types the `load::then` and `load::catch` payloads.
+5. A missing source records `Promise (load) is not defined` as a warning in
+   `'normal'` mode or an error in `'strict'` mode. A settlement arriving after the
+   state was left, or while the service is paused/stopped, is ignored. Leaving a
+   state path and entering it again restarts the source; a self-target transition
+   does not re-enter and does not restart it. `softReset()` / `reset()` reinitialize
+   the machine and restart promises defined on the initial state.
+6. A source that exceeds `DEFAULT_MAX_TIME_PROMISE` rejects into `catch` with the
+   string `Timed out after <ms> ms.` (aborting rejects with `Aborted.`). Declare
+   `__longRuns: true` on the machine to remove `DEFAULT_MAX_TIME_PROMISE`; the
+   absolute `MAX_TIMEOUT` cap from `withTimeout` still applies. Leaving the state or
+   stopping/disposing aborts the running source's timer. Settlement and `finally`
+   failures are reported as errors in `'strict'` mode and warnings in `'normal'` mode
+   without leaving unhandled rejections.
+
+<br/>
+
+---
+
 ## 10. Actors: Children
 
 A **child actor** is a nested interpreter. The parent can send events to it via
@@ -1551,32 +1621,32 @@ enabling narrowing inside actions:
 
 ## 12. Registry & Code Generation
 
-`@bemedev/app` ships a **CLI and a type-level registry** that together give you
-**full compile-time types for every machine in your project** — paths, events,
-options, context — with zero manual annotation.
+`@bemedev/app` ships a **type-level registry** that gives you **full compile-time
+types for every machine in your project** — paths, events, options, context — with
+zero manual annotation.
 
-The CLI helpers are provided by the companion package `@bemedev/app-cli`, a
-complementary library for better typing and CLI-driven code generation, similar in
-purpose to TanStack Start.
+The registry entries are generated by the companion package `@bemedev/app-cli`
+(`packages/cli`, binary `app-cli`), a complementary library for better typing and
+CLI-driven code generation, similar in purpose to TanStack Start.
 
 The pattern is inspired by TanStack Router's `declare module` augmentation.
 
 #### CLI Binary Entry Point
 
-The package includes a built-in CLI executable. After installation, invoke commands
-directly via `npx`:
+The CLI binary is provided by the companion package `@bemedev/app-cli`. After
+installing it, invoke commands directly via `npx`:
 
 ```bash
-npx @bemedev/app generate
-npx @bemedev/app watch
+npx @bemedev/app-cli generate
+npx @bemedev/app-cli watch
 ```
 
-Or install globally to use the CLI without `npx`:
+Or install it globally to use the `app-cli` binary without `npx`:
 
 ```bash
-npm install -g @bemedev/app
-app generate
-app watch
+npm install -g @bemedev/app-cli
+app-cli generate
+app-cli watch
 ```
 
 ### 12.1 Machine file convention
@@ -1611,20 +1681,20 @@ export { machine };
 Run once to scan all machine files and produce `app.gen.ts`:
 
 ```bash
-# Via npx (after npm install @bemedev/app)
-npx @bemedev/app generate
+# Via npx (after npm install -D @bemedev/app-cli)
+npx @bemedev/app-cli generate
 
-# Custom output path
-npx @bemedev/app generate --output src/app.gen.ts
+# Custom working directory
+npx @bemedev/app-cli generate --cwd ./src
 
 # Exclude additional directories
-npx @bemedev/app generate --excludes temp build coverage
+npx @bemedev/app-cli generate --excludes temp build coverage
 
 # Preview output without writing to disk
-npx @bemedev/app generate --dry-run | less
+npx @bemedev/app-cli generate --dry-run | less
 ```
 
-Or use the npm script defined in `package.json`:
+Or use the npm script defined in your project's `package.json`:
 
 ```bash
 pnpm run generate
@@ -1636,11 +1706,11 @@ Long-running watcher that regenerates `app.gen.ts` automatically on every machin
 file change. Ideal during development:
 
 ```bash
-npx @bemedev/app watch
+npx @bemedev/app-cli watch
 # or the alias:
-npx @bemedev/app dev
+npx @bemedev/app-cli dev
 
-# Alongside a dev server
+# Alongside a dev server (scripts defined in your project's package.json)
 pnpm run dev &
 pnpm run generate:watch
 ```
@@ -1709,9 +1779,9 @@ console.log(Object.keys(MACHINES));
 
 ## 13. Legacy Options (\_legacy)
 
-Both `provideOptions` and `addOptions` receive a second parameter `{ _legacy }`
-containing **all options defined in previous calls**. This enables safe composition
-without manual cross-referencing.
+Both `provideOptions` and its alias `provide` receive a second parameter
+`{ _legacy }` containing **all options defined in previous calls**. This enables safe
+composition without manual cross-referencing.
 
 ### Composing on a Machine
 
@@ -1735,11 +1805,11 @@ const machine = createMachine(config, types)
 ```typescript
 const service = interpret(machine, { context: 0 });
 
-service.addOptions(({ assign }) => ({
+service.provideOptions(({ assign }) => ({
   actions: { add5: assign('context', ({ context }) => context + 5) },
 }));
 
-service.addOptions(({ batch }, { _legacy }) => ({
+service.provideOptions(({ batch }, { _legacy }) => ({
   actions: { add10: batch(_legacy.actions.add5!, _legacy.actions.add5!) },
 }));
 ```
@@ -1885,10 +1955,10 @@ Returns a typed config object (no `Machine` instance created).
 
 ### Machine methods
 
-| Method                | Mutates | Returns        | Description                        |
-| --------------------- | ------- | -------------- | ---------------------------------- |
-| `.provideOptions(cb)` | No      | New `Machine`  | Wire implementations (immutable)   |
-| `.addOptions(cb)`     | **Yes** | Options object | Add / overwrite options at runtime |
+| Method                | Mutates | Returns       | Description               |
+| --------------------- | ------- | ------------- | ------------------------- |
+| `.provideOptions(cb)` | No      | New `Machine` | Wire implementations      |
+| `.provide(cb)`        | No      | New `Machine` | Alias of `provideOptions` |
 
 ### Utility helper exports
 
@@ -1941,11 +2011,12 @@ The root package now re-exports a small set of generic utility helpers from
 | `subscribe(subscriber)`                | Subscribe to state changes                       |
 | `pause()`                              | Pause activities and timers                      |
 | `resume()`                             | Resume after pause                               |
-| `stop()`                               | Stop the service                                 |
-| `addOptions(cb)`                       | Mutate the service with new options              |
-| `provideOptions(cb)`                   | Return a **new** service with additional options |
+| `stop()`                               | Stop the service (terminal)                      |
+| `softReset()`                          | Reset state/context and restart initial promises |
+| `reset()`                              | `softReset()` then `pause()`                     |
+| `provideOptions(cb)` / `provide(cb)`   | Mutate the service options in place              |
 | `dispose()`                            | Synchronous disposal                             |
-| `await service[Symbol.asyncDispose]()` | Async disposal (waits for in-flight promises)    |
+| `await service[Symbol.asyncDispose]()` | Aborts promise timers/entries without awaiting   |
 
 ### State configuration shape
 
@@ -2011,34 +2082,33 @@ For schema building, import builders directly from `@bemedev/typings/helpers` (e
 These advanced helper and registry types are exported from `@bemedev/app` for strict
 compile-time checks, tooling integration, or typing extension points:
 
-| Type                                | Purpose                                                                                                                    |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `Action2<E, Pc, Tc, T>`             | Standard function signature for an action callback (takes `StateExtended` and returns a sync or async `ActionResult`).     |
-| `ActorsConfigMap`                   | Core type representing the entire actors registry map (consisting of `children`, `emitters`, and `promisees` definitions). |
-| `ToEventObject<T>`                  | Utility type that converts event configurations into a unified `EventObject` interface.                                    |
-| `ToEvents<E, A>`                    | Combines and maps standard events, child actors, emitters, and promisees into a unified, flat event map.                   |
-| `DelayFunction2<E, Pc, Tc, T>`      | The signature for delayed transition functions (resolves to a `number` or a context-aware function returning a `number`).  |
-| `EmitterFunction2<E, Pc, Tc, T, R>` | Type for emitter sources (takes `StateExtended` and returns a framework-agnostic `Pausable<R>` instance).                  |
-| `PredicateS<E, Tc, T>`              | Type signature for guard predicate functions (takes a reduced state `State<E, Tc, T>` and returns `boolean`).              |
-| `MergeOptions<T, U>`                | Merges two option surfaces, concatenating every actions, guards, delays and actors key; used by `provideOptions`.          |
-| `SimpleState`                       | Contract-agnostic state received by simple subscribers.                                                                    |
+| Type                                | Purpose                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Action2<E, Pc, Tc, T>`             | Standard function signature for an action callback (takes `StateExtended` and returns an `ActionResult`).                 |
+| `ActorsConfigMap`                   | Core type representing the entire actors registry map (consisting of `children`, `emitters`, and `promises` definitions). |
+| `ToEventObject<T>`                  | Utility type that converts event configurations into a unified `EventObject` interface.                                   |
+| `ToEvents<E, A>`                    | Combines and maps standard events, child actors, emitters, and promises into a unified, flat event map.                   |
+| `DelayFunction2<E, Pc, Tc, T>`      | The signature for delayed transition functions (resolves to a `number` or a context-aware function returning a `number`). |
+| `EmitterFunction2<E, Pc, Tc, T, R>` | Type for emitter sources (takes `StateExtended` and returns a framework-agnostic `Pausable<R>` instance).                 |
+| `PredicateS<E, Tc, T>`              | Type signature for guard predicate functions (takes a reduced state `State<E, Tc, T>` and returns `boolean`).             |
+| `MergeOptions<T, U>`                | Merges two option surfaces, concatenating every actions, guards, delays and actors key; used by `provideOptions`.         |
+| `SimpleState`                       | Contract-agnostic state received by simple subscribers.                                                                   |
 
 `DelayFunction3` is the delay runner itself — a callback returning a `number` —
 `DelayMap` a partial record of named delays, and `PerformDelay_F` the interpreter
-hook evaluating a runner. The three are shared by synchronous and asynchronous
-machines.
+hook evaluating a runner. The three are shared by every machine.
 
 ### CLI
 
 ```bash
-npx @bemedev/app generate [--output path] [--excludes dirs...] [--dry-run]
-npx @bemedev/app watch    [--output path] [--excludes dirs...]
-npx @bemedev/app dev      [--output path] [--excludes dirs...]   # alias for watch
+npx @bemedev/app-cli generate [--cwd path] [--excludes dirs...] [--dry-run]
+npx @bemedev/app-cli watch    [--cwd path] [--excludes dirs...]
+npx @bemedev/app-cli dev      [--cwd path] [--excludes dirs...]   # alias for watch
 
 # Or if installed globally:
-app generate [--output path] [--excludes dirs...] [--dry-run]
-app watch    [--output path] [--excludes dirs...]
-app dev      [--output path] [--excludes dirs...]   # alias for watch
+app-cli generate [--cwd path] [--excludes dirs...] [--dry-run]
+app-cli watch    [--cwd path] [--excludes dirs...]
+app-cli dev      [--cwd path] [--excludes dirs...]   # alias for watch
 ```
 
 <br/>

@@ -7,6 +7,7 @@ import type {
   Contract,
   EmitterConfig,
   GuardConfig,
+  PromiseConfig,
   RecordS,
   SingleOrArrayL,
   TransitionConfigMapA,
@@ -23,15 +24,11 @@ import type {
 } from '@bemedev/app-contract/bemedev';
 import type { Identify, ReduceArray } from '~types';
 
-import type {
-  AsyncAction,
-  FromActionConfig,
-  NoExtraKeysActionSoa,
-  SyncAction,
-} from '#actions';
-import type { CommonChild } from '#common/machine';
-import type { AsyncEmitter } from '#emitters';
+import type { Action, FromActionConfig, NoExtraKeysActionSoa } from '#actions';
+import type { Emitter } from '#emitters';
 import type { FromGuard, NoExtraKeysGuardConfigSoA, Predicate } from '#guards';
+import type { CommonChild } from '#machine/types';
+import type { PromiseActor } from '#promises';
 
 export type {
   _TransitionConfigMap,
@@ -222,6 +219,16 @@ export type GetEventKeysFromMachineConfig<T extends ChildConfig> =
   `on.${GetEventKeysFromDelayed<T['on']>}`;
 
 /**
+ * Extracts event key strings from a promise configuration.
+ *
+ * @template `T` - Promise configuration type {@linkcode PromiseConfig}.
+ */
+export type GetEventKeysFromPromise<T extends PromiseConfig> = Exclude<
+  GetEventKeysFromDelayed<Pick<T, 'then' | 'catch'>>,
+  `${string}.[${number}]`
+>;
+
+/**
  * Extracts event key strings from an actor configuration.
  *
  * @template `T` - Actor configuration type.
@@ -230,7 +237,9 @@ export type GetEventKeysFromActor<T> = T extends EmitterConfig
   ? GetEventKeysFromEmitter<T>
   : T extends ChildConfig
     ? GetEventKeysFromMachineConfig<T>
-    : never;
+    : T extends PromiseConfig
+      ? GetEventKeysFromPromise<T>
+      : never;
 
 /**
  * Extracts all event key paths from a transitions configuration `T`.
@@ -313,11 +322,23 @@ export type ExtractActionKeysFromChild<T extends ChildConfig> =
  *
  * @template `T` - Actor configuration type.
  */
+export type ExtractActionKeysFromPromise<T extends PromiseConfig> =
+  | _ExtractActionsFromMap<T['then']>
+  | _ExtractActionsFromMap<T['catch']>
+  | _ExtractActionsFromFinally<T['finally']>;
+
+/**
+ * Extracts action keys from an actor configuration.
+ *
+ * @template `T` - Actor configuration type.
+ */
 export type ExtractActionKeysFromActor<T> = T extends EmitterConfig
   ? ExtractActionKeysFromEmitter<T>
   : T extends ChildConfig
     ? ExtractActionKeysFromChild<T>
-    : never;
+    : T extends PromiseConfig
+      ? ExtractActionKeysFromPromise<T>
+      : never;
 
 /**
  * Extracts actions keys from a {@linkcode TransitionsConfig}.
@@ -372,11 +393,23 @@ export type ExtractGuardsKeysFromChild<T extends ChildConfig> =
  *
  * @template `T` - Actor configuration type.
  */
+export type ExtractGuardKeysFromPromise<T extends PromiseConfig> =
+  | _ExtractGuardKeysFromMap<T['then']>
+  | _ExtractGuardKeysFromMap<T['catch']>
+  | _ExtractGuardKeysFromMap<T['finally']>;
+
+/**
+ * Extracts guard keys from an actor configuration.
+ *
+ * @template `T` - Actor configuration type.
+ */
 export type ExtractGuardsKeysFromActor<T> = T extends EmitterConfig
   ? ExtractGuardKeysFromEmitter<T>
   : T extends ChildConfig
     ? ExtractGuardsKeysFromChild<T>
-    : never;
+    : T extends PromiseConfig
+      ? ExtractGuardKeysFromPromise<T>
+      : never;
 
 /**
  * Extracts guard keys from a {@linkcode TransitionsConfig}.
@@ -423,6 +456,21 @@ export type ExtractEmitterSrcKeyFromTransitions<T extends TransitionsConfig> =
   ExtractSrcKeyFromTransitions<T, { next: any }>;
 
 /**
+ * Extracts promise source keys from transitions configuration.
+ *
+ * @template `T` - Transitions configuration type {@linkcode TransitionsConfig}.
+ */
+export type ExtractPromiseSrcKeyFromTransitions<T extends TransitionsConfig> = {
+  [K in keyof NotUndefined<T['actors']>]: NotUndefined<T['actors']>[K] extends
+    | EmitterConfig
+    | ChildConfig
+    ? never
+    : NotUndefined<T['actors']>[K] extends PromiseConfig
+      ? K
+      : never;
+}[keyof NotUndefined<T['actors']>];
+
+/**
  * Extracts child keys from actors configuration object `T`.
  *
  * @template `T` - Actors configuration record.
@@ -448,26 +496,16 @@ export type ExtractChildKeysFromTransitions<T extends TransitionsConfig> =
   ExtractChildKeysFromActors<NotUndefined<T['actors']>>;
 
 /**
- * Represents a transition in a state machine with full defined functions.
+ * Represents a resolved transition in a state machine with full defined
+ * functions.
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  *
- * @see -- type {@linkcode AsyncAction}, -- type {@linkcode Predicate}
+ * @see -- type {@linkcode Action}, -- type {@linkcode Predicate}
  */
-export type AsyncTransition<Ct extends Contract = Contract> = {
+export type Transition<Ct extends Contract = Contract> = {
   readonly target?: string;
-  readonly actions: AsyncAction<Ct>[];
-  readonly guards: Predicate<Ct>[];
-};
-
-/**
- * Represents a synchronous transition configuration in a state machine.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- */
-export type SyncTransition<Ct extends Contract = Contract> = {
-  readonly target?: string;
-  readonly actions: SyncAction<Ct>[];
+  readonly actions: Action<Ct>[];
   readonly guards: Predicate<Ct>[];
 };
 
@@ -476,26 +514,13 @@ export type SyncTransition<Ct extends Contract = Contract> = {
  *
  * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  *
- * @see -- type {@linkcode AsyncTransition}, -- type {@linkcode Identify}
+ * @see -- type {@linkcode Transition}, -- type {@linkcode Identify}
  */
-export type AsyncTransitions<Ct extends Contract = Contract> = {
-  on: Identify<AsyncTransition<Ct>>[];
-  always: AsyncTransition<Ct>[];
-  after: Identify<AsyncTransition<Ct>>[];
-  emitters: AsyncEmitter<Ct>[];
+export type Transitions<Ct extends Contract = Contract> = {
+  on: Identify<Transition<Ct>>[];
+  always: Transition<Ct>[];
+  after: Identify<Transition<Ct>>[];
+  emitters: Emitter<Ct>[];
   children: CommonChild<Ct>[];
-};
-
-/**
- * Represents all synchronous transitions inside a state config with fully
- * defined functions.
- *
- * @template | {@linkcode Contract} `Ct` - Contract of the machine.
- */
-export type SyncTransitions<Ct extends Contract = Contract> = {
-  on: Identify<SyncTransition<Ct>>[];
-  always: SyncTransition<Ct>[];
-  after: Identify<SyncTransition<Ct>>[];
-  emitters: AsyncEmitter<Ct>[];
-  children: CommonChild<Ct>[];
+  promises: PromiseActor<Ct>[];
 };

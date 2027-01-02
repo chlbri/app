@@ -23,9 +23,7 @@ describe('Machine batch action', () => {
           _legacy.actions.inc2,
           _legacy.actions.inc2,
 
-          assign(async ({ context }) => context + 3, {
-            catch: () => assign(() => 4),
-          }),
+          assign(({ context }) => context + 3),
 
           action(() => console.warn('Tricky, last action increment by 3')),
         ),

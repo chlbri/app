@@ -56,21 +56,13 @@ machine.provideOptions(({ guardBatch, isValue }) => ({
 También se aceptan funciones de predicado simples y entradas `undefined`. Una guarda
 `undefined` se ignora, lo que permite componer guardas opcionales de forma segura.
 
-## Máquinas asíncronas
+## Las guardas son síncronas
 
-En una máquina asíncrona, los argumentos pueden ser predicados asíncronos, y la
-guarda combinada devuelve una promesa:
-
-```ts
-machine.provideOptions(({ guardBatch }) => ({
-  guards: {
-    canEnter: guardBatch(
-      async ({ context }) => (await checkAccess(context.user)).allowed,
-      ({ context }) => context.verified,
-    ),
-  },
-}));
-```
+Las guardas, incluidos los argumentos de `guardBatch`, se ejecutan de forma síncrona
+y devuelven un booleano. Cuando una verificación necesite una llamada de red,
+realízala en su lugar en un actor promesa — por ejemplo un actor `verify` cuyas
+transiciones `then` y `catch` mueven el estado. Consulta [Acciones](/docs/actions)
+para los actores promesa.
 
 ## Siguientes pasos
 

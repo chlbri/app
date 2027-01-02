@@ -53,8 +53,7 @@ export const evaluateNode = (node: any, sourceFile: any): any => {
         const keyName = prop.getText?.();
         if (keyName) {
           try {
-            const resolved = resolveIdentifier(keyName, sourceFile);
-            result[keyName] = resolved;
+            result[keyName] = resolveIdentifier(keyName, sourceFile);
           } catch {
             throw new Error(`Cannot resolve identifier: ${keyName}`);
           }
@@ -72,7 +71,12 @@ export const evaluateNode = (node: any, sourceFile: any): any => {
     return result;
   }
 
-  if (kind === 'AsExpression' || kind === 'TypeAssertionExpression') {
+  if (
+    kind === 'AsExpression' ||
+    kind === 'SatisfiesExpression' ||
+    kind === 'ParenthesizedExpression' ||
+    kind === 'TypeAssertionExpression'
+  ) {
     const expression = node.getExpression?.();
     if (expression) {
       return evaluateNode(expression, sourceFile);
@@ -107,6 +111,50 @@ export const evaluateNode = (node: any, sourceFile: any): any => {
 };
 
 /**
+ * Resolves a base identifier from local variables or named imports.
+ *
+ * @param name - Base identifier name.
+ * @param sourceFile - Containing source file.
+ * @param depth - Recursion depth guard.
+ *
+ * @returns `{ found, value }` describing the resolution result.
+ */
+const resolveBase = (
+  name: string,
+  sourceFile: any,
+  depth: number,
+): { found: boolean; value: any } => {
+  if (depth > 10) return { found: false, value: undefined };
+
+  const declarations = sourceFile.getVariableDeclarations?.() ?? [];
+  for (const decl of declarations) {
+    if (decl.getName?.() !== name) continue;
+    const initializer = decl.getInitializer?.();
+    if (!initializer) continue;
+    return { found: true, value: evaluateNode(initializer, sourceFile) };
+  }
+
+  const imports = sourceFile.getImportDeclarations?.() ?? [];
+  for (const imp of imports) {
+    const namedImports = imp.getNamedImports?.() ?? [];
+    for (const named of namedImports) {
+      const importedName = named.getName?.();
+      const alias = named.getAliasNode?.()?.getText?.();
+      const local = alias ?? importedName;
+      if (local !== name) continue;
+
+      const target = imp.getModuleSpecifierSourceFile?.();
+      if (!target) return { found: false, value: undefined };
+
+      const resolved = resolveBase(importedName, target, depth + 1);
+      if (resolved.found) return resolved;
+    }
+  }
+
+  return { found: false, value: undefined };
+};
+
+/**
  * Resolves an identifier or property access name to its static declaration value.
  *
  * @param name - The identifier name string.
@@ -120,20 +168,14 @@ const resolveIdentifier = (name: string, sourceFile: any): any => {
   const parts = name.split('.');
   const baseName = parts[0];
 
-  const declarations = sourceFile.getVariableDeclarations?.() ?? [];
-  for (const decl of declarations) {
-    if (decl.getName?.() === baseName) {
-      const initializer = decl.getInitializer?.();
-      if (initializer) {
-        const value = evaluateNode(initializer, sourceFile);
-        let current = value;
-        for (const part of parts.slice(1)) {
-          current = current?.[part];
-        }
-        return current;
-      }
-    }
+  const resolved = resolveBase(baseName, sourceFile, 0);
+  if (!resolved.found) {
+    throw new Error(`Cannot resolve identifier: ${name}`);
   }
 
-  throw new Error(`Cannot resolve identifier: ${name}`);
+  let current = resolved.value;
+  for (const part of parts.slice(1)) {
+    current = current?.[part];
+  }
+  return current;
 };

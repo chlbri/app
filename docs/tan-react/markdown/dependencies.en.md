@@ -36,23 +36,24 @@ The workspace contains four kinds of projects:
 
 | Kind                  | Count | Purpose                                                               |
 | --------------------- | ----: | --------------------------------------------------------------------- |
-| Public packages       |     8 | The published `@bemedev/app*` family.                                 |
+| Public packages       |     9 | The published `@bemedev/app*` family.                                 |
 | Internal support      |     2 | Packages bundled into a public package, never imported directly.      |
 | Internal products     |     4 | The graph app, the React and Solid demos, and the documentation site. |
 | Test fixture packages |     7 | Isolated workspaces exercising the public packages end to end.        |
 
-### The eight public packages
+### The nine public packages
 
-| Package                 | Path                | Role                                                                |
-| ----------------------- | ------------------- | ------------------------------------------------------------------- |
-| `@bemedev/app`          | `packages/app`      | Core runtime: machines, interpreters, actors, actions and emitters. |
-| `@bemedev/app-contract` | `packages/contract` | Machine config plus the derived typing surface, with no runtime.    |
-| `@bemedev/app-options`  | `packages/options`  | `createOptions(contract)` and the implementation helpers.           |
-| `@bemedev/app-cli`      | `packages/cli`      | CLI and AST parser generating ambient machine and contract types.   |
-| `@bemedev/app-reactjs`  | `packages/reactjs`  | React hooks: `useService`, `useState`, `useCan`, `useIsInside`.     |
-| `@bemedev/app-solidjs`  | `packages/solidjs`  | Solid primitives mirroring the React hooks.                         |
-| `@bemedev/app-valibot`  | `packages/valibot`  | Valibot schemas validating machine configs.                         |
-| `@bemedev/app-vitest`   | `packages/vitest`   | Declarative test sequences built with `constructTests`.             |
+| Package                 | Path                | Role                                                                               |
+| ----------------------- | ------------------- | ---------------------------------------------------------------------------------- |
+| `@bemedev/app`          | `packages/app`      | Core runtime: machines, interpreters, actors, actions and emitters.                |
+| `@bemedev/app-contract` | `packages/contract` | Machine config plus the derived typing surface, with no runtime.                   |
+| `@bemedev/app-options`  | `packages/options`  | `createOptions(contract)` and the implementation helpers.                          |
+| `@bemedev/app-cli`      | `packages/cli`      | CLI and AST parser generating ambient machine and contract types.                  |
+| `@bemedev/app-reactjs`  | `packages/reactjs`  | React hooks: `useService`, `useState`, `useCan`, `useIsInside`.                    |
+| `@bemedev/app-solidjs`  | `packages/solidjs`  | Solid primitives mirroring the React hooks.                                        |
+| `@bemedev/app-valibot`  | `packages/valibot`  | Valibot schemas validating machine configs.                                        |
+| `@bemedev/app-vitest`   | `packages/vitest`   | Declarative test sequences built with `constructTests`.                            |
+| `@bemedev/machines`     | `packages/machines` | Example machine catalog: twenty machines, 21 subpath exports and a `machines` bin. |
 
 The dependency layers between them are described in
 [`how-it-works.md`](./how-it-works.md).
@@ -107,15 +108,14 @@ The `packages/__tests__/*` workspaces are isolated fixture projects. They are no
 part of the published family, even though most do not set `"private": true`; they use
 generic names and version `0.0.1`.
 
-| Fixture                        | Focus                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------- |
-| `packages/__tests__/async`     | Async interpreters: children, composition, filter/erase, legacy options, subscribers. |
-| `packages/__tests__/sync`      | Sync interpreters: the same scenarios plus assign maps and sync-only behavior.        |
-| `packages/__tests__/contract`  | Contract creation, `app.contract.gen.ts` generation and CLI contract tests.           |
-| `packages/__tests__/options`   | `createOptions`, option composition, sync/async modes and timers.                     |
-| `packages/__tests__/utilities` | Helper maps and option type-level assertions.                                         |
-| `packages/__tests__/helpers`   | Shared helper behavior and type tests (`*.test-d.ts`).                                |
-| `packages/__tests__/valibot`   | Config validation against Valibot schemas.                                            |
+| Fixture                        | Focus                                                                                                                      |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `packages/__tests__/core`      | Unified machine and interpreter runtime: actors, promises, composition, filter/erase, delays, legacy options, subscribers. |
+| `packages/__tests__/contract`  | Contract creation, `app.contract.gen.ts` generation and CLI contract tests.                                                |
+| `packages/__tests__/options`   | `createOptions`, option composition, sync/async modes and timers.                                                          |
+| `packages/__tests__/utilities` | Helper maps and option type-level assertions.                                                                              |
+| `packages/__tests__/helpers`   | Shared helper behavior and type tests (`*.test-d.ts`).                                                                     |
+| `packages/__tests__/valibot`   | Config validation against Valibot schemas.                                                                                 |
 
 Each fixture declares its own `app-cli generate` step in `pretest`, so these
 workspaces also verify the generated ambient types in a realistic project.

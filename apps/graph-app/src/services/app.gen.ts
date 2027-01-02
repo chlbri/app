@@ -22,11 +22,16 @@ declare module '@bemedev/app-contract' {
       options: {
         children: never;
         emitters: never;
+        promises: never;
         tags: never;
         actions: 'connectEdge';
         delays: never;
         guards: never;
       };
+      context: any;
+      eventMap: any;
+      actorsMap: {};
+      tags: never;
       pContext: any;
     };
   }

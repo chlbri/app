@@ -6,8 +6,9 @@ import type {
 import { _any, identify, toArray } from '@bemedev/app-contract/bemedev';
 
 import { toAction } from '#actions';
-import { toChild } from '#common/functions';
 import { toEmitter } from '#emitters';
+import { toChild } from '#machine/functions';
+import { toPromise } from '#promises';
 import { toTransition } from '#transitions';
 
 import type { Node } from '../types';
@@ -52,6 +53,13 @@ export const resolveNode: ResolveNode_F = (config, options, ...events) => {
   const tMapper = (config: any) => {
     return toTransition(config, options, ...events);
   };
+
+  const identifyTransitions = (value: any) => {
+    return Object.entries<any>(value ?? {}).map(([__id, config]) => ({
+      __id,
+      ...tMapper(config),
+    }));
+  };
   // #endregion
 
   const { initial, tags: _tags } = config;
@@ -65,18 +73,25 @@ export const resolveNode: ResolveNode_F = (config, options, ...events) => {
     resolveNode(config, options, ...events),
   );
 
-  const on = identify(config.on).map(tMapper);
+  const on = identifyTransitions(config.on);
   const always = toArray.typed(config.always).map(tMapper);
-  const after = identify(config.after).map(tMapper);
+  const after = identifyTransitions(config.after);
   const actors = identify(config.actors);
 
+  const isEmitter = (actor: any) => 'next' in actor;
+  const isChild = (actor: any) => 'on' in actor || 'contexts' in actor;
+
   const emitters = actors
-    .filter(actor => 'next' in actor)
-    .map(emitter => toEmitter(emitter, options, ...events));
+    .filter(isEmitter)
+    .map(emitter => toEmitter(emitter as any, options, ...events));
 
   const children = actors
-    .filter(actor => 'on' in actor || 'contexts' in actor)
-    .map(child => toChild(child, options, ...events));
+    .filter(isChild)
+    .map(child => toChild(child as any, options, ...events));
+
+  const promises = actors
+    .filter(actor => !isEmitter(actor) && !isChild(actor))
+    .map(promise => toPromise(promise as any, options, ...events));
 
   const out = _any({
     type,
@@ -89,6 +104,7 @@ export const resolveNode: ResolveNode_F = (config, options, ...events) => {
     after,
     emitters,
     children,
+    promises,
   });
 
   if (__id) out.__id = __id;

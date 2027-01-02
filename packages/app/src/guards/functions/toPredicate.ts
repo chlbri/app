@@ -1,12 +1,10 @@
-import type { FnR, PredicateS3 } from '@bemedev/app-contract';
+import type { PredicateS3 } from '@bemedev/app-contract';
 import type { Contract } from '@bemedev/app-options';
-import { expandFn, isDefined } from '@bemedev/app-options/bemedev';
+import { isDefined } from '@bemedev/app-options/bemedev';
 import { isString } from '@bemedev/app-options/internal';
 import { reduceFnMap } from '@bemedev/app-options/plugins/internal';
 import {
-  default as asyncRecursive,
   default as recursive,
-  type AsyncGuardDefUnion,
   type GuardDefUnion,
 } from '@bemedev/boolean-recursive';
 
@@ -15,12 +13,9 @@ import type { GuardConfig, PredicateMap } from '#guards';
 import type { StateExtended } from '#states';
 
 /**
- * Signature for sync guard recursive parser function.
+ * Signature for guard recursive parser function.
  *
- * @template `Pc` - Private context type.
- * @template | {@linkcode PrimitiveObject} `Tc` - Internal context type.
- * @template `T` - State path type.
- * @template | {@linkcode EventObject} `Eo` - Event object type.
+ * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  *
  * @param guard - Guard configuration.
  * @param guards - Predicate map.
@@ -33,38 +28,15 @@ export type _ToPredicateF = <Ct extends Contract = Contract>(
 ) => { func?: GuardDefUnion<[StateExtended<Ct>]> | undefined; errors: string[] };
 
 /**
- * Signature for async guard recursive parser function.
- *
- * @template `Pc` - Private context type.
- * @template | {@linkcode PrimitiveObject} `Tc` - Internal context type.
- * @template `T` - State path type.
- * @template | {@linkcode EventObject} `Eo` - Event object type.
- *
- * @param guard - Guard configuration.
- * @param guards - Predicate map.
- * @param events - Machine events list.
+ * Internal helper for converting guard configurations into boolean-recursive
+ * definitions.
  */
-export type _ToPredicateAsyncF = <Ct extends Contract = Contract>(
-  guard: GuardConfig,
-  guards: PredicateMap<Ct> | undefined,
-  ...events: string[]
-) => {
-  func?: AsyncGuardDefUnion<[StateExtended<Ct>]> | undefined;
-  errors: string[];
-};
-
-/**
- * Internal helper for converting guard configurations into boolean-recursive definitions.
- */
-export type _ToPredicate = _ToPredicateF & { async: _ToPredicateAsyncF };
+export type _ToPredicate = _ToPredicateF;
 
 /**
  * Signature for converting guard config into executable sync predicate.
  *
- * @template `Pc` - Private context type.
- * @template | {@linkcode PrimitiveObject} `Tc` - Internal context type.
- * @template `T` - State path type.
- * @template | {@linkcode EventObject} `Eo` - Event object type.
+ * @template | {@linkcode Contract} `Ct` - Contract of the machine.
  *
  * @param guard - Guard configuration.
  * @param guards - Predicate map.
@@ -77,38 +49,22 @@ export type ToPredicate_F = <Ct extends Contract = Contract>(
 ) => { predicate?: PredicateS3<Ct> | undefined; errors: string[] };
 
 /**
- * Signature for converting guard config into executable async predicate.
+ * Combined type for guard predicate converters.
  *
- * @template `Pc` - Private context type.
- * @template | {@linkcode PrimitiveObject} `Tc` - Internal context type.
- * @template `T` - State path type.
- * @template | {@linkcode EventObject} `Eo` - Event object type.
- *
- * @param guard - Guard configuration.
- * @param guards - Predicate map.
- * @param events - Machine events list.
+ * @see {@linkcode ToPredicate_F}
  */
-export type ToPredicateAsync_F = <Ct extends Contract = Contract>(
-  guard: GuardConfig,
-  guards: PredicateMap<Ct> | undefined,
-  ...events: string[]
-) => { predicate?: FnR<Ct, Promise<boolean>> | undefined; errors: string[] };
+export type ToPredicate = ToPredicate_F;
 
 /**
- * Combined type for sync and async guard predicate converters.
- *
- * @see {@linkcode ToPredicate_F}, {@linkcode ToPredicateAsync_F}
- */
-export type ToPredicate = ToPredicate_F & { async: ToPredicateAsync_F };
-
-/**
- * Internal implementation to convert a synchronous guard configuration into a predicate structure.
+ * Internal implementation to convert a guard configuration into a predicate
+ * structure.
  *
  * @param guard - Guard configuration.
  * @param _guards - Map of predicates.
  * @param events - List of event names.
  *
- * @returns Object containing optional predicate function and accumulated error strings.
+ * @returns Object containing optional predicate function and accumulated error
+ * strings.
  */
 const _toPredicateFn: _ToPredicateF = (guard, _guards, ...events) => {
   const errors: string[] = [];
@@ -148,54 +104,10 @@ const _toPredicateFn: _ToPredicateF = (guard, _guards, ...events) => {
 };
 
 /**
- * Internal implementation to convert an asynchronous guard configuration into a predicate structure.
- *
- * @param guard - Guard configuration.
- * @param _guards - Map of predicates.
- * @param events - List of event names.
- *
- * @returns Object containing optional predicate function and accumulated error strings.
+ * Internal converter function resolving guard definitions into recursive guard
+ * objects.
  */
-const _toPredicateAsyncFn: _ToPredicateAsyncF = (guard, _guards, ...events) => {
-  const errors: string[] = [];
-
-  if (isString(guard)) {
-    const fn = _guards?.[guard];
-    if (typeof fn === 'boolean') return { func: () => fn, errors };
-    const func = fn ? reduceFnMap(fn, ...events) : undefined;
-    if (!func) errors.push(`Predicate (${guard}) is not defined`);
-    return { func: func as any, errors };
-  }
-
-  const makeArray = (guards: GuardConfig[]) =>
-    guards
-      .map(guard => _toPredicateAsyncFn(guard, _guards, ...events))
-      .filter(({ errors: errors1 }) => {
-        errors.push(...errors1);
-        return true;
-      })
-      .map(({ func }) => func)
-      .filter(isDefined);
-
-  if (GUARD_TYPE.and in guard) {
-    const and = makeArray(guard.and);
-    const check = and.length < 1;
-    if (check) return { errors };
-    return { func: { and } as any, errors };
-  }
-
-  const or = makeArray(guard.or);
-  const check = or.length < 1;
-  if (check) return { errors };
-  return { func: { or } as any, errors };
-};
-
-/**
- * Internal converter function resolving guard definitions into recursive guard objects.
- */
-export const _toPredicate: _ToPredicate = expandFn(_toPredicateFn, {
-  async: _toPredicateAsyncFn,
-});
+export const _toPredicate: _ToPredicate = _toPredicateFn;
 
 /**
  * Converts a guard configuration into an executable predicate function.
@@ -204,33 +116,14 @@ export const _toPredicate: _ToPredicate = expandFn(_toPredicateFn, {
  * @param guards - The map of guards containing functions to execute.
  * @param events - List of events of the machine.
  *
- * @returns An object containing the predicate function and any errors encountered.
+ * @returns An object containing the predicate function and any errors
+ * encountered.
  *
  * @see {@linkcode reduceFnMap}, {@linkcode isString}, {@linkcode GUARD_TYPE}, {@linkcode recursive}
  */
-export const toPredicate: ToPredicate = expandFn(
-  (guard, guards, ...events) => {
-    const { func, errors } = _toPredicate(guard, guards, ...events);
-    if (!func) return { errors };
-    const predicate = recursive(func);
-    return { predicate, errors };
-  },
-  {
-    async: ((guard, guards, ...events) => {
-      const { func, errors } = _toPredicate.async(guard, guards, ...events);
-
-      if (!func) return { errors };
-      const _predicate = asyncRecursive(func as any);
-
-      const predicate = async (...args: any[]) => {
-        try {
-          return await _predicate(...args);
-        } catch {
-          return false;
-        }
-      };
-
-      return { predicate, errors };
-    }) as ToPredicate['async'],
-  },
-);
+export const toPredicate: ToPredicate = (guard, guards, ...events) => {
+  const { func, errors } = _toPredicate(guard, guards, ...events);
+  if (!func) return { errors };
+  const predicate = recursive(func);
+  return { predicate, errors };
+};

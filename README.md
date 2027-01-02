@@ -5,23 +5,25 @@ declarative API. Machines are written as pure data (states, transitions, guards,
 actions), implementations are provided separately, and the typing surface is derived
 from a **contract** — the single source of truth for the whole family.
 
-The workspace ships eight published libraries, split by responsibility: a core
+The workspace ships nine published libraries, split by responsibility: a core
 runtime, a contract layer, option helpers, framework bindings, and tooling for
 generation, validation and tests.
 
-## The 8 libraries
+## The 9 libraries
 
 | Package                 | Location            | Role                                                                                                                                                |
 | ----------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `@bemedev/app`          | `packages/app`      | Core library: `createMachine`, `interpret`, actors, emitters, delays, guards. Also re-exports the options API, so most users import from here only. |
 | `@bemedev/app-contract` | `packages/contract` | Lightweight contract: machine config plus its typing surface, with **no** implementations. Self-contained and shareable with API layers.            |
+| `@bemedev/app-options`  | `packages/options`  | Contract-driven option helpers for `@bemedev/app` — option builders re-exported by the core library.                                                |
 | `@bemedev/app-cli`      | `packages/cli`      | CLI and AST `parseTree` parser. Generates `app.gen.ts`, registering machines and contracts in ambient types (`generate`, `watch`).                  |
 | `@bemedev/app-reactjs`  | `packages/reactjs`  | React hooks binding an interpreter service to components: `useService`, `useState`, `useCan`, `useIsInside`.                                        |
 | `@bemedev/app-solidjs`  | `packages/solidjs`  | SolidJS primitives mirroring the hooks as signals: `createService`, `createState`, `createCan`, `createIsInside`.                                   |
 | `@bemedev/app-valibot`  | `packages/valibot`  | Valibot schemas validating machine configs (targets, node kinds, transitions, actions, guards, actors) before instantiation.                        |
 | `@bemedev/app-vitest`   | `packages/vitest`   | Declarative test-sequence generator for Vitest (`constructTests`), removing manual `await`/tick/assert boilerplate.                                 |
+| `@bemedev/machines`     | `packages/machines` | Custom state machines built with `@bemedev/app` — 21 subpaths and a `machines` bin.                                                                 |
 
-Two additional workspace packages support the eight above and are not published on
+Two additional workspace packages support the nine above and are not published on
 their own:
 
 - `@bemedev/interval3` (`packages/interval3`) — cancellable interval whose delay is
@@ -43,6 +45,7 @@ flowchart TD
     VALIBOT["@bemedev/app-valibot"]
     REACT["@bemedev/app-reactjs"]
     SOLID["@bemedev/app-solidjs"]
+    MACHINES["@bemedev/machines"]
   end
 
   subgraph core [Core]
@@ -62,6 +65,9 @@ flowchart TD
   SOLID --> APP
   VITEST --> APP
   VALIBOT --> CONTRACT
+  MACHINES --> APP
+  MACHINES --> CONTRACT
+  MACHINES --> OPTIONS
   APP --> OPTIONS
   APP --> CONTRACT
   APP --> INTERVAL
@@ -78,9 +84,9 @@ Read bottom-up, the stack has three layers:
    `@bemedev/app-options`. Both are re-exported by `@bemedev/app`, which is why a
    single dependency is enough for most projects.
 3. **Tooling and integrations** — the CLI generates the ambient registrations
-   consumed by the contract and core types, `@bemedev/app-valibot` validates configs,
-   `@bemedev/app-vitest` tests services, and the React/Solid bindings expose state to
-   component trees.
+   consumed by the contract and core types, `@bemedev/machines` catalogs ready-made
+   example machines, `@bemedev/app-valibot` validates configs, `@bemedev/app-vitest`
+   tests services, and the React/Solid bindings expose state to component trees.
 
 A typical flow:
 
@@ -100,9 +106,11 @@ interpret(machine)  ──▶  service  ──▶  React / Solid bindings
 
 ## Repository layout
 
-- `packages/` — the ten published libraries, plus `interval3`, `utils/` and the
-  `__tests__/` integration suites.
-- `apps/` — `reactjs` and `solidjs` demos, and `graph-app` for visualising machines.
+- `packages/` — the nine published libraries, the internal `interval3` and
+  `utils/bemedev` packages, and the `__tests__/` integration suites.
+- `apps/` — `reactjs` and `solidjs` demos, `editor`, and `graph-app` for visualising
+  machines.
+- `docs/tan-react` — the TanStack Start documentation site.
 - `vite.config.ts`, `vite.tasks.ts` — workspace-wide build, lint and test tasks, run
   through Vite+ (`vp`).
 
