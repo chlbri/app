@@ -5,6 +5,36 @@
 <details>
 <summary>
 
+## **[5.0.0] - 02/01/2027** => _18:49_
+
+</summary>
+
+### Breaking changes
+
+- **Promise actors**: async actions, guards and child factories are removed.
+- **Unified runtime**: `Machine`/`Interpreter` replace the sync/async pairs.
+- **Unified types**: `Async*`/`Sync*` aliases removed and `sync` is dropped.
+- **PromiseConfig**: a promise actor must declare `then`, `catch` or `finally`.
+
+### Build
+
+- **Package metadata**: mark `sideEffects: false`, set a public `publishConfig` and
+  add the MIT `LICENSE`.
+
+### Dependencies
+
+- **Workspace Dependencies**: bump version to `5.0.0` to align with the workspace
+  release. No runtime change.
+
+- <u>Test coverage **_100%_**</u>
+
+</details>
+
+<br/>
+
+<details>
+<summary>
+
 ## **[5.0.0-beta-02] - 02/01/2027** => _12:59_
 
 </summary>

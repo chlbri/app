@@ -89,7 +89,8 @@ files in the workspace.
    parenthesized expressions are evaluated, and when a call omits its third `types`
    argument the matching entry from the existing `app.gen.ts` is preserved.
 3. **Type Emission**: Generates a strongly typed module declaration in `app.gen.ts`
-   augmenting `@bemedev/app-contract`'s `Register` interface.
+   augmenting `@bemedev/app-contract`'s `Register` interface, written atomically
+   through a temporary file then renamed into place.
 4. **Cleanup**: Automatically removes the generated file (`app.gen.ts`) if all
    scanned files are deleted or no valid entries are found.
 

@@ -985,6 +985,9 @@ actions: {
 ```
 
 - The source starts when the state is entered, after all `entry` actions run.
+- The source receives an optional `AbortSignal` as its second argument:
+  `(state, signal) => Promise<R>`. The signal aborts when the state exits or when a
+  sibling promise actor in the same state settles first.
 - It never blocks the machine: other events continue to transition while pending.
 - On settlement the runtime sends the internal `load::then` or `load::catch` event,
   applies the matching transition, and runs `finally` on both paths.
@@ -1488,8 +1491,10 @@ actions: {
 ```
 
 1. Once the state is active (after all `entry` actions finish and after `always`
-   transitions settle), the interpreter invokes the source `(state) => Promise<R>`. A
-   state left immediately by `always` never starts its source.
+   transitions settle), the interpreter invokes the source
+   `(state, signal) => Promise<R>`, where the optional `AbortSignal` aborts when the
+   state exits or a sibling promise actor settles first. A state left immediately by
+   `always` never starts its source.
 2. The promise runs non-blocking: other events transition while it is pending.
 3. On settlement the runtime sends the internal `load::then` or `load::catch` event,
    applies the matching transition, and then runs `finally`.
@@ -1504,9 +1509,9 @@ actions: {
    string `Timed out after <ms> ms.` (aborting rejects with `Aborted.`). Declare
    `__longRuns: true` on the machine to remove `DEFAULT_MAX_TIME_PROMISE`; the
    absolute `MAX_TIMEOUT` cap from `withTimeout` still applies. Leaving the state or
-   stopping/disposing aborts the running source's timer. Settlement and `finally`
-   failures are reported as errors in `'strict'` mode and warnings in `'normal'` mode
-   without leaving unhandled rejections.
+   stopping/disposing aborts the running source's timer and signal. Settlement and
+   `finally` failures are reported as errors in `'strict'` mode and warnings in
+   `'normal'` mode without leaving unhandled rejections.
 
 <br/>
 
