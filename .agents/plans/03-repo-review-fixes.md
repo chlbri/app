@@ -342,7 +342,7 @@ Key verified facts that drive the steps:
         [581](../../docs/tan-react/src/routes/%28home%29/-i18n/home.i18n.ts#L581) and
         [694](../../docs/tan-react/src/routes/%28home%29/-i18n/home.i18n.ts#L694)
         (es): "eight/nine published libraries".
-  - [ ] #BOStiS5ySHsfsE0liWxJIz6C Add `@bemedev/machines` to `FAMILY` in
+  - [x] #BOStiS5ySHsfsE0liWxJIz6C Add `@bemedev/machines` to `FAMILY` in
         [routes/(home)/-data.ts:48-111](../../docs/tan-react/src/routes/%28home%29/-data.ts#L48-L111)
         (id `machines`, layer from the `FamilyPackage['layer']` union, href
         `https://github.com/chlbri/app/tree/main/packages/machines`); keep the two
@@ -364,41 +364,26 @@ Key verified facts that drive the steps:
         returns no stale counts.
   - [ ] #Lm2vW_farvjubLkqIFTVwG1v The `docs` test project passes for the changed
         copy.
-- **Progress**: 5/5 in-scope actions completed; 1/2 verifies.
+- **Progress**: 6/6 actions completed; 1/2 verifies.
 - **Deviation** (`#3ECtlIc7dprwJbIgZVJQcFrs`): the `@bemedev/app-options` row was
   already present in all three `how-it-works.*.md` tables; only the
   `@bemedev/machines` row was added.
 - **Notes**:
   - Edited `docs/tan-react/README.md`, the three `markdown/README.*.md`, the three
     `markdown/how-it-works.*.md`, `home.i18n.ts` and `quiz-questions.i18n.ts`.
+  - Added `@bemedev/machines` to `FAMILY` after `vitest` in
+    `docs/tan-react/src/routes/(home)/-data.ts` and added a `machines` role under
+    `family.roles` for `en`, `fr-FR` and `es-ES` in `home.i18n.ts`. The role copy
+    describes the example machine catalog without mentioning machine or subpath
+    counts, per the user's request. Regenerated `docs/tan-react/src/i18n.gen.ts` with
+    `vp run i18n:generate` so the new key is typed.
+  - `LAYERS_CONTENT` and the hard-coded `FamilyDiagram.tsx` nodes were left unchanged
+    (outside the action's scope).
   - The `docs` test project still has 9 pre-existing failures (examples, machines,
     guide) unrelated to this copy; `content-collections build` succeeds and the
     project reports `Type Errors no errors`.
   - `dependencies.*.md` still says "eight public packages" (outside this step's
     actions) and was left untouched.
-  - `#BOStiS5ySHsfsE0liWxJIz6C` was intentionally not applied. Proposed change:
-    1. In `docs/tan-react/src/routes/(home)/-data.ts`, add a sixth tooling entry to
-       `FAMILY` after `vitest`:
-       ```ts
-       {
-         id: 'machines',
-         name: '@bemedev/machines',
-         layer: 'tooling',
-         href: 'https://github.com/chlbri/app/tree/main/packages/machines',
-       },
-       ```
-    2. Add a `machines` key to `family.roles` in all three locales of
-       `docs/tan-react/src/routes/(home)/-i18n/home.i18n.ts` (required because
-       `Family.tsx` indexes `roles[pkg.id]`):
-       - `en`:
-         `machines: 'Example machine catalog — 21 subpaths and a machines bin.',`
-       - `fr-FR`:
-         `machines: 'Catalogue de machines d’exemple — 21 sous-chemins et un binaire machines.',`
-       - `es-ES`:
-         `machines: 'Catálogo de máquinas de ejemplo — 21 subrutas y un binario machines.',`
-    3. Optionally add `@bemedev/machines` to `LAYERS_CONTENT`'s `tooling.packages`
-       and a `machines` node/edge to `FamilyDiagram.tsx` (the diagram uses a
-       hard-coded `NODES` list; `HREFS` is already derived from `FAMILY`).
   - `findGuide('machines')` fails in `guide.test.ts` because the generated basePath
     is `machines/index`; this is a pre-existing mismatch.
 
@@ -863,6 +848,11 @@ Run after implementing the steps (note: `vp check` / `vp fmt` rewrite files):
     9 pre-existing tests fail (`examples`, `machines`, `guide`), no type errors.
   - `vp run generate:content` in `docs/tan-react` — rebuilt 2 collections / 207
     documents.
+  - `vp run i18n:generate` in `docs/tan-react` — regenerated `i18n.gen.ts` (28
+    machines) with `family.roles.machines`;
+    `vpx tsc --noEmit -p docs/tan-react/tsconfig.json` reports only two pre-existing
+    errors in `docs/tan-react/src/routes/quiz/-main/hooks.ts` (TS2554, lines 38 and
+    113).
   - Not run: `vp install`, `vp check`, `vp run pretest`, full `vp test`,
     `vp run test:only`, `vp run size`, and the other Phase B/C validation items.
 

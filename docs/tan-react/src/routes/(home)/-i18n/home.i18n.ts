@@ -102,6 +102,7 @@ export const machine = create(
           'Solid signals — createService, createState, createCan, createIsInside.',
         valibot: 'Valibot schemas validating machine configs before instantiation.',
         vitest: 'Declarative Vitest sequences with constructTests.',
+        machines: 'Example machine catalog built with @bemedev/app.',
         utils: 'Internal type and helper kit, bundled into the contract.',
         interval3: 'Cancellable interval, recomputed on every pass.',
       },
@@ -355,6 +356,7 @@ export const machine = create(
         valibot:
           'Schémas Valibot validant les configurations avant l’instanciation.',
         vitest: 'Séquences Vitest déclaratives avec constructTests.',
+        machines: 'Catalogue de machines d’exemple construit avec @bemedev/app.',
         utils: 'Kit interne de types et d’assistances, intégré au contrat.',
         interval3: 'Intervalle annulable, recalculé à chaque passage.',
       },
@@ -607,6 +609,7 @@ export const machine = create(
         valibot:
           'Esquemas de Valibot que validan configuraciones antes de la instanciación.',
         vitest: 'Secuencias Vitest declarativas con constructTests.',
+        machines: 'Catálogo de máquinas de ejemplo construido con @bemedev/app.',
         utils: 'Kit interno de tipos y ayudantes, incluido en el contrato.',
         interval3: 'Intervalo cancelable, recalculado en cada pasada.',
       },
